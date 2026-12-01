@@ -112,6 +112,7 @@ html[data-theme="dark"] .trace-section-title { color: #afc0b6; }
 }
 @keyframes trace-citation-hint { 45% { opacity: 1; } }
 @media (max-width: 760px) {
+  .evidence-feature { padding-block: clamp(1.5rem, 6svh, 4.25rem); }
   .trace-layout { grid-template-columns: minmax(0, 1fr); gap: 24px; }
   .trace-capabilities { gap: 8px; margin: 18px 0 12px; }
   .trace-question { width: 100%; max-width: none; padding: 10px 14px; }

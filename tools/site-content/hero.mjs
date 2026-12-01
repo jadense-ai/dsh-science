@@ -143,8 +143,8 @@ export function renderHero({lang, root, version, catalog}) {
   const t = (zh, english) => en ? english : zh
   const tag = `v${String(version).replace(/^v/, '')}`
   return `<section class="science-hero" data-science-hero aria-labelledby="hero-title">
-    <div class="h-lead" data-reveal><h1 id="hero-title">${t('<span>可溯源、可编辑的</span><span>本地 AI 科研</span>','Local AI research you can')}<br>${t('就用<em>攻玉科研</em>','<em>trace and edit.</em>')}</h1>
-      <p>${t('在 DeepSeek Harness 里读论文、核对引用、编辑出版级科研图。','Read papers, verify citations and edit publication-ready figures in DeepSeek Harness.')}</p>
+    <div class="h-lead" data-reveal><h1 id="hero-title">${t('<span>让 DeepSeek Harness</span> <span>变成<em>科研工作台</em></span>', 'Turn DeepSeek Harness into a <em>research workbench</em>')}</h1>
+      <p>${t('无论日常论文阅读、科研绘图，还是推进你的学科研究，都可以从这里开始。', 'Start here to read papers, create figures, or take the next step in your research.')}</p>
       <div class="h-actions"><a class="site-primary" href="https://github.com/jadense-ai/dsh-science/releases/download/${tag}/jadense-dsh-science-${tag.slice(1)}.tgz">${icon('download')}${t('立即下载','Download')} ${tag}</a>
       <a class="site-secondary" href="install.html">${t('快速安装指南','Quick install guide')}${icon('arrow')}</a></div>
     </div>

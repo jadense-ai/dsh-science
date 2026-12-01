@@ -18,7 +18,7 @@
 .science-hero :is(a, button, summary):focus-visible { outline: 3px solid #6485ff; outline-offset: 2px; }
 .h-lead { width: min(var(--site-width), 46rem); margin-inline: auto; text-align: center; }
 .science-hero .h-lead h1 { font-size: var(--site-title-size); font-weight: 650; line-height: 1.26; letter-spacing: -.025em; }
-.h-lead h1 span { display: inline-block; max-width: 100%; }
+.h-lead h1 > span { display: block; }
 .science-hero .h-lead h1 em { color: var(--jade-ink); font-style: normal; }
 .science-hero .h-lead p { max-width: 40rem; margin: clamp(1.125rem, 2vw, 1.75rem) auto 0; color: var(--ink-secondary); font-size: clamp(1rem, .95rem + .2vw, 1.125rem); line-height: 1.65; text-wrap: balance; }
 .h-actions { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; margin-top: clamp(1.5rem, 2.5vw, 2rem); }
