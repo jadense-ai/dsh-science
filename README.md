@@ -4,34 +4,45 @@
 
 在 DeepSeek Harness（DSH）里读论文、核对 AI 引用的原文段落，再把工作区数据做成可编辑的科研插图。导入 PDF、批注、笔记和绘图导出都可在本机完成，无需攻玉账号。
 
-[图文指南](https://jadense-ai.github.io/dsh-science/) · [下载 v1.0.0 安装包](https://github.com/jadense-ai/dsh-science/releases/download/v1.0.0/jadense-dsh-science-1.0.0.tgz) · [发行说明与校验文件](https://github.com/jadense-ai/dsh-science/releases/tag/v1.0.0) · [npm 包](https://www.npmjs.com/package/@jadense/dsh-science) · [反馈问题](https://github.com/jadense-ai/dsh-science/issues)
+[下载 v1.0.0 插件安装包](https://github.com/jadense-ai/dsh-science/releases/download/v1.0.0/jadense-dsh-science-1.0.0.tgz) · [图文指南](https://jadense-ai.github.io/dsh-science/) · [发行说明](https://github.com/jadense-ai/dsh-science/releases/tag/v1.0.0) · [SHA256SUMS](https://github.com/jadense-ai/dsh-science/releases/download/v1.0.0/SHA256SUMS) · [反馈问题](https://github.com/jadense-ai/dsh-science/issues)
 
-**安装到桌面版。** 首次打开 DeepSeek Harness Desktop，等主界面加载完成，让宿主初始化桌面 profile。随后完全退出应用（Windows 请从系统托盘退出），在终端运行以下命令，再重新打开宿主。Web Host 和旧内测版用户可直接查看[安装与升级](#安装与升级)。[DeepSeek Harness 官方下载](https://www.deepseek.com/harness/)
+**安装到桌面版。** 下载上方的 `.tgz` 安装包，保留原文件名，无需解压。首次打开 DeepSeek Harness Desktop，等待主界面加载并初始化桌面 profile，再完全退出应用（Windows 请从系统托盘退出）。在下载目录打开终端，按系统运行一条命令，完成后重新打开宿主。Web Host 和旧内测版用户请见[安装与升级](#安装与升级)。[DeepSeek Harness 官方下载](https://www.deepseek.com/harness/)
+
+Windows PowerShell
+
+```powershell
+dsh plugin --profile desktop add (Resolve-Path .\jadense-dsh-science-1.0.0.tgz).Path
+```
+
+macOS 终端
 
 ```sh
-dsh plugin --profile desktop add @jadense/dsh-science@1.0.0
+dsh plugin --profile desktop add "$PWD/jadense-dsh-science-1.0.0.tgz"
 ```
 
 ![DSH 绘图库中的可编辑论文图例](./docs/screenshots/figure-gallery.png)
 
 ## 安装与升级
 
-插件适用于桌面版和本机 Web Host。已验证的宿主版本为 `0.2.2-rc.5`，包声明的 DSH 版本范围为 `^0.2.2-rc.3`。Windows 桌面版若找不到 `dsh`，可在安装目录的 `resources/runtime/cli/bin` 下调用 `dsh.cmd`，并传入相同参数。
+已验证的宿主版本为 `0.2.2-rc.5`，插件声明的 DSH 版本范围为 `^0.2.2-rc.3`。Windows 桌面版若找不到 `dsh`，可以从宿主安装目录的 `resources/runtime/cli/bin` 调用 `dsh.cmd`，并传入相同参数。
 
-**从 npm 安装到 Web Host。** 停止运行中的本机 Web Host，安装后重新启动。如果一直用 `npx` 启动宿主，下面命令开头的 `dsh` 可写成 `npx @deepseek-ai/dsh@0.2.2-rc.5`。
+**安装到本机 Web Host。** 下载同一份 `.tgz`，停止运行中的宿主，在下载目录执行对应命令，再重新启动 Web Host。如果一直用 `npx` 启动宿主，将命令开头的 `dsh` 换成 `npx @deepseek-ai/dsh@0.2.2-rc.5`。
 
-```sh
-dsh plugin --profile web add @jadense/dsh-science@1.0.0
-```
-
-**从 GitHub 安装。** 下载发行附件 `jadense-dsh-science-1.0.0.tgz` 与 `SHA256SUMS`，打开下载目录。Windows PowerShell 可用第一条命令计算 SHA-256，与校验文件中该包的摘要对照，一致后运行第二条。macOS 或 Linux 可运行 `shasum -a 256 -c SHA256SUMS`，再执行 `dsh plugin --profile desktop add "$PWD/jadense-dsh-science-1.0.0.tgz"`。Web Host 将 `desktop` 改为 `web`。GitHub 自动生成的 Source code 压缩包供开发者阅读源码。[v1.0.0 所有附件](https://github.com/jadense-ai/dsh-science/releases/tag/v1.0.0)
+Windows PowerShell
 
 ```powershell
-(Get-FileHash -Algorithm SHA256 .\jadense-dsh-science-1.0.0.tgz).Hash
-dsh plugin --profile desktop add (Resolve-Path .\jadense-dsh-science-1.0.0.tgz).Path
+dsh plugin --profile web add (Resolve-Path .\jadense-dsh-science-1.0.0.tgz).Path
 ```
 
-**从旧内测包升级。** 如果曾在同一 profile 安装过 `jadense-in-dsh`，先运行 `dsh plugin --profile desktop remove jadense-in-dsh`（Web Host 改用 `web`），再按上面任一方式安装新包。继续使用原来的 DSH 数据目录和工作区，插件即可重新打开已有的文献库、插图和会话。
+macOS 或 Linux 终端
+
+```sh
+dsh plugin --profile web add "$PWD/jadense-dsh-science-1.0.0.tgz"
+```
+
+**校验下载文件。** 将 `SHA256SUMS` 与安装包保存在同一个目录。Windows PowerShell 可运行 `(Get-FileHash -Algorithm SHA256 .\jadense-dsh-science-1.0.0.tgz).Hash`，与校验文件中该包的摘要对照。macOS 可运行 `shasum -a 256 -c SHA256SUMS`，Linux 可运行 `sha256sum -c SHA256SUMS`。[v1.0.0 全部附件](https://github.com/jadense-ai/dsh-science/releases/tag/v1.0.0)
+
+**从旧内测包升级。** 如果同一 profile 中已安装 `jadense-in-dsh`，先运行 `dsh plugin --profile desktop remove jadense-in-dsh`（Web Host 改用 `web`），再按上面的命令安装下载的插件包。继续使用原来的 DSH 数据目录和工作区，即可重新打开已有的文献库、插图和会话。
 
 ## 第一次读一篇论文
 

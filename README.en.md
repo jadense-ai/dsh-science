@@ -4,34 +4,45 @@
 
 Read papers in DeepSeek Harness (DSH), follow AI citations back to the original passage, and turn workspace data into editable figures. PDF import, annotations, notes and figure export work locally without a Jadense account.
 
-[Illustrated guide](https://jadense-ai.github.io/dsh-science/en/) · [Download the v1.0.0 plugin](https://github.com/jadense-ai/dsh-science/releases/download/v1.0.0/jadense-dsh-science-1.0.0.tgz) · [Release notes and checksum](https://github.com/jadense-ai/dsh-science/releases/tag/v1.0.0) · [npm package](https://www.npmjs.com/package/@jadense/dsh-science) · [Report an issue](https://github.com/jadense-ai/dsh-science/issues)
+[Download the v1.0.0 plugin](https://github.com/jadense-ai/dsh-science/releases/download/v1.0.0/jadense-dsh-science-1.0.0.tgz) · [Illustrated guide](https://jadense-ai.github.io/dsh-science/en/) · [Release notes](https://github.com/jadense-ai/dsh-science/releases/tag/v1.0.0) · [SHA256SUMS](https://github.com/jadense-ai/dsh-science/releases/download/v1.0.0/SHA256SUMS) · [Report an issue](https://github.com/jadense-ai/dsh-science/issues)
 
-**Install on desktop.** Open DeepSeek Harness Desktop once and let its main window load so it can initialize the desktop profile. Quit the app completely (on Windows, use the system tray), run the command below, then reopen it. Web Host and early test package users can jump to [Installation and upgrades](#installation-and-upgrades). [Get DeepSeek Harness](https://www.deepseek.com/harness/)
+**Install on desktop.** Download the `.tgz` above and keep it under its original name, still packed. Open DeepSeek Harness Desktop once and let the main window load to initialize the desktop profile. Quit the app completely (on Windows, use the system tray). Open a terminal in the download directory, run the command for your system, then reopen the app. Web Host and early test package users can jump to [Installation and upgrades](#installation-and-upgrades). [Get DeepSeek Harness](https://www.deepseek.com/harness/)
+
+Windows PowerShell
+
+```powershell
+dsh plugin --profile desktop add (Resolve-Path .\jadense-dsh-science-1.0.0.tgz).Path
+```
+
+macOS terminal
 
 ```sh
-dsh plugin --profile desktop add @jadense/dsh-science@1.0.0
+dsh plugin --profile desktop add "$PWD/jadense-dsh-science-1.0.0.tgz"
 ```
 
 ![Editable scientific figures in the DSH figure gallery](./docs/screenshots/figure-gallery.png)
 
 ## Installation and upgrades
 
-The plugin supports the desktop app and a locally running Web Host. It has been tested with DSH `0.2.2-rc.5` and declares the DSH version range `^0.2.2-rc.3`. If `dsh` is missing from your Windows PATH, run `dsh.cmd` from `resources/runtime/cli/bin` inside the desktop installation directory with the same arguments.
+The plugin has been tested with DSH `0.2.2-rc.5` and declares the DSH version range `^0.2.2-rc.3`. If `dsh` is missing from your Windows PATH, run `dsh.cmd` from `resources/runtime/cli/bin` inside the desktop installation directory with the same arguments.
 
-**Install from npm on a Web Host.** Stop the local host and restart it after installation. If you run the host with `npx`, replace the leading `dsh` below with `npx @deepseek-ai/dsh@0.2.2-rc.5`.
+**Install on a local Web Host.** Download the same `.tgz` and stop the running host. From the download directory, run the command for your system, then restart the Web Host. If you normally launch the host with `npx`, replace the leading `dsh` with `npx @deepseek-ai/dsh@0.2.2-rc.5`.
 
-```sh
-dsh plugin --profile web add @jadense/dsh-science@1.0.0
-```
-
-**Install from GitHub.** Download the release assets `jadense-dsh-science-1.0.0.tgz` and `SHA256SUMS`, then open the download directory. In Windows PowerShell, the first command below prints the SHA-256 digest. Compare it with the entry for the plugin in `SHA256SUMS` before running the second command. On macOS or Linux, run `shasum -a 256 -c SHA256SUMS`, then `dsh plugin --profile desktop add "$PWD/jadense-dsh-science-1.0.0.tgz"`. For a Web Host, use `web` in place of `desktop`. GitHub's separate *Source code* archives contain the project sources. [All v1.0.0 assets](https://github.com/jadense-ai/dsh-science/releases/tag/v1.0.0)
+Windows PowerShell
 
 ```powershell
-(Get-FileHash -Algorithm SHA256 .\jadense-dsh-science-1.0.0.tgz).Hash
-dsh plugin --profile desktop add (Resolve-Path .\jadense-dsh-science-1.0.0.tgz).Path
+dsh plugin --profile web add (Resolve-Path .\jadense-dsh-science-1.0.0.tgz).Path
 ```
 
-**Upgrade from the early test package.** If this profile already has `jadense-in-dsh` installed, run `dsh plugin --profile desktop remove jadense-in-dsh` first (use `web` for a Web Host). Then install the new package by either method above. Keep the same DSH data directory and workspace to reopen your existing library, figures and conversations.
+macOS or Linux terminal
+
+```sh
+dsh plugin --profile web add "$PWD/jadense-dsh-science-1.0.0.tgz"
+```
+
+**Verify the download.** Save `SHA256SUMS` alongside the archive. In Windows PowerShell, run `(Get-FileHash -Algorithm SHA256 .\jadense-dsh-science-1.0.0.tgz).Hash` and compare it with the entry for the archive. On macOS, use `shasum -a 256 -c SHA256SUMS`. On Linux, use `sha256sum -c SHA256SUMS`. [All v1.0.0 release assets](https://github.com/jadense-ai/dsh-science/releases/tag/v1.0.0)
+
+**Upgrade from the early test package.** If this profile already has `jadense-in-dsh` installed, run `dsh plugin --profile desktop remove jadense-in-dsh` first (use `web` for a Web Host). Then install the downloaded archive using the command for your host above. Keep the same DSH data directory and workspace to reopen your existing library, figures and conversations.
 
 ## Read your first paper
 
