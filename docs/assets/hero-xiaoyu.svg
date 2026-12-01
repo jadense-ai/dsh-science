@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" class="j-orb" data-state="welcome" data-play="false" role="img" aria-labelledby="jade-welcome-static-title">
+    <title id="jade-welcome-static-title">攻玉学术 · 小玉 · 欢迎</title>
+    <defs>
+      <radialGradient id="jade-welcome-static-jade" cx=".34" cy=".26" r=".83">
+        <stop offset="0" stop-color="#70efbb"/><stop offset=".36" stop-color="#36dda0"/>
+        <stop offset=".72" stop-color="#16cf8c"/><stop offset="1" stop-color="#20c991"/>
+      </radialGradient>
+      <radialGradient id="jade-welcome-static-lower-light" gradientUnits="userSpaceOnUse" cx="64" cy="117" r="55">
+        <stop offset="0" stop-color="#fff" stop-opacity=".38"/><stop offset=".3" stop-color="#e6fff6" stop-opacity=".2"/>
+        <stop offset=".72" stop-color="#fff" stop-opacity=".04"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="jade-welcome-static-rim" gradientUnits="userSpaceOnUse" x1="64" y1="14" x2="64" y2="110">
+        <stop stop-color="#fff" stop-opacity="0"/><stop offset=".4" stop-color="#edfff9" stop-opacity=".03"/>
+        <stop offset=".72" stop-color="#fff" stop-opacity=".24"/><stop offset="1" stop-color="#fff" stop-opacity=".62"/>
+      </linearGradient>
+      <radialGradient id="jade-welcome-static-shine"><stop stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+      <filter id="jade-welcome-static-rim-soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3.2"/></filter>
+      <filter id="jade-welcome-static-surface-soft" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation=".55"/></filter>
+    </defs>
+    <g class="orb-body">
+      <g filter="url(#jade-welcome-static-surface-soft)">
+        <circle cx="64" cy="62" r="48" fill="url(#jade-welcome-static-jade)"/>
+        <circle class="orb-lower-light" cx="64" cy="62" r="48" fill="url(#jade-welcome-static-lower-light)"/>
+      </g>
+      <circle class="orb-rim-soft" cx="64" cy="62" r="47" fill="none" stroke="url(#jade-welcome-static-rim)" stroke-width="5.5" filter="url(#jade-welcome-static-rim-soft)"/>
+      <ellipse cx="43" cy="31" rx="22" ry="15" transform="rotate(-24 43 31)" fill="url(#jade-welcome-static-shine)"/>
+      <g class="orb-gaze" fill="#fff">
+        <rect class="orb-eye" x="39.21" y="41.92" width="7.32" height="20.16" rx="3.66"/>
+        <rect class="orb-eye" x="59.29" y="41.50" width="9.50" height="21.00" rx="4.75"/>
+      </g>
+    </g>
+</svg>

@@ -1,715 +1,180 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Jadense Science · Installation and user guide for DeepSeek Harness</title>
-    <meta
-      name="description"
-      content="Install Jadense Science for DeepSeek Harness and explore the local paper library, annotations, source citations, editable scientific figures and optional cloud workflows."
-    />
-    <link rel="icon" href="../logo.svg" type="image/svg+xml" />
-    <link rel="alternate" hreflang="zh-CN" href="../index.html" />
-    <link rel="stylesheet" href="../guide.css" />
-    <script defer src="../guide.js"></script>
-  </head>
-  <body>
-    <a class="skip" href="#install">Skip to installation</a>
-    <header class="bar" id="top">
-      <div class="wrap">
-        <a class="wordmark" href="#top"
-          ><img src="../logo.svg" width="32" height="32" alt="" />Jadense Science</a
-        >
-        <nav class="toplinks" aria-label="Main navigation">
-          <a
-            class="top-release"
-            href="https://github.com/jadense-ai/dsh-science/releases/tag/v1.0.0"
-            >Release notes</a
-          ><a href="https://github.com/jadense-ai/dsh-science">GitHub</a
-          ><a class="language" hreflang="zh-CN" lang="zh-CN" href="../index.html">中文</a>
-        </nav>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jadense Science · A local research workspace for DeepSeek Harness</title>
+<meta name="description" content="Read local PDFs in DeepSeek Harness, follow a citation to the original passage and turn your data into editable research figures. Explore the demo and download the plugin.">
+<meta name="color-scheme" content="light">
+<link rel="icon" type="image/svg+xml" href="../logo.svg">
+<link rel="canonical" href="https://jadense-ai.github.io/dsh-science/en/">
+<link rel="alternate" hreflang="zh-CN" href="https://jadense-ai.github.io/dsh-science/">
+<link rel="alternate" hreflang="en" href="https://jadense-ai.github.io/dsh-science/en/">
+<link rel="alternate" hreflang="x-default" href="https://jadense-ai.github.io/dsh-science/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jadense-ai.github.io/dsh-science/en/">
+<meta property="og:title" content="Jadense Science · A local research workspace for DeepSeek Harness">
+<meta property="og:description" content="Read local PDFs in DeepSeek Harness, follow a citation to the original passage and turn your data into editable research figures. Explore the demo and download the plugin.">
+<meta property="og:image" content="https://jadense-ai.github.io/dsh-science/screenshots/citations.png">
+<meta property="og:locale" content="en_US">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Jadense Science","alternateName":"攻玉科研","applicationCategory":"ScienceApplication","operatingSystem":"Windows, macOS, Linux","softwareVersion":"1.0.0","inLanguage":"en","url":"https://jadense-ai.github.io/dsh-science/","codeRepository":"https://github.com/jadense-ai/dsh-science","license":"https://github.com/jadense-ai/dsh-science/blob/main/LICENSE","downloadUrl":"https://github.com/jadense-ai/dsh-science/releases/tag/v1.0.0"}</script>
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/hero.css">
+<link rel="stylesheet" href="../assets/figures.css">
+<script defer src="../assets/site.js"></script>
+<script defer src="../assets/hero.js"></script>
+<script defer src="../assets/figures.js"></script>
+</head>
+<body data-page="home" id="top">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header"><div class="site-bar">
+<a href="index.html" class="site-brand"><img src="../logo.svg" width="37" height="37" alt=""><span>Jadense Science</span></a>
+<nav class="site-navigation" aria-label="Main navigation"><a href="index.html" aria-current="page">Home</a>
+<a href="features.html">Features</a>
+<a href="install.html">Install</a>
+<a href="guide.html">Guide</a></nav>
+<div class="site-actions"><a data-language lang="zh-CN" hreflang="zh-CN" href="../index.html"><svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><span>中文</span></a><a class="site-github" href="https://github.com/jadense-ai/dsh-science" aria-label="GitHub">GitHub <svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></div>
+</div></header>
+<main id="main"><section class="science-hero" data-science-hero data-hero-lang="en" aria-labelledby="hero-title">
+    <div class="h-lead"><h1 id="hero-title">Local AI research you can<br><em>trace and edit.</em></h1>
+      <p>Read papers, verify citations and edit publication-ready figures in DeepSeek Harness.</p>
+      <div class="h-actions"><a href="https://github.com/jadense-ai/dsh-science/releases/download/v1.0.0/jadense-dsh-science-1.0.0.tgz"><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Download v1.0.0</a>
+      <a href="install.html">Quick install guide<svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a></div>
+    </div>
+    <div class="h-stage" data-hero-stage>
+      <div class="h-frame-top"><span class="h-demo-caption"><i></i>Interactive demo · Synthetic paper and data</span>
+      <div class="h-options"><button type="button" data-hero-slots aria-pressed="false"><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5M7 12h10"/></svg>Highlight slots</button>
+      <button type="button" data-hero-theme aria-pressed="false"><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 .01 0ZM12 3v18"/></svg>Light theme</button></div></div>
+      <div class="h-mobile-views" aria-label="Workspace view"><button type="button" data-hero-view="nav" aria-pressed="false">Navigation</button><button type="button" data-hero-view="chat" aria-pressed="false">Chat</button><button type="button" data-hero-view="pane" aria-pressed="true">Side pane</button></div>
+      <div class="h-scene-switch" role="group" aria-label="Select a workspace demo">
+      <button type="button" data-hero-scene="reader" aria-pressed="true"><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h10l4 4v14H5zM15 3v5h4M8 12h8m-8 3h7"/></svg>Trace a citation</button><button type="button" data-hero-scene="plot" aria-pressed="false"><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 8 9-5 9 5-9 5-9-5Zm0 4.5 9 5 9-5m-18 4.5 9 5 9-5"/></svg>Edit a figure</button><button type="button" data-hero-scene="workshop" aria-pressed="false"><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10.8 2.5 5.1 2.9m-1.1-.6-4.2 7.4-3.1-1.8 4.2-7.4m-3.5 9.1-.9 1.6M4 15h7.4M13 8.1a6.1 6.1 0 0 1 .2 11.8M4.2 21h13.4M7.1 21l2.1-3.2"/></svg>Research workshop</button><button type="button" data-hero-scene="library" aria-pressed="false"><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5.5A2.5 2.5 0 0 1 7.5 3H19v18H7a2 2 0 0 1-2-2V5.5ZM5 19a2 2 0 0 1 2-2h12M8.5 13.3h6.2M12.6 3v6.9l2.2-1.6L17 9.9V3"/></svg>Paper library</button></div>
+      <div class="h-host" data-theme="dark" data-view="pane" data-active-scene="reader">
+        <div class="h-sidebar">
+    <span class="h-lights" aria-hidden="true"><i></i><i></i><i></i></span>
+    <div class="h-host-logo"><i class="h-whale"></i><b>deepseek</b><small>HARNESS</small><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v16H3zM15 4v16"/></svg></div>
+    <button class="h-new-chat" type="button" data-hero-scene="plot"><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14m-7-7h14"/></svg>New session</button>
+    <span class="h-nav-row"><span class="h-mark"><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 3 3 3 3-3 2 2-2 3 4 4-3 3-2-2-3 4-4-4-3 2-2-2 4-3-3-3z"/></svg></span>Plugins</span><span class="h-nav-row"><span class="h-mark"><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 .01 0M12 7v5l3 2"/></svg></span>Automations</span>
+    <div data-hero-slot="sidebar.panellist"><button type="button" data-hero-scene="library" class="h-nav-row"><span class="h-mark h-brand-mark"><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5.5A2.5 2.5 0 0 1 7.5 3H19v18H7a2 2 0 0 1-2-2V5.5ZM5 19a2 2 0 0 1 2-2h12M8.5 13.3h6.2M12.6 3v6.9l2.2-1.6L17 9.9V3"/></svg></span>Paper library</button><button type="button" data-hero-scene="plot" class="h-nav-row"><span class="h-mark h-brand-mark"><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12a3 3 0 0 1 3 3v11a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3v-11a3 3 0 0 1 3-3ZM6.5 7h4.6v4.6H6.5zM6.8 15.2h4m.3-5.9h2.7a2 2 0 0 1 2 2v1.3m.0 0a2.2 2.2 0 1 0 .01 0"/></svg></span>Figure library</button></div>
+    <span class="h-nav-row"><span class="h-mark"><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.01m6.99 0h.01m6.99 0h.01"/></svg></span>More</span>
+    <div class="h-workspace-label">Workspaces<span><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.5 4a6.5 6.5 0 1 0 .01 0m4.5 11 5 5"/></svg><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h4m4 0h10m-18 9h10m4 0h4M7 5v4m8 5v4"/></svg><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h6l2 2h10v12H3z"/></svg></span></div>
+    <span class="h-nav-row"><span class="h-mark"><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h6l2 2h10v12H3z"/></svg></span>Default workspace</span>
+    <span class="h-active-chat">Exciton lifetime in 2D materials</span>
+    <div class="h-user"><span class="h-mark"><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a4 4 0 1 0 .01 0M4 20c.2-7 15.8-7 16 0"/></svg></span>Local workspace</div>
+  </div><div class="h-chat">
+    <div class="h-chat-head"><b>Exciton lifetime in 2D materials</b>
+      <div class="h-utilities" data-hero-slot="conversation.session.header.utilities">
+      <button type="button" data-hero-scene="workshop" title="Research workshop" aria-label="Research workshop"><span class="h-mark h-brand-mark"><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10.8 2.5 5.1 2.9m-1.1-.6-4.2 7.4-3.1-1.8 4.2-7.4m-3.5 9.1-.9 1.6M4 15h7.4M13 8.1a6.1 6.1 0 0 1 .2 11.8M4.2 21h13.4M7.1 21l2.1-3.2"/></svg></span></button>
+      <button type="button" data-hero-scene="library" title="Paper library pane" aria-label="Paper library pane"><span class="h-mark h-brand-mark"><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5.5A2.5 2.5 0 0 1 7.5 3H19v18H7a2 2 0 0 1-2-2V5.5ZM5 19a2 2 0 0 1 2-2h12M8.5 13.3h6.2M12.6 3v6.9l2.2-1.6L17 9.9V3"/></svg></span></button>
+      <button type="button" data-hero-scene="plot" title="Figure editor pane" aria-label="Figure editor pane"><span class="h-mark h-brand-mark"><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12a3 3 0 0 1 3 3v11a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3v-11a3 3 0 0 1 3-3ZM6.5 7h4.6v4.6H6.5zM6.8 15.2h4m.3-5.9h2.7a2 2 0 0 1 2 2v1.3m.0 0a2.2 2.2 0 1 0 .01 0"/></svg></span></button>
+      <a href="guide.html" title="Help guide" aria-label="Help guide"><span class="h-mark h-brand-mark"><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.5h10A3.5 3.5 0 0 1 20.5 7v10a3.5 3.5 0 0 1-3.5 3.5H7A3.5 3.5 0 0 1 3.5 17V7A3.5 3.5 0 0 1 7 3.5Zm2.6 5.9a2.5 2.5 0 1 1 4.7.8c0 1.6-2.3 2.1-2.3 3.5m0 3.1h.01"/></svg></span></a></div><span class="h-mark"><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v16H3zM15 4v16"/></svg></span></div>
+    <div class="h-chat-tabs"><b>Chat</b><span>Trace</span><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.01m6.99 0h.01m6.99 0h.01"/></svg></div>
+    <div class="h-chat-body" data-hero-story="reader">
+      <div class="h-question">How do the room-temperature exciton lifetimes compare? Cite the source.</div>
+      <details class="h-trace"><summary>Reasoned</summary><code>jadense_paper_read · p.1</code></details>
+      <div class="h-answer"><b>Encapsulation changes the lifetime.</b>
+      <p>Bare MoS₂ measures 48 ps. Under the same conditions, the hBN-encapsulated sample reaches 420 ps.</p>
+      <span class="h-citation-wrap"><button type="button" class="h-citation" data-hero-cite><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h10l4 4v14H5zM15 3v5h4M8 12h8m-8 3h7"/></svg> Quantum Exciton… <b>p.1</b></button>
+      <span class="h-citation-tip"><strong>Source evidence · Page 1</strong><q>Room-temperature exciton lifetime reaches 420 ps under hBN encapsulation.</q>
+      <button type="button" data-hero-cite>Go to the PDF paragraph →</button></span></span></div>
+    </div>
+    <div class="h-welcome" data-hero-story="welcome" hidden><div><i class="h-whale"></i><b>Explore the unknown</b><small>Preview</small></div>
+      <p><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h6l2 2h10v12H3z"/></svg>Default workspace ∨　·　Standard mode ∨</p></div>
+    <div class="h-input"><span>Describe what to build, / for commands, @ for files or chats</span>
+      <div class="h-composer"><span>＋</span><span class="h-scope" title="Edit workspace files"><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h6l2 2h10v12H3z"/></svg> ⌄</span><div data-hero-slot="conversation.input.left">
+      <span class="h-mode"><i></i>Research · <b data-hero-mode>On</b></span>
+      <button type="button" data-hero-scene="plot" title="Figure editor" aria-label="Figure editor"><span class="h-mark h-brand-mark"><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12a3 3 0 0 1 3 3v11a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3v-11a3 3 0 0 1 3-3ZM6.5 7h4.6v4.6H6.5zM6.8 15.2h4m.3-5.9h2.7a2 2 0 0 1 2 2v1.3m.0 0a2.2 2.2 0 1 0 .01 0"/></svg></span></button></div>
+      <small>DeepSeek-V4.1-Flash</small><strong>↑</strong></div></div>
+  </div><div class="h-right" data-hero-slot="sidebar.right.pane">
+        <div class="h-pane" data-hero-pane="reader">
+    <div class="h-pane-tab"><span class="h-mark h-brand-mark"><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h10l4 4v14H5zM15 3v5h4M8 12h8m-8 3h7"/></svg></span><b>Quantum Exciton Dynam…</b> × <span>＋</span></div>
+    <div class="h-pane-tools"><b>Original</b><span>Reading mode</span><i></i><span>Notes</span><span>Info</span><span>@Cite</span></div>
+    <div class="h-pane-tools h-subtools"><span>Notes 1</span><span>Sections</span><i></i>1 / 2　　−　97%　＋</div>
+    <div class="h-paper-viewport"><article class="h-paper" lang="en">
+      <div class="h-paper-meta">SYNTHETIC RESEARCH SAMPLE　/　01</div>
+      <h2>Quantum Exciton Dynamics in 2D Heterostructures</h2><p class="h-byline">Y. Lin, H. Zhang　·　Demonstration manuscript</p>
+      <h3>1　Introduction</h3><p class="h-paper-quote" tabindex="-1">Room-temperature exciton lifetime reaches 420 ps under hBN encapsulation.</p>
+      <h3>2　Experimental Methods</h3><p>Pump–probe fluence was fixed at 12 μJ/cm² across all samples.</p>
+      <table><caption>Table 1. Exciton lifetime and linewidth.</caption><thead><tr><th>Sample</th><th>Lifetime (ps)</th><th>FWHM (meV)</th></tr></thead><tbody><tr><td>Bare MoS₂</td><td>48</td><td>6.4</td></tr><tr><td>hBN stack</td><td>420</td><td>1.8</td></tr></tbody></table>
+      <div class="h-mini-chart" role="img" aria-label="Illustrative photoluminescence intensity comparison"><i></i><i></i><i></i></div><small>Figure 1. Simulated photoluminescence intensity.</small>
+    </article></div></div><div class="h-pane" data-hero-pane="plot" hidden><div class="h-pane-tab"><span class="h-mark h-brand-mark"><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12a3 3 0 0 1 3 3v11a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3v-11a3 3 0 0 1 3-3ZM6.5 7h4.6v4.6H6.5zM6.8 15.2h4m.3-5.9h2.7a2 2 0 0 1 2 2v1.3m.0 0a2.2 2.2 0 1 0 .01 0"/></svg></span> <b>Figure editor</b> × <span>＋</span></div>
+    <div class="h-pane-tools"><span>Add</span><span>+ Template</span><span>AI image</span><span>Import</span><i></i>Saved　@　<b>Export</b></div>
+    <div class="h-figure-tab">1　 Capillary supply in a porous ceramic evaporator <span>196 layers</span></div>
+    <div class="h-canvas"><div class="h-edit-tools"><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 3 14 9-7 1-3 7z"/></svg><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 12V7a1 1 0 0 1 2 0v4-7a1 1 0 0 1 2 0v7-8a1 1 0 0 1 2 0v8-6a1 1 0 0 1 2 0v7l2-3q2-2 3 0l-3 8q-1 4-6 4-4 0-6-5l-2-4q0-3 4 0Z"/></svg><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16m-8 0v14m-4 0h8"/></svg><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4z"/></svg><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 18 12-12m-4 0h4v4"/></svg><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h4V3m10 0v4h4m0 10h-4v4M7 21v-4H3m5-6 3 3 5-5"/></svg><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 14 10-10 6 6-10 10H8zm4 6h12"/></svg><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11h10a6 6 0 0 1 0 12M4 11l4-4m-4 4 4 4"/></svg><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11H10a6 6 0 0 0 0 12m10-12-4-4m4 4-4 4"/></svg></div><div class="h-artboard"><img src="../samples/en/transport-section.svg" width="1120" height="514" alt="Double-column figure with simulated porous ceramic data"><i></i><i></i><i></i><i></i><span class="h-layer-focus"></span></div>
+      <span class="h-zoom">−　44%　＋　|　Fit</span><button type="button" class="h-layer" aria-pressed="false" data-hero-layer><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 8 9-5 9 5-9 5-9-5Zm0 4.5 9 5 9-5m-18 4.5 9 5 9-5"/></svg>Layer b</button>
+    </div></div><div class="h-pane" data-hero-pane="workshop" hidden><div class="h-pane-tab"><span class="h-mark h-brand-mark"><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10.8 2.5 5.1 2.9m-1.1-.6-4.2 7.4-3.1-1.8 4.2-7.4m-3.5 9.1-.9 1.6M4 15h7.4M13 8.1a6.1 6.1 0 0 1 .2 11.8M4.2 21h13.4M7.1 21l2.1-3.2"/></svg></span> <b>Research workshop</b> × <span>＋</span></div>
+    <div class="h-work-tabs"><b>Skills</b><span>Cloud files</span><span>Account</span></div>
+    <div class="h-work-subtabs"><span>Home</span><b>Open source</b></div>
+    <div class="h-skill-list"><h3>Open research skills</h3>
+      <div class="h-skill"><div><span class="h-mark"><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 8 9-5 9 5-9 5-9-5Zm0 4.5 9 5 9-5m-18 4.5 9 5 9-5"/></svg></span><b>PPT Master</b><small>GitHub</small><small>ϟ CDN</small></div>
+      <p>Organize research material into editable presentations.</p>
+      <a href="guide.html#workshop">Direct download ⌄</a> <a href="guide.html#workshop">Download with AI ⌄</a></div></div>
+    </div><div class="h-pane" data-hero-pane="library" hidden><div class="h-pane-tab"><span class="h-mark h-brand-mark"><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5.5A2.5 2.5 0 0 1 7.5 3H19v18H7a2 2 0 0 1-2-2V5.5ZM5 19a2 2 0 0 1 2-2h12M8.5 13.3h6.2M12.6 3v6.9l2.2-1.6L17 9.9V3"/></svg></span> <b>Paper library</b> × <span>＋</span></div>
+    <div class="h-pane-tools"><b>Workspace library</b><i></i><span>Import PDF</span><span>DOI / BibTeX</span></div>
+    <div class="h-lib-view"><div class="h-lib-search"><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.5 4a6.5 6.5 0 1 0 .01 0m4.5 11 5 5"/></svg>Search papers</div>
+    <div class="h-lib-filters">All 1　　 Starred 0　　 With PDF 1</div>
+    <button type="button" class="h-paper-row" data-hero-scene="reader"><span class="h-mark h-brand-mark"><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h10l4 4v14H5zM15 3v5h4M8 12h8m-8 3h7"/></svg></span><span><b>Quantum Exciton Dynamics in 2D Heterostructures</b><small>Y. Lin &amp; H. Zhang · PDF</small></span><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button>
+    </div></div></div>
       </div>
-    </header>
-    <main>
-      <div class="hero">
-        <div class="wrap hero-inner">
-          <div>
-            <h1>Jadense Science</h1>
-            <p>
-              A local research workspace for DeepSeek Harness. Read papers, follow citations back to
-              a passage, and turn experimental data into figures you can keep editing.
-            </p>
-            <div class="actions">
-              <a
-                class="action primary"
-                href="https://github.com/jadense-ai/dsh-science/releases/download/v1.0.0/jadense-dsh-science-1.0.0.tgz"
-                >Download plugin package</a
-              ><a class="action" href="#install">Installation commands</a>
-            </div>
-            <p class="version">
-              v1.0.0 ·
-              <code>@jadense/dsh-science</code>
-              ·
-              <a href="https://github.com/jadense-ai/dsh-science/releases/tag/v1.0.0"
-                >Release &amp; checksums</a
-              >
-            </p>
-          </div>
-          <figure class="hero-figure">
-            <a
-              href="../screenshots/figure-gallery.png"
-              aria-label="Enlarge the editable figure gallery screenshot"
-              ><img
-                src="../screenshots/figure-gallery.png"
-                width="1000"
-                height="671"
-                fetchpriority="high"
-                alt="Figure gallery showing a porous ceramic cross-section and infiltration curves"
-            /></a>
-            <figcaption>
-              An editable sample from the plugin: how water moves through porous ceramic.
-            </figcaption>
-          </figure>
+      <div class="h-orbit orbit-mode-dial" aria-hidden="true"><span class="h-orbit-motion"><span class="h-orbit-float"><span class="h-dial"><svg viewBox="0 0 120 120" aria-hidden="true"><g fill="none" stroke="#7f9990" stroke-width="1.2"><path d="M60 10v7" transform="rotate(0 60 60)"/><path d="M60 10v3" transform="rotate(10 60 60)"/><path d="M60 10v3" transform="rotate(20 60 60)"/><path d="M60 10v7" transform="rotate(30 60 60)"/><path d="M60 10v3" transform="rotate(40 60 60)"/><path d="M60 10v3" transform="rotate(50 60 60)"/><path d="M60 10v7" transform="rotate(60 60 60)"/><path d="M60 10v3" transform="rotate(70 60 60)"/><path d="M60 10v3" transform="rotate(80 60 60)"/><path d="M60 10v7" transform="rotate(90 60 60)"/><path d="M60 10v3" transform="rotate(100 60 60)"/><path d="M60 10v3" transform="rotate(110 60 60)"/><path d="M60 10v7" transform="rotate(120 60 60)"/><path d="M60 10v3" transform="rotate(130 60 60)"/><path d="M60 10v3" transform="rotate(140 60 60)"/><path d="M60 10v7" transform="rotate(150 60 60)"/><path d="M60 10v3" transform="rotate(160 60 60)"/><path d="M60 10v3" transform="rotate(170 60 60)"/><path d="M60 10v7" transform="rotate(180 60 60)"/><path d="M60 10v3" transform="rotate(190 60 60)"/><path d="M60 10v3" transform="rotate(200 60 60)"/><path d="M60 10v7" transform="rotate(210 60 60)"/><path d="M60 10v3" transform="rotate(220 60 60)"/><path d="M60 10v3" transform="rotate(230 60 60)"/><path d="M60 10v7" transform="rotate(240 60 60)"/><path d="M60 10v3" transform="rotate(250 60 60)"/><path d="M60 10v3" transform="rotate(260 60 60)"/><path d="M60 10v7" transform="rotate(270 60 60)"/><path d="M60 10v3" transform="rotate(280 60 60)"/><path d="M60 10v3" transform="rotate(290 60 60)"/><path d="M60 10v7" transform="rotate(300 60 60)"/><path d="M60 10v3" transform="rotate(310 60 60)"/><path d="M60 10v3" transform="rotate(320 60 60)"/><path d="M60 10v7" transform="rotate(330 60 60)"/><path d="M60 10v3" transform="rotate(340 60 60)"/><path d="M60 10v3" transform="rotate(350 60 60)"/></g><g fill="#48574e" text-anchor="middle" font-size="9" font-family="sans-serif" font-weight="650"><text x="60" y="32">AUTO</text><text x="84" y="79">ON</text><text x="33" y="79">0 B</text></g><path fill="#0ca86c" d="m60 57 20-25-15 29-5 4-4-4z"/><circle cx="60" cy="60" r="5" fill="#163c2d"/></svg></span></span></span></div><div class="h-orbit orbit-xiaoyu" aria-hidden="true"><span class="h-orbit-motion"><span class="h-orbit-float"><img src="../assets/hero-xiaoyu.svg" alt="" width="128" height="128"></span></span></div><div class="h-orbit orbit-tool-pills" aria-hidden="true"><span class="h-orbit-motion"><span class="h-orbit-float"><span class="h-tool-pill"><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 6 5 6-5 6m8 0h6"/></svg> jadense_paper_read <b>· p.1</b></span><span class="h-tool-pill"><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg>Offline parsing · No account</span></span></span></div><div class="h-orbit orbit-plotfig-orb" aria-hidden="true"><span class="h-orbit-motion"><span class="h-orbit-float"><span class="h-plot-orb"><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 8 9-5 9 5-9 5-9-5Zm0 4.5 9 5 9-5m-18 4.5 9 5 9-5"/></svg></span></span></span></div><div class="h-orbit orbit-paper-folder" aria-hidden="true"><span class="h-orbit-motion"><span class="h-orbit-float"><span class="h-folder"><span class="h-folder-paper">BibTeX</span><span class="h-folder-paper">PDF</span><span class="h-folder-front"><small>.jadense/</small>papers</span></span></span></span></div><button class="h-orbit orbit-cite-badge" type="button" data-hero-cite aria-label="Trace a citation to its paragraph"><span class="h-orbit-motion"><span class="h-orbit-float"><span class="h-cite-medal"><span class="h-medal-paper"><i></i><i></i><i></i><i></i></span><b>jadense-cite://</b><strong>3</strong></span></span></span></button>
+    </div></section>
+<section class="home-block home-compare" aria-labelledby="compare-title">
+<div class="home-width">
+<h2 id="compare-title">Where did those 420 ps come from?</h2><p class="home-intro">Take one claim from a research conversation. Can you find the measurement conditions and check them again when you write?</p>
+<div class="evidence-pair">
+<article class="plain-answer"><h3><svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12H9l-5 4zM8 8h8M8 12h5"/></svg>A web chat transcript</h3><blockquote>“Studies show that the exciton lifetime in a 2D heterostructure can reach 420 ps.”</blockquote><p>With only this message, you still need to find the PDF, locate the passage and recreate the figure.</p></article>
+<article class="source-answer"><h3><svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h9l5 5v13H5zM14 3v6h5M8 13h8M8 17h5"/></svg>A Jadense workspace</h3><div class="paper-excerpt" lang="en"><small>Quantum Exciton Dynamics in 2D Heterostructures</small><blockquote>Room-temperature exciton lifetime reaches <mark>420 ps under hBN encapsulation</mark>.</blockquote></div>
+<div class="evidence-row"><span><svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h6v7H6c0 2-1.5 3.5-3 4M14 7h6v7h-4c0 2-1.5 3.5-3 4"/></svg> Source · page 1</span><a class="inline-action" href="guide.html#reader">Follow a citation <svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a></div></article>
+</div><p class="sample-caption">The demonstration paper and its measurements are synthetic. The original PDF and five structured files stay together. Each citation can lead back to its passage.</p>
+<table class="home-matrix" aria-label="Two ways to revisit a research result"><thead><tr><th>Task</th><th>A web chat transcript</th><th>A Jadense workspace</th></tr></thead><tbody><tr><th scope="row">Evidence</th><td>Search old messages for a reference</td><td>Open the source page at the cited passage</td></tr><tr><th scope="row">Figures</th><td>Save a flattened image</td><td>Reopen a 183 mm spread and edit its layers</td></tr><tr><th scope="row">Research prompts</th><td>Manage research context by hand</td><td>In Auto, ordinary coding sessions get 0 extra bytes</td></tr></tbody></table>
+</div></section>
+<section class="fg-section" id="vector-gallery" data-gallery data-root="../" data-lang="en">
+    <div class="fg-wrap">
+      <header class="fg-heading"><h2>Eight figures you can take apart</h2><p>Each figure uses the same vector layers as the plugin gallery. Pick a figure, switch its language, or zoom in to inspect the artwork.</p></header>
+      <nav class="fg-types" aria-label="Choose a figure type"><a href="../samples/en/transport-section.svg" data-figure-id="transport-section" aria-current="true">Mechanism</a><a href="../samples/en/strategy-atlas.svg" data-figure-id="strategy-atlas">Comparison</a><a href="../samples/en/pipeline-3stage.svg" data-figure-id="pipeline-3stage">Experiment</a><a href="../samples/en/ablation-compare.svg" data-figure-id="ablation-compare">Quantitative results</a><a href="../samples/en/closed-loop.svg" data-figure-id="closed-loop">Optimization</a><a href="../samples/en/diffraction-workflow.svg" data-figure-id="diffraction-workflow">Workflow</a><a href="../samples/en/terrain-architecture.svg" data-figure-id="terrain-architecture">Architecture</a><a href="../samples/en/thermal-storage-wheel.svg" data-figure-id="thermal-storage-wheel">Review wheel</a></nav>
+      <figure class="fg-exhibit">
+        <div class="fg-toolbar">
+          <span class="fg-number"><i aria-hidden="true"></i>Figure <b data-fig-number>01</b><span> / 08</span></span>
+          <div class="fg-editions" role="group" aria-label="Figure language"><a href="../samples/zh/transport-section.svg" data-figure-lang="zh" lang="zh">中文</a><a href="../samples/en/transport-section.svg" data-figure-lang="en" lang="en" aria-current="true">English</a></div>
         </div>
-      </div>
-      <div class="wrap frame">
-        <nav class="menu" aria-label="User guide">
-          <h2>User guide</h2>
-          <ul>
-            <li><a href="#install">Install the plugin</a></li>
-            <li><a href="#modes">Research mode and workspaces</a></li>
-            <li><a href="#library">Import and organise papers</a></li>
-            <li><a href="#reader">Read, annotate and trace citations</a></li>
-            <li><a href="#figures">Build editable figures</a></li>
-            <li><a href="#account">Connect a Jadense account</a></li>
-            <li><a href="#workshop">Skills, search and cloud resources</a></li>
-            <li><a href="#migration">Migrate a cloud project</a></li>
-            <li><a href="#faq">Questions and troubleshooting</a></li>
-          </ul>
-        </nav>
-        <details class="mobile-menu">
-          <summary>Browse guide chapters</summary>
-          <nav aria-label="User guide">
-            <ul>
-              <li><a href="#install">Install the plugin</a></li>
-              <li><a href="#modes">Research mode and workspaces</a></li>
-              <li><a href="#library">Import and organise papers</a></li>
-              <li><a href="#reader">Read, annotate and trace citations</a></li>
-              <li><a href="#figures">Build editable figures</a></li>
-              <li><a href="#account">Connect a Jadense account</a></li>
-              <li><a href="#workshop">Skills, search and cloud resources</a></li>
-              <li><a href="#migration">Migrate a cloud project</a></li>
-              <li><a href="#faq">Questions and troubleshooting</a></li>
-            </ul>
-          </nav>
-        </details>
-        <article>
-          <section class="chapter" id="install">
-            <h2>Install the plugin</h2>
-            <p>
-              Jadense Science v1.0.0 is distributed through GitHub Releases. The plugin was tested with DeepSeek Harness
-              0.2.2-rc.5. The package declares <code>^0.2.2-rc.3</code> as its host compatibility
-              range.
-            </p>
-            <p>
-              New to DSH? Get the Windows x64 or Apple silicon macOS desktop app from the
-              <a href="https://www.deepseek.com/harness/">DeepSeek Harness website</a>. On Linux, or
-              to use a browser, follow the
-              <a href="https://github.com/deepseek-ai/deepseek-harness#run"
-                >host’s instructions for running the Web UI</a
-              >
-              with Node.js.
-            </p>
-            <details class="os" open>
-              <summary>Install for Desktop</summary>
-              <p>
-                Before the first desktop installation, open DeepSeek Harness Desktop and complete
-                its initial setup. Quit the application completely. On Windows, quit from the system
-                tray. On macOS, choose Quit DeepSeek Harness. Closing the window may leave the host
-                running.
-              </p>
-              <p>
-                Download
-                <a
-                  href="https://github.com/jadense-ai/dsh-science/releases/download/v1.0.0/jadense-dsh-science-1.0.0.tgz"
-                  >jadense-dsh-science-1.0.0.tgz</a
-                > from GitHub Releases. In the download directory, run the command for your shell.
-              </p>
-              <div class="command">
-                <header><span>Windows PowerShell</span></header>
-                <pre><code>dsh plugin --profile desktop add (Resolve-Path .\jadense-dsh-science-1.0.0.tgz).Path</code></pre>
-              </div>
-              <div class="command">
-                <header><span>macOS / Linux shell</span></header>
-                <pre><code>dsh plugin --profile desktop add &quot;$PWD/jadense-dsh-science-1.0.0.tgz&quot;</code></pre>
-              </div>
-              <p>
-                If Windows cannot find dsh, locate
-                <code>resources/runtime/cli/bin/dsh.cmd</code> inside your installation directory.
-                In PowerShell, replace the leading dsh with the call operator &amp; followed by the
-                full quoted path to that file.
-              </p>
-            </details>
-            <details class="os">
-              <summary>Install for the Web Host</summary>
-              <p>
-                Stop the running Web Host. Install under the user account that starts the service,
-                using the same DSH_HOME if you have configured one.
-              </p>
-              <p>
-                Download
-                <a
-                  href="https://github.com/jadense-ai/dsh-science/releases/download/v1.0.0/jadense-dsh-science-1.0.0.tgz"
-                  >jadense-dsh-science-1.0.0.tgz</a
-                > from GitHub Releases. In the download directory, run the command for your shell.
-              </p>
-              <div class="command">
-                <header><span>Windows PowerShell</span></header>
-                <pre><code>dsh plugin --profile web add (Resolve-Path .\jadense-dsh-science-1.0.0.tgz).Path</code></pre>
-              </div>
-              <div class="command">
-                <header><span>macOS / Linux shell</span></header>
-                <pre><code>dsh plugin --profile web add &quot;$PWD/jadense-dsh-science-1.0.0.tgz&quot;</code></pre>
-              </div>
-              <p>
-                If you run the host with npx, replace the leading dsh above with
-                <code>npx @deepseek-ai/dsh@0.2.2-rc.5</code>. Restart this tested host version with
-                the following command.
-              </p>
-              <div class="command">
-                <header><span>Web Host</span></header>
-                <pre><code>npx @deepseek-ai/dsh@0.2.2-rc.5 web</code></pre>
-              </div>
-            </details>
-            <details>
-              <summary>Verify the downloaded archive</summary>
-              <p>
-                Download
-                <a
-                  href="https://github.com/jadense-ai/dsh-science/releases/download/v1.0.0/SHA256SUMS"
-                  >SHA256SUMS</a
-                >
-                from the same release. Compare the hash and filename with the output from your
-                download directory.
-              </p>
-              <div class="command">
-                <header><span>Windows PowerShell</span></header>
-                <pre><code>Get-FileHash .\jadense-dsh-science-1.0.0.tgz -Algorithm SHA256</code></pre>
-              </div>
-              <div class="command">
-                <header><span>macOS</span></header>
-                <pre><code>shasum -a 256 jadense-dsh-science-1.0.0.tgz</code></pre>
-              </div>
-              <div class="command">
-                <header><span>Linux</span></header>
-                <pre><code>sha256sum jadense-dsh-science-1.0.0.tgz</code></pre>
-              </div>
-            </details>
-            <details>
-              <summary>Upgrade from the internal preview</summary>
-              <p>
-                If the current profile contains the older <code>jadense-in-dsh</code> package,
-                remove it, then install the new package above. For the Web Host, replace desktop
-                below with web. Keep the same DSH_HOME, library and workspace directories to retain
-                your local content.
-              </p>
-              <div class="command">
-                <header><span>Preview upgrade · Desktop</span></header>
-                <pre><code>dsh plugin --profile desktop remove jadense-in-dsh</code></pre>
-              </div>
-            </details>
-            <h3>Confirm the installation</h3>
-            <p>
-              On Windows, wait for the command prompt to return after pnpm prints <code>Done</code>
-              before starting DSH. Registering the plugin in the host profile can take a few more minutes.
-            </p>
-            <p>
-              Restart the host and look for 文献库 (Paper library) and 绘图库 (Figure library) in
-              the left navigation. Settings should list 常规 (General), 连接攻玉 (Connect Jadense),
-              绘图配置 (Drawing) and 工具管理 (Tools). You can now use local papers, annotations and
-              artboards.
-            </p>
-            <div class="gallery">
-              <figure>
-                <a
-                  href="../screenshots/host-download.png"
-                  aria-label="Enlarge screenshot: The desktop host is distributed by DeepSeek."
-                  ><img
-                    loading="lazy"
-                    decoding="async"
-                    src="../screenshots/host-download.png"
-                    alt="The desktop host is distributed by DeepSeek."
-                /></a>
-                <figcaption>The desktop host is distributed by DeepSeek.</figcaption>
-              </figure>
-              <figure>
-                <a
-                  href="../screenshots/general-settings.png"
-                  aria-label="Enlarge screenshot: Plugin settings let you set a research mode and a personal library folder."
-                  ><img
-                    loading="lazy"
-                    decoding="async"
-                    src="../screenshots/general-settings.png"
-                    alt="Plugin settings let you set a research mode and a personal library folder."
-                /></a>
-                <figcaption>
-                  Plugin settings let you set a research mode and a personal library folder.
-                </figcaption>
-              </figure>
-            </div>
-          </section>
-          <section class="chapter" id="modes">
-            <h2>Research mode and workspaces</h2>
-            <p>
-              Use your existing DSH workspace. Open a conversation and use 科研 (Research) in the
-              composer to choose how the current session handles research. Set the default for new
-              sessions under Settings → 常规.
-            </p>
-            <ul>
-              <li>
-                Auto activates research guidance for a workspace with a paper library or a session
-                using the Jadense research agent preset. A regular programming workspace keeps the
-                host’s default prompt.
-              </li>
-              <li>
-                Choose On to enable research guidance for this session, or Off to use the host’s
-                default prompt.
-              </li>
-              <li>
-                The personal library is shared across projects. A workspace library stays with its
-                project. Switch between them at the top of the library before opening or importing a
-                paper.
-              </li>
-            </ul>
-            <div class="gallery single">
-              <figure>
-                <a
-                  href="../screenshots/research-mode.png"
-                  aria-label="Enlarge screenshot: The research-mode menu in the composer applies to the current session."
-                  ><img
-                    loading="lazy"
-                    decoding="async"
-                    src="../screenshots/research-mode.png"
-                    alt="The research-mode menu in the composer applies to the current session."
-                /></a>
-                <figcaption>
-                  The research-mode menu in the composer applies to the current session.
-                </figcaption>
-              </figure>
-            </div>
-          </section>
-          <section class="chapter" id="library">
-            <h2>Import and organise papers</h2>
-            <p>
-              Start with a PDF you already have. Choose the library where it belongs, then import
-              and read it. Local reading and cataloguing work before you connect a Jadense account.
-            </p>
-            <ol>
-              <li>
-                Open 文献库 from the left navigation for the full view, or open the paper tab from a
-                conversation’s top bar. Select the personal or workspace library.
-              </li>
-              <li>
-                Drop PDF, BibTeX, RIS or CSL-JSON files, including mixed batches. Use the DOI /
-                BibTeX entry to add references. An entry can be retained without a PDF.
-              </li>
-              <li>
-                Check the detected title, authors and attachment status. Use stars, groups and
-                search to find an item later. Export references as BibTeX, CSL-JSON or Markdown.
-              </li>
-            </ol>
-            <p>
-              PDF text is parsed locally. An internet connection allows public scholarly services to
-              enrich the metadata. Scanned pages without a text layer are flagged, and the original
-              PDF remains available.
-            </p>
-            <div class="gallery single">
-              <figure>
-                <a
-                  href="../screenshots/paper-library.png"
-                  aria-label="Enlarge screenshot: The paper library shows records, attachment status and the active item’s details."
-                  ><img
-                    loading="lazy"
-                    decoding="async"
-                    src="../screenshots/paper-library.png"
-                    alt="The paper library shows records, attachment status and the active item’s details."
-                /></a>
-                <figcaption>
-                  The paper library shows records, attachment status and the active item’s details.
-                </figcaption>
-              </figure>
-            </div>
-          </section>
-          <section class="chapter" id="reader">
-            <h2>Read, annotate and trace citations</h2>
-            <p>
-              Open an entry with a PDF. 原文 (Original) keeps the published layout, while 阅读模式
-              (Reading mode) reflows the text and lets you adjust type and spacing. Both views share
-              annotations.
-            </p>
-            <ul>
-              <li>
-                Select text to apply one of four highlight colours, or choose 引用问 AI to send a
-                quoted passage to the composer. Conversation replies require a model configured in
-                the host.
-              </li>
-              <li>
-                Navigate by annotations or chapter outline. Edit Markdown under 笔记 (Notes) and
-                return to reading to view formatted text, tasks and citations.
-              </li>
-              <li>
-                Hover over a paper citation in an answer or note to preview the source. Click it to
-                open the corresponding page or passage in the reader.
-              </li>
-            </ul>
-            <div class="gallery">
-              <figure>
-                <a
-                  href="../screenshots/pdf-reader.png"
-                  aria-label="Enlarge screenshot: Selecting and highlighting a passage in the original PDF."
-                  ><img
-                    loading="lazy"
-                    decoding="async"
-                    src="../screenshots/pdf-reader.png"
-                    alt="Selecting and highlighting a passage in the original PDF."
-                /></a>
-                <figcaption>Selecting and highlighting a passage in the original PDF.</figcaption>
-              </figure>
-              <figure>
-                <a
-                  href="../screenshots/reading-mode.png"
-                  aria-label="Enlarge screenshot: Reading mode reflows the article and keeps figures and notes in view."
-                  ><img
-                    loading="lazy"
-                    decoding="async"
-                    src="../screenshots/reading-mode.png"
-                    alt="Reading mode reflows the article and keeps figures and notes in view."
-                /></a>
-                <figcaption>
-                  Reading mode reflows the article and keeps figures and notes in view.
-                </figcaption>
-              </figure>
-            </div>
-            <div class="gallery single">
-              <figure>
-                <a
-                  href="../screenshots/citations.png"
-                  aria-label="Enlarge screenshot: A source citation in chat leads back to the passage. The paper and values shown here are demonstration data."
-                  ><img
-                    loading="lazy"
-                    decoding="async"
-                    src="../screenshots/citations.png"
-                    alt="A source citation in chat leads back to the passage. The paper and values shown here are demonstration data."
-                /></a>
-                <figcaption>
-                  A source citation in chat leads back to the passage. The paper and values shown
-                  here are demonstration data.
-                </figcaption>
-              </figure>
-            </div>
-          </section>
-          <section class="chapter" id="figures">
-            <h2>Build editable figures</h2>
-            <p>
-              Open 绘图库 (Figure library). An empty library displays the sample gallery. If you
-              already have figures, choose + 新建画板 → 浏览论文图例 (New artboard → Browse
-              samples). You can also start an artboard in the conversation’s 科研绘图 tab.
-            </p>
-            <h3>Start from a sample</h3>
-            <p>
-              Eight original examples cover mechanism cross-sections, classification, experimental
-              procedures, quantitative results, closed-loop optimisation, flowcharts, architectures
-              and review wheels. Switch between Chinese and English in the gallery. Expand a title
-              for the panel captions and simulated-data notes. Choose 使用此样例 (Use this sample)
-              to edit the layers.
-            </p>
-            <h3>Bring your own data</h3>
-            <p>
-              Place measurement data in your workspace and enable 科研绘图 from the composer. For
-              example, ask the model to plot a mean curve with an uncertainty band from
-              measurements.csv in panel B. The model can run a workspace script and insert its SVG
-              or transparent PNG. Reposition the layer, then ask for further changes to the same
-              panel.
-            </p>
-            <p>
-              Move, resize and rotate layers, or edit text, lines and arrows. Reopen a figure from
-              the library in another conversation. Local export supports PNG, layered SVG and raster
-              PDF with transparency. For print, specify a target width and type size, such as a 183
-              mm spread with 7 pt labels.
-            </p>
-            <div class="gallery single">
-              <figure>
-                <a
-                  href="../screenshots/figure-editor.png"
-                  aria-label="Enlarge screenshot: An artboard attached to a conversation stays available for layer editing."
-                  ><img
-                    loading="lazy"
-                    decoding="async"
-                    src="../screenshots/figure-editor.png"
-                    alt="An artboard attached to a conversation stays available for layer editing."
-                /></a>
-                <figcaption>
-                  An artboard attached to a conversation stays available for layer editing.
-                </figcaption>
-              </figure>
-            </div>
-            <h3>Choose an image model</h3>
-            <p>
-              For Jadense-hosted generation, connect your account, grant model access and select a
-              model marked 攻玉账号. Generation uses account credits, and available models depend on
-              the service. To use your own provider, open 绘图配置 in Settings and choose OpenAI
-              Images-compatible, Seedream or Gemini. The provider bills your own key for these
-              calls.
-            </p>
-            <div class="gallery single">
-              <figure>
-                <a
-                  href="../screenshots/image-settings.png"
-                  aria-label="Enlarge screenshot: Choose an account model or add a provider in Drawing settings."
-                  ><img
-                    loading="lazy"
-                    decoding="async"
-                    src="../screenshots/image-settings.png"
-                    alt="Choose an account model or add a provider in Drawing settings."
-                /></a>
-                <figcaption>
-                  Choose an account model or add a provider in Drawing settings.
-                </figcaption>
-              </figure>
-            </div>
-          </section>
-          <section class="chapter" id="account">
-            <h2>Connect a Jadense account</h2>
-            <p>
-              Connecting an account gives the host access to your available text models, Jadense
-              image generation and your cloud content. Open 连接攻玉 in Settings or 账号信息
-              (Account) in the research workshop.
-            </p>
-            <ol>
-              <li>
-                Choose the China service, then select browser authorisation or password sign-in.
-                Browser authorisation opens Jadense and returns through a local callback.
-              </li>
-              <li>
-                Review the requested permissions. Back in DSH, check the connected status and look
-                for 攻玉 · Jadense in the host’s model menu.
-              </li>
-              <li>
-                If a new feature asks for an additional permission, use 升级浏览器授权 (Upgrade
-                browser authorisation). The workshop’s Account tab shows available credits and daily
-                check-in.
-              </li>
-            </ol>
-            <div class="gallery">
-              <figure>
-                <a
-                  href="../screenshots/sign-in.png"
-                  aria-label="Enlarge screenshot: The connection dialog offers browser authorisation and password sign-in."
-                  ><img
-                    loading="lazy"
-                    decoding="async"
-                    src="../screenshots/sign-in.png"
-                    alt="The connection dialog offers browser authorisation and password sign-in."
-                /></a>
-                <figcaption>
-                  The connection dialog offers browser authorisation and password sign-in.
-                </figcaption>
-              </figure>
-              <figure>
-                <a
-                  href="../screenshots/connected.png"
-                  aria-label="Enlarge screenshot: Connected settings show account status and the migration entry. This is a test account."
-                  ><img
-                    loading="lazy"
-                    decoding="async"
-                    src="../screenshots/connected.png"
-                    alt="Connected settings show account status and the migration entry. This is a test account."
-                /></a>
-                <figcaption>
-                  Connected settings show account status and the migration entry. This is a test
-                  account.
-                </figcaption>
-              </figure>
-            </div>
-          </section>
-          <section class="chapter" id="workshop">
-            <h2>Skills, search and cloud resources</h2>
-            <h3>Install research skills</h3>
-            <p>
-              In 科研工坊 → 技能库 (Research workshop → Skills), browse or search, choose the
-              current workspace or the global DSH installation, then download directly or ask the
-              assistant to install it. Open-source skills are available from GitHub. Eligible
-              subscribers can select a marked CDN mirror. In a new session, invoke the skill by name
-              or describe the task.
-            </p>
-            <h3>Search scholarly sources</h3>
-            <p>
-              Ask the model to use <code>queryScholar</code> to search public sources such as arXiv,
-              OpenAlex, Crossref, PubMed and Semantic Scholar, then save selected records. Configure
-              personal provider keys under 工具管理 (Tools). Availability, quotas and access
-              conditions depend on each provider.
-            </p>
-            <div class="gallery">
-              <figure>
-                <a
-                  href="../screenshots/skills.png"
-                  aria-label="Enlarge screenshot: The skill catalogue offers an installation location and download sources."
-                  ><img
-                    loading="lazy"
-                    decoding="async"
-                    src="../screenshots/skills.png"
-                    alt="The skill catalogue offers an installation location and download sources."
-                /></a>
-                <figcaption>
-                  The skill catalogue offers an installation location and download sources.
-                </figcaption>
-              </figure>
-              <figure>
-                <a
-                  href="../screenshots/search-settings.png"
-                  aria-label="Enlarge screenshot: Search credentials are configured per source. The example field is empty."
-                  ><img
-                    loading="lazy"
-                    decoding="async"
-                    src="../screenshots/search-settings.png"
-                    alt="Search credentials are configured per source. The example field is empty."
-                /></a>
-                <figcaption>
-                  Search credentials are configured per source. The example field is empty.
-                </figcaption>
-              </figure>
-            </div>
-            <h3>Browse favourites and transfer files</h3>
-            <p>
-              After signing in, open 云存储 (Cloud storage) in the workshop. Switch between files,
-              paper favourites and lab resources. Open a favourites folder to download a paper into
-              the workspace or add it to the library. The file tab supports uploads and downloads.
-            </p>
-            <div class="gallery single">
-              <figure>
-                <a
-                  href="../screenshots/favorites.png"
-                  aria-label="Enlarge screenshot: Cloud favourites support folders and full-text downloads. The records shown are synthetic."
-                  ><img
-                    loading="lazy"
-                    decoding="async"
-                    src="../screenshots/favorites.png"
-                    alt="Cloud favourites support folders and full-text downloads. The records shown are synthetic."
-                /></a>
-                <figcaption>
-                  Cloud favourites support folders and full-text downloads. The records shown are
-                  synthetic.
-                </figcaption>
-              </figure>
-            </div>
-          </section>
-          <section class="chapter" id="migration">
-            <h2>Migrate a cloud project</h2>
-            <p>
-              Open 连接攻玉 in Settings or the workshop’s 账号信息 tab. Choose 打开迁移工作台 (Open
-              migration workbench) to start a transfer yourself.
-            </p>
-            <ol>
-              <li>
-                Choose a local parent folder and the projects to transfer. The workbench creates a
-                separate subfolder for each project.
-              </li>
-              <li>
-                Start the transfer and check progress per project and file. The cloud folder
-                structure is preserved, workspace papers can be registered in the local library, and
-                a project-memory backup is written under .jadense.
-              </li>
-              <li>
-                If the connection drops, keep the destination and checkpoint files. Reopen the
-                workbench and choose 继续断点续传 (Resume transfer) to finish the remaining files.
-                Open the completed project from the DSH workspace list.
-              </li>
-            </ol>
-            <div class="gallery single">
-              <figure>
-                <a
-                  href="../screenshots/account.png"
-                  aria-label="Enlarge screenshot: The migration workbench opens from the Account tab shown with a synthetic test account."
-                  ><img
-                    loading="lazy"
-                    decoding="async"
-                    src="../screenshots/account.png"
-                    alt="The migration workbench opens from the Account tab shown with a synthetic test account."
-                /></a>
-                <figcaption>
-                  The migration workbench opens from the Account tab shown with a synthetic test
-                  account.
-                </figcaption>
-              </figure>
-            </div>
-          </section>
-          <section class="chapter" id="faq">
-            <h2>Questions and troubleshooting</h2>
-            <details>
-              <summary>Why is the library missing after installation?</summary>
-              <p>
-                Check that the installed profile matches the running host: desktop for the desktop
-                application, web for the Web Host. If the desktop profile has not been initialised,
-                open the desktop application, complete its first setup, quit completely, then
-                install. Reopen the same host and check the left navigation.
-              </p>
-            </details>
-            <details>
-              <summary>Where is my local data stored?</summary>
-              <p>
-                The default personal library is <code>$DSH_HOME/jadense/library</code>. Workspace
-                PDFs live under <code>papers/</code> and structured records, text, annotations and
-                notes under <code>.jadense/papers/</code>. Project skills live in
-                <code>.dsh/skills/</code> and global skills in <code>$DSH_HOME/skills/</code>.
-              </p>
-            </details>
-            <details>
-              <summary>Can I edit the figure later?</summary>
-              <p>
-                Reopen the original artboard in the figure library to edit layers or select an
-                earlier version. Layered SVG retains native vector elements. Imported bitmap layers
-                stay raster. Keep the original script and data in the workspace when you want the
-                model to redraw a data panel.
-              </p>
-            </details>
-            <details>
-              <summary>Where do I find the source, releases and issue tracker?</summary>
-              <p>
-                Browse the
-                <a href="https://github.com/jadense-ai/dsh-science">source repository</a> and
-                <a href="https://github.com/jadense-ai/dsh-science/blob/main/LICENSE"
-                  >AGPL-3.0-only licence</a
-                >
-                or open the
-                <a href="https://github.com/jadense-ai/dsh-science/releases/tag/v1.0.0"
-                  >v1.0.0 release</a
-                >
-                for its artifacts. For
-                <a href="https://github.com/jadense-ai/dsh-science/issues">issue reports</a>,
-                include your host and plugin versions, profile and reproduction steps.
-              </p>
-            </details>
-          </section>
-        </article>
-      </div>
-    </main>
-    <footer class="footer">
-      <div class="wrap">
-        <strong>Jadense Science · v1.0.0</strong>
-        <nav class="foot-links" aria-label="Project resources">
-          <a href="https://github.com/jadense-ai/dsh-science">GitHub</a
-          ><a href="https://github.com/jadense-ai/dsh-science/releases/tag/v1.0.0">Release notes</a
-          ><a href="https://github.com/jadense-ai/dsh-science/issues">Issues</a
-          ><a href="https://github.com/jadense-ai/dsh-science/blob/main/BRAND.md">Brand policy</a>
-        </nav>
-      </div>
-    </footer>
-    <dialog aria-labelledby="viewer-caption">
-      <header>
-        <p id="viewer-caption"></p>
-        <button type="button" autofocus>Close</button>
-      </header>
-      <img alt="" />
-    </dialog>
-  </body>
-</html>
+        <div class="fg-paper"><a data-fig-zoom data-lightbox href="../samples/en/transport-section.svg" aria-label="Enlarge figure" data-caption="Capillary supply in a porous ceramic evaporator"><img data-fig-art src="../samples/en/transport-section.svg" alt="Capillary supply in a porous ceramic evaporator" width="1120" height="514" loading="lazy"></a></div>
+        <figcaption class="fg-caption">
+          <div><h3 data-fig-title>Capillary supply in a porous ceramic evaporator</h3><p><span>Original schematics and simulated data</span><span aria-hidden="true"> · </span><span data-fig-layers>196</span> editable layers</p></div>
+          <a class="fg-expand" data-fig-zoom data-lightbox href="../samples/en/transport-section.svg" data-caption="Capillary supply in a porous ceramic evaporator"><svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8V3.5H8m4 0h4.5V8m0 4v4.5H12m-4 0H3.5V12"/></svg>Enlarge figure</a>
+        </figcaption>
+      </figure>
+      <details class="fg-notes"><summary>Panel captions and data notes<svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m5 8 5 5 5-5"/></svg></summary>
+        <div class="fg-notes-content"><ul data-fig-panels><li><b>a</b><span>Cutaway of the porous evaporator and reservoir. Arrows indicate heat, liquid and vapour transport. Layer thicknesses are schematic.</span></li><li><b>b</b><span>Two synthetic pore sections (field width, 120 µm each). Corresponding pore mouths illustrate how radius changes meniscus curvature and capillary pressure at a common contact angle.</span></li><li><b>c</b><span>Wetting fronts at four times in the same pore skeleton.</span></li><li><b>d</b><span>Modelled height versus the square root of time for K = 0.36 and 0.16 mm² s⁻¹ in h² = Kt. Morphologies and data are simulated.</span></li></ul>
+        <p>Figure format reference <a data-fig-source data-normal="Fig." data-supplement="Supplementary Fig." href="https://www.nature.com/articles/s41467-026-74110-z/figures/5">Nature Communications · Fig. 5</a></p></div>
+      </details>
+      <script type="application/json" data-fig-catalog>[{"id":"transport-section","width":1120,"height":514,"reference":{"journal":"Nature Communications","year":2026,"figure":5,"article":"s41467-026-74110-z","url":"https://www.nature.com/articles/s41467-026-74110-z/figures/5"},"layers":196,"zh":{"title":"水如何穿过多孔陶板","category":"机理剖面图","svg":"samples/zh/transport-section.svg","panels":[{"label":"a","text":"陶板与水槽的剖切示意。箭头表示热流、供水和蒸气逸出方向，层厚为示意。"},{"label":"b","text":"两种合成孔隙截面，视野均宽 120 µm。下方在相同接触角下比较两种半径的孔口弯月面与毛细压力差。"},{"label":"c","text":"同一骨架上四个时刻的液体前沿。"},{"label":"d","text":"浸润模型 h² = Kt，K 分别为 0.36 和 0.16 mm² s⁻¹。形貌与数据均由模型生成。"}]},"en":{"title":"Capillary supply in a porous ceramic evaporator","category":"Mechanism","svg":"samples/en/transport-section.svg","panels":[{"label":"a","text":"Cutaway of the porous evaporator and reservoir. Arrows indicate heat, liquid and vapour transport. Layer thicknesses are schematic."},{"label":"b","text":"Two synthetic pore sections (field width, 120 µm each). Corresponding pore mouths illustrate how radius changes meniscus curvature and capillary pressure at a common contact angle."},{"label":"c","text":"Wetting fronts at four times in the same pore skeleton."},{"label":"d","text":"Modelled height versus the square root of time for K = 0.36 and 0.16 mm² s⁻¹ in h² = Kt. Morphologies and data are simulated."}]}},{"id":"strategy-atlas","width":1120,"height":542,"reference":{"journal":"Nature Reviews Clean Technology","year":2026,"figure":1,"article":"s44359-026-00177-y","url":"https://www.nature.com/articles/s44359-026-00177-y/figures/1"},"layers":388,"zh":{"title":"同一屋面的三种被动降温策略","category":"分类对照图","svg":"samples/zh/strategy-atlas.svg","panels":[{"label":"a","text":"建筑轴测图与屋顶平面中的数字定位三种构造。"},{"label":"b","text":"对应截面的短波遮蔽、通风显热交换和蒸发散热。"},{"label":"c","text":"晴天边界条件下的模拟表面温度。"},{"label":"d","text":"相对基准屋面的峰值温降。弱通风、供水受限时的模型系数分别为 0.30、0.25。"}]},"en":{"title":"Passive roof cooling under common boundary conditions","category":"Comparison","svg":"samples/en/strategy-atlas.svg","panels":[{"label":"a","text":"Axonometric building and roof plan. Numerals locate three roof assemblies."},{"label":"b","text":"Sections showing solar shading, sensible heat removal by airflow and evaporative cooling."},{"label":"c","text":"Simulated roof temperatures over one clear day."},{"label":"d","text":"Peak temperature reductions relative to the reference roof. Airflow and water-supply factors are 0.30 and 0.25 in the respective limiting cases."}]}},{"id":"pipeline-3stage","width":1120,"height":534,"reference":{"journal":"Nature Photonics","year":2026,"figure":1,"article":"s41566-026-01974-4","url":"https://www.nature.com/articles/s41566-026-01974-4/figures/1"},"layers":248,"zh":{"title":"逐行扫描重建薄膜表面","category":"实验流程图","svg":"samples/zh/pipeline-3stage.svg","panels":[{"label":"a","text":"光杠杆、分割探测器与压电扫描台。"},{"label":"b","text":"往返扫描读数，每行用两端各三个点估计偏置。"},{"label":"c","text":"原始高度。"},{"label":"d","text":"校正高度。c、d 共用色标。"},{"label":"e","text":"校正值减去生成真值的残差。"},{"label":"f","text":"第 17 行剖线。场宽 8 µm、高 6 µm，网格为 49 × 37 点，全部观测为模拟数据。"}]},"en":{"title":"Line-wise correction of a simulated thin-film surface scan","category":"Experiment","svg":"samples/en/pipeline-3stage.svg","panels":[{"label":"a","text":"Optical lever, split detector and piezo stage."},{"label":"b","text":"Bidirectional line scans. Three points at either end of each row estimate its offset."},{"label":"c","text":"Raw height."},{"label":"d","text":"Corrected height, on the same scale as c."},{"label":"e","text":"Corrected height minus the generating surface."},{"label":"f","text":"Profiles along row 17. All readings are simulated on a 49 × 37 grid over 8 × 6 µm."}]}},{"id":"ablation-compare","width":1120,"height":496,"reference":{"journal":"Nature Climate Change","year":2026,"figure":3,"article":"s41558-026-02692-z","url":"https://www.nature.com/articles/s41558-026-02692-z/figures/3"},"layers":294,"zh":{"title":"覆盖层怎样改变土柱失水","category":"定量结果组合图","svg":"samples/zh/ablation-compare.svg","panels":[{"label":"a","text":"来自同一模拟土样的裸土与覆盖土柱，共 12 对。"},{"label":"b、c","text":"第 10 天的平均体积含水率 θ 及配对差 Δθ。截面宽 36 cm、深 30 cm，虚线对应 θ = 24% 或 Δθ = 6 个百分点。"},{"label":"d","text":"整柱均值，色带为组内 ±1 个标准差。"},{"label":"e","text":"分层配对差，菱形与横线表示均值及配对 t 的 95% 置信区间。"},{"label":"f","text":"每条线连接同一对土柱的末次观测。"}]},"en":{"title":"Depth-resolved water retention in paired soil columns","category":"Quantitative results","svg":"samples/en/ablation-compare.svg","panels":[{"label":"a","text":"Bare and mulched soil columns from 12 simulated pairs."},{"label":"b,c","text":"Mean volumetric water content θ at day 10 and its paired difference Δθ in percentage points (pp). Sections span 36 × 30 cm. Dashed isolines mark 24% and 6 pp, respectively."},{"label":"d","text":"Column means with ±1 group standard deviation."},{"label":"e","text":"Paired depth effects. Diamonds and bars denote means and paired-t 95% confidence intervals."},{"label":"f","text":"Lines connect final observations from the same pair."}]}},{"id":"closed-loop","width":1120,"height":552,"reference":{"journal":"Nature Synthesis","year":2026,"figure":2,"article":"s44160-026-01053-0","url":"https://www.nature.com/articles/s44160-026-01053-0/figures/2"},"layers":330,"zh":{"title":"双轴反射镜的光斑对准","category":"闭环优化图","svg":"samples/zh/closed-loop.svg","panels":[{"label":"a","text":"双轴反射镜与探测阵列。实线表示光束，虚线表示控制信号。"},{"label":"b","text":"截至第 k 次测量的最佳光斑，十字为读出位置。"},{"label":"c–e","text":"第八次观测后的预测均值、标准差和采集函数 UCB = μ + 1.15σ。角度单位为 mrad。实点为已有观测，空心圈为下一候选。"},{"label":"f","text":"两种策略共用前三个观测，预算均为 14 次。光场与优化过程为数值模拟。"}]},"en":{"title":"Sequential alignment of a tip–tilt mirror","category":"Optimization","svg":"samples/en/closed-loop.svg","panels":[{"label":"a","text":"Tip–tilt mirror and detector array. Solid paths indicate the beam and dashed paths the control signal."},{"label":"b","text":"Best spot through measurement k. Crosshairs mark the readout."},{"label":"c–e","text":"Posterior mean, standard deviation and acquisition score UCB = μ + 1.15σ after eight observations. Angles are in mrad. Filled markers are sampled settings and the open ring marks the next candidate."},{"label":"f","text":"Both searches share three initial observations and a budget of 14. The optical fields and searches are simulated."}]}},{"id":"diffraction-workflow","width":1110,"height":402,"reference":{"journal":"Nature Communications","year":2026,"figure":1,"article":"s41467-026-70035-9","url":"https://www.nature.com/articles/s41467-026-70035-9/figures/1"},"layers":278,"zh":{"title":"粉末衍射的精修与核验","category":"流程图","svg":"samples/zh/diffraction-workflow.svg","panels":[{"label":"a","text":"原始衍射环与标准样同定探测几何，得到一维积分谱。候选相给出反射位置；背景与峰形拟合后查看差谱，未通过时重查峰形。"},{"label":"b","text":"合成观测、拟合曲线、反射位置和同单位残差共用 2θ 坐标。全谱抽稀显示空心观测点，局部插图显示 (111) 峰附近的全部测点，横轴为相对峰心的角差。拟合使用全网格。示意图和模拟数据仅用于说明流程。"}]},"en":{"title":"Powder diffraction profile refinement and diagnostic checks","category":"Workflow","svg":"samples/en/diffraction-workflow.svg","panels":[{"label":"a","text":"A reference calibrant constrains detector geometry before azimuthal integration. Candidate reflections seed a profile model. Residual review either returns the fit for revision or releases the profile."},{"label":"b","text":"Simulated observations, fitted profile, reflection positions and residuals share the 2θ axis. Open points are subsampled in the full pattern. The inset shows every point near (111) against angular offset from its centre. The fit uses the full grid. The detector image and data are synthetic."}]}},{"id":"terrain-architecture","width":1110,"height":388,"reference":{"journal":"Nature Communications","year":2026,"figure":9,"article":"s41467-026-73817-3","url":"https://www.nature.com/articles/s41467-026-73817-3/figures/9"},"layers":279,"zh":{"title":"缺测高程场的多尺度重建","category":"架构图","svg":"samples/zh/terrain-architecture.svg","panels":[{"label":"a","text":"高程与二值观测掩膜为输入。编码器逐级降采样，解码器拼接同尺度跳跃特征。张量标记为高 × 宽 × 通道数，正方网格简写为边长²。"},{"label":"b","text":"解码块在上采样后进行拼接、卷积和残差相加。"},{"label":"c","text":"掩膜 m 在观测处取 1、缺测处取 0，用观测 zₒ 和预测 ẑ 合成输出 z*。三个地图的虚线标出第 40 行，剖线中的浅色区间对应缺测列。配套 CSV 从 0 计数，该剖线对应 row = 39。解析地形与示意预测用于解释计算图。"}]},"en":{"title":"A multiscale encoder–decoder for masked elevation fields","category":"Architecture","svg":"samples/en/terrain-architecture.svg","panels":[{"label":"a","text":"Elevation and a binary observation mask enter a multiscale encoder. Each decoder stage concatenates a same-resolution skip tensor. Tensor shapes use side² × channels."},{"label":"b","text":"A decoder block upsamples, concatenates, convolves and adds a projected residual."},{"label":"c","text":"The binary mask m is 1 for observed cells and 0 for gaps. It combines observations zₒ and predictions ẑ into the output z*. Dashed lines on the three maps locate row 40. Shading in its transect marks missing columns. The accompanying CSV uses zero-based indices (row = 39). The terrain and illustrative prediction are analytic."}]}},{"id":"thermal-storage-wheel","width":1000,"height":1000,"reference":{"journal":"Nature Reviews Clean Technology","year":2026,"figure":1,"supplement":true,"article":"s44359-025-00131-4","url":"https://static-content.springer.com/esm/art%3A10.1038%2Fs44359-025-00131-4/MediaObjects/44359_2025_131_MOESM1_ESM.pdf#page=22"},"layers":345,"zh":{"title":"储热机制与代表性介质","category":"综述圆盘图","svg":"samples/zh/thermal-storage-wheel.svg","panels":[{"label":"","text":"由中心向外依次为热储放、能量关系、储热介质及机制类别。关系式两侧用不同温度、固液粒子排列、结合与分离状态表示三个机制的能量变化。显热组包括分层水箱、岩石填充床和陶瓷蓄热砖。潜热组包括冰水、包封石蜡和金属共晶。热化学组包括沸石吸附、盐水合和碳酸盐反应。等角扇区表示分类，同组的容量关系为理想化表达；ΔH 取反应或吸附焓的绝对值。图示均为原创。"}]},"en":{"title":"Thermal energy storage mechanisms and representative media","category":"Review wheel","svg":"samples/en/thermal-storage-wheel.svg","panels":[{"label":"","text":"Read outwards from thermal charge and discharge to energy relations, storage media and mechanism families. The paired symbols beside each equation represent temperature, solid–liquid ordering or binding and separation, respectively. Sensible stores use stratified water, packed rock or ceramic bricks. Latent stores use ice–water, encapsulated paraffin or a metallic eutectic. Thermochemical stores use zeolite adsorption, salt hydration or a carbonate reaction. Equal angles denote categories. Relations give ideal capacities, with |ΔH| the magnitude of the reaction or adsorption enthalpy. All schematics are original."}]}}]</script>
+    </div>
+  </section>
+<section class="home-block"><div class="home-width"><div class="home-title-row"><h2>From the first paper to the final figure.</h2><a class="inline-action" href="features.html">Explore all features <svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a></div><div class="home-features"><article class="home-feature">
+      <div class="feature-copy"><svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4.5c3-1 6-.5 9 1.5 3-2 6-2.5 9-1.5v14c-3-1-6-.5-9 1.5-3-2-6-2.5-9-1.5zM12 6v14"/></svg><h3>A library that travels with the paper</h3><p>Keep papers in a personal library or alongside a project. Highlight the PDF or its reflowed text and return to your notes in either view.</p><a class="inline-action" href="guide.html#reader">Reading and notes <svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a></div>
+      <div class="feature-image"><img loading="lazy" src="../screenshots/reading-mode.png" alt="A library that travels with the paper"></div>
+    </article><article class="home-feature">
+      <div class="feature-copy"><svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m3 7 9-5 9 5-9 5zM3 12l9 5 9-5M3 17l9 5 9-5"/></svg><h3>A layered canvas in the conversation</h3><p>Ask for a change to a curve, then adjust the individual layers yourself. Each figure has its own editing lock.</p><a class="inline-action" href="guide.html#figures">Figure editing <svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a></div>
+      <div class="feature-image"><img loading="lazy" src="../screenshots/figure-editor.png" alt="A layered canvas in the conversation"></div>
+    </article><article class="home-feature">
+      <div class="feature-copy"><svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><h3>Literature search and skills</h3><p>Search six scholarly sources over your own network and install workspace skills from GitHub.</p><a class="inline-action" href="guide.html#workshop">Research workshop <svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a></div>
+
+    </article><article class="home-feature">
+      <div class="feature-copy"><svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18a4.5 4.5 0 0 1-.7-8.9A6.7 6.7 0 0 1 18 8.7 4.7 4.7 0 0 1 18.5 18z"/></svg><h3>Models and project transfers</h3><p>Connect a Jadense China account to sync available models and favorites, or resume a project download.</p><a class="inline-action" href="guide.html#migration">Project transfers <svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a></div>
+
+    </article></div></div></section>
+<section class="home-block home-start"><div class="home-width"><h2>Read a paper in your own workspace</h2>
+<ol class="home-steps"><li><span class="step-index" aria-hidden="true">1</span><div><h3>Download the release</h3><p>Keep the .tgz filename and open a terminal in your downloads folder.</p></div></li><li><span class="step-index" aria-hidden="true">2</span><div><h3>Install in Desktop</h3><p>Open the host once, quit completely, then run the PowerShell command below.</p></div></li><li><span class="step-index" aria-hidden="true">3</span><div><h3>Restart and import a PDF</h3><p>Open Papers, drop in a PDF and choose Open in reader.</p></div></li></ol>
+<div class="home-terminal"><div><span>Windows PowerShell · Desktop</span><a href="install.html">Other systems and Web Host <svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a></div>
+<pre><code>dsh plugin --profile desktop add (Resolve-Path .\jadense-dsh-science-1.0.0.tgz).Path</code></pre></div>
+<p class="storage-note">Your global library and figures stay on this machine <code>$DSH_HOME/jadense/</code>. PDF parsing, annotations and canvas export work offline. Search, models and cloud services connect on demand.</p>
+<div class="home-actions"><a class="site-primary" href="https://github.com/jadense-ai/dsh-science/releases/download/v1.0.0/jadense-dsh-science-1.0.0.tgz">Download plugin v1.0.0 <svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a><a class="site-secondary" href="guide.html#quickstart">Read your first paper <svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a></div>
+</div></section></main>
+<footer class="site-footer"><div class="site-footer-inner">
+<div><a class="site-brand" href="index.html"><img src="../logo.svg" width="37" height="37" alt=""><span>Jadense Science</span></a><small>@jadense/dsh-science · v1.0.0</small></div>
+<nav aria-label="Project resources"><a href="https://github.com/jadense-ai/dsh-science">GitHub</a><a href="https://github.com/jadense-ai/dsh-science/releases/tag/v1.0.0">Release notes</a><a href="https://github.com/jadense-ai/dsh-science/issues">Report an issue</a><a href="https://github.com/jadense-ai/dsh-science/blob/main/LICENSE">AGPL-3.0-only</a><a href="https://github.com/jadense-ai/dsh-science/blob/main/BRAND.md">Brand policy</a></nav>
+</div></footer>
+<dialog id="image-viewer" class="site-viewer" aria-label="Image preview">
+<div class="viewer-toolbar"><p id="image-caption"></p><a data-original href="../logo.svg" target="_blank" rel="noopener">Open original<svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a><button type="button" aria-label="Close preview"><svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+<div class="viewer-scroll"></div>
+</dialog>
+</body></html>

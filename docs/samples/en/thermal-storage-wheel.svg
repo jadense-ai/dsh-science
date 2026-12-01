@@ -1,0 +1,836 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1000 1000" width="183mm" height="183mm">
+  <title>Thermal energy storage mechanisms and representative media</title>
+  <desc>Read outwards from thermal charge and discharge to energy relations, storage media and mechanism families. The paired symbols beside each equation represent temperature, solid–liquid ordering or binding and separation, respectively. Sensible stores use stratified water, packed rock or ceramic bricks. Latent stores use ice–water, encapsulated paraffin or a metallic eutectic. Thermochemical stores use zeolite adsorption, salt hydration or a carbonate reaction. Equal angles denote categories. Relations give ideal capacities, with |ΔH| the magnitude of the reaction or adsorption enthalpy. All schematics are original.</desc>
+  <defs>
+    <path id="figure-thermal-storage-wheel-text-3-baseline" d="M122.75 235.85 C179.58 154.68 261.08 94 355.14 62.84 C449.2 31.67 550.8 31.67 644.86 62.84 C738.92 94 820.42 154.68 877.25 235.85"/>
+    <path id="figure-thermal-storage-wheel-text-4-baseline" d="M424.63 386.12 C446.98 371.33 473.19 363.44 500 363.44 C526.81 363.44 553.02 371.33 575.37 386.12"/>
+    <path id="figure-thermal-storage-wheel-text-20-baseline" d="M147.38 283.92 C194.3 207.34 264.88 148.13 348.43 115.22"/>
+    <path id="figure-thermal-storage-wheel-text-39-baseline" d="M368.77 107.81 C453.94 79.32 546.06 79.32 631.23 107.81"/>
+    <marker id="arrow-end-60" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#b4492c" />
+    </marker>
+    <marker id="arrow-end-61" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#275e89" />
+    </marker>
+    <marker id="arrow-end-63" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#3e7a86" />
+    </marker>
+    <path id="figure-thermal-storage-wheel-text-67-baseline" d="M651.57 115.22 C735.12 148.13 805.7 207.34 852.62 283.92"/>
+    <marker id="arrow-end-112" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#b4492c" />
+    </marker>
+    <marker id="arrow-end-114" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#275e89" />
+    </marker>
+    <path id="figure-thermal-storage-wheel-text-118-baseline" d="M541.27 971.66 C642.75 962.78 738.66 921.4 814.76 853.68 C890.85 785.96 943.08 695.5 963.68 595.74 C984.28 495.98 972.15 392.23 929.1 299.91"/>
+    <path id="figure-thermal-storage-wheel-text-119-baseline" d="M565.79 631.95 C591.69 619.04 613.22 598.78 627.69 573.72 C642.16 548.66 648.93 519.89 647.16 491"/>
+    <path id="figure-thermal-storage-wheel-text-145-baseline" d="M863.44 302.67 C906.29 381.59 922.29 472.31 909.02 561.13"/>
+    <path id="figure-thermal-storage-wheel-text-162-baseline" d="M781.24 817.89 C850.27 756.82 897.54 674.94 915.92 584.62"/>
+    <path id="figure-thermal-storage-wheel-text-179-baseline" d="M511.11 924.29 C603.24 921.88 692.09 889.54 764.22 832.17"/>
+    <path id="figure-thermal-storage-wheel-text-198-baseline" d="M70.9 299.91 C27.85 392.23 15.72 495.98 36.32 595.74 C56.92 695.5 109.15 785.96 185.24 853.68 C261.34 921.4 357.25 962.78 458.73 971.66"/>
+    <path id="figure-thermal-storage-wheel-text-199-baseline" d="M352.84 491 C351.07 519.89 357.84 548.66 372.31 573.72 C386.78 598.78 408.31 619.04 434.21 631.95"/>
+    <path id="figure-thermal-storage-wheel-text-206-baseline" d="M235.78 832.17 C307.91 889.54 396.76 921.88 488.89 924.29"/>
+    <path id="figure-thermal-storage-wheel-text-271-baseline" d="M84.08 584.62 C102.46 674.94 149.73 756.82 218.76 817.89"/>
+    <marker id="arrow-end-289" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#275e89" />
+    </marker>
+    <marker id="arrow-end-290" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#b4492c" />
+    </marker>
+    <path id="figure-thermal-storage-wheel-text-294-baseline" d="M90.98 561.13 C77.71 472.31 93.71 381.59 136.56 302.67"/>
+    <marker id="arrow-end-315" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#415764" />
+    </marker>
+    <marker id="arrow-end-339" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#b4492c" />
+    </marker>
+    <marker id="arrow-end-341" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#275e89" />
+    </marker>
+  </defs>
+  <rect id="artboard-background" x="0" y="0" width="1000" height="1000" fill="#ffffff" />
+  <path id="figure-thermal-storage-wheel-shape-1" d="M76.51 255.5 C134 155.94 224.72 79.81 332.75 40.49 C440.79 1.17 559.21 1.17 667.25 40.49 C775.28 79.81 866 155.94 923.49 255.5 L885.38 277.5 C833.07 186.9 750.51 117.62 652.2 81.84 C553.88 46.05 446.12 46.05 347.8 81.84 C249.49 117.62 166.93 186.9 114.62 277.5 Z" fill="#abd5cd" fill-rule="evenodd" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="figure-thermal-storage-wheel-shape-2" d="M346.71 411.5 C367.52 375.46 400.36 347.91 439.46 333.67 C478.57 319.44 521.43 319.44 560.54 333.67 C599.64 347.91 632.48 375.46 653.29 411.5 L590.93 447.5 C578.59 426.12 559.11 409.78 535.91 401.33 C512.71 392.89 487.29 392.89 464.09 401.33 C440.89 409.78 421.41 426.12 409.07 447.5 Z" fill="#dceee9" fill-rule="evenodd" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" />
+  <g id="figure-thermal-storage-wheel-text-3"><text text-anchor="middle" font-family="Arial, Helvetica, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Segoe UI Symbol&quot;, sans-serif" font-size="13.494231936854886" font-weight="700" font-style="normal" fill="#235e58"><textPath href="#figure-thermal-storage-wheel-text-3-baseline" xlink:href="#figure-thermal-storage-wheel-text-3-baseline" startOffset="50%">Sensible heat storage</textPath></text></g>
+  <g id="figure-thermal-storage-wheel-text-4"><text text-anchor="middle" font-family="Arial, Helvetica, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Segoe UI Symbol&quot;, sans-serif" font-size="13.494231936854886" font-weight="600" font-style="normal" fill="#20333d"><textPath href="#figure-thermal-storage-wheel-text-4-baseline" xlink:href="#figure-thermal-storage-wheel-text-4-baseline" startOffset="50%">Q = m cₚ ΔT</textPath></text></g>
+  <g id="figure-thermal-storage-wheel-shape-5">
+    <rect x="400.9834538970421" y="376.47343478221" width="8" height="28" rx="0" ry="0" fill="#ffffff" stroke="#415764" stroke-width="1.35" />
+  </g>
+  <g id="figure-thermal-storage-wheel-shape-6">
+    <rect x="402.78345389704214" y="395.47343478221" width="4.4" height="12" rx="0" ry="0" fill="#275e89" stroke="none" stroke-width="0" />
+  </g>
+  <g id="figure-thermal-storage-wheel-shape-7">
+    <ellipse cx="404.9834538970421" cy="408.47343478221" rx="7" ry="7" fill="#275e89" stroke="#415764" stroke-width="1.2" />
+  </g>
+  <g id="figure-thermal-storage-wheel-connector-8">
+    <path d="M 409.9834538970421 381.47343478221 L 414.9834538970421 381.47343478221" fill="none" stroke="#415764" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="figure-thermal-storage-wheel-connector-9">
+    <path d="M 409.9834538970421 388.47343478221 L 414.9834538970421 388.47343478221" fill="none" stroke="#415764" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="figure-thermal-storage-wheel-connector-10">
+    <path d="M 409.9834538970421 395.47343478221 L 414.9834538970421 395.47343478221" fill="none" stroke="#415764" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="figure-thermal-storage-wheel-connector-11">
+    <path d="M 409.9834538970421 402.47343478221 L 414.9834538970421 402.47343478221" fill="none" stroke="#415764" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="figure-thermal-storage-wheel-shape-12">
+    <rect x="591.0165461029578" y="376.47343478221" width="8" height="28" rx="0" ry="0" fill="#ffffff" stroke="#415764" stroke-width="1.35" />
+  </g>
+  <g id="figure-thermal-storage-wheel-shape-13">
+    <rect x="592.8165461029578" y="380.47343478221" width="4.4" height="27" rx="0" ry="0" fill="#b4492c" stroke="none" stroke-width="0" />
+  </g>
+  <g id="figure-thermal-storage-wheel-shape-14">
+    <ellipse cx="595.0165461029578" cy="408.47343478221" rx="7" ry="7" fill="#b4492c" stroke="#415764" stroke-width="1.2" />
+  </g>
+  <g id="figure-thermal-storage-wheel-connector-15">
+    <path d="M 600.0165461029578 381.47343478221 L 605.0165461029578 381.47343478221" fill="none" stroke="#415764" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="figure-thermal-storage-wheel-connector-16">
+    <path d="M 600.0165461029578 388.47343478221 L 605.0165461029578 388.47343478221" fill="none" stroke="#415764" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="figure-thermal-storage-wheel-connector-17">
+    <path d="M 600.0165461029578 395.47343478221 L 605.0165461029578 395.47343478221" fill="none" stroke="#415764" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="figure-thermal-storage-wheel-connector-18">
+    <path d="M 600.0165461029578 402.47343478221 L 605.0165461029578 402.47343478221" fill="none" stroke="#415764" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <path id="figure-thermal-storage-wheel-shape-19" d="M115.48 278 C167.68 187.6 250.05 118.48 348.14 82.78 L439.12 332.74 C399.8 347.05 366.77 374.76 345.85 411 Z" fill="#f1f7f4" fill-rule="evenodd" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" />
+  <g id="figure-thermal-storage-wheel-text-20"><text text-anchor="middle" font-family="Arial, Helvetica, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Segoe UI Symbol&quot;, sans-serif" font-size="13.494231936854886" font-weight="600" font-style="normal" fill="#20333d"><textPath href="#figure-thermal-storage-wheel-text-20-baseline" xlink:href="#figure-thermal-storage-wheel-text-20-baseline" startOffset="50%">Stratified water</textPath></text></g>
+  <g id="figure-thermal-storage-wheel-shape-21">
+    <rect x="254.05765514247088" y="229.21688927990147" width="112.64" height="15.36" rx="0" ry="0" fill="#dc9676" stroke="none" stroke-width="0" />
+  </g>
+  <g id="figure-thermal-storage-wheel-shape-22">
+    <rect x="254.05765514247088" y="243.29688927990148" width="112.64" height="15.36" rx="0" ry="0" fill="#e9b69a" stroke="none" stroke-width="0" />
+  </g>
+  <g id="figure-thermal-storage-wheel-shape-23">
+    <rect x="254.05765514247088" y="257.3768892799015" width="112.64" height="15.36" rx="0" ry="0" fill="#e6ccad" stroke="none" stroke-width="0" />
+  </g>
+  <g id="figure-thermal-storage-wheel-shape-24">
+    <rect x="254.05765514247088" y="271.4568892799015" width="112.64" height="15.36" rx="0" ry="0" fill="#c7d9ce" stroke="none" stroke-width="0" />
+  </g>
+  <g id="figure-thermal-storage-wheel-shape-25">
+    <rect x="254.05765514247088" y="285.53688927990146" width="112.64" height="15.36" rx="0" ry="0" fill="#9ec6cb" stroke="none" stroke-width="0" />
+  </g>
+  <g id="figure-thermal-storage-wheel-shape-26">
+    <rect x="254.05765514247088" y="299.6168892799015" width="112.64" height="15.36" rx="0" ry="0" fill="#71a6b8" stroke="none" stroke-width="0" />
+  </g>
+  <path id="figure-thermal-storage-wheel-shape-27" d="M254.06 307.3 L254.06 313.7 C254.06 335.46 366.7 335.46 366.7 313.7 L366.7 307.3" fill="#71a6b8" fill-rule="evenodd" stroke="#415764" stroke-width="2.048" stroke-linejoin="round" stroke-linecap="round" />
+  <g id="figure-thermal-storage-wheel-shape-28">
+    <ellipse cx="310.37765514247087" cy="229.2168892799015" rx="56.32" ry="12.8" fill="#f3d0b9" stroke="#415764" stroke-width="1.92" />
+  </g>
+  <g id="figure-thermal-storage-wheel-connector-29">
+    <path d="M 254.05765514247088 229.21688927990147 L 254.05765514247088 312.41688927990145" fill="none" stroke="#415764" stroke-width="2.56" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="figure-thermal-storage-wheel-connector-30">
+    <path d="M 366.69765514247086 229.21688927990147 L 366.69765514247086 312.41688927990145" fill="none" stroke="#415764" stroke-width="2.56" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <path id="figure-thermal-storage-wheel-shape-31" d="M228.46 248.42 L246.38 248.42 L246.38 238.18 L259.18 238.18" fill="none" fill-rule="evenodd" stroke="#b4492c" stroke-width="3.84" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="figure-thermal-storage-wheel-shape-32" d="M362.86 308.58 L382.06 308.58 L382.06 321.38 L397.42 321.38" fill="none" fill-rule="evenodd" stroke="#275e89" stroke-width="3.84" stroke-linejoin="round" stroke-linecap="round" />
+  <g id="figure-thermal-storage-wheel-text-33">
+    <text text-anchor="middle" font-family="Arial, Helvetica, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Segoe UI Symbol&quot;, sans-serif" font-size="13.494231936854886" font-weight="450" font-style="normal" fill="#20333d">
+      <tspan x="225.89765514247085" y="233.75112121675636">T₁</tspan>
+    </text>
+  </g>
+  <g id="figure-thermal-storage-wheel-text-34">
+    <text text-anchor="middle" font-family="Arial, Helvetica, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Segoe UI Symbol&quot;, sans-serif" font-size="13.494231936854886" font-weight="450" font-style="normal" fill="#20333d">
+      <tspan x="399.9776551424709" y="295.19112121675636">T₂</tspan>
+    </text>
+  </g>
+  <path id="figure-thermal-storage-wheel-shape-35" d="M266.86 254.82 Q309.1 265.06 352.62 254.82" fill="none" fill-rule="evenodd" stroke="#fff7ed" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="figure-thermal-storage-wheel-shape-36" d="M266.86 279.14 Q309.1 289.38 352.62 279.14" fill="none" fill-rule="evenodd" stroke="#fff7ed" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="figure-thermal-storage-wheel-shape-37" d="M266.86 299.62 Q309.1 309.86 352.62 299.62" fill="none" fill-rule="evenodd" stroke="#fff7ed" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="figure-thermal-storage-wheel-shape-38" d="M348.14 82.78 C446.23 47.07 553.77 47.07 651.86 82.78 L560.88 332.73 C521.55 318.42 478.45 318.42 439.12 332.73 Z" fill="#dceee9" fill-rule="evenodd" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" />
+  <g id="figure-thermal-storage-wheel-text-39"><text text-anchor="middle" font-family="Arial, Helvetica, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Segoe UI Symbol&quot;, sans-serif" font-size="13.494231936854886" font-weight="600" font-style="normal" fill="#20333d"><textPath href="#figure-thermal-storage-wheel-text-39-baseline" xlink:href="#figure-thermal-storage-wheel-text-39-baseline" startOffset="50%">Packed rock</textPath></text></g>
+  <g id="figure-thermal-storage-wheel-shape-40">
+    <rect x="429.44" y="135.61" width="141.12" height="108.78" rx="0" ry="0" fill="#f8f5ed" stroke="#415764" stroke-width="2.94" />
+  </g>
+  <path id="figure-thermal-storage-wheel-shape-41" d="M433.85 154.72 L438.26 144.43 L448.55 142.96 L455.9 150.31 L452.96 160.6 L441.2 163.54 Z" fill="#98a59c" fill-rule="evenodd" stroke="#68736d" stroke-width="1.47" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="figure-thermal-storage-wheel-shape-42" d="M458.84 154.72 L463.25 144.43 L473.54 142.96 L480.89 150.31 L477.95 160.6 L466.19 163.54 Z" fill="#c8bf9f" fill-rule="evenodd" stroke="#68736d" stroke-width="1.47" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="figure-thermal-storage-wheel-shape-43" d="M483.83 154.72 L488.24 144.43 L498.53 142.96 L505.88 150.31 L502.94 160.6 L491.18 163.54 Z" fill="#aca991" fill-rule="evenodd" stroke="#68736d" stroke-width="1.47" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="figure-thermal-storage-wheel-shape-44" d="M508.82 154.72 L513.23 144.43 L523.52 142.96 L530.87 150.31 L527.93 160.6 L516.17 163.54 Z" fill="#98a59c" fill-rule="evenodd" stroke="#68736d" stroke-width="1.47" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="figure-thermal-storage-wheel-shape-45" d="M533.81 154.72 L538.22 144.43 L548.51 142.96 L555.86 150.31 L552.92 160.6 L541.16 163.54 Z" fill="#c8bf9f" fill-rule="evenodd" stroke="#68736d" stroke-width="1.47" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="figure-thermal-storage-wheel-shape-46" d="M442.67 178.24 L447.08 167.95 L457.37 166.48 L464.72 173.83 L461.78 184.12 L450.02 187.06 Z" fill="#c8bf9f" fill-rule="evenodd" stroke="#68736d" stroke-width="1.47" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="figure-thermal-storage-wheel-shape-47" d="M467.66 178.24 L472.07 167.95 L482.36 166.48 L489.71 173.83 L486.77 184.12 L475.01 187.06 Z" fill="#aca991" fill-rule="evenodd" stroke="#68736d" stroke-width="1.47" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="figure-thermal-storage-wheel-shape-48" d="M492.65 178.24 L497.06 167.95 L507.35 166.48 L514.7 173.83 L511.76 184.12 L500 187.06 Z" fill="#98a59c" fill-rule="evenodd" stroke="#68736d" stroke-width="1.47" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="figure-thermal-storage-wheel-shape-49" d="M517.64 178.24 L522.05 167.95 L532.34 166.48 L539.69 173.83 L536.75 184.12 L524.99 187.06 Z" fill="#c8bf9f" fill-rule="evenodd" stroke="#68736d" stroke-width="1.47" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="figure-thermal-storage-wheel-shape-50" d="M542.63 178.24 L547.04 167.95 L557.33 166.48 L564.68 173.83 L561.74 184.12 L549.98 187.06 Z" fill="#aca991" fill-rule="evenodd" stroke="#68736d" stroke-width="1.47" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="figure-thermal-storage-wheel-shape-51" d="M433.85 201.76 L438.26 191.47 L448.55 190 L455.9 197.35 L452.96 207.64 L441.2 210.58 Z" fill="#aca991" fill-rule="evenodd" stroke="#68736d" stroke-width="1.47" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="figure-thermal-storage-wheel-shape-52" d="M458.84 201.76 L463.25 191.47 L473.54 190 L480.89 197.35 L477.95 207.64 L466.19 210.58 Z" fill="#98a59c" fill-rule="evenodd" stroke="#68736d" stroke-width="1.47" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="figure-thermal-storage-wheel-shape-53" d="M483.83 201.76 L488.24 191.47 L498.53 190 L505.88 197.35 L502.94 207.64 L491.18 210.58 Z" fill="#c8bf9f" fill-rule="evenodd" stroke="#68736d" stroke-width="1.47" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="figure-thermal-storage-wheel-shape-54" d="M508.82 201.76 L513.23 191.47 L523.52 190 L530.87 197.35 L527.93 207.64 L516.17 210.58 Z" fill="#aca991" fill-rule="evenodd" stroke="#68736d" stroke-width="1.47" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="figure-thermal-storage-wheel-shape-55" d="M533.81 201.76 L538.22 191.47 L548.51 190 L555.86 197.35 L552.92 207.64 L541.16 210.58 Z" fill="#98a59c" fill-rule="evenodd" stroke="#68736d" stroke-width="1.47" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="figure-thermal-storage-wheel-shape-56" d="M442.67 225.28 L447.08 214.99 L457.37 213.52 L464.72 220.87 L461.78 231.16 L450.02 234.1 Z" fill="#98a59c" fill-rule="evenodd" stroke="#68736d" stroke-width="1.47" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="figure-thermal-storage-wheel-shape-57" d="M467.66 225.28 L472.07 214.99 L482.36 213.52 L489.71 220.87 L486.77 231.16 L475.01 234.1 Z" fill="#c8bf9f" fill-rule="evenodd" stroke="#68736d" stroke-width="1.47" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="figure-thermal-storage-wheel-shape-58" d="M492.65 225.28 L497.06 214.99 L507.35 213.52 L514.7 220.87 L511.76 231.16 L500 234.1 Z" fill="#aca991" fill-rule="evenodd" stroke="#68736d" stroke-width="1.47" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="figure-thermal-storage-wheel-shape-59" d="M517.64 225.28 L522.05 214.99 L532.34 213.52 L539.69 220.87 L536.75 231.16 L524.99 234.1 Z" fill="#98a59c" fill-rule="evenodd" stroke="#68736d" stroke-width="1.47" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="figure-thermal-storage-wheel-shape-60" d="M542.63 225.28 L547.04 214.99 L557.33 213.52 L564.68 220.87 L561.74 231.16 L549.98 234.1 Z" fill="#c8bf9f" fill-rule="evenodd" stroke="#68736d" stroke-width="1.47" stroke-linejoin="round" stroke-linecap="round" />
+  <g id="figure-thermal-storage-wheel-connector-61">
+    <path d="M 410.33 156.19 L 410.33 226.75" fill="none" stroke="#b4492c" stroke-width="2.94" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-end-60)" />
+  </g>
+  <g id="figure-thermal-storage-wheel-connector-62">
+    <path d="M 591.14 156.19 L 591.14 226.75" fill="none" stroke="#275e89" stroke-width="2.94" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-end-61)" />
+  </g>
+  <path id="figure-thermal-storage-wheel-shape-63" d="M457.37 116.5 C480.89 134.14 454.43 145.9 470.6 154.72 C485.3 163.54 455.9 176.77 472.07 185.59 C486.77 197.35 460.31 210.58 476.48 223.81 Q489.71 232.63 479.42 247.33" fill="none" fill-rule="evenodd" stroke="#3e7a86" stroke-width="3.087" stroke-linejoin="round" stroke-linecap="round" />
+  <g id="figure-thermal-storage-wheel-connector-64">
+    <path d="M 479.42 247.32999999999998 L 479.42 262.03" fill="none" stroke="#3e7a86" stroke-width="2.94" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-end-63)" />
+  </g>
+  <g id="figure-thermal-storage-wheel-connector-65">
+    <path d="M 429.44 232.63 L 570.56 232.63" fill="none" stroke="#415764" stroke-width="2.205" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6.615 4.41" />
+  </g>
+  <path id="figure-thermal-storage-wheel-shape-66" d="M651.86 82.78 C749.95 118.48 832.32 187.6 884.52 278 L654.15 411 C633.23 374.76 600.2 347.05 560.88 332.74 Z" fill="#f1f7f4" fill-rule="evenodd" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" />
+  <g id="figure-thermal-storage-wheel-text-67"><text text-anchor="middle" font-family="Arial, Helvetica, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Segoe UI Symbol&quot;, sans-serif" font-size="13.494231936854886" font-weight="600" font-style="normal" fill="#20333d"><textPath href="#figure-thermal-storage-wheel-text-67-baseline" xlink:href="#figure-thermal-storage-wheel-text-67-baseline" startOffset="50%">Ceramic bricks</textPath></text></g>
+  <path id="figure-thermal-storage-wheel-shape-68" d="M608.71 297.14 L658.03 297.14 L658.03 324.54 L608.71 324.54 Z" fill="#cc987d" fill-rule="evenodd" stroke="#415764" stroke-width="2.192" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="figure-thermal-storage-wheel-shape-69" d="M608.71 297.14 L621.04 286.18 L668.99 286.18 L658.03 297.14 Z" fill="#efd1af" fill-rule="evenodd" stroke="#415764" stroke-width="2.192" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="figure-thermal-storage-wheel-shape-70" d="M658.03 297.14 L668.99 286.18 L668.99 312.21 L658.03 324.54 Z" fill="#af795f" fill-rule="evenodd" stroke="#415764" stroke-width="2.192" stroke-linejoin="round" stroke-linecap="round" />
+  <g id="figure-thermal-storage-wheel-shape-71">
+    <rect x="619.6679200769022" y="305.36480039366353" width="9.59" height="10.96" rx="0" ry="0" fill="#634f43" stroke="none" stroke-width="0" />
+  </g>
+  <g id="figure-thermal-storage-wheel-shape-72">
+    <rect x="637.4779200769021" y="305.36480039366353" width="9.59" height="10.96" rx="0" ry="0" fill="#634f43" stroke="none" stroke-width="0" />
+  </g>
+  <path id="figure-thermal-storage-wheel-shape-73" d="M662.14 297.14 L711.46 297.14 L711.46 324.54 L662.14 324.54 Z" fill="#cc987d" fill-rule="evenodd" stroke="#415764" stroke-width="2.192" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="figure-thermal-storage-wheel-shape-74" d="M662.14 297.14 L674.47 286.18 L722.42 286.18 L711.46 297.14 Z" fill="#efd1af" fill-rule="evenodd" stroke="#415764" stroke-width="2.192" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="figure-thermal-storage-wheel-shape-75" d="M711.46 297.14 L722.42 286.18 L722.42 312.21 L711.46 324.54 Z" fill="#af795f" fill-rule="evenodd" stroke="#415764" stroke-width="2.192" stroke-linejoin="round" stroke-linecap="round" />
+  <g id="figure-thermal-storage-wheel-shape-76">
+    <rect x="673.0979200769023" y="305.36480039366353" width="9.59" height="10.96" rx="0" ry="0" fill="#634f43" stroke="none" stroke-width="0" />
+  </g>
+  <g id="figure-thermal-storage-wheel-shape-77">
+    <rect x="690.9079200769022" y="305.36480039366353" width="9.59" height="10.96" rx="0" ry="0" fill="#634f43" stroke="none" stroke-width="0" />
+  </g>
+  <path id="figure-thermal-storage-wheel-shape-78" d="M715.57 297.14 L764.89 297.14 L764.89 324.54 L715.57 324.54 Z" fill="#cc987d" fill-rule="evenodd" stroke="#415764" stroke-width="2.192" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="figure-thermal-storage-wheel-shape-79" d="M715.57 297.14 L727.9 286.18 L775.85 286.18 L764.89 297.14 Z" fill="#efd1af" fill-rule="evenodd" stroke="#415764" stroke-width="2.192" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="figure-thermal-storage-wheel-shape-80" d="M764.89 297.14 L775.85 286.18 L775.85 312.21 L764.89 324.54 Z" fill="#af795f" fill-rule="evenodd" stroke="#415764" stroke-width="2.192" stroke-linejoin="round" stroke-linecap="round" />
+  <g id="figure-thermal-storage-wheel-shape-81">
+    <rect x="726.5279200769022" y="305.36480039366353" width="9.59" height="10.96" rx="0" ry="0" fill="#634f43" stroke="none" stroke-width="0" />
+  </g>
+  <g id="figure-thermal-storage-wheel-shape-82">
+    <rect x="744.3379200769023" y="305.36480039366353" width="9.59" height="10.96" rx="0" ry="0" fill="#634f43" stroke="none" stroke-width="0" />
+  </g>
+  <path id="figure-thermal-storage-wheel-shape-83" d="M618.3 265.63 L667.62 265.63 L667.62 293.03 L618.3 293.03 Z" fill="#cc987d" fill-rule="evenodd" stroke="#415764" stroke-width="2.192" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="figure-thermal-storage-wheel-shape-84" d="M618.3 265.63 L630.63 254.67 L678.58 254.67 L667.62 265.63 Z" fill="#efd1af" fill-rule="evenodd" stroke="#415764" stroke-width="2.192" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="figure-thermal-storage-wheel-shape-85" d="M667.62 265.63 L678.58 254.67 L678.58 280.7 L667.62 293.03 Z" fill="#af795f" fill-rule="evenodd" stroke="#415764" stroke-width="2.192" stroke-linejoin="round" stroke-linecap="round" />
+  <g id="figure-thermal-storage-wheel-shape-86">
+    <rect x="629.2579200769022" y="273.85480039366354" width="9.59" height="10.96" rx="0" ry="0" fill="#634f43" stroke="none" stroke-width="0" />
+  </g>
+  <g id="figure-thermal-storage-wheel-shape-87">
+    <rect x="647.0679200769022" y="273.85480039366354" width="9.59" height="10.96" rx="0" ry="0" fill="#634f43" stroke="none" stroke-width="0" />
+  </g>
+  <path id="figure-thermal-storage-wheel-shape-88" d="M671.73 265.63 L721.05 265.63 L721.05 293.03 L671.73 293.03 Z" fill="#cc987d" fill-rule="evenodd" stroke="#415764" stroke-width="2.192" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="figure-thermal-storage-wheel-shape-89" d="M671.73 265.63 L684.06 254.67 L732.01 254.67 L721.05 265.63 Z" fill="#efd1af" fill-rule="evenodd" stroke="#415764" stroke-width="2.192" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="figure-thermal-storage-wheel-shape-90" d="M721.05 265.63 L732.01 254.67 L732.01 280.7 L721.05 293.03 Z" fill="#af795f" fill-rule="evenodd" stroke="#415764" stroke-width="2.192" stroke-linejoin="round" stroke-linecap="round" />
+  <g id="figure-thermal-storage-wheel-shape-91">
+    <rect x="682.6879200769022" y="273.85480039366354" width="9.59" height="10.96" rx="0" ry="0" fill="#634f43" stroke="none" stroke-width="0" />
+  </g>
+  <g id="figure-thermal-storage-wheel-shape-92">
+    <rect x="700.4979200769022" y="273.85480039366354" width="9.59" height="10.96" rx="0" ry="0" fill="#634f43" stroke="none" stroke-width="0" />
+  </g>
+  <path id="figure-thermal-storage-wheel-shape-93" d="M725.16 265.63 L774.48 265.63 L774.48 293.03 L725.16 293.03 Z" fill="#cc987d" fill-rule="evenodd" stroke="#415764" stroke-width="2.192" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="figure-thermal-storage-wheel-shape-94" d="M725.16 265.63 L737.49 254.67 L785.44 254.67 L774.48 265.63 Z" fill="#efd1af" fill-rule="evenodd" stroke="#415764" stroke-width="2.192" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="figure-thermal-storage-wheel-shape-95" d="M774.48 265.63 L785.44 254.67 L785.44 280.7 L774.48 293.03 Z" fill="#af795f" fill-rule="evenodd" stroke="#415764" stroke-width="2.192" stroke-linejoin="round" stroke-linecap="round" />
+  <g id="figure-thermal-storage-wheel-shape-96">
+    <rect x="736.1179200769022" y="273.85480039366354" width="9.59" height="10.96" rx="0" ry="0" fill="#634f43" stroke="none" stroke-width="0" />
+  </g>
+  <g id="figure-thermal-storage-wheel-shape-97">
+    <rect x="753.9279200769022" y="273.85480039366354" width="9.59" height="10.96" rx="0" ry="0" fill="#634f43" stroke="none" stroke-width="0" />
+  </g>
+  <path id="figure-thermal-storage-wheel-shape-98" d="M608.71 234.12 L658.03 234.12 L658.03 261.52 L608.71 261.52 Z" fill="#cc987d" fill-rule="evenodd" stroke="#415764" stroke-width="2.192" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="figure-thermal-storage-wheel-shape-99" d="M608.71 234.12 L621.04 223.16 L668.99 223.16 L658.03 234.12 Z" fill="#efd1af" fill-rule="evenodd" stroke="#415764" stroke-width="2.192" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="figure-thermal-storage-wheel-shape-100" d="M658.03 234.12 L668.99 223.16 L668.99 249.19 L658.03 261.52 Z" fill="#af795f" fill-rule="evenodd" stroke="#415764" stroke-width="2.192" stroke-linejoin="round" stroke-linecap="round" />
+  <g id="figure-thermal-storage-wheel-shape-101">
+    <rect x="619.6679200769022" y="242.34480039366355" width="9.59" height="10.96" rx="0" ry="0" fill="#634f43" stroke="none" stroke-width="0" />
+  </g>
+  <g id="figure-thermal-storage-wheel-shape-102">
+    <rect x="637.4779200769021" y="242.34480039366355" width="9.59" height="10.96" rx="0" ry="0" fill="#634f43" stroke="none" stroke-width="0" />
+  </g>
+  <path id="figure-thermal-storage-wheel-shape-103" d="M662.14 234.12 L711.46 234.12 L711.46 261.52 L662.14 261.52 Z" fill="#cc987d" fill-rule="evenodd" stroke="#415764" stroke-width="2.192" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="figure-thermal-storage-wheel-shape-104" d="M662.14 234.12 L674.47 223.16 L722.42 223.16 L711.46 234.12 Z" fill="#efd1af" fill-rule="evenodd" stroke="#415764" stroke-width="2.192" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="figure-thermal-storage-wheel-shape-105" d="M711.46 234.12 L722.42 223.16 L722.42 249.19 L711.46 261.52 Z" fill="#af795f" fill-rule="evenodd" stroke="#415764" stroke-width="2.192" stroke-linejoin="round" stroke-linecap="round" />
+  <g id="figure-thermal-storage-wheel-shape-106">
+    <rect x="673.0979200769023" y="242.34480039366355" width="9.59" height="10.96" rx="0" ry="0" fill="#634f43" stroke="none" stroke-width="0" />
+  </g>
+  <g id="figure-thermal-storage-wheel-shape-107">
+    <rect x="690.9079200769022" y="242.34480039366355" width="9.59" height="10.96" rx="0" ry="0" fill="#634f43" stroke="none" stroke-width="0" />
+  </g>
+  <path id="figure-thermal-storage-wheel-shape-108" d="M715.57 234.12 L764.89 234.12 L764.89 261.52 L715.57 261.52 Z" fill="#cc987d" fill-rule="evenodd" stroke="#415764" stroke-width="2.192" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="figure-thermal-storage-wheel-shape-109" d="M715.57 234.12 L727.9 223.16 L775.85 223.16 L764.89 234.12 Z" fill="#efd1af" fill-rule="evenodd" stroke="#415764" stroke-width="2.192" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="figure-thermal-storage-wheel-shape-110" d="M764.89 234.12 L775.85 223.16 L775.85 249.19 L764.89 261.52 Z" fill="#af795f" fill-rule="evenodd" stroke="#415764" stroke-width="2.192" stroke-linejoin="round" stroke-linecap="round" />
+  <g id="figure-thermal-storage-wheel-shape-111">
+    <rect x="726.5279200769022" y="242.34480039366355" width="9.59" height="10.96" rx="0" ry="0" fill="#634f43" stroke="none" stroke-width="0" />
+  </g>
+  <g id="figure-thermal-storage-wheel-shape-112">
+    <rect x="744.3379200769023" y="242.34480039366355" width="9.59" height="10.96" rx="0" ry="0" fill="#634f43" stroke="none" stroke-width="0" />
+  </g>
+  <g id="figure-thermal-storage-wheel-connector-113">
+    <path d="M 600.4879200769022 342.35480039366354 L 625.1479200769022 320.4348003936635" fill="none" stroke="#b4492c" stroke-width="2.74" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-end-112)" />
+  </g>
+  <path id="figure-thermal-storage-wheel-shape-114" d="M749.82 268.37 L766.26 257.41 L779.96 257.41" fill="none" fill-rule="evenodd" stroke="#275e89" stroke-width="2.74" stroke-linejoin="round" stroke-linecap="round" />
+  <g id="figure-thermal-storage-wheel-connector-115">
+    <path d="M 767.6279200769022 257.41480039366354 L 785.4379200769022 257.41480039366354" fill="none" stroke="#275e89" stroke-width="2.74" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-end-114)" />
+  </g>
+  <path id="figure-thermal-storage-wheel-shape-116" d="M923.49 255.5 C980.97 355.07 1001.53 471.69 981.57 584.91 C961.61 698.13 902.39 800.7 814.32 874.6 C726.25 948.5 614.97 989 500 989 L500 945 C604.62 945 705.89 908.14 786.04 840.89 C866.19 773.64 920.07 680.31 938.24 577.27 C956.41 474.24 937.69 368.11 885.38 277.5 Z" fill="#e9c18e" fill-rule="evenodd" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="figure-thermal-storage-wheel-shape-117" d="M653.29 411.5 C674.09 447.54 681.54 489.75 674.31 530.74 C667.08 571.72 645.65 608.84 613.77 635.59 C581.89 662.34 541.61 677 500 677 L500 605 C524.69 605 548.58 596.3 567.49 580.43 C586.4 564.57 599.12 542.54 603.41 518.23 C607.69 493.92 603.28 468.88 590.93 447.5 Z" fill="#f6e3c9" fill-rule="evenodd" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" />
+  <g id="figure-thermal-storage-wheel-text-118"><text text-anchor="middle" font-family="Arial, Helvetica, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Segoe UI Symbol&quot;, sans-serif" font-size="13.494231936854886" font-weight="700" font-style="normal" fill="#7b4b23"><textPath href="#figure-thermal-storage-wheel-text-118-baseline" xlink:href="#figure-thermal-storage-wheel-text-118-baseline" startOffset="50%">Latent heat storage</textPath></text></g>
+  <g id="figure-thermal-storage-wheel-text-119"><text text-anchor="middle" font-family="Arial, Helvetica, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Segoe UI Symbol&quot;, sans-serif" font-size="13.494231936854886" font-weight="600" font-style="normal" fill="#20333d"><textPath href="#figure-thermal-storage-wheel-text-119-baseline" xlink:href="#figure-thermal-storage-wheel-text-119-baseline" startOffset="50%">Q = m L</textPath></text></g>
+  <g id="figure-thermal-storage-wheel-connector-120">
+    <path d="M 626.8969593042004 458.4765399038782 L 650.8969593042004 458.4765399038782" fill="none" stroke="#91a1a5" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="figure-thermal-storage-wheel-connector-121">
+    <path d="M 626.8969593042004 458.4765399038782 L 626.8969593042004 482.4765399038782" fill="none" stroke="#91a1a5" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="figure-thermal-storage-wheel-connector-122">
+    <path d="M 626.8969593042004 470.4765399038782 L 650.8969593042004 470.4765399038782" fill="none" stroke="#91a1a5" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="figure-thermal-storage-wheel-connector-123">
+    <path d="M 638.8969593042004 458.4765399038782 L 638.8969593042004 482.4765399038782" fill="none" stroke="#91a1a5" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="figure-thermal-storage-wheel-connector-124">
+    <path d="M 626.8969593042004 482.4765399038782 L 650.8969593042004 482.4765399038782" fill="none" stroke="#91a1a5" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="figure-thermal-storage-wheel-connector-125">
+    <path d="M 650.8969593042004 458.4765399038782 L 650.8969593042004 482.4765399038782" fill="none" stroke="#91a1a5" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="figure-thermal-storage-wheel-shape-126">
+    <ellipse cx="626.8969593042004" cy="458.4765399038782" rx="3.7" ry="3.7" fill="#adc9d1" stroke="#415764" stroke-width="0.9" />
+  </g>
+  <g id="figure-thermal-storage-wheel-shape-127">
+    <ellipse cx="638.8969593042004" cy="458.4765399038782" rx="3.7" ry="3.7" fill="#adc9d1" stroke="#415764" stroke-width="0.9" />
+  </g>
+  <g id="figure-thermal-storage-wheel-shape-128">
+    <ellipse cx="650.8969593042004" cy="458.4765399038782" rx="3.7" ry="3.7" fill="#adc9d1" stroke="#415764" stroke-width="0.9" />
+  </g>
+  <g id="figure-thermal-storage-wheel-shape-129">
+    <ellipse cx="626.8969593042004" cy="470.4765399038782" rx="3.7" ry="3.7" fill="#adc9d1" stroke="#415764" stroke-width="0.9" />
+  </g>
+  <g id="figure-thermal-storage-wheel-shape-130">
+    <ellipse cx="638.8969593042004" cy="470.4765399038782" rx="3.7" ry="3.7" fill="#adc9d1" stroke="#415764" stroke-width="0.9" />
+  </g>
+  <g id="figure-thermal-storage-wheel-shape-131">
+    <ellipse cx="650.8969593042004" cy="470.4765399038782" rx="3.7" ry="3.7" fill="#adc9d1" stroke="#415764" stroke-width="0.9" />
+  </g>
+  <g id="figure-thermal-storage-wheel-shape-132">
+    <ellipse cx="626.8969593042004" cy="482.4765399038782" rx="3.7" ry="3.7" fill="#adc9d1" stroke="#415764" stroke-width="0.9" />
+  </g>
+  <g id="figure-thermal-storage-wheel-shape-133">
+    <ellipse cx="638.8969593042004" cy="482.4765399038782" rx="3.7" ry="3.7" fill="#adc9d1" stroke="#415764" stroke-width="0.9" />
+  </g>
+  <g id="figure-thermal-storage-wheel-shape-134">
+    <ellipse cx="650.8969593042004" cy="482.4765399038782" rx="3.7" ry="3.7" fill="#adc9d1" stroke="#415764" stroke-width="0.9" />
+  </g>
+  <g id="figure-thermal-storage-wheel-shape-135">
+    <ellipse cx="531.8804132012425" cy="626.0500253139118" rx="3.7" ry="3.7" fill="#d3b382" stroke="#415764" stroke-width="0.9" />
+  </g>
+  <g id="figure-thermal-storage-wheel-shape-136">
+    <ellipse cx="543.8804132012425" cy="620.0500253139118" rx="3.7" ry="3.7" fill="#d3b382" stroke="#415764" stroke-width="0.9" />
+  </g>
+  <g id="figure-thermal-storage-wheel-shape-137">
+    <ellipse cx="556.8804132012425" cy="628.0500253139118" rx="3.7" ry="3.7" fill="#d3b382" stroke="#415764" stroke-width="0.9" />
+  </g>
+  <g id="figure-thermal-storage-wheel-shape-138">
+    <ellipse cx="528.8804132012425" cy="637.0500253139118" rx="3.7" ry="3.7" fill="#d3b382" stroke="#415764" stroke-width="0.9" />
+  </g>
+  <g id="figure-thermal-storage-wheel-shape-139">
+    <ellipse cx="548.8804132012425" cy="634.0500253139118" rx="3.7" ry="3.7" fill="#d3b382" stroke="#415764" stroke-width="0.9" />
+  </g>
+  <g id="figure-thermal-storage-wheel-shape-140">
+    <ellipse cx="559.8804132012425" cy="642.0500253139118" rx="3.7" ry="3.7" fill="#d3b382" stroke="#415764" stroke-width="0.9" />
+  </g>
+  <g id="figure-thermal-storage-wheel-shape-141">
+    <ellipse cx="533.8804132012425" cy="648.0500253139118" rx="3.7" ry="3.7" fill="#d3b382" stroke="#415764" stroke-width="0.9" />
+  </g>
+  <g id="figure-thermal-storage-wheel-shape-142">
+    <ellipse cx="544.8804132012425" cy="646.0500253139118" rx="3.7" ry="3.7" fill="#d3b382" stroke="#415764" stroke-width="0.9" />
+  </g>
+  <g id="figure-thermal-storage-wheel-shape-143">
+    <ellipse cx="551.8804132012425" cy="653.0500253139118" rx="3.7" ry="3.7" fill="#d3b382" stroke="#415764" stroke-width="0.9" />
+  </g>
+  <path id="figure-thermal-storage-wheel-shape-144" d="M884.51 278 C936.71 368.4 955.38 474.3 937.26 577.1 L675.3 530.91 C682.56 489.7 675.08 447.24 654.15 411 Z" fill="#fcf5e9" fill-rule="evenodd" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" />
+  <g id="figure-thermal-storage-wheel-text-145"><text text-anchor="middle" font-family="Arial, Helvetica, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Segoe UI Symbol&quot;, sans-serif" font-size="13.494231936854886" font-weight="600" font-style="normal" fill="#20333d"><textPath href="#figure-thermal-storage-wheel-text-145-baseline" xlink:href="#figure-thermal-storage-wheel-text-145-baseline" startOffset="50%">Ice–water</textPath></text></g>
+  <path id="figure-thermal-storage-wheel-shape-146" d="M708.13 438.07 Q742.17 421.79 783.61 435.11 Q822.09 446.95 873.89 430.67 L863.53 501.71 L722.93 501.71 Z" fill="#9dcad4" fill-rule="evenodd" stroke="#415764" stroke-width="2.96" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="figure-thermal-storage-wheel-shape-147" d="M717.01 412.91 L749.57 429.19 L749.57 461.75 L717.01 445.47 Z" fill="#bddfe4" fill-rule="evenodd" stroke="#415764" stroke-width="2.368" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="figure-thermal-storage-wheel-shape-148" d="M749.57 429.19 L782.13 412.91 L782.13 445.47 L749.57 461.75 Z" fill="#8bbbc9" fill-rule="evenodd" stroke="#415764" stroke-width="2.368" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="figure-thermal-storage-wheel-shape-149" d="M717.01 412.91 L749.57 396.63 L782.13 412.91 L749.57 429.19 Z" fill="#e8f5f4" fill-rule="evenodd" stroke="#415764" stroke-width="2.368" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="figure-thermal-storage-wheel-shape-150" d="M762.89 398.11 L798.41 415.87 L798.41 451.39 L762.89 433.63 Z" fill="#bddfe4" fill-rule="evenodd" stroke="#415764" stroke-width="2.368" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="figure-thermal-storage-wheel-shape-151" d="M798.41 415.87 L833.93 398.11 L833.93 433.63 L798.41 451.39 Z" fill="#8bbbc9" fill-rule="evenodd" stroke="#415764" stroke-width="2.368" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="figure-thermal-storage-wheel-shape-152" d="M762.89 398.11 L798.41 380.35 L833.93 398.11 L798.41 415.87 Z" fill="#e8f5f4" fill-rule="evenodd" stroke="#415764" stroke-width="2.368" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="figure-thermal-storage-wheel-shape-153" d="M808.77 430.67 L829.49 441.03 L829.49 461.75 L808.77 451.39 Z" fill="#bddfe4" fill-rule="evenodd" stroke="#415764" stroke-width="2.368" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="figure-thermal-storage-wheel-shape-154" d="M829.49 441.03 L850.21 430.67 L850.21 451.39 L829.49 461.75 Z" fill="#8bbbc9" fill-rule="evenodd" stroke="#415764" stroke-width="2.368" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="figure-thermal-storage-wheel-shape-155" d="M808.77 430.67 L829.49 420.31 L850.21 430.67 L829.49 441.03 Z" fill="#e8f5f4" fill-rule="evenodd" stroke="#415764" stroke-width="2.368" stroke-linejoin="round" stroke-linecap="round" />
+  <g id="figure-thermal-storage-wheel-text-156">
+    <text text-anchor="middle" font-family="Arial, Helvetica, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Segoe UI Symbol&quot;, sans-serif" font-size="13.494231936854886" font-weight="450" font-style="normal" fill="#20333d">
+      <tspan x="701.4679026446258" y="401.2407231697766">(s)</tspan>
+    </text>
+  </g>
+  <g id="figure-thermal-storage-wheel-connector-157">
+    <path d="M 719.9679026446258 409.9464912329217 L 737.7279026446258 421.7864912329217" fill="none" stroke="#415764" stroke-width="1.48" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="figure-thermal-storage-wheel-text-158">
+    <text text-anchor="middle" font-family="Arial, Helvetica, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Segoe UI Symbol&quot;, sans-serif" font-size="13.494231936854886" font-weight="450" font-style="normal" fill="#20333d">
+      <tspan x="877.5879026446258" y="497.44072316977656">(l)</tspan>
+    </text>
+  </g>
+  <g id="figure-thermal-storage-wheel-connector-159">
+    <path d="M 856.1279026446258 488.3864912329217 L 844.2879026446258 475.0664912329217" fill="none" stroke="#415764" stroke-width="1.48" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <path id="figure-thermal-storage-wheel-shape-160" d="M700.73 409.95 L708.13 411.43 L721.45 503.19 L863.53 503.19 L878.33 411.43 L885.73 409.95" fill="none" fill-rule="evenodd" stroke="#415764" stroke-width="2.96" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="figure-thermal-storage-wheel-shape-161" d="M937.25 577.1 C919.13 679.9 865.36 773.03 785.4 840.12 L614.42 636.35 C646.47 609.46 668.03 572.12 675.3 530.91 Z" fill="#f6e3c9" fill-rule="evenodd" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" />
+  <g id="figure-thermal-storage-wheel-text-162"><text text-anchor="middle" font-family="Arial, Helvetica, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Segoe UI Symbol&quot;, sans-serif" font-size="13.494231936854886" font-weight="600" font-style="normal" fill="#20333d"><textPath href="#figure-thermal-storage-wheel-text-162-baseline" xlink:href="#figure-thermal-storage-wheel-text-162-baseline" startOffset="50%">Encapsulated paraffin</textPath></text></g>
+  <g id="figure-thermal-storage-wheel-shape-163">
+    <ellipse cx="691.2235195201939" cy="625.8" rx="25.16" ry="25.16" fill="#e7b67e" stroke="#415764" stroke-width="2.2199999999999998" />
+  </g>
+  <g id="figure-thermal-storage-wheel-shape-164">
+    <ellipse cx="686.783519520194" cy="621.36" rx="15.850800000000001" ry="15.850800000000001" fill="#f3cf98" stroke="#b48154" stroke-width="1.48" />
+  </g>
+  <g id="figure-thermal-storage-wheel-shape-165">
+    <ellipse cx="700.1035195201939" cy="679.08" rx="20.72" ry="20.72" fill="#e7b67e" stroke="#415764" stroke-width="2.2199999999999998" />
+  </g>
+  <g id="figure-thermal-storage-wheel-shape-166">
+    <ellipse cx="695.6635195201939" cy="674.64" rx="13.0536" ry="13.0536" fill="#f3cf98" stroke="#b48154" stroke-width="1.48" />
+  </g>
+  <g id="figure-thermal-storage-wheel-shape-167">
+    <ellipse cx="817.023519520194" cy="613.96" rx="20.72" ry="20.72" fill="#e7b67e" stroke="#415764" stroke-width="2.2199999999999998" />
+  </g>
+  <g id="figure-thermal-storage-wheel-shape-168">
+    <ellipse cx="812.5835195201939" cy="609.52" rx="13.0536" ry="13.0536" fill="#f3cf98" stroke="#b48154" stroke-width="1.48" />
+  </g>
+  <g id="figure-thermal-storage-wheel-shape-169">
+    <ellipse cx="771.143519520194" cy="656.88" rx="50.32" ry="50.32" fill="#e8c29a" stroke="#415764" stroke-width="2.96" />
+  </g>
+  <g id="figure-thermal-storage-wheel-shape-170">
+    <ellipse cx="771.1435195201939" cy="656.8800000000001" rx="41.44" ry="41.44" fill="#f2ddad" stroke="#926e4f" stroke-width="1.6280000000000001" />
+  </g>
+  <path id="figure-thermal-storage-wheel-shape-171" d="M756.34 659.84 L766.7 653.92 L777.06 661.32 L787.42 655.4 L796.3 658.36" fill="none" fill-rule="evenodd" stroke="#a7774e" stroke-width="2.2199999999999998" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="figure-thermal-storage-wheel-shape-172" d="M756.34 665.76 L766.7 659.84 L777.06 667.24 L787.42 661.32 L796.3 664.28" fill="none" fill-rule="evenodd" stroke="#a7774e" stroke-width="2.2199999999999998" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="figure-thermal-storage-wheel-shape-173" d="M756.34 671.68 L766.7 665.76 L777.06 673.16 L787.42 667.24 L796.3 670.2" fill="none" fill-rule="evenodd" stroke="#a7774e" stroke-width="2.2199999999999998" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="figure-thermal-storage-wheel-shape-174" d="M756.34 677.6 L766.7 671.68 L777.06 679.08 L787.42 673.16 L796.3 676.12" fill="none" fill-rule="evenodd" stroke="#a7774e" stroke-width="2.2199999999999998" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="figure-thermal-storage-wheel-shape-175" d="M769.66 705.72 L759.3 719.04 L737.1 719.04" fill="none" fill-rule="evenodd" stroke="#415764" stroke-width="1.48" stroke-linejoin="round" stroke-linecap="round" />
+  <g id="figure-thermal-storage-wheel-text-176">
+    <text text-anchor="middle" font-family="Arial, Helvetica, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Segoe UI Symbol&quot;, sans-serif" font-size="13.494231936854886" font-weight="450" font-style="normal" fill="#20333d">
+      <tspan x="703.063519520194" y="719.214231936855">Shell</tspan>
+    </text>
+  </g>
+  <path id="figure-thermal-storage-wheel-shape-177" d="M734.14 658.36 Q747.46 645.04 763.74 653.92 Q778.54 662.8 811.1 646.52" fill="none" fill-rule="evenodd" stroke="#875e47" stroke-width="2.072" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="figure-thermal-storage-wheel-shape-178" d="M785.4 840.12 C705.43 907.22 604.38 944 500 944 L500 678 C541.85 678 582.36 663.26 614.42 636.36 Z" fill="#fcf5e9" fill-rule="evenodd" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" />
+  <g id="figure-thermal-storage-wheel-text-179"><text text-anchor="middle" font-family="Arial, Helvetica, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Segoe UI Symbol&quot;, sans-serif" font-size="13.494231936854886" font-weight="600" font-style="normal" fill="#20333d"><textPath href="#figure-thermal-storage-wheel-text-179-baseline" xlink:href="#figure-thermal-storage-wheel-text-179-baseline" startOffset="50%">Eutectic alloy</textPath></text></g>
+  <g id="figure-thermal-storage-wheel-shape-180">
+    <rect x="519.056143714329" y="735.1562493397021" width="170.52" height="102.89999999999999" rx="0" ry="0" fill="#d4c9bb" stroke="#415764" stroke-width="2.352" />
+  </g>
+  <path id="figure-thermal-storage-wheel-shape-181" d="M527.88 736.63 C536.7 764.56 522 788.08 530.82 808.66 Q535.23 821.89 529.35 836.59 L535.23 836.59 C541.11 810.13 530.82 786.61 536.7 766.03 L535.23 736.63 Z" fill="#727b86" fill-rule="evenodd" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="figure-thermal-storage-wheel-shape-182" d="M542.58 736.63 C551.4 764.56 536.7 788.08 545.52 808.66 Q549.93 821.89 544.05 836.59 L549.93 836.59 C555.81 810.13 545.52 786.61 551.4 766.03 L549.93 736.63 Z" fill="#727b86" fill-rule="evenodd" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="figure-thermal-storage-wheel-shape-183" d="M557.28 736.63 C566.1 764.56 551.4 788.08 560.22 808.66 Q564.63 821.89 558.75 836.59 L564.63 836.59 C570.51 810.13 560.22 786.61 566.1 766.03 L564.63 736.63 Z" fill="#727b86" fill-rule="evenodd" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="figure-thermal-storage-wheel-shape-184" d="M571.98 736.63 C580.8 764.56 566.1 788.08 574.92 808.66 Q579.33 821.89 573.45 836.59 L579.33 836.59 C585.21 810.13 574.92 786.61 580.8 766.03 L579.33 736.63 Z" fill="#727b86" fill-rule="evenodd" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="figure-thermal-storage-wheel-shape-185" d="M586.68 736.63 C595.5 764.56 580.8 788.08 589.62 808.66 Q594.03 821.89 588.15 836.59 L594.03 836.59 C599.91 810.13 589.62 786.61 595.5 766.03 L594.03 736.63 Z" fill="#727b86" fill-rule="evenodd" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="figure-thermal-storage-wheel-shape-186" d="M601.38 736.63 C610.2 764.56 595.5 788.08 604.32 808.66 Q608.73 821.89 602.85 836.59 L608.73 836.59 C614.61 810.13 604.32 786.61 610.2 766.03 L608.73 736.63 Z" fill="#727b86" fill-rule="evenodd" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="figure-thermal-storage-wheel-shape-187" d="M616.08 736.63 C624.9 764.56 610.2 788.08 619.02 808.66 Q623.43 821.89 617.55 836.59 L623.43 836.59 C629.31 810.13 619.02 786.61 624.9 766.03 L623.43 736.63 Z" fill="#727b86" fill-rule="evenodd" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="figure-thermal-storage-wheel-shape-188" d="M630.78 736.63 C639.6 764.56 624.9 788.08 633.72 808.66 Q638.13 821.89 632.25 836.59 L638.13 836.59 C644.01 810.13 633.72 786.61 639.6 766.03 L638.13 736.63 Z" fill="#727b86" fill-rule="evenodd" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="figure-thermal-storage-wheel-shape-189" d="M645.48 736.63 C654.3 764.56 639.6 788.08 648.42 808.66 Q652.83 821.89 646.95 836.59 L652.83 836.59 C658.71 810.13 648.42 786.61 654.3 766.03 L652.83 736.63 Z" fill="#727b86" fill-rule="evenodd" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="figure-thermal-storage-wheel-shape-190" d="M660.18 736.63 C669 764.56 654.3 788.08 663.12 808.66 Q667.53 821.89 661.65 836.59 L667.53 836.59 C673.41 810.13 663.12 786.61 669 766.03 L667.53 736.63 Z" fill="#727b86" fill-rule="evenodd" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="figure-thermal-storage-wheel-shape-191" d="M674.88 736.63 C683.7 764.56 669 788.08 677.82 808.66 Q682.23 821.89 676.35 836.59 L682.23 836.59 C688.11 810.13 677.82 786.61 683.7 766.03 L682.23 736.63 Z" fill="#727b86" fill-rule="evenodd" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" />
+  <g id="figure-thermal-storage-wheel-text-192">
+    <text text-anchor="middle" font-family="Arial, Helvetica, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Segoe UI Symbol&quot;, sans-serif" font-size="13.494231936854886" font-weight="450" font-style="normal" fill="#20333d">
+      <tspan x="546.9861437143289" y="854.490481276557">α</tspan>
+    </text>
+  </g>
+  <g id="figure-thermal-storage-wheel-text-193">
+    <text text-anchor="middle" font-family="Arial, Helvetica, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Segoe UI Symbol&quot;, sans-serif" font-size="13.494231936854886" font-weight="450" font-style="normal" fill="#20333d">
+      <tspan x="660.176143714329" y="854.490481276557">β</tspan>
+    </text>
+  </g>
+  <g id="figure-thermal-storage-wheel-connector-194">
+    <path d="M 555.806143714329 840.9962493397021 L 563.156143714329 818.9462493397021" fill="none" stroke="#415764" stroke-width="2.94" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="figure-thermal-storage-wheel-connector-195">
+    <path d="M 654.296143714329 840.9962493397021 L 648.416143714329 813.0662493397022" fill="none" stroke="#415764" stroke-width="2.94" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <path id="figure-thermal-storage-wheel-shape-196" d="M500 989 C385.03 989 273.75 948.5 185.68 874.6 C97.61 800.7 38.39 698.13 18.43 584.91 C-1.53 471.69 19.03 355.07 76.51 255.5 L114.62 277.5 C62.31 368.11 43.59 474.24 61.76 577.27 C79.93 680.31 133.81 773.64 213.96 840.89 C294.11 908.14 395.38 945 500 945 Z" fill="#b7c6e1" fill-rule="evenodd" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="figure-thermal-storage-wheel-shape-197" d="M500 677 C458.39 677 418.11 662.34 386.23 635.59 C354.35 608.84 332.92 571.72 325.69 530.74 C318.46 489.75 325.91 447.54 346.71 411.5 L409.07 447.5 C396.72 468.88 392.31 493.92 396.59 518.23 C400.88 542.54 413.6 564.57 432.51 580.43 C451.42 596.3 475.31 605 500 605 Z" fill="#e2e8f4" fill-rule="evenodd" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" />
+  <g id="figure-thermal-storage-wheel-text-198"><text text-anchor="middle" font-family="Arial, Helvetica, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Segoe UI Symbol&quot;, sans-serif" font-size="13.494231936854886" font-weight="700" font-style="normal" fill="#3e537c"><textPath href="#figure-thermal-storage-wheel-text-198-baseline" xlink:href="#figure-thermal-storage-wheel-text-198-baseline" startOffset="50%">Thermochemical storage</textPath></text></g>
+  <g id="figure-thermal-storage-wheel-text-199"><text text-anchor="middle" font-family="Arial, Helvetica, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Segoe UI Symbol&quot;, sans-serif" font-size="13.494231936854886" font-weight="600" font-style="normal" fill="#20333d"><textPath href="#figure-thermal-storage-wheel-text-199-baseline" xlink:href="#figure-thermal-storage-wheel-text-199-baseline" startOffset="50%">Q = n |ΔH|</textPath></text></g>
+  <path id="figure-thermal-storage-wheel-shape-200" d="M441.12 644.05 L444.12 629.05 L455.12 623.05 L465.12 629.05 L463.12 642.05 L453.12 649.05 Z" fill="#c9d4df" fill-rule="evenodd" stroke="#415764" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round" />
+  <g id="figure-thermal-storage-wheel-connector-201">
+    <path d="M 456.1195867987575 635.0500253139119 L 464.1195867987575 631.0500253139119" fill="none" stroke="#415764" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="figure-thermal-storage-wheel-shape-202">
+    <ellipse cx="464.1195867987575" cy="631.0500253139119" rx="5.5" ry="5.5" fill="#cf987c" stroke="#415764" stroke-width="1.15" />
+  </g>
+  <path id="figure-thermal-storage-wheel-shape-203" d="M346.1 479.48 L349.1 464.48 L360.1 458.48 L370.1 464.48 L368.1 477.48 L358.1 484.48 Z" fill="#c9d4df" fill-rule="evenodd" stroke="#415764" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round" />
+  <g id="figure-thermal-storage-wheel-shape-204">
+    <ellipse cx="378.10304069579956" cy="455.47653990387823" rx="5.5" ry="5.5" fill="#cf987c" stroke="#415764" stroke-width="1.15" />
+  </g>
+  <path id="figure-thermal-storage-wheel-shape-205" d="M500 944 C395.62 944 294.57 907.22 214.6 840.12 L385.58 636.36 C417.64 663.26 458.15 678 500 678 Z" fill="#f1f3fa" fill-rule="evenodd" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" />
+  <g id="figure-thermal-storage-wheel-text-206"><text text-anchor="middle" font-family="Arial, Helvetica, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Segoe UI Symbol&quot;, sans-serif" font-size="13.494231936854886" font-weight="600" font-style="normal" fill="#20333d"><textPath href="#figure-thermal-storage-wheel-text-206-baseline" xlink:href="#figure-thermal-storage-wheel-text-206-baseline" startOffset="50%">Zeolite adsorption</textPath></text></g>
+  <g id="figure-thermal-storage-wheel-connector-207">
+    <path d="M 332.5420375756021 748.8890157526289 L 341.78203757560203 736.5690157526288" fill="none" stroke="#a6b1c3" stroke-width="1.54" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="figure-thermal-storage-wheel-connector-208">
+    <path d="M 363.34203757560203 725.7890157526289 L 372.58203757560204 713.4690157526288" fill="none" stroke="#a6b1c3" stroke-width="1.54" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="figure-thermal-storage-wheel-connector-209">
+    <path d="M 398.76203757560205 747.3490157526289 L 408.00203757560206 735.0290157526289" fill="none" stroke="#a6b1c3" stroke-width="1.54" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="figure-thermal-storage-wheel-connector-210">
+    <path d="M 431.102037575602 725.7890157526289 L 440.34203757560203 713.4690157526288" fill="none" stroke="#a6b1c3" stroke-width="1.54" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="figure-thermal-storage-wheel-connector-211">
+    <path d="M 464.982037575602 750.4290157526289 L 474.22203757560203 738.1090157526289" fill="none" stroke="#a6b1c3" stroke-width="1.54" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="figure-thermal-storage-wheel-connector-212">
+    <path d="M 464.982037575602 788.9290157526289 L 474.22203757560203 776.6090157526289" fill="none" stroke="#a6b1c3" stroke-width="1.54" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="figure-thermal-storage-wheel-connector-213">
+    <path d="M 432.64203757560205 812.0290157526289 L 441.88203757560206 799.7090157526288" fill="none" stroke="#a6b1c3" stroke-width="1.54" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="figure-thermal-storage-wheel-connector-214">
+    <path d="M 398.76203757560205 790.4690157526289 L 408.00203757560206 778.1490157526289" fill="none" stroke="#a6b1c3" stroke-width="1.54" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="figure-thermal-storage-wheel-connector-215">
+    <path d="M 364.88203757560206 812.0290157526289 L 374.12203757560206 799.7090157526288" fill="none" stroke="#a6b1c3" stroke-width="1.54" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="figure-thermal-storage-wheel-connector-216">
+    <path d="M 332.5420375756021 790.4690157526289 L 341.78203757560203 778.1490157526289" fill="none" stroke="#a6b1c3" stroke-width="1.54" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="figure-thermal-storage-wheel-connector-217">
+    <path d="M 341.78203757560203 736.5690157526288 L 372.58203757560204 713.4690157526288" fill="none" stroke="#a6b1c3" stroke-width="1.54" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="figure-thermal-storage-wheel-connector-218">
+    <path d="M 372.58203757560204 713.4690157526288 L 408.00203757560206 735.0290157526289" fill="none" stroke="#a6b1c3" stroke-width="1.54" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="figure-thermal-storage-wheel-connector-219">
+    <path d="M 408.00203757560206 735.0290157526289 L 440.34203757560203 713.4690157526288" fill="none" stroke="#a6b1c3" stroke-width="1.54" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="figure-thermal-storage-wheel-connector-220">
+    <path d="M 440.34203757560203 713.4690157526288 L 474.22203757560203 738.1090157526289" fill="none" stroke="#a6b1c3" stroke-width="1.54" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="figure-thermal-storage-wheel-connector-221">
+    <path d="M 474.22203757560203 738.1090157526289 L 474.22203757560203 776.6090157526289" fill="none" stroke="#a6b1c3" stroke-width="1.54" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="figure-thermal-storage-wheel-connector-222">
+    <path d="M 474.22203757560203 776.6090157526289 L 441.88203757560206 799.7090157526288" fill="none" stroke="#a6b1c3" stroke-width="1.54" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="figure-thermal-storage-wheel-connector-223">
+    <path d="M 441.88203757560206 799.7090157526288 L 408.00203757560206 778.1490157526289" fill="none" stroke="#a6b1c3" stroke-width="1.54" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="figure-thermal-storage-wheel-connector-224">
+    <path d="M 408.00203757560206 778.1490157526289 L 374.12203757560206 799.7090157526288" fill="none" stroke="#a6b1c3" stroke-width="1.54" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="figure-thermal-storage-wheel-connector-225">
+    <path d="M 374.12203757560206 799.7090157526288 L 341.78203757560203 778.1490157526289" fill="none" stroke="#a6b1c3" stroke-width="1.54" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="figure-thermal-storage-wheel-connector-226">
+    <path d="M 341.78203757560203 778.1490157526289 L 341.78203757560203 736.5690157526288" fill="none" stroke="#a6b1c3" stroke-width="1.54" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="figure-thermal-storage-wheel-connector-227">
+    <path d="M 332.5420375756021 748.8890157526289 L 363.34203757560203 725.7890157526289" fill="none" stroke="#7f88a5" stroke-width="4.62" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="figure-thermal-storage-wheel-connector-228">
+    <path d="M 363.34203757560203 725.7890157526289 L 398.76203757560205 747.3490157526289" fill="none" stroke="#7f88a5" stroke-width="4.62" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="figure-thermal-storage-wheel-connector-229">
+    <path d="M 398.76203757560205 747.3490157526289 L 431.102037575602 725.7890157526289" fill="none" stroke="#7f88a5" stroke-width="4.62" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="figure-thermal-storage-wheel-connector-230">
+    <path d="M 431.102037575602 725.7890157526289 L 464.982037575602 750.4290157526289" fill="none" stroke="#7f88a5" stroke-width="4.62" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="figure-thermal-storage-wheel-connector-231">
+    <path d="M 464.982037575602 750.4290157526289 L 464.982037575602 788.9290157526289" fill="none" stroke="#7f88a5" stroke-width="4.62" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="figure-thermal-storage-wheel-connector-232">
+    <path d="M 464.982037575602 788.9290157526289 L 432.64203757560205 812.0290157526289" fill="none" stroke="#7f88a5" stroke-width="4.62" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="figure-thermal-storage-wheel-connector-233">
+    <path d="M 432.64203757560205 812.0290157526289 L 398.76203757560205 790.4690157526289" fill="none" stroke="#7f88a5" stroke-width="4.62" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="figure-thermal-storage-wheel-connector-234">
+    <path d="M 398.76203757560205 790.4690157526289 L 364.88203757560206 812.0290157526289" fill="none" stroke="#7f88a5" stroke-width="4.62" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="figure-thermal-storage-wheel-connector-235">
+    <path d="M 364.88203757560206 812.0290157526289 L 332.5420375756021 790.4690157526289" fill="none" stroke="#7f88a5" stroke-width="4.62" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="figure-thermal-storage-wheel-connector-236">
+    <path d="M 332.5420375756021 790.4690157526289 L 332.5420375756021 748.8890157526289" fill="none" stroke="#7f88a5" stroke-width="4.62" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="figure-thermal-storage-wheel-connector-237">
+    <path d="M 332.5420375756021 748.8890157526289 L 364.88203757560206 765.8290157526288" fill="none" stroke="#7f88a5" stroke-width="4.62" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="figure-thermal-storage-wheel-connector-238">
+    <path d="M 364.88203757560206 765.8290157526288 L 398.76203757560205 747.3490157526289" fill="none" stroke="#7f88a5" stroke-width="4.62" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="figure-thermal-storage-wheel-connector-239">
+    <path d="M 364.88203757560206 765.8290157526288 L 364.88203757560206 812.0290157526289" fill="none" stroke="#7f88a5" stroke-width="4.62" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="figure-thermal-storage-wheel-connector-240">
+    <path d="M 398.76203757560205 747.3490157526289 L 432.64203757560205 765.8290157526288" fill="none" stroke="#7f88a5" stroke-width="4.62" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="figure-thermal-storage-wheel-connector-241">
+    <path d="M 432.64203757560205 765.8290157526288 L 464.982037575602 750.4290157526289" fill="none" stroke="#7f88a5" stroke-width="4.62" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="figure-thermal-storage-wheel-connector-242">
+    <path d="M 432.64203757560205 765.8290157526288 L 432.64203757560205 812.0290157526289" fill="none" stroke="#7f88a5" stroke-width="4.62" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="figure-thermal-storage-wheel-connector-243">
+    <path d="M 432.64203757560205 812.0290157526289 L 398.76203757560205 833.5890157526289" fill="none" stroke="#7f88a5" stroke-width="4.62" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="figure-thermal-storage-wheel-connector-244">
+    <path d="M 364.88203757560206 812.0290157526289 L 398.76203757560205 833.5890157526289" fill="none" stroke="#7f88a5" stroke-width="4.62" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="figure-thermal-storage-wheel-shape-245">
+    <ellipse cx="332.542037575602" cy="748.8890157526288" rx="6.93" ry="6.93" fill="#e6ddcd" stroke="#415764" stroke-width="2.31" />
+  </g>
+  <g id="figure-thermal-storage-wheel-shape-246">
+    <ellipse cx="363.34203757560203" cy="725.7890157526289" rx="6.93" ry="6.93" fill="#e6ddcd" stroke="#415764" stroke-width="2.31" />
+  </g>
+  <g id="figure-thermal-storage-wheel-shape-247">
+    <ellipse cx="398.76203757560205" cy="747.3490157526288" rx="6.93" ry="6.93" fill="#e6ddcd" stroke="#415764" stroke-width="2.31" />
+  </g>
+  <g id="figure-thermal-storage-wheel-shape-248">
+    <ellipse cx="431.1020375756021" cy="725.7890157526289" rx="6.93" ry="6.93" fill="#e6ddcd" stroke="#415764" stroke-width="2.31" />
+  </g>
+  <g id="figure-thermal-storage-wheel-shape-249">
+    <ellipse cx="464.9820375756021" cy="750.4290157526289" rx="6.93" ry="6.93" fill="#e6ddcd" stroke="#415764" stroke-width="2.31" />
+  </g>
+  <g id="figure-thermal-storage-wheel-shape-250">
+    <ellipse cx="464.9820375756021" cy="788.9290157526289" rx="6.93" ry="6.93" fill="#e6ddcd" stroke="#415764" stroke-width="2.31" />
+  </g>
+  <g id="figure-thermal-storage-wheel-shape-251">
+    <ellipse cx="432.64203757560205" cy="812.0290157526289" rx="6.93" ry="6.93" fill="#e6ddcd" stroke="#415764" stroke-width="2.31" />
+  </g>
+  <g id="figure-thermal-storage-wheel-shape-252">
+    <ellipse cx="398.76203757560205" cy="790.4690157526288" rx="6.93" ry="6.93" fill="#e6ddcd" stroke="#415764" stroke-width="2.31" />
+  </g>
+  <g id="figure-thermal-storage-wheel-shape-253">
+    <ellipse cx="364.88203757560206" cy="812.0290157526289" rx="6.93" ry="6.93" fill="#e6ddcd" stroke="#415764" stroke-width="2.31" />
+  </g>
+  <g id="figure-thermal-storage-wheel-shape-254">
+    <ellipse cx="332.542037575602" cy="790.4690157526288" rx="6.93" ry="6.93" fill="#e6ddcd" stroke="#415764" stroke-width="2.31" />
+  </g>
+  <g id="figure-thermal-storage-wheel-shape-255">
+    <ellipse cx="364.88203757560206" cy="765.8290157526288" rx="6.93" ry="6.93" fill="#e6ddcd" stroke="#415764" stroke-width="2.31" />
+  </g>
+  <g id="figure-thermal-storage-wheel-shape-256">
+    <ellipse cx="432.64203757560205" cy="765.8290157526288" rx="6.93" ry="6.93" fill="#e6ddcd" stroke="#415764" stroke-width="2.31" />
+  </g>
+  <g id="figure-thermal-storage-wheel-shape-257">
+    <ellipse cx="398.76203757560205" cy="833.5890157526288" rx="6.93" ry="6.93" fill="#e6ddcd" stroke="#415764" stroke-width="2.31" />
+  </g>
+  <g id="figure-thermal-storage-wheel-shape-258">
+    <ellipse cx="314.06203757560206" cy="812.0290157526289" rx="6.93" ry="6.93" fill="#b96d54" stroke="#895747" stroke-width="1.2320000000000002" />
+  </g>
+  <g id="figure-thermal-storage-wheel-shape-259">
+    <ellipse cx="307.9020375756021" cy="805.8690157526289" rx="3.6959999999999997" ry="3.6959999999999997" fill="#ffffff" stroke="#89939a" stroke-width="1.2320000000000002" />
+  </g>
+  <g id="figure-thermal-storage-wheel-shape-260">
+    <ellipse cx="320.2220375756021" cy="807.4090157526289" rx="3.6959999999999997" ry="3.6959999999999997" fill="#ffffff" stroke="#89939a" stroke-width="1.2320000000000002" />
+  </g>
+  <g id="figure-thermal-storage-wheel-shape-261">
+    <ellipse cx="349.4820375756021" cy="761.2090157526288" rx="6.93" ry="6.93" fill="#b96d54" stroke="#895747" stroke-width="1.2320000000000002" />
+  </g>
+  <g id="figure-thermal-storage-wheel-shape-262">
+    <ellipse cx="343.32203757560205" cy="755.0490157526289" rx="3.6959999999999997" ry="3.6959999999999997" fill="#ffffff" stroke="#89939a" stroke-width="1.2320000000000002" />
+  </g>
+  <g id="figure-thermal-storage-wheel-shape-263">
+    <ellipse cx="355.6420375756021" cy="756.5890157526289" rx="3.6959999999999997" ry="3.6959999999999997" fill="#ffffff" stroke="#89939a" stroke-width="1.2320000000000002" />
+  </g>
+  <g id="figure-thermal-storage-wheel-shape-264">
+    <ellipse cx="409.5420375756021" cy="802.7890157526289" rx="6.93" ry="6.93" fill="#b96d54" stroke="#895747" stroke-width="1.2320000000000002" />
+  </g>
+  <g id="figure-thermal-storage-wheel-shape-265">
+    <ellipse cx="403.38203757560206" cy="796.6290157526289" rx="3.6959999999999997" ry="3.6959999999999997" fill="#ffffff" stroke="#89939a" stroke-width="1.2320000000000002" />
+  </g>
+  <g id="figure-thermal-storage-wheel-shape-266">
+    <ellipse cx="415.70203757560205" cy="798.1690157526289" rx="3.6959999999999997" ry="3.6959999999999997" fill="#ffffff" stroke="#89939a" stroke-width="1.2320000000000002" />
+  </g>
+  <g id="figure-thermal-storage-wheel-shape-267">
+    <ellipse cx="485.00203757560206" cy="753.5090157526288" rx="6.93" ry="6.93" fill="#b96d54" stroke="#895747" stroke-width="1.2320000000000002" />
+  </g>
+  <g id="figure-thermal-storage-wheel-shape-268">
+    <ellipse cx="478.8420375756021" cy="747.3490157526289" rx="3.6959999999999997" ry="3.6959999999999997" fill="#ffffff" stroke="#89939a" stroke-width="1.2320000000000002" />
+  </g>
+  <g id="figure-thermal-storage-wheel-shape-269">
+    <ellipse cx="491.1620375756021" cy="748.8890157526289" rx="3.6959999999999997" ry="3.6959999999999997" fill="#ffffff" stroke="#89939a" stroke-width="1.2320000000000002" />
+  </g>
+  <path id="figure-thermal-storage-wheel-shape-270" d="M214.6 840.12 C134.64 773.03 80.87 679.9 62.75 577.1 L324.7 530.91 C331.97 572.12 353.53 609.46 385.58 636.35 Z" fill="#e2e8f4" fill-rule="evenodd" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" />
+  <g id="figure-thermal-storage-wheel-text-271"><text text-anchor="middle" font-family="Arial, Helvetica, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Segoe UI Symbol&quot;, sans-serif" font-size="13.494231936854886" font-weight="600" font-style="normal" fill="#20333d"><textPath href="#figure-thermal-storage-wheel-text-271-baseline" xlink:href="#figure-thermal-storage-wheel-text-271-baseline" startOffset="50%">Salt hydration</textPath></text></g>
+  <path id="figure-thermal-storage-wheel-shape-272" d="M169.89 617.72 L187.71 612.86 L197.43 629.06 L190.95 651.74 L173.13 654.98 L163.41 640.4 Z" fill="#ccd1d7" fill-rule="evenodd" stroke="#415764" stroke-width="2.5920000000000005" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="figure-thermal-storage-wheel-shape-273" d="M169.89 617.72 L182.85 633.92 L190.95 651.74" fill="none" fill-rule="evenodd" stroke="#758ca1" stroke-width="1.62" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="figure-thermal-storage-wheel-shape-274" d="M197.43 642.02 L215.25 637.16 L224.97 653.36 L218.49 676.04 L200.67 679.28 L190.95 664.7 Z" fill="#ccd1d7" fill-rule="evenodd" stroke="#415764" stroke-width="2.5920000000000005" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="figure-thermal-storage-wheel-shape-275" d="M197.43 642.02 L210.39 658.22 L218.49 676.04" fill="none" fill-rule="evenodd" stroke="#758ca1" stroke-width="1.62" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="figure-thermal-storage-wheel-shape-276" d="M278.43 604.76 L296.25 599.9 L305.97 616.1 L299.49 638.78 L281.67 642.02 L271.95 627.44 Z" fill="#adcad9" fill-rule="evenodd" stroke="#415764" stroke-width="2.5920000000000005" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="figure-thermal-storage-wheel-shape-277" d="M278.43 604.76 L291.39 620.96 L299.49 638.78" fill="none" fill-rule="evenodd" stroke="#758ca1" stroke-width="1.62" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="figure-thermal-storage-wheel-shape-278" d="M304.35 630.68 L322.17 625.82 L331.89 642.02 L325.41 664.7 L307.59 667.94 L297.87 653.36 Z" fill="#adcad9" fill-rule="evenodd" stroke="#415764" stroke-width="2.5920000000000005" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="figure-thermal-storage-wheel-shape-279" d="M304.35 630.68 L317.31 646.88 L325.41 664.7" fill="none" fill-rule="evenodd" stroke="#758ca1" stroke-width="1.62" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="figure-thermal-storage-wheel-shape-280" d="M275.19 659.84 L293.01 654.98 L302.73 671.18 L296.25 693.86 L278.43 697.1 L268.71 682.52 Z" fill="#adcad9" fill-rule="evenodd" stroke="#415764" stroke-width="2.5920000000000005" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="figure-thermal-storage-wheel-shape-281" d="M275.19 659.84 L288.15 676.04 L296.25 693.86" fill="none" fill-rule="evenodd" stroke="#758ca1" stroke-width="1.62" stroke-linejoin="round" stroke-linecap="round" />
+  <g id="figure-thermal-storage-wheel-shape-282">
+    <ellipse cx="275.1904550760217" cy="593.4200000000001" rx="5.508" ry="5.508" fill="#7da7bd" stroke="#5d7d93" stroke-width="1.134" />
+  </g>
+  <g id="figure-thermal-storage-wheel-connector-283">
+    <path d="M 275.19045507602175 593.42 L 285.7204550760217 621.77" fill="none" stroke="#7b99aa" stroke-width="1.4580000000000002" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4.3740000000000006 3" />
+  </g>
+  <g id="figure-thermal-storage-wheel-shape-284">
+    <ellipse cx="325.4104550760217" cy="609.62" rx="5.508" ry="5.508" fill="#7da7bd" stroke="#5d7d93" stroke-width="1.134" />
+  </g>
+  <g id="figure-thermal-storage-wheel-connector-285">
+    <path d="M 325.4104550760217 609.62 L 310.83045507602174 629.87" fill="none" stroke="#7b99aa" stroke-width="1.4580000000000002" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4.3740000000000006 3" />
+  </g>
+  <g id="figure-thermal-storage-wheel-shape-286">
+    <ellipse cx="330.27045507602173" cy="677.6600000000001" rx="5.508" ry="5.508" fill="#7da7bd" stroke="#5d7d93" stroke-width="1.134" />
+  </g>
+  <g id="figure-thermal-storage-wheel-connector-287">
+    <path d="M 330.27045507602173 677.66 L 313.2604550760217 663.89" fill="none" stroke="#7b99aa" stroke-width="1.4580000000000002" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4.3740000000000006 3" />
+  </g>
+  <g id="figure-thermal-storage-wheel-shape-288">
+    <ellipse cx="270.3304550760217" cy="700.34" rx="5.508" ry="5.508" fill="#7da7bd" stroke="#5d7d93" stroke-width="1.134" />
+  </g>
+  <g id="figure-thermal-storage-wheel-connector-289">
+    <path d="M 270.33045507602174 700.34 L 283.2904550760217 675.23" fill="none" stroke="#7b99aa" stroke-width="1.4580000000000002" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4.3740000000000006 3" />
+  </g>
+  <g id="figure-thermal-storage-wheel-connector-290">
+    <path d="M 228.2104550760217 645.26 L 270.33045507602174 645.26" fill="none" stroke="#275e89" stroke-width="3.24" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-end-289)" />
+  </g>
+  <g id="figure-thermal-storage-wheel-connector-291">
+    <path d="M 270.33045507602174 658.22 L 228.2104550760217 658.22" fill="none" stroke="#b4492c" stroke-width="3.24" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-end-290)" />
+  </g>
+  <g id="figure-thermal-storage-wheel-text-292">
+    <text text-anchor="middle" font-family="Arial, Helvetica, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Segoe UI Symbol&quot;, sans-serif" font-size="13.494231936854886" font-weight="450" font-style="normal" fill="#20333d">
+      <tspan x="252.5104550760217" y="610.1542319368549">H₂O</tspan>
+    </text>
+  </g>
+  <path id="figure-thermal-storage-wheel-shape-293" d="M62.74 577.1 C44.62 474.3 63.29 368.4 115.49 278 L345.85 411 C324.92 447.24 317.44 489.7 324.7 530.91 Z" fill="#f1f3fa" fill-rule="evenodd" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" />
+  <g id="figure-thermal-storage-wheel-text-294"><text text-anchor="middle" font-family="Arial, Helvetica, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Segoe UI Symbol&quot;, sans-serif" font-size="13.494231936854886" font-weight="600" font-style="normal" fill="#20333d"><textPath href="#figure-thermal-storage-wheel-text-294-baseline" xlink:href="#figure-thermal-storage-wheel-text-294-baseline" startOffset="50%">Carbonate reaction</textPath></text></g>
+  <g id="figure-thermal-storage-wheel-shape-295">
+    <rect x="149.93805859031315" y="407.058250344587" width="105.30000000000001" height="76.95" rx="0" ry="0" fill="#e8ded0" stroke="#415764" stroke-width="2.7" />
+  </g>
+  <g id="figure-thermal-storage-wheel-shape-296">
+    <ellipse cx="202.58805859031315" cy="407.058250344587" rx="52.650000000000006" ry="10.8" fill="#f2e5ce" stroke="#415764" stroke-width="2.0250000000000004" />
+  </g>
+  <g id="figure-thermal-storage-wheel-shape-297">
+    <ellipse cx="163.43805859031315" cy="447.558250344587" rx="5.940000000000001" ry="4.59" fill="#ba9e80" stroke="#415764" stroke-width="0.945" />
+  </g>
+  <g id="figure-thermal-storage-wheel-shape-298">
+    <ellipse cx="178.28805859031314" cy="447.558250344587" rx="5.940000000000001" ry="4.59" fill="#b8a99c" stroke="#415764" stroke-width="0.945" />
+  </g>
+  <g id="figure-thermal-storage-wheel-shape-299">
+    <ellipse cx="193.13805859031314" cy="447.558250344587" rx="5.940000000000001" ry="4.59" fill="#ba9e80" stroke="#415764" stroke-width="0.945" />
+  </g>
+  <g id="figure-thermal-storage-wheel-shape-300">
+    <ellipse cx="207.98805859031316" cy="447.558250344587" rx="5.940000000000001" ry="4.59" fill="#b8a99c" stroke="#415764" stroke-width="0.945" />
+  </g>
+  <g id="figure-thermal-storage-wheel-shape-301">
+    <ellipse cx="222.83805859031315" cy="447.558250344587" rx="5.940000000000001" ry="4.59" fill="#ba9e80" stroke="#415764" stroke-width="0.945" />
+  </g>
+  <g id="figure-thermal-storage-wheel-shape-302">
+    <ellipse cx="237.68805859031315" cy="447.558250344587" rx="5.940000000000001" ry="4.59" fill="#b8a99c" stroke="#415764" stroke-width="0.945" />
+  </g>
+  <g id="figure-thermal-storage-wheel-shape-303">
+    <ellipse cx="167.48805859031316" cy="458.35825034458696" rx="5.940000000000001" ry="4.59" fill="#b8a99c" stroke="#415764" stroke-width="0.945" />
+  </g>
+  <g id="figure-thermal-storage-wheel-shape-304">
+    <ellipse cx="182.33805859031315" cy="458.35825034458696" rx="5.940000000000001" ry="4.59" fill="#ba9e80" stroke="#415764" stroke-width="0.945" />
+  </g>
+  <g id="figure-thermal-storage-wheel-shape-305">
+    <ellipse cx="197.18805859031315" cy="458.35825034458696" rx="5.940000000000001" ry="4.59" fill="#b8a99c" stroke="#415764" stroke-width="0.945" />
+  </g>
+  <g id="figure-thermal-storage-wheel-shape-306">
+    <ellipse cx="212.03805859031314" cy="458.35825034458696" rx="5.940000000000001" ry="4.59" fill="#ba9e80" stroke="#415764" stroke-width="0.945" />
+  </g>
+  <g id="figure-thermal-storage-wheel-shape-307">
+    <ellipse cx="226.88805859031316" cy="458.35825034458696" rx="5.940000000000001" ry="4.59" fill="#b8a99c" stroke="#415764" stroke-width="0.945" />
+  </g>
+  <g id="figure-thermal-storage-wheel-shape-308">
+    <ellipse cx="241.73805859031316" cy="458.35825034458696" rx="5.940000000000001" ry="4.59" fill="#ba9e80" stroke="#415764" stroke-width="0.945" />
+  </g>
+  <g id="figure-thermal-storage-wheel-shape-309">
+    <ellipse cx="163.43805859031315" cy="469.158250344587" rx="5.940000000000001" ry="4.59" fill="#ba9e80" stroke="#415764" stroke-width="0.945" />
+  </g>
+  <g id="figure-thermal-storage-wheel-shape-310">
+    <ellipse cx="178.28805859031314" cy="469.158250344587" rx="5.940000000000001" ry="4.59" fill="#b8a99c" stroke="#415764" stroke-width="0.945" />
+  </g>
+  <g id="figure-thermal-storage-wheel-shape-311">
+    <ellipse cx="193.13805859031314" cy="469.158250344587" rx="5.940000000000001" ry="4.59" fill="#ba9e80" stroke="#415764" stroke-width="0.945" />
+  </g>
+  <g id="figure-thermal-storage-wheel-shape-312">
+    <ellipse cx="207.98805859031316" cy="469.158250344587" rx="5.940000000000001" ry="4.59" fill="#b8a99c" stroke="#415764" stroke-width="0.945" />
+  </g>
+  <g id="figure-thermal-storage-wheel-shape-313">
+    <ellipse cx="222.83805859031315" cy="469.158250344587" rx="5.940000000000001" ry="4.59" fill="#ba9e80" stroke="#415764" stroke-width="0.945" />
+  </g>
+  <g id="figure-thermal-storage-wheel-shape-314">
+    <ellipse cx="237.68805859031315" cy="469.158250344587" rx="5.940000000000001" ry="4.59" fill="#b8a99c" stroke="#415764" stroke-width="0.945" />
+  </g>
+  <path id="figure-thermal-storage-wheel-shape-315" d="M225.54 405.71 L225.54 381.41 L259.29 381.41" fill="none" fill-rule="evenodd" stroke="#415764" stroke-width="2.7" stroke-linejoin="round" stroke-linecap="round" />
+  <g id="figure-thermal-storage-wheel-connector-316">
+    <path d="M 259.28805859031314 381.40825034458703 L 280.88805859031316 381.40825034458703" fill="none" stroke="#415764" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-end-315)" />
+  </g>
+  <g id="figure-thermal-storage-wheel-connector-317">
+    <path d="M 179.63805859031316 427.308250344587 L 193.13805859031316 421.90825034458703" fill="none" stroke="#415764" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="figure-thermal-storage-wheel-shape-318">
+    <ellipse cx="186.38805859031314" cy="424.608250344587" rx="2.7" ry="2.7" fill="#415764" stroke="#415764" stroke-width="0.81" />
+  </g>
+  <g id="figure-thermal-storage-wheel-shape-319">
+    <ellipse cx="179.63805859031316" cy="427.308250344587" rx="3.24" ry="3.24" fill="#c98367" stroke="#415764" stroke-width="0.81" />
+  </g>
+  <g id="figure-thermal-storage-wheel-shape-320">
+    <ellipse cx="193.13805859031316" cy="421.90825034458703" rx="3.24" ry="3.24" fill="#c98367" stroke="#415764" stroke-width="0.81" />
+  </g>
+  <g id="figure-thermal-storage-wheel-connector-321">
+    <path d="M 201.23805859031316 440.808250344587 L 214.73805859031316 435.40825034458703" fill="none" stroke="#415764" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="figure-thermal-storage-wheel-shape-322">
+    <ellipse cx="207.98805859031313" cy="438.108250344587" rx="2.7" ry="2.7" fill="#415764" stroke="#415764" stroke-width="0.81" />
+  </g>
+  <g id="figure-thermal-storage-wheel-shape-323">
+    <ellipse cx="201.23805859031316" cy="440.808250344587" rx="3.24" ry="3.24" fill="#c98367" stroke="#415764" stroke-width="0.81" />
+  </g>
+  <g id="figure-thermal-storage-wheel-shape-324">
+    <ellipse cx="214.73805859031316" cy="435.40825034458703" rx="3.24" ry="3.24" fill="#c98367" stroke="#415764" stroke-width="0.81" />
+  </g>
+  <g id="figure-thermal-storage-wheel-text-325">
+    <text text-anchor="middle" font-family="Arial, Helvetica, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Segoe UI Symbol&quot;, sans-serif" font-size="13.494231936854886" font-weight="450" font-style="normal" fill="#20333d">
+      <tspan x="296.4130585903132" y="403.00248228144187">CO₂</tspan>
+    </text>
+  </g>
+  <g id="figure-thermal-storage-wheel-text-326">
+    <text text-anchor="middle" font-family="Arial, Helvetica, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Segoe UI Symbol&quot;, sans-serif" font-size="13.494231936854886" font-weight="450" font-style="normal" fill="#20333d">
+      <tspan x="202.58805859031315" y="501.5524822814419">CaO / CaCO₃</tspan>
+    </text>
+  </g>
+  <g id="figure-thermal-storage-wheel-shape-327">
+    <ellipse cx="500" cy="500" rx="101" ry="101" fill="#ffffff" stroke="#c3cccd" stroke-width="1.4" />
+  </g>
+  <path id="figure-thermal-storage-wheel-shape-328" d="M457 503 L493 480 L545 497 L509 520 Z" fill="#d2d9c5" fill-rule="evenodd" stroke="#415764" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="figure-thermal-storage-wheel-shape-329" d="M457 503 L509 520 L509 523 L457 506 Z" fill="#a7b9ae" fill-rule="evenodd" stroke="#415764" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="figure-thermal-storage-wheel-shape-330" d="M457 495 L493 472 L545 489 L509 512 Z" fill="#d2d9c5" fill-rule="evenodd" stroke="#415764" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="figure-thermal-storage-wheel-shape-331" d="M457 495 L509 512 L509 515 L457 498 Z" fill="#a7b9ae" fill-rule="evenodd" stroke="#415764" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="figure-thermal-storage-wheel-shape-332" d="M457 487 L493 464 L545 481 L509 504 Z" fill="#d2d9c5" fill-rule="evenodd" stroke="#415764" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="figure-thermal-storage-wheel-shape-333" d="M457 487 L509 504 L509 507 L457 490 Z" fill="#a7b9ae" fill-rule="evenodd" stroke="#415764" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="figure-thermal-storage-wheel-shape-334" d="M457 479 L493 456 L545 473 L509 496 Z" fill="#d2d9c5" fill-rule="evenodd" stroke="#415764" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="figure-thermal-storage-wheel-shape-335" d="M457 479 L509 496 L509 499 L457 482 Z" fill="#a7b9ae" fill-rule="evenodd" stroke="#415764" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="figure-thermal-storage-wheel-shape-336" d="M457 471 L493 448 L545 465 L509 488 Z" fill="#f2e6c9" fill-rule="evenodd" stroke="#415764" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="figure-thermal-storage-wheel-shape-337" d="M457 471 L509 488 L509 491 L457 474 Z" fill="#a7b9ae" fill-rule="evenodd" stroke="#415764" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="figure-thermal-storage-wheel-shape-338" d="M468 471 L491 457 L528 469 L517 476 L490 467 L482 471 L510 480" fill="none" fill-rule="evenodd" stroke="#b4492c" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="figure-thermal-storage-wheel-shape-339" d="M418 464 L438 464 L438 479 L458 485" fill="none" fill-rule="evenodd" stroke="#b4492c" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />
+  <g id="figure-thermal-storage-wheel-connector-340">
+    <path d="M 412 464 L 430 464" fill="none" stroke="#b4492c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-end-339)" />
+  </g>
+  <path id="figure-thermal-storage-wheel-shape-341" d="M544 499 L559 504 L559 517 L573 517" fill="none" fill-rule="evenodd" stroke="#275e89" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />
+  <g id="figure-thermal-storage-wheel-connector-342">
+    <path d="M 568 517 L 584 517" fill="none" stroke="#275e89" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-end-341)" />
+  </g>
+  <g id="figure-thermal-storage-wheel-text-343">
+    <text text-anchor="middle" font-family="Arial, Helvetica, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Segoe UI Symbol&quot;, sans-serif" font-size="13.494231936854886" font-weight="450" font-style="normal" fill="#20333d">
+      <tspan x="430" y="455.4942319368549">Qᵢₙ</tspan>
+    </text>
+  </g>
+  <g id="figure-thermal-storage-wheel-text-344">
+    <text text-anchor="middle" font-family="Arial, Helvetica, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Segoe UI Symbol&quot;, sans-serif" font-size="13.494231936854886" font-weight="450" font-style="normal" fill="#20333d">
+      <tspan x="575" y="534.4942319368549">Qₒᵤₜ</tspan>
+    </text>
+  </g>
+  <g id="figure-thermal-storage-wheel-text-345">
+    <text text-anchor="middle" font-family="Arial, Helvetica, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Segoe UI Symbol&quot;, sans-serif" font-size="13.494231936854886" font-weight="650" font-style="normal" fill="#20333d">
+      <tspan x="500" y="564.4942319368549">Thermal store</tspan>
+    </text>
+  </g>
+</svg>

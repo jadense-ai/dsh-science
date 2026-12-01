@@ -1,0 +1,29 @@
+// 独立仓公开链接和双语页面路径由生成器统一维护。
+export const repository = 'https://github.com/jadense-ai/dsh-science'
+export const origin = 'https://jadense-ai.github.io/dsh-science/'
+export const routes = { home: 'index.html', features: 'features.html', install: 'install.html', guide: 'guide.html' }
+
+export function releasePackage(version) {
+  return `${repository}/releases/download/v${version}/jadense-dsh-science-${version}.tgz`
+}
+
+export function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, ch => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[ch])
+}
+
+const paths = {
+  arrow: '<path d="M4 12h15m-6-6 6 6-6 6"/>',
+  external: '<path d="M6 18 18 6M7 6h11v11"/>',
+  globe: '<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>',
+  close: '<path d="m6 6 12 12M18 6 6 18"/>',
+  book: '<path d="M3 4.5c3-1 6-.5 9 1.5 3-2 6-2.5 9-1.5v14c-3-1-6-.5-9 1.5-3-2-6-2.5-9-1.5zM12 6v14"/>',
+  layers: '<path d="m3 7 9-5 9 5-9 5zM3 12l9 5 9-5M3 17l9 5 9-5"/>',
+  search: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>',
+  cloud: '<path d="M6 18a4.5 4.5 0 0 1-.7-8.9A6.7 6.7 0 0 1 18 8.7 4.7 4.7 0 0 1 18.5 18z"/>',
+  quote: '<path d="M4 7h6v7H6c0 2-1.5 3.5-3 4M14 7h6v7h-4c0 2-1.5 3.5-3 4"/>',
+  file: '<path d="M5 3h9l5 5v13H5zM14 3v6h5M8 13h8M8 17h5"/>',
+  chat: '<path d="M4 4h16v12H9l-5 4zM8 8h8M8 12h5"/>',
+}
+export function icon(name) {
+  return `<svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">${paths[name]}</svg>`
+}

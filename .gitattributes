@@ -1,0 +1,5 @@
+# The site generator writes LF on every platform. Preserve its byte-for-byte outputs on checkout.
+/docs/*.html text eol=lf
+/docs/en/*.html text eol=lf
+/docs/samples/catalog.json text eol=lf
+/docs/samples/**/*.svg text eol=lf

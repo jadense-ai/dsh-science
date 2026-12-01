@@ -106,6 +106,8 @@ npm pack
 
 在安装了 DSH 桌面版和 Microsoft Edge 的 Windows 上，可将 `DSH_DESKTOP_EXE` 设为本机宿主可执行文件的完整路径，再运行 `node test/smoke.mjs --package ./jadense-dsh-science-1.0.0.tgz --browser --transfers`。脚本使用临时 DSH 数据目录和测试账号数据。若需导出全部图例，可运行 `node tools/export-journal-samples.mjs ./journal-samples` 生成 SVG、PDF、PNG、图注和配套数据。
 
+维护发行站时，在 `tools/site-content/` 编辑双语文案和模板，在 `docs/assets/` 编辑样式与浏览器交互。运行 `npm run docs:build` 可离线生成中英文四页及 Plotfig 双栏 SVG。将生成文件随源码一起提交，GitHub Pages 直接读取 `main` 的 `/docs`。
+
 ## 许可与反馈
 
 原创源码采用 AGPL-3.0-only。第三方组件按各自许可分发，产品名称和三鲸标志遵循独立的品牌政策。[源代码许可](./LICENSE) · [第三方声明](./THIRD_PARTY_NOTICES.md) · [品牌政策](./BRAND.md)

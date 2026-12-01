@@ -60,6 +60,7 @@
     }
   },
   "scripts": {
+    "docs:build": "node tools/build-site.mjs",
     "build": "node build.mjs",
     "prepack": "npm run build",
     "test": "node --test test/*.test.js",

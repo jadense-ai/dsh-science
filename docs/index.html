@@ -1,638 +1,180 @@
 <!doctype html>
 <html lang="zh-CN">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>攻玉科研 · DeepSeek Harness 插件安装与使用指南</title>
-    <meta
-      name="description"
-      content="为 DeepSeek Harness 安装攻玉科研。图解本地文献库、阅读批注、可追溯引用、可编辑论文插图与可选云端连接。"
-    />
-    <link rel="icon" href="./logo.svg" type="image/svg+xml" />
-    <link rel="alternate" hreflang="en" href="./en/index.html" />
-    <link rel="stylesheet" href="./guide.css" />
-    <script defer src="./guide.js"></script>
-  </head>
-  <body>
-    <a class="skip" href="#install">跳到安装说明</a>
-    <header class="bar" id="top">
-      <div class="wrap">
-        <a class="wordmark" href="#top"
-          ><img src="./logo.svg" width="32" height="32" alt="" />Jadense Science</a
-        >
-        <nav class="toplinks" aria-label="主要导航">
-          <a
-            class="top-release"
-            href="https://github.com/jadense-ai/dsh-science/releases/tag/v1.0.0"
-            >发行说明</a
-          ><a href="https://github.com/jadense-ai/dsh-science">GitHub</a
-          ><a class="language" hreflang="en" lang="en" href="./en/index.html">English</a>
-        </nav>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>攻玉科研 · DeepSeek Harness 本地科研工作台</title>
+<meta name="description" content="在 DeepSeek Harness 里精读本地 PDF，从回答跳回原文，把数据画成可继续编辑的科研插图。下载插件并探索交互演示。">
+<meta name="color-scheme" content="light">
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<link rel="canonical" href="https://jadense-ai.github.io/dsh-science/">
+<link rel="alternate" hreflang="zh-CN" href="https://jadense-ai.github.io/dsh-science/">
+<link rel="alternate" hreflang="en" href="https://jadense-ai.github.io/dsh-science/en/">
+<link rel="alternate" hreflang="x-default" href="https://jadense-ai.github.io/dsh-science/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jadense-ai.github.io/dsh-science/">
+<meta property="og:title" content="攻玉科研 · DeepSeek Harness 本地科研工作台">
+<meta property="og:description" content="在 DeepSeek Harness 里精读本地 PDF，从回答跳回原文，把数据画成可继续编辑的科研插图。下载插件并探索交互演示。">
+<meta property="og:image" content="https://jadense-ai.github.io/dsh-science/screenshots/citations.png">
+<meta property="og:locale" content="zh_CN">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Jadense Science","alternateName":"攻玉科研","applicationCategory":"ScienceApplication","operatingSystem":"Windows, macOS, Linux","softwareVersion":"1.0.0","inLanguage":"zh-CN","url":"https://jadense-ai.github.io/dsh-science/","codeRepository":"https://github.com/jadense-ai/dsh-science","license":"https://github.com/jadense-ai/dsh-science/blob/main/LICENSE","downloadUrl":"https://github.com/jadense-ai/dsh-science/releases/tag/v1.0.0"}</script>
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/hero.css">
+<link rel="stylesheet" href="assets/figures.css">
+<script defer src="assets/site.js"></script>
+<script defer src="assets/hero.js"></script>
+<script defer src="assets/figures.js"></script>
+</head>
+<body data-page="home" id="top">
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="site-header"><div class="site-bar">
+<a href="index.html" class="site-brand"><img src="logo.svg" width="37" height="37" alt=""><span>攻玉科研</span></a>
+<nav class="site-navigation" aria-label="主导航"><a href="index.html" aria-current="page">首页</a>
+<a href="features.html">功能介绍</a>
+<a href="install.html">安装教程</a>
+<a href="guide.html">使用指南</a></nav>
+<div class="site-actions"><a data-language lang="en" hreflang="en" href="en/index.html"><svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><span>English</span></a><a class="site-github" href="https://github.com/jadense-ai/dsh-science" aria-label="GitHub">GitHub <svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></div>
+</div></header>
+<main id="main"><section class="science-hero" data-science-hero data-hero-lang="zh" aria-labelledby="hero-title">
+    <div class="h-lead"><h1 id="hero-title">可溯源、可编辑的本地 AI 科研<br>就用<em>攻玉科研</em></h1>
+      <p>在 DeepSeek Harness 里读论文、核对引用、编辑出版级科研图。</p>
+      <div class="h-actions"><a href="https://github.com/jadense-ai/dsh-science/releases/download/v1.0.0/jadense-dsh-science-1.0.0.tgz"><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>立即下载 v1.0.0</a>
+      <a href="install.html">快速安装指南<svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a></div>
+    </div>
+    <div class="h-stage" data-hero-stage>
+      <div class="h-frame-top"><span class="h-demo-caption"><i></i>交互演示 · 模拟论文与数据</span>
+      <div class="h-options"><button type="button" data-hero-slots aria-pressed="false"><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5M7 12h10"/></svg>高亮插件扩展位</button>
+      <button type="button" data-hero-theme aria-pressed="false"><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 .01 0ZM12 3v18"/></svg>浅色外观</button></div></div>
+      <div class="h-mobile-views" aria-label="工作台视图"><button type="button" data-hero-view="nav" aria-pressed="false">导航</button><button type="button" data-hero-view="chat" aria-pressed="false">对话</button><button type="button" data-hero-view="pane" aria-pressed="true">分栏</button></div>
+      <div class="h-scene-switch" role="group" aria-label="选择工作台演示场景">
+      <button type="button" data-hero-scene="reader" aria-pressed="true"><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h10l4 4v14H5zM15 3v5h4M8 12h8m-8 3h7"/></svg>引用溯源</button><button type="button" data-hero-scene="plot" aria-pressed="false"><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 8 9-5 9 5-9 5-9-5Zm0 4.5 9 5 9-5m-18 4.5 9 5 9-5"/></svg>科研绘图</button><button type="button" data-hero-scene="workshop" aria-pressed="false"><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10.8 2.5 5.1 2.9m-1.1-.6-4.2 7.4-3.1-1.8 4.2-7.4m-3.5 9.1-.9 1.6M4 15h7.4M13 8.1a6.1 6.1 0 0 1 .2 11.8M4.2 21h13.4M7.1 21l2.1-3.2"/></svg>科研工坊</button><button type="button" data-hero-scene="library" aria-pressed="false"><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5.5A2.5 2.5 0 0 1 7.5 3H19v18H7a2 2 0 0 1-2-2V5.5ZM5 19a2 2 0 0 1 2-2h12M8.5 13.3h6.2M12.6 3v6.9l2.2-1.6L17 9.9V3"/></svg>文献库</button></div>
+      <div class="h-host" data-theme="dark" data-view="pane" data-active-scene="reader">
+        <div class="h-sidebar">
+    <span class="h-lights" aria-hidden="true"><i></i><i></i><i></i></span>
+    <div class="h-host-logo"><i class="h-whale"></i><b>deepseek</b><small>HARNESS</small><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v16H3zM15 4v16"/></svg></div>
+    <button class="h-new-chat" type="button" data-hero-scene="plot"><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14m-7-7h14"/></svg>新会话</button>
+    <span class="h-nav-row"><span class="h-mark"><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 3 3 3 3-3 2 2-2 3 4 4-3 3-2-2-3 4-4-4-3 2-2-2 4-3-3-3z"/></svg></span>插件</span><span class="h-nav-row"><span class="h-mark"><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 .01 0M12 7v5l3 2"/></svg></span>自动化任务</span>
+    <div data-hero-slot="sidebar.panellist"><button type="button" data-hero-scene="library" class="h-nav-row"><span class="h-mark h-brand-mark"><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5.5A2.5 2.5 0 0 1 7.5 3H19v18H7a2 2 0 0 1-2-2V5.5ZM5 19a2 2 0 0 1 2-2h12M8.5 13.3h6.2M12.6 3v6.9l2.2-1.6L17 9.9V3"/></svg></span>文献库</button><button type="button" data-hero-scene="plot" class="h-nav-row"><span class="h-mark h-brand-mark"><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12a3 3 0 0 1 3 3v11a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3v-11a3 3 0 0 1 3-3ZM6.5 7h4.6v4.6H6.5zM6.8 15.2h4m.3-5.9h2.7a2 2 0 0 1 2 2v1.3m.0 0a2.2 2.2 0 1 0 .01 0"/></svg></span>绘图库</button></div>
+    <span class="h-nav-row"><span class="h-mark"><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.01m6.99 0h.01m6.99 0h.01"/></svg></span>更多</span>
+    <div class="h-workspace-label">工作区<span><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.5 4a6.5 6.5 0 1 0 .01 0m4.5 11 5 5"/></svg><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h4m4 0h10m-18 9h10m4 0h4M7 5v4m8 5v4"/></svg><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h6l2 2h10v12H3z"/></svg></span></div>
+    <span class="h-nav-row"><span class="h-mark"><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h6l2 2h10v12H3z"/></svg></span>默认工作区</span>
+    <span class="h-active-chat">二维异质结激子寿命精读</span>
+    <div class="h-user"><span class="h-mark"><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a4 4 0 1 0 .01 0M4 20c.2-7 15.8-7 16 0"/></svg></span>本地工作区</div>
+  </div><div class="h-chat">
+    <div class="h-chat-head"><b>二维异质结激子寿命精读</b>
+      <div class="h-utilities" data-hero-slot="conversation.session.header.utilities">
+      <button type="button" data-hero-scene="workshop" title="科研工坊" aria-label="科研工坊"><span class="h-mark h-brand-mark"><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10.8 2.5 5.1 2.9m-1.1-.6-4.2 7.4-3.1-1.8 4.2-7.4m-3.5 9.1-.9 1.6M4 15h7.4M13 8.1a6.1 6.1 0 0 1 .2 11.8M4.2 21h13.4M7.1 21l2.1-3.2"/></svg></span></button>
+      <button type="button" data-hero-scene="library" title="文献库侧栏" aria-label="文献库侧栏"><span class="h-mark h-brand-mark"><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5.5A2.5 2.5 0 0 1 7.5 3H19v18H7a2 2 0 0 1-2-2V5.5ZM5 19a2 2 0 0 1 2-2h12M8.5 13.3h6.2M12.6 3v6.9l2.2-1.6L17 9.9V3"/></svg></span></button>
+      <button type="button" data-hero-scene="plot" title="科研绘图侧栏" aria-label="科研绘图侧栏"><span class="h-mark h-brand-mark"><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12a3 3 0 0 1 3 3v11a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3v-11a3 3 0 0 1 3-3ZM6.5 7h4.6v4.6H6.5zM6.8 15.2h4m.3-5.9h2.7a2 2 0 0 1 2 2v1.3m.0 0a2.2 2.2 0 1 0 .01 0"/></svg></span></button>
+      <a href="guide.html" title="帮助文档" aria-label="帮助文档"><span class="h-mark h-brand-mark"><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.5h10A3.5 3.5 0 0 1 20.5 7v10a3.5 3.5 0 0 1-3.5 3.5H7A3.5 3.5 0 0 1 3.5 17V7A3.5 3.5 0 0 1 7 3.5Zm2.6 5.9a2.5 2.5 0 1 1 4.7.8c0 1.6-2.3 2.1-2.3 3.5m0 3.1h.01"/></svg></span></a></div><span class="h-mark"><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v16H3zM15 4v16"/></svg></span></div>
+    <div class="h-chat-tabs"><b>对话</b><span>轨迹</span><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.01m6.99 0h.01m6.99 0h.01"/></svg></div>
+    <div class="h-chat-body" data-hero-story="reader">
+      <div class="h-question">请对比两种样品的室温激子寿命，并标出原文出处。</div>
+      <details class="h-trace"><summary>已思考</summary><code>jadense_paper_read · p.1</code></details>
+      <div class="h-answer"><b>封装改变了激子寿命。</b>
+      <p>裸 MoS₂ 为 48 ps。相同测量条件下，hBN 封装样品达到 420 ps。</p>
+      <span class="h-citation-wrap"><button type="button" class="h-citation" data-hero-cite><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h10l4 4v14H5zM15 3v5h4M8 12h8m-8 3h7"/></svg> Quantum Exciton… <b>p.1</b></button>
+      <span class="h-citation-tip"><strong>证据溯源 · 第 1 页</strong><q>Room-temperature exciton lifetime reaches 420 ps under hBN encapsulation.</q>
+      <button type="button" data-hero-cite>点击前往 PDF 原文段落 →</button></span></span></div>
+    </div>
+    <div class="h-welcome" data-hero-story="welcome" hidden><div><i class="h-whale"></i><b>探索未至之境</b><small>预览版</small></div>
+      <p><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h6l2 2h10v12H3z"/></svg>默认工作区 ∨　·　标准模式 ∨</p></div>
+    <div class="h-input"><span>描述你想要构建的内容，/ 调用指令，@ 文件或对话</span>
+      <div class="h-composer"><span>＋</span><span class="h-scope" title="工作区内修改"><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h6l2 2h10v12H3z"/></svg> ⌄</span><div data-hero-slot="conversation.input.left">
+      <span class="h-mode"><i></i>科研 · <b data-hero-mode>开</b></span>
+      <button type="button" data-hero-scene="plot" title="科研绘图" aria-label="科研绘图"><span class="h-mark h-brand-mark"><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12a3 3 0 0 1 3 3v11a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3v-11a3 3 0 0 1 3-3ZM6.5 7h4.6v4.6H6.5zM6.8 15.2h4m.3-5.9h2.7a2 2 0 0 1 2 2v1.3m.0 0a2.2 2.2 0 1 0 .01 0"/></svg></span></button></div>
+      <small>DeepSeek-V4.1-Flash</small><strong>↑</strong></div></div>
+  </div><div class="h-right" data-hero-slot="sidebar.right.pane">
+        <div class="h-pane" data-hero-pane="reader">
+    <div class="h-pane-tab"><span class="h-mark h-brand-mark"><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h10l4 4v14H5zM15 3v5h4M8 12h8m-8 3h7"/></svg></span><b>Quantum Exciton Dynam…</b> × <span>＋</span></div>
+    <div class="h-pane-tools"><b>原文</b><span>阅读模式</span><i></i><span>笔记</span><span>信息</span><span>@引用本篇</span></div>
+    <div class="h-pane-tools h-subtools"><span>批注 1</span><span>章节</span><i></i>1 / 2　　−　97%　＋</div>
+    <div class="h-paper-viewport"><article class="h-paper" lang="en">
+      <div class="h-paper-meta">SYNTHETIC RESEARCH SAMPLE　/　01</div>
+      <h2>Quantum Exciton Dynamics in 2D Heterostructures</h2><p class="h-byline">Y. Lin, H. Zhang　·　Demonstration manuscript</p>
+      <h3>1　Introduction</h3><p class="h-paper-quote" tabindex="-1">Room-temperature exciton lifetime reaches 420 ps under hBN encapsulation.</p>
+      <h3>2　Experimental Methods</h3><p>Pump–probe fluence was fixed at 12 μJ/cm² across all samples.</p>
+      <table><caption>Table 1. Exciton lifetime and linewidth.</caption><thead><tr><th>Sample</th><th>Lifetime (ps)</th><th>FWHM (meV)</th></tr></thead><tbody><tr><td>Bare MoS₂</td><td>48</td><td>6.4</td></tr><tr><td>hBN stack</td><td>420</td><td>1.8</td></tr></tbody></table>
+      <div class="h-mini-chart" role="img" aria-label="Illustrative photoluminescence intensity comparison"><i></i><i></i><i></i></div><small>Figure 1. Simulated photoluminescence intensity.</small>
+    </article></div></div><div class="h-pane" data-hero-pane="plot" hidden><div class="h-pane-tab"><span class="h-mark h-brand-mark"><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12a3 3 0 0 1 3 3v11a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3v-11a3 3 0 0 1 3-3ZM6.5 7h4.6v4.6H6.5zM6.8 15.2h4m.3-5.9h2.7a2 2 0 0 1 2 2v1.3m.0 0a2.2 2.2 0 1 0 .01 0"/></svg></span> <b>科研绘图</b> × <span>＋</span></div>
+    <div class="h-pane-tools"><span>添加</span><span>+ 模板 / 画布</span><span>AI 生图</span><span>导入</span><i></i>已保存　@　<b>导出此图</b></div>
+    <div class="h-figure-tab">1　 水如何穿过多孔陶板 <span>196 层</span></div>
+    <div class="h-canvas"><div class="h-edit-tools"><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 3 14 9-7 1-3 7z"/></svg><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 12V7a1 1 0 0 1 2 0v4-7a1 1 0 0 1 2 0v7-8a1 1 0 0 1 2 0v8-6a1 1 0 0 1 2 0v7l2-3q2-2 3 0l-3 8q-1 4-6 4-4 0-6-5l-2-4q0-3 4 0Z"/></svg><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16m-8 0v14m-4 0h8"/></svg><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4z"/></svg><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 18 12-12m-4 0h4v4"/></svg><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h4V3m10 0v4h4m0 10h-4v4M7 21v-4H3m5-6 3 3 5-5"/></svg><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 14 10-10 6 6-10 10H8zm4 6h12"/></svg><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11h10a6 6 0 0 1 0 12M4 11l4-4m-4 4 4 4"/></svg><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11H10a6 6 0 0 0 0 12m10-12-4-4m4 4-4 4"/></svg></div><div class="h-artboard"><img src="samples/zh/transport-section.svg" width="1120" height="514" alt="多孔陶板合成数据双栏图例"><i></i><i></i><i></i><i></i><span class="h-layer-focus"></span></div>
+      <span class="h-zoom">−　44%　＋　|　适配</span><button type="button" class="h-layer" aria-pressed="false" data-hero-layer><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 8 9-5 9 5-9 5-9-5Zm0 4.5 9 5 9-5m-18 4.5 9 5 9-5"/></svg>图层 b</button>
+    </div></div><div class="h-pane" data-hero-pane="workshop" hidden><div class="h-pane-tab"><span class="h-mark h-brand-mark"><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10.8 2.5 5.1 2.9m-1.1-.6-4.2 7.4-3.1-1.8 4.2-7.4m-3.5 9.1-.9 1.6M4 15h7.4M13 8.1a6.1 6.1 0 0 1 .2 11.8M4.2 21h13.4M7.1 21l2.1-3.2"/></svg></span> <b>科研工坊</b> × <span>＋</span></div>
+    <div class="h-work-tabs"><b>技能库</b><span>云存储</span><span>账号信息</span></div>
+    <div class="h-work-subtabs"><span>首页</span><b>开源项目</b></div>
+    <div class="h-skill-list"><h3>开源科研技能</h3>
+      <div class="h-skill"><div><span class="h-mark"><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 8 9-5 9 5-9 5-9-5Zm0 4.5 9 5 9-5m-18 4.5 9 5 9-5"/></svg></span><b>PPT Master</b><small>GitHub</small><small>ϟ CDN</small></div>
+      <p>将研究资料组织为可编辑的演示文稿。</p>
+      <a href="guide.html#workshop">直接下载 ⌄</a> <a href="guide.html#workshop">让 AI 帮忙下载 ⌄</a></div></div>
+    </div><div class="h-pane" data-hero-pane="library" hidden><div class="h-pane-tab"><span class="h-mark h-brand-mark"><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5.5A2.5 2.5 0 0 1 7.5 3H19v18H7a2 2 0 0 1-2-2V5.5ZM5 19a2 2 0 0 1 2-2h12M8.5 13.3h6.2M12.6 3v6.9l2.2-1.6L17 9.9V3"/></svg></span> <b>文献库</b> × <span>＋</span></div>
+    <div class="h-pane-tools"><b>工作区文献库</b><i></i><span>导入 PDF</span><span>DOI / BibTeX</span></div>
+    <div class="h-lib-view"><div class="h-lib-search"><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.5 4a6.5 6.5 0 1 0 .01 0m4.5 11 5 5"/></svg>搜索文献</div>
+    <div class="h-lib-filters">全部 1　　 星标 0　　 含 PDF 1</div>
+    <button type="button" class="h-paper-row" data-hero-scene="reader"><span class="h-mark h-brand-mark"><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h10l4 4v14H5zM15 3v5h4M8 12h8m-8 3h7"/></svg></span><span><b>Quantum Exciton Dynamics in 2D Heterostructures</b><small>Y. Lin &amp; H. Zhang · PDF</small></span><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button>
+    </div></div></div>
       </div>
-    </header>
-    <main>
-      <div class="hero">
-        <div class="wrap hero-inner">
-          <div>
-            <h1>攻玉科研</h1>
-            <p>
-              DeepSeek Harness
-              的本地科研工作台。在同一个工作区里读论文、让对话引用原文，把实验数据画成可继续编辑的图。
-            </p>
-            <div class="actions">
-              <a
-                class="action primary"
-                href="https://github.com/jadense-ai/dsh-science/releases/download/v1.0.0/jadense-dsh-science-1.0.0.tgz"
-                >下载插件安装包</a
-              ><a class="action" href="#install">查看安装命令</a>
-            </div>
-            <p class="version">
-              v1.0.0 ·
-              <code>@jadense/dsh-science</code>
-              ·
-              <a href="https://github.com/jadense-ai/dsh-science/releases/tag/v1.0.0"
-                >版本与校验和</a
-              >
-            </p>
-          </div>
-          <figure class="hero-figure">
-            <a href="./screenshots/figure-gallery.png" aria-label="放大可编辑图例截图"
-              ><img
-                src="./screenshots/figure-gallery.png"
-                width="1000"
-                height="671"
-                fetchpriority="high"
-                alt="绘图库中的科研图例预览，展示多孔陶板剖面和浸润曲线"
-            /></a>
-            <figcaption>插件中的原创图例：水如何穿过多孔陶板。</figcaption>
-          </figure>
+      <div class="h-orbit orbit-mode-dial" aria-hidden="true"><span class="h-orbit-motion"><span class="h-orbit-float"><span class="h-dial"><svg viewBox="0 0 120 120" aria-hidden="true"><g fill="none" stroke="#7f9990" stroke-width="1.2"><path d="M60 10v7" transform="rotate(0 60 60)"/><path d="M60 10v3" transform="rotate(10 60 60)"/><path d="M60 10v3" transform="rotate(20 60 60)"/><path d="M60 10v7" transform="rotate(30 60 60)"/><path d="M60 10v3" transform="rotate(40 60 60)"/><path d="M60 10v3" transform="rotate(50 60 60)"/><path d="M60 10v7" transform="rotate(60 60 60)"/><path d="M60 10v3" transform="rotate(70 60 60)"/><path d="M60 10v3" transform="rotate(80 60 60)"/><path d="M60 10v7" transform="rotate(90 60 60)"/><path d="M60 10v3" transform="rotate(100 60 60)"/><path d="M60 10v3" transform="rotate(110 60 60)"/><path d="M60 10v7" transform="rotate(120 60 60)"/><path d="M60 10v3" transform="rotate(130 60 60)"/><path d="M60 10v3" transform="rotate(140 60 60)"/><path d="M60 10v7" transform="rotate(150 60 60)"/><path d="M60 10v3" transform="rotate(160 60 60)"/><path d="M60 10v3" transform="rotate(170 60 60)"/><path d="M60 10v7" transform="rotate(180 60 60)"/><path d="M60 10v3" transform="rotate(190 60 60)"/><path d="M60 10v3" transform="rotate(200 60 60)"/><path d="M60 10v7" transform="rotate(210 60 60)"/><path d="M60 10v3" transform="rotate(220 60 60)"/><path d="M60 10v3" transform="rotate(230 60 60)"/><path d="M60 10v7" transform="rotate(240 60 60)"/><path d="M60 10v3" transform="rotate(250 60 60)"/><path d="M60 10v3" transform="rotate(260 60 60)"/><path d="M60 10v7" transform="rotate(270 60 60)"/><path d="M60 10v3" transform="rotate(280 60 60)"/><path d="M60 10v3" transform="rotate(290 60 60)"/><path d="M60 10v7" transform="rotate(300 60 60)"/><path d="M60 10v3" transform="rotate(310 60 60)"/><path d="M60 10v3" transform="rotate(320 60 60)"/><path d="M60 10v7" transform="rotate(330 60 60)"/><path d="M60 10v3" transform="rotate(340 60 60)"/><path d="M60 10v3" transform="rotate(350 60 60)"/></g><g fill="#48574e" text-anchor="middle" font-size="9" font-family="sans-serif" font-weight="650"><text x="60" y="32">自动</text><text x="84" y="79">开启</text><text x="33" y="79">0 B</text></g><path fill="#0ca86c" d="m60 57 20-25-15 29-5 4-4-4z"/><circle cx="60" cy="60" r="5" fill="#163c2d"/></svg></span></span></span></div><div class="h-orbit orbit-xiaoyu" aria-hidden="true"><span class="h-orbit-motion"><span class="h-orbit-float"><img src="assets/hero-xiaoyu.svg" alt="" width="128" height="128"></span></span></div><div class="h-orbit orbit-tool-pills" aria-hidden="true"><span class="h-orbit-motion"><span class="h-orbit-float"><span class="h-tool-pill"><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 6 5 6-5 6m8 0h6"/></svg> jadense_paper_read <b>· p.1</b></span><span class="h-tool-pill"><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg>本地离线解析 · 无需账号</span></span></span></div><div class="h-orbit orbit-plotfig-orb" aria-hidden="true"><span class="h-orbit-motion"><span class="h-orbit-float"><span class="h-plot-orb"><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 8 9-5 9 5-9 5-9-5Zm0 4.5 9 5 9-5m-18 4.5 9 5 9-5"/></svg></span></span></span></div><div class="h-orbit orbit-paper-folder" aria-hidden="true"><span class="h-orbit-motion"><span class="h-orbit-float"><span class="h-folder"><span class="h-folder-paper">BibTeX</span><span class="h-folder-paper">PDF</span><span class="h-folder-front"><small>.jadense/</small>papers</span></span></span></span></div><button class="h-orbit orbit-cite-badge" type="button" data-hero-cite aria-label="查看段落级引用溯源"><span class="h-orbit-motion"><span class="h-orbit-float"><span class="h-cite-medal"><span class="h-medal-paper"><i></i><i></i><i></i><i></i></span><b>jadense-cite://</b><strong>3</strong></span></span></span></button>
+    </div></section>
+<section class="home-block home-compare" aria-labelledby="compare-title">
+<div class="home-width">
+<h2 id="compare-title">回答里的 420 ps，从哪里来？</h2><p class="home-intro">同一句科研回答，试着找到它的测量条件，再想想下一次写论文时怎样复核。</p>
+<div class="evidence-pair">
+<article class="plain-answer"><h3><svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12H9l-5 4zM8 8h8M8 12h5"/></svg>网页聊天记录</h3><blockquote>“研究表明，二维异质结中的激子寿命可达 420 ps。”</blockquote><p>只有这段文字时，还要另找 PDF、核对段落、重做插图。</p></article>
+<article class="source-answer"><h3><svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h9l5 5v13H5zM14 3v6h5M8 13h8M8 17h5"/></svg>攻玉科研工作区</h3><div class="paper-excerpt" lang="en"><small>Quantum Exciton Dynamics in 2D Heterostructures</small><blockquote>Room-temperature exciton lifetime reaches <mark>420 ps under hBN encapsulation</mark>.</blockquote></div>
+<div class="evidence-row"><span><svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h6v7H6c0 2-1.5 3.5-3 4M14 7h6v7h-4c0 2-1.5 3.5-3 4"/></svg> 原文 · 第 1 页</span><a class="inline-action" href="guide.html#reader">查看引用操作 <svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a></div></article>
+</div><p class="sample-caption">演示论文与数值来自合成测试样本。 保留原件和五层结构化记录，每条引用都可以带回原文段落。</p>
+<table class="home-matrix" aria-label="同一任务的两种工作过程"><thead><tr><th>工作步骤</th><th>网页聊天记录</th><th>攻玉科研工作区</th></tr></thead><tbody><tr><th scope="row">证据</th><td>从历史消息追查出处</td><td>从引用打开原页与高亮段落</td></tr><tr><th scope="row">插图</th><td>保存一张扁平图片</td><td>重开 183 mm 双栏画板，继续编辑图层</td></tr><tr><th scope="row">科研提示词</th><td>手动整理对话上下文</td><td>默认自动模式下，普通代码会话注入 0 字节</td></tr></tbody></table>
+</div></section>
+<section class="fg-section" id="vector-gallery" data-gallery data-root="" data-lang="zh">
+    <div class="fg-wrap">
+      <header class="fg-heading"><h2>八幅可以拆开编辑的科研插图</h2><p>这些图与插件绘图库使用同一组矢量图层。选一幅，切换语言，放大查看线条与排版。</p></header>
+      <nav class="fg-types" aria-label="选择图型"><a href="samples/zh/transport-section.svg" data-figure-id="transport-section" aria-current="true">机理剖面图</a><a href="samples/zh/strategy-atlas.svg" data-figure-id="strategy-atlas">分类对照图</a><a href="samples/zh/pipeline-3stage.svg" data-figure-id="pipeline-3stage">实验流程图</a><a href="samples/zh/ablation-compare.svg" data-figure-id="ablation-compare">定量结果组合图</a><a href="samples/zh/closed-loop.svg" data-figure-id="closed-loop">闭环优化图</a><a href="samples/zh/diffraction-workflow.svg" data-figure-id="diffraction-workflow">流程图</a><a href="samples/zh/terrain-architecture.svg" data-figure-id="terrain-architecture">架构图</a><a href="samples/zh/thermal-storage-wheel.svg" data-figure-id="thermal-storage-wheel">综述圆盘图</a></nav>
+      <figure class="fg-exhibit">
+        <div class="fg-toolbar">
+          <span class="fg-number"><i aria-hidden="true"></i>图例 <b data-fig-number>01</b><span> / 08</span></span>
+          <div class="fg-editions" role="group" aria-label="图内文字"><a href="samples/zh/transport-section.svg" data-figure-lang="zh" lang="zh" aria-current="true">中文</a><a href="samples/en/transport-section.svg" data-figure-lang="en" lang="en">English</a></div>
         </div>
-      </div>
-      <div class="wrap frame">
-        <nav class="menu" aria-label="使用指南">
-          <h2>使用指南</h2>
-          <ul>
-            <li><a href="#install">安装插件</a></li>
-            <li><a href="#modes">科研模式与工作区</a></li>
-            <li><a href="#library">导入与整理文献</a></li>
-            <li><a href="#reader">阅读、批注与追溯引用</a></li>
-            <li><a href="#figures">绘图库与可编辑科研插图</a></li>
-            <li><a href="#account">连接攻玉账号</a></li>
-            <li><a href="#workshop">技能、检索与云端资料</a></li>
-            <li><a href="#migration">迁移云端研究项目</a></li>
-            <li><a href="#faq">常见问题</a></li>
-          </ul>
-        </nav>
-        <details class="mobile-menu">
-          <summary>查看章节目录</summary>
-          <nav aria-label="使用指南">
-            <ul>
-              <li><a href="#install">安装插件</a></li>
-              <li><a href="#modes">科研模式与工作区</a></li>
-              <li><a href="#library">导入与整理文献</a></li>
-              <li><a href="#reader">阅读、批注与追溯引用</a></li>
-              <li><a href="#figures">绘图库与可编辑科研插图</a></li>
-              <li><a href="#account">连接攻玉账号</a></li>
-              <li><a href="#workshop">技能、检索与云端资料</a></li>
-              <li><a href="#migration">迁移云端研究项目</a></li>
-              <li><a href="#faq">常见问题</a></li>
-            </ul>
-          </nav>
-        </details>
-        <article>
-          <section class="chapter" id="install">
-            <h2>安装插件</h2>
-            <p>
-              攻玉科研 v1.0.0 通过 GitHub Releases 发行，测试宿主为 DeepSeek Harness
-              0.2.2-rc.5，包声明的宿主范围为 <code>^0.2.2-rc.3</code>。
-            </p>
-            <p>
-              还没有 DSH？从
-              <a href="https://www.deepseek.com/harness/">DeepSeek Harness 官网</a> 下载 Windows x64
-              或 Apple 芯片 macOS 桌面端。Linux 或浏览器用户可按
-              <a href="https://github.com/deepseek-ai/deepseek-harness#run">宿主 Web 启动说明</a>
-              使用 Node.js 运行本地服务。
-            </p>
-            <details class="os" open>
-              <summary>桌面端安装</summary>
-              <p>
-                首次使用桌面端，请先打开 DeepSeek Harness
-                Desktop，完成首次初始化，再完全退出应用。Windows 用户请从系统托盘退出，macOS
-                用户请使用「退出 DeepSeek Harness」。关闭窗口可能仍让宿主在后台运行。
-              </p>
-              <p>
-                从 GitHub Releases 下载插件安装包
-                <a
-                  href="https://github.com/jadense-ai/dsh-science/releases/download/v1.0.0/jadense-dsh-science-1.0.0.tgz"
-                  >jadense-dsh-science-1.0.0.tgz</a
-                >，在下载目录打开终端，选择当前系统对应的命令。
-              </p>
-              <div class="command">
-                <header><span>Windows PowerShell</span></header>
-                <pre><code>dsh plugin --profile desktop add (Resolve-Path .\jadense-dsh-science-1.0.0.tgz).Path</code></pre>
-              </div>
-              <div class="command">
-                <header><span>macOS / Linux shell</span></header>
-                <pre><code>dsh plugin --profile desktop add &quot;$PWD/jadense-dsh-science-1.0.0.tgz&quot;</code></pre>
-              </div>
-              <p>
-                若 Windows 提示找不到 dsh，在安装目录中找到
-                <code>resources/runtime/cli/bin/dsh.cmd</code>，在 PowerShell 中用调用运算符 &amp;
-                和这个文件的完整路径代替命令开头的 dsh。
-              </p>
-            </details>
-            <details class="os">
-              <summary>Web Host 安装</summary>
-              <p>
-                先停止正在运行的 Web Host。在启动服务的同一用户账户下执行安装。若使用自定义
-                DSH_HOME，保持与启动命令相同的值。
-              </p>
-              <p>
-                从 GitHub Releases 下载插件安装包
-                <a
-                  href="https://github.com/jadense-ai/dsh-science/releases/download/v1.0.0/jadense-dsh-science-1.0.0.tgz"
-                  >jadense-dsh-science-1.0.0.tgz</a
-                >，在下载目录打开终端，选择当前系统对应的命令。
-              </p>
-              <div class="command">
-                <header><span>Windows PowerShell</span></header>
-                <pre><code>dsh plugin --profile web add (Resolve-Path .\jadense-dsh-science-1.0.0.tgz).Path</code></pre>
-              </div>
-              <div class="command">
-                <header><span>macOS / Linux shell</span></header>
-                <pre><code>dsh plugin --profile web add &quot;$PWD/jadense-dsh-science-1.0.0.tgz&quot;</code></pre>
-              </div>
-              <p>
-                使用 npx 启动宿主时，可将以上命令开头的 dsh 换成
-                <code>npx @deepseek-ai/dsh@0.2.2-rc.5</code
-                >。安装后可用以下命令重新启动已验证版本的宿主。
-              </p>
-              <div class="command">
-                <header><span>Web Host</span></header>
-                <pre><code>npx @deepseek-ai/dsh@0.2.2-rc.5 web</code></pre>
-              </div>
-            </details>
-            <details>
-              <summary>核对下载包的 SHA-256</summary>
-              <p>
-                同一版本的
-                <a
-                  href="https://github.com/jadense-ai/dsh-science/releases/download/v1.0.0/SHA256SUMS"
-                  >SHA256SUMS</a
-                >
-                提供安装包摘要。在下载目录执行命令，核对摘要与文件名。
-              </p>
-              <div class="command">
-                <header><span>Windows PowerShell</span></header>
-                <pre><code>Get-FileHash .\jadense-dsh-science-1.0.0.tgz -Algorithm SHA256</code></pre>
-              </div>
-              <div class="command">
-                <header><span>macOS</span></header>
-                <pre><code>shasum -a 256 jadense-dsh-science-1.0.0.tgz</code></pre>
-              </div>
-              <div class="command">
-                <header><span>Linux</span></header>
-                <pre><code>sha256sum jadense-dsh-science-1.0.0.tgz</code></pre>
-              </div>
-            </details>
-            <details>
-              <summary>从内测旧包名升级</summary>
-              <p>
-                仅在当前 profile 已装过
-                <code>jadense-in-dsh</code> 时，先移除旧包，再按本节安装新包。Web Host 将下方的
-                desktop 替换为 web。保留现有 DSH_HOME、文献库与工作区目录，以继续使用本机内容。
-              </p>
-              <div class="command">
-                <header><span>旧包迁移 · 桌面端</span></header>
-                <pre><code>dsh plugin --profile desktop remove jadense-in-dsh</code></pre>
-              </div>
-            </details>
-            <h3>重启后确认安装</h3>
-            <p>
-              Windows 上，看到 pnpm 显示 <code>Done</code> 后，请等命令提示符重新出现再启动
-              DSH。宿主还需要把插件登记到当前 profile，这一步可能持续几分钟。
-            </p>
-            <p>
-              重开宿主后，在左侧导航找「文献库」和「绘图库」。打开设置，应可看到「常规」「连接攻玉」「绘图配置」「工具管理」。本地文献、批注和画板可以直接使用。
-            </p>
-            <div class="gallery">
-              <figure>
-                <a
-                  href="./screenshots/host-download.png"
-                  aria-label="放大截图：DeepSeek 官网提供桌面宿主安装程序。"
-                  ><img
-                    loading="lazy"
-                    decoding="async"
-                    src="./screenshots/host-download.png"
-                    alt="DeepSeek 官网提供桌面宿主安装程序。"
-                /></a>
-                <figcaption>DeepSeek 官网提供桌面宿主安装程序。</figcaption>
-              </figure>
-              <figure>
-                <a
-                  href="./screenshots/general-settings.png"
-                  aria-label="放大截图：插件常规设置可调整科研模式和个人文献库目录。"
-                  ><img
-                    loading="lazy"
-                    decoding="async"
-                    src="./screenshots/general-settings.png"
-                    alt="插件常规设置可调整科研模式和个人文献库目录。"
-                /></a>
-                <figcaption>插件常规设置可调整科研模式和个人文献库目录。</figcaption>
-              </figure>
-            </div>
-          </section>
-          <section class="chapter" id="modes">
-            <h2>科研模式与工作区</h2>
-            <p>
-              沿用 DSH
-              中的原生工作区。打开会话，在输入栏选择「科研」来设置当前会话的行为。新会话默认值可在「设置
-              → 常规」更改。
-            </p>
-            <ul>
-              <li>
-                自动感知会在已有工作区文献库或选择「攻玉科研」Agent
-                预设时启用科研指引。普通编程工作区继续沿用宿主默认提示。
-              </li>
-              <li>选择「开」可显式启用本次科研会话。选择「关」可回到宿主默认提示。</li>
-              <li>
-                个人库在多个项目间共享，工作区库随当前项目保存。查看或导入前可在文献库顶栏切换。
-              </li>
-            </ul>
-            <div class="gallery single">
-              <figure>
-                <a
-                  href="./screenshots/research-mode.png"
-                  aria-label="放大截图：输入栏的科研模式菜单控制当前会话。"
-                  ><img
-                    loading="lazy"
-                    decoding="async"
-                    src="./screenshots/research-mode.png"
-                    alt="输入栏的科研模式菜单控制当前会话。"
-                /></a>
-                <figcaption>输入栏的科研模式菜单控制当前会话。</figcaption>
-              </figure>
-            </div>
-          </section>
-          <section class="chapter" id="library">
-            <h2>导入与整理文献</h2>
-            <p>
-              第一次使用可以从手头的一篇 PDF
-              开始。选择存放范围后即可导入、批注并问答，整理文献与本地阅读无需连接攻玉。
-            </p>
-            <ol>
-              <li>
-                从左侧「文献库」打开完整视图，或在会话顶栏打开右侧的文献标签页。确认顶部选用了个人库或工作区库。
-              </li>
-              <li>
-                拖入 PDF、BibTeX、RIS 或 CSL-JSON。可同时拖入多个文件，也可使用 DOI / BibTeX
-                入口添加题录。仅有题录的文献也可保存。
-              </li>
-              <li>
-                查看识别出的标题、作者及原件状态。使用星标、分组与搜索找回条目。需要交换题录时，可从库中导出
-                BibTeX、CSL-JSON 或 Markdown 引用。
-              </li>
-            </ol>
-            <p>
-              PDF
-              文字层在本机解析。若可联网，公开学术源可补全题录。本地没有文字层的扫描页面会被标出，仍能查看
-              PDF 原件。
-            </p>
-            <div class="gallery single">
-              <figure>
-                <a
-                  href="./screenshots/paper-library.png"
-                  aria-label="放大截图：文献库展示题录、PDF 状态与当前条目的详情。"
-                  ><img
-                    loading="lazy"
-                    decoding="async"
-                    src="./screenshots/paper-library.png"
-                    alt="文献库展示题录、PDF 状态与当前条目的详情。"
-                /></a>
-                <figcaption>文献库展示题录、PDF 状态与当前条目的详情。</figcaption>
-              </figure>
-            </div>
-          </section>
-          <section class="chapter" id="reader">
-            <h2>阅读、批注与追溯引用</h2>
-            <p>
-              打开一篇带 PDF
-              的文献。切到「原文」保留论文版式，在「阅读模式」按正文顺序阅读，调整字号、字体和行距。两种视图共用批注。
-            </p>
-            <ul>
-              <li>
-                选择一段文字，添加四色高亮或从「引用问
-                AI」送进会话。对话回答需要宿主中已配置的模型。
-              </li>
-              <li>
-                用左侧「批注」「章节」定位内容。在右侧「笔记」编辑
-                Markdown，返回阅读时可查看排版、待办和引文。
-              </li>
-              <li>
-                将鼠标悬停在回答或笔记中的论文引用上可预览原文。点击可在阅读器中定位到相应页面或段落。
-              </li>
-            </ul>
-            <div class="gallery">
-              <figure>
-                <a
-                  href="./screenshots/pdf-reader.png"
-                  aria-label="放大截图：在原文视图选取引文并高亮。"
-                  ><img
-                    loading="lazy"
-                    decoding="async"
-                    src="./screenshots/pdf-reader.png"
-                    alt="在原文视图选取引文并高亮。"
-                /></a>
-                <figcaption>在原文视图选取引文并高亮。</figcaption>
-              </figure>
-              <figure>
-                <a
-                  href="./screenshots/reading-mode.png"
-                  aria-label="放大截图：阅读模式重排正文并保留图表和笔记。"
-                  ><img
-                    loading="lazy"
-                    decoding="async"
-                    src="./screenshots/reading-mode.png"
-                    alt="阅读模式重排正文并保留图表和笔记。"
-                /></a>
-                <figcaption>阅读模式重排正文并保留图表和笔记。</figcaption>
-              </figure>
-            </div>
-            <div class="gallery single">
-              <figure>
-                <a
-                  href="./screenshots/citations.png"
-                  aria-label="放大截图：对话中的来源引用可返回原文位置。图中论文与数值用于演示操作。"
-                  ><img
-                    loading="lazy"
-                    decoding="async"
-                    src="./screenshots/citations.png"
-                    alt="对话中的来源引用可返回原文位置。图中论文与数值用于演示操作。"
-                /></a>
-                <figcaption>
-                  对话中的来源引用可返回原文位置。图中论文与数值用于演示操作。
-                </figcaption>
-              </figure>
-            </div>
-          </section>
-          <section class="chapter" id="figures">
-            <h2>绘图库与可编辑科研插图</h2>
-            <p>
-              打开左侧「绘图库」。空库会展示论文图例；已有作品时，从「+ 新建画板 →
-              浏览论文图例」进入。也可以在当前会话的右侧「科研绘图」标签页创建画板。
-            </p>
-            <h3>从图例开始</h3>
-            <p>
-              内置八类原创样例涵盖机理剖面、分类对照、实验流程、定量结果、闭环优化、流程图、架构图和综述圆盘。可在图例内切换中文和
-              English。展开图题查看逐面板图注及模拟数据说明，点击「使用此样例」后编辑各图层。
-            </p>
-            <h3>将数据带入画板</h3>
-            <p>
-              在工作区放入测量数据，启用输入栏的「科研绘图」。例如让模型“用 measurements.csv
-              画出带误差带的均值曲线，放到 B 面板”。模型可在工作区运行脚本，将 SVG 或透明 PNG
-              插入到画板；改动图层位置后，继续让模型更新同一个面板。
-            </p>
-            <p>
-              同一画板支持移动、缩放、旋转图层以及编辑文字、线条和箭头。绘图库支持跨会话重新打开作品。本地导出可选择
-              PNG、分层 SVG 或保留透明度的栅格 PDF。若用于投稿，可给出最终栏宽和字号，例如 183 mm
-              双栏、7 pt 标注。
-            </p>
-            <div class="gallery single">
-              <figure>
-                <a
-                  href="./screenshots/figure-editor.png"
-                  aria-label="放大截图：在会话旁边打开已挂载的画板，继续编辑图层。"
-                  ><img
-                    loading="lazy"
-                    decoding="async"
-                    src="./screenshots/figure-editor.png"
-                    alt="在会话旁边打开已挂载的画板，继续编辑图层。"
-                /></a>
-                <figcaption>在会话旁边打开已挂载的画板，继续编辑图层。</figcaption>
-              </figure>
-            </div>
-            <h3>选用图像模型</h3>
-            <p>
-              使用账号生图时，先连接攻玉并授权模型调用，选择标有「攻玉账号」的模型。生成按账号积分结算，模型目录随服务配置变化。使用自己的供应商时，在「设置
-              → 绘图配置」选择 OpenAI Images 兼容、Seedream 或
-              Gemini，填写自己的密钥。账号生成与自有密钥服务分别计费。
-            </p>
-            <div class="gallery single">
-              <figure>
-                <a
-                  href="./screenshots/image-settings.png"
-                  aria-label="放大截图：在绘图配置中选择账号模型或添加自己的供应商。"
-                  ><img
-                    loading="lazy"
-                    decoding="async"
-                    src="./screenshots/image-settings.png"
-                    alt="在绘图配置中选择账号模型或添加自己的供应商。"
-                /></a>
-                <figcaption>在绘图配置中选择账号模型或添加自己的供应商。</figcaption>
-              </figure>
-            </div>
-          </section>
-          <section class="chapter" id="account">
-            <h2>连接攻玉账号</h2>
-            <p>
-              连接账号后可同步可用的文本模型、通过账号生成图片，并访问本人云端资料。「设置 →
-              连接攻玉」和「科研工坊 → 账号信息」都提供连接入口。
-            </p>
-            <ol>
-              <li>
-                选择中国站，然后选择浏览器授权或账号密码登录。浏览器方式会打开攻玉并通过本机回调完成连接。
-              </li>
-              <li>
-                按画面提示确认权限。返回 DSH
-                后，检查设置中是否显示已连接，以及原生模型菜单中是否出现「攻玉 · Jadense」。
-              </li>
-              <li>
-                如果某项新功能提示缺少权限，使用「升级浏览器授权」补充授权。积分余额与每日签到在「科研工坊
-                → 账号信息」查看。
-              </li>
-            </ol>
-            <div class="gallery">
-              <figure>
-                <a
-                  href="./screenshots/sign-in.png"
-                  aria-label="放大截图：连接窗口提供浏览器授权与账号密码两种方式。"
-                  ><img
-                    loading="lazy"
-                    decoding="async"
-                    src="./screenshots/sign-in.png"
-                    alt="连接窗口提供浏览器授权与账号密码两种方式。"
-                /></a>
-                <figcaption>连接窗口提供浏览器授权与账号密码两种方式。</figcaption>
-              </figure>
-              <figure>
-                <a
-                  href="./screenshots/connected.png"
-                  aria-label="放大截图：连接成功后，设置显示账号状态与迁移入口。画面使用测试账号。"
-                  ><img
-                    loading="lazy"
-                    decoding="async"
-                    src="./screenshots/connected.png"
-                    alt="连接成功后，设置显示账号状态与迁移入口。画面使用测试账号。"
-                /></a>
-                <figcaption>连接成功后，设置显示账号状态与迁移入口。画面使用测试账号。</figcaption>
-              </figure>
-            </div>
-          </section>
-          <section class="chapter" id="workshop">
-            <h2>技能、检索与云端资料</h2>
-            <h3>安装科研技能</h3>
-            <p>
-              在「科研工坊 → 技能库」浏览或搜索技能，选择当前工作区或 DSH
-              全局，再点「直接下载」或「让 AI 帮忙下载」。开源技能可从 GitHub
-              获取，有相应订阅时可选择带镜像标志的 CDN 来源。新建会话后可用技能名或任务描述调用。
-            </p>
-            <h3>从本机检索学术来源</h3>
-            <p>
-              可让模型使用 <code>queryScholar</code> 检索
-              arXiv、OpenAlex、Crossref、PubMed、Semantic Scholar
-              等公开来源，将选中的题录收入文献库。在「设置 → 工具管理」为所需来源配置个人 API
-              Key。公开源访问、配额和服务条款由相应提供方决定。
-            </p>
-            <div class="gallery">
-              <figure>
-                <a
-                  href="./screenshots/skills.png"
-                  aria-label="放大截图：技能库提供安装位置与下载来源选择。"
-                  ><img
-                    loading="lazy"
-                    decoding="async"
-                    src="./screenshots/skills.png"
-                    alt="技能库提供安装位置与下载来源选择。"
-                /></a>
-                <figcaption>技能库提供安装位置与下载来源选择。</figcaption>
-              </figure>
-              <figure>
-                <a
-                  href="./screenshots/search-settings.png"
-                  aria-label="放大截图：可按学术来源配置个人检索凭据。示例输入框为空。"
-                  ><img
-                    loading="lazy"
-                    decoding="async"
-                    src="./screenshots/search-settings.png"
-                    alt="可按学术来源配置个人检索凭据。示例输入框为空。"
-                /></a>
-                <figcaption>可按学术来源配置个人检索凭据。示例输入框为空。</figcaption>
-              </figure>
-            </div>
-            <h3>浏览收藏与下载云文件</h3>
-            <p>
-              登录后，在「科研工坊 →
-              云存储」切换文件、论文收藏或实验资源。在论文收藏中打开目录，选择下载原文到工作区或导入文献库。云盘支持上传和下载文件。
-            </p>
-            <div class="gallery single">
-              <figure>
-                <a
-                  href="./screenshots/favorites.png"
-                  aria-label="放大截图：云端收藏可切换目录并下载原文。图中为合成的文献资料。"
-                  ><img
-                    loading="lazy"
-                    decoding="async"
-                    src="./screenshots/favorites.png"
-                    alt="云端收藏可切换目录并下载原文。图中为合成的文献资料。"
-                /></a>
-                <figcaption>云端收藏可切换目录并下载原文。图中为合成的文献资料。</figcaption>
-              </figure>
-            </div>
-          </section>
-          <section class="chapter" id="migration">
-            <h2>迁移云端研究项目</h2>
-            <p>
-              打开「设置 → 连接攻玉」或「科研工坊 →
-              账号信息」，选择「打开迁移工作台」。这项操作由本人发起。
-            </p>
-            <ol>
-              <li>
-                选择用于保存项目的本地父目录，再选择需要迁移的云端项目。工作台会为每个项目建立单独子目录。
-              </li>
-              <li>
-                开始迁移后查看项目和文件进度。云端目录结构随文件一起保留，工作区论文可登记进本地库。项目记忆备份会写入项目的
-                .jadense 目录。
-              </li>
-              <li>
-                若连接中断，保留迁移目录与检查点。重新打开工作台，使用「继续断点续传」补齐剩余文件，完成后从
-                DSH 工作区列表打开项目。
-              </li>
-            </ol>
-            <div class="gallery single">
-              <figure>
-                <a
-                  href="./screenshots/account.png"
-                  aria-label="放大截图：合成测试账号的「账号信息」页提供迁移工作台入口。"
-                  ><img
-                    loading="lazy"
-                    decoding="async"
-                    src="./screenshots/account.png"
-                    alt="合成测试账号的「账号信息」页提供迁移工作台入口。"
-                /></a>
-                <figcaption>合成测试账号的「账号信息」页提供迁移工作台入口。</figcaption>
-              </figure>
-            </div>
-          </section>
-          <section class="chapter" id="faq">
-            <h2>常见问题</h2>
-            <details>
-              <summary>为什么安装后看不到文献库？</summary>
-              <p>
-                确认安装与启动使用同一个 profile。桌面端对应 desktop，Web Host 对应 web。若桌面
-                profile
-                尚未初始化，先启动桌面宿主并完成首次设置，完全退出后再运行安装命令。重新打开同一宿主查看左侧导航。
-              </p>
-            </details>
-            <details>
-              <summary>哪些数据在我自己的设备上？</summary>
-              <p>
-                默认个人文献库位于 <code>$DSH_HOME/jadense/library</code>。工作区 PDF 在
-                <code>papers/</code>，结构化正文、题录、批注与笔记在
-                <code>.jadense/papers/</code>。当前项目的技能保存在
-                <code>.dsh/skills/</code>，全局技能在 <code>$DSH_HOME/skills/</code>。
-              </p>
-            </details>
-            <details>
-              <summary>这张图能继续编辑吗？</summary>
-              <p>
-                从绘图库重新打开原画板，可继续编辑图层与切换已有版本。分层 SVG
-                保留原生矢量元素，导入的位图仍为位图。若要改动基于实验数据的子图，可在原工作区保留脚本与数据后让模型重绘。
-              </p>
-            </details>
-            <details>
-              <summary>到哪里查看源码、版本与反馈问题？</summary>
-              <p>
-                在 <a href="https://github.com/jadense-ai/dsh-science">项目仓库</a> 查看源码和
-                <a href="https://github.com/jadense-ai/dsh-science/blob/main/LICENSE"
-                  >AGPL-3.0-only 许可</a
-                >，在
-                <a href="https://github.com/jadense-ai/dsh-science/releases/tag/v1.0.0"
-                  >v1.0.0 发行说明</a
-                >
-                查看制品。反馈问题时附宿主版本、插件版本、profile 和可复现步骤。
-              </p>
-            </details>
-          </section>
-        </article>
-      </div>
-    </main>
-    <footer class="footer">
-      <div class="wrap">
-        <strong>Jadense Science · v1.0.0</strong>
-        <nav class="foot-links" aria-label="项目资源">
-          <a href="https://github.com/jadense-ai/dsh-science">GitHub</a
-          ><a href="https://github.com/jadense-ai/dsh-science/releases/tag/v1.0.0">发行说明</a
-          ><a href="https://github.com/jadense-ai/dsh-science/issues">问题反馈</a
-          ><a href="https://github.com/jadense-ai/dsh-science/blob/main/BRAND.md">品牌政策</a>
-        </nav>
-      </div>
-    </footer>
-    <dialog aria-labelledby="viewer-caption">
-      <header>
-        <p id="viewer-caption"></p>
-        <button type="button" autofocus>关闭</button>
-      </header>
-      <img alt="" />
-    </dialog>
-  </body>
-</html>
+        <div class="fg-paper"><a data-fig-zoom data-lightbox href="samples/zh/transport-section.svg" aria-label="放大查看" data-caption="水如何穿过多孔陶板"><img data-fig-art src="samples/zh/transport-section.svg" alt="水如何穿过多孔陶板" width="1120" height="514" loading="lazy"></a></div>
+        <figcaption class="fg-caption">
+          <div><h3 data-fig-title>水如何穿过多孔陶板</h3><p><span>原创示意与模拟数据</span><span aria-hidden="true"> · </span><span data-fig-layers>196</span> 个可编辑图层</p></div>
+          <a class="fg-expand" data-fig-zoom data-lightbox href="samples/zh/transport-section.svg" data-caption="水如何穿过多孔陶板"><svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8V3.5H8m4 0h4.5V8m0 4v4.5H12m-4 0H3.5V12"/></svg>放大查看</a>
+        </figcaption>
+      </figure>
+      <details class="fg-notes"><summary>面板图注与数据说明<svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m5 8 5 5 5-5"/></svg></summary>
+        <div class="fg-notes-content"><ul data-fig-panels><li><b>a</b><span>陶板与水槽的剖切示意。箭头表示热流、供水和蒸气逸出方向，层厚为示意。</span></li><li><b>b</b><span>两种合成孔隙截面，视野均宽 120 µm。下方在相同接触角下比较两种半径的孔口弯月面与毛细压力差。</span></li><li><b>c</b><span>同一骨架上四个时刻的液体前沿。</span></li><li><b>d</b><span>浸润模型 h² = Kt，K 分别为 0.36 和 0.16 mm² s⁻¹。形貌与数据均由模型生成。</span></li></ul>
+        <p>图型参考 <a data-fig-source data-normal="图" data-supplement="补充图" href="https://www.nature.com/articles/s41467-026-74110-z/figures/5">Nature Communications · 图 5</a></p></div>
+      </details>
+      <script type="application/json" data-fig-catalog>[{"id":"transport-section","width":1120,"height":514,"reference":{"journal":"Nature Communications","year":2026,"figure":5,"article":"s41467-026-74110-z","url":"https://www.nature.com/articles/s41467-026-74110-z/figures/5"},"layers":196,"zh":{"title":"水如何穿过多孔陶板","category":"机理剖面图","svg":"samples/zh/transport-section.svg","panels":[{"label":"a","text":"陶板与水槽的剖切示意。箭头表示热流、供水和蒸气逸出方向，层厚为示意。"},{"label":"b","text":"两种合成孔隙截面，视野均宽 120 µm。下方在相同接触角下比较两种半径的孔口弯月面与毛细压力差。"},{"label":"c","text":"同一骨架上四个时刻的液体前沿。"},{"label":"d","text":"浸润模型 h² = Kt，K 分别为 0.36 和 0.16 mm² s⁻¹。形貌与数据均由模型生成。"}]},"en":{"title":"Capillary supply in a porous ceramic evaporator","category":"Mechanism","svg":"samples/en/transport-section.svg","panels":[{"label":"a","text":"Cutaway of the porous evaporator and reservoir. Arrows indicate heat, liquid and vapour transport. Layer thicknesses are schematic."},{"label":"b","text":"Two synthetic pore sections (field width, 120 µm each). Corresponding pore mouths illustrate how radius changes meniscus curvature and capillary pressure at a common contact angle."},{"label":"c","text":"Wetting fronts at four times in the same pore skeleton."},{"label":"d","text":"Modelled height versus the square root of time for K = 0.36 and 0.16 mm² s⁻¹ in h² = Kt. Morphologies and data are simulated."}]}},{"id":"strategy-atlas","width":1120,"height":542,"reference":{"journal":"Nature Reviews Clean Technology","year":2026,"figure":1,"article":"s44359-026-00177-y","url":"https://www.nature.com/articles/s44359-026-00177-y/figures/1"},"layers":388,"zh":{"title":"同一屋面的三种被动降温策略","category":"分类对照图","svg":"samples/zh/strategy-atlas.svg","panels":[{"label":"a","text":"建筑轴测图与屋顶平面中的数字定位三种构造。"},{"label":"b","text":"对应截面的短波遮蔽、通风显热交换和蒸发散热。"},{"label":"c","text":"晴天边界条件下的模拟表面温度。"},{"label":"d","text":"相对基准屋面的峰值温降。弱通风、供水受限时的模型系数分别为 0.30、0.25。"}]},"en":{"title":"Passive roof cooling under common boundary conditions","category":"Comparison","svg":"samples/en/strategy-atlas.svg","panels":[{"label":"a","text":"Axonometric building and roof plan. Numerals locate three roof assemblies."},{"label":"b","text":"Sections showing solar shading, sensible heat removal by airflow and evaporative cooling."},{"label":"c","text":"Simulated roof temperatures over one clear day."},{"label":"d","text":"Peak temperature reductions relative to the reference roof. Airflow and water-supply factors are 0.30 and 0.25 in the respective limiting cases."}]}},{"id":"pipeline-3stage","width":1120,"height":534,"reference":{"journal":"Nature Photonics","year":2026,"figure":1,"article":"s41566-026-01974-4","url":"https://www.nature.com/articles/s41566-026-01974-4/figures/1"},"layers":248,"zh":{"title":"逐行扫描重建薄膜表面","category":"实验流程图","svg":"samples/zh/pipeline-3stage.svg","panels":[{"label":"a","text":"光杠杆、分割探测器与压电扫描台。"},{"label":"b","text":"往返扫描读数，每行用两端各三个点估计偏置。"},{"label":"c","text":"原始高度。"},{"label":"d","text":"校正高度。c、d 共用色标。"},{"label":"e","text":"校正值减去生成真值的残差。"},{"label":"f","text":"第 17 行剖线。场宽 8 µm、高 6 µm，网格为 49 × 37 点，全部观测为模拟数据。"}]},"en":{"title":"Line-wise correction of a simulated thin-film surface scan","category":"Experiment","svg":"samples/en/pipeline-3stage.svg","panels":[{"label":"a","text":"Optical lever, split detector and piezo stage."},{"label":"b","text":"Bidirectional line scans. Three points at either end of each row estimate its offset."},{"label":"c","text":"Raw height."},{"label":"d","text":"Corrected height, on the same scale as c."},{"label":"e","text":"Corrected height minus the generating surface."},{"label":"f","text":"Profiles along row 17. All readings are simulated on a 49 × 37 grid over 8 × 6 µm."}]}},{"id":"ablation-compare","width":1120,"height":496,"reference":{"journal":"Nature Climate Change","year":2026,"figure":3,"article":"s41558-026-02692-z","url":"https://www.nature.com/articles/s41558-026-02692-z/figures/3"},"layers":294,"zh":{"title":"覆盖层怎样改变土柱失水","category":"定量结果组合图","svg":"samples/zh/ablation-compare.svg","panels":[{"label":"a","text":"来自同一模拟土样的裸土与覆盖土柱，共 12 对。"},{"label":"b、c","text":"第 10 天的平均体积含水率 θ 及配对差 Δθ。截面宽 36 cm、深 30 cm，虚线对应 θ = 24% 或 Δθ = 6 个百分点。"},{"label":"d","text":"整柱均值，色带为组内 ±1 个标准差。"},{"label":"e","text":"分层配对差，菱形与横线表示均值及配对 t 的 95% 置信区间。"},{"label":"f","text":"每条线连接同一对土柱的末次观测。"}]},"en":{"title":"Depth-resolved water retention in paired soil columns","category":"Quantitative results","svg":"samples/en/ablation-compare.svg","panels":[{"label":"a","text":"Bare and mulched soil columns from 12 simulated pairs."},{"label":"b,c","text":"Mean volumetric water content θ at day 10 and its paired difference Δθ in percentage points (pp). Sections span 36 × 30 cm. Dashed isolines mark 24% and 6 pp, respectively."},{"label":"d","text":"Column means with ±1 group standard deviation."},{"label":"e","text":"Paired depth effects. Diamonds and bars denote means and paired-t 95% confidence intervals."},{"label":"f","text":"Lines connect final observations from the same pair."}]}},{"id":"closed-loop","width":1120,"height":552,"reference":{"journal":"Nature Synthesis","year":2026,"figure":2,"article":"s44160-026-01053-0","url":"https://www.nature.com/articles/s44160-026-01053-0/figures/2"},"layers":330,"zh":{"title":"双轴反射镜的光斑对准","category":"闭环优化图","svg":"samples/zh/closed-loop.svg","panels":[{"label":"a","text":"双轴反射镜与探测阵列。实线表示光束，虚线表示控制信号。"},{"label":"b","text":"截至第 k 次测量的最佳光斑，十字为读出位置。"},{"label":"c–e","text":"第八次观测后的预测均值、标准差和采集函数 UCB = μ + 1.15σ。角度单位为 mrad。实点为已有观测，空心圈为下一候选。"},{"label":"f","text":"两种策略共用前三个观测，预算均为 14 次。光场与优化过程为数值模拟。"}]},"en":{"title":"Sequential alignment of a tip–tilt mirror","category":"Optimization","svg":"samples/en/closed-loop.svg","panels":[{"label":"a","text":"Tip–tilt mirror and detector array. Solid paths indicate the beam and dashed paths the control signal."},{"label":"b","text":"Best spot through measurement k. Crosshairs mark the readout."},{"label":"c–e","text":"Posterior mean, standard deviation and acquisition score UCB = μ + 1.15σ after eight observations. Angles are in mrad. Filled markers are sampled settings and the open ring marks the next candidate."},{"label":"f","text":"Both searches share three initial observations and a budget of 14. The optical fields and searches are simulated."}]}},{"id":"diffraction-workflow","width":1110,"height":402,"reference":{"journal":"Nature Communications","year":2026,"figure":1,"article":"s41467-026-70035-9","url":"https://www.nature.com/articles/s41467-026-70035-9/figures/1"},"layers":278,"zh":{"title":"粉末衍射的精修与核验","category":"流程图","svg":"samples/zh/diffraction-workflow.svg","panels":[{"label":"a","text":"原始衍射环与标准样同定探测几何，得到一维积分谱。候选相给出反射位置；背景与峰形拟合后查看差谱，未通过时重查峰形。"},{"label":"b","text":"合成观测、拟合曲线、反射位置和同单位残差共用 2θ 坐标。全谱抽稀显示空心观测点，局部插图显示 (111) 峰附近的全部测点，横轴为相对峰心的角差。拟合使用全网格。示意图和模拟数据仅用于说明流程。"}]},"en":{"title":"Powder diffraction profile refinement and diagnostic checks","category":"Workflow","svg":"samples/en/diffraction-workflow.svg","panels":[{"label":"a","text":"A reference calibrant constrains detector geometry before azimuthal integration. Candidate reflections seed a profile model. Residual review either returns the fit for revision or releases the profile."},{"label":"b","text":"Simulated observations, fitted profile, reflection positions and residuals share the 2θ axis. Open points are subsampled in the full pattern. The inset shows every point near (111) against angular offset from its centre. The fit uses the full grid. The detector image and data are synthetic."}]}},{"id":"terrain-architecture","width":1110,"height":388,"reference":{"journal":"Nature Communications","year":2026,"figure":9,"article":"s41467-026-73817-3","url":"https://www.nature.com/articles/s41467-026-73817-3/figures/9"},"layers":279,"zh":{"title":"缺测高程场的多尺度重建","category":"架构图","svg":"samples/zh/terrain-architecture.svg","panels":[{"label":"a","text":"高程与二值观测掩膜为输入。编码器逐级降采样，解码器拼接同尺度跳跃特征。张量标记为高 × 宽 × 通道数，正方网格简写为边长²。"},{"label":"b","text":"解码块在上采样后进行拼接、卷积和残差相加。"},{"label":"c","text":"掩膜 m 在观测处取 1、缺测处取 0，用观测 zₒ 和预测 ẑ 合成输出 z*。三个地图的虚线标出第 40 行，剖线中的浅色区间对应缺测列。配套 CSV 从 0 计数，该剖线对应 row = 39。解析地形与示意预测用于解释计算图。"}]},"en":{"title":"A multiscale encoder–decoder for masked elevation fields","category":"Architecture","svg":"samples/en/terrain-architecture.svg","panels":[{"label":"a","text":"Elevation and a binary observation mask enter a multiscale encoder. Each decoder stage concatenates a same-resolution skip tensor. Tensor shapes use side² × channels."},{"label":"b","text":"A decoder block upsamples, concatenates, convolves and adds a projected residual."},{"label":"c","text":"The binary mask m is 1 for observed cells and 0 for gaps. It combines observations zₒ and predictions ẑ into the output z*. Dashed lines on the three maps locate row 40. Shading in its transect marks missing columns. The accompanying CSV uses zero-based indices (row = 39). The terrain and illustrative prediction are analytic."}]}},{"id":"thermal-storage-wheel","width":1000,"height":1000,"reference":{"journal":"Nature Reviews Clean Technology","year":2026,"figure":1,"supplement":true,"article":"s44359-025-00131-4","url":"https://static-content.springer.com/esm/art%3A10.1038%2Fs44359-025-00131-4/MediaObjects/44359_2025_131_MOESM1_ESM.pdf#page=22"},"layers":345,"zh":{"title":"储热机制与代表性介质","category":"综述圆盘图","svg":"samples/zh/thermal-storage-wheel.svg","panels":[{"label":"","text":"由中心向外依次为热储放、能量关系、储热介质及机制类别。关系式两侧用不同温度、固液粒子排列、结合与分离状态表示三个机制的能量变化。显热组包括分层水箱、岩石填充床和陶瓷蓄热砖。潜热组包括冰水、包封石蜡和金属共晶。热化学组包括沸石吸附、盐水合和碳酸盐反应。等角扇区表示分类，同组的容量关系为理想化表达；ΔH 取反应或吸附焓的绝对值。图示均为原创。"}]},"en":{"title":"Thermal energy storage mechanisms and representative media","category":"Review wheel","svg":"samples/en/thermal-storage-wheel.svg","panels":[{"label":"","text":"Read outwards from thermal charge and discharge to energy relations, storage media and mechanism families. The paired symbols beside each equation represent temperature, solid–liquid ordering or binding and separation, respectively. Sensible stores use stratified water, packed rock or ceramic bricks. Latent stores use ice–water, encapsulated paraffin or a metallic eutectic. Thermochemical stores use zeolite adsorption, salt hydration or a carbonate reaction. Equal angles denote categories. Relations give ideal capacities, with |ΔH| the magnitude of the reaction or adsorption enthalpy. All schematics are original."}]}}]</script>
+    </div>
+  </section>
+<section class="home-block"><div class="home-width"><div class="home-title-row"><h2>一个工作区，贯穿研究全过程。</h2><a class="inline-action" href="features.html">浏览全部功能 <svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a></div><div class="home-features"><article class="home-feature">
+      <div class="feature-copy"><svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4.5c3-1 6-.5 9 1.5 3-2 6-2.5 9-1.5v14c-3-1-6-.5-9 1.5-3-2-6-2.5-9-1.5zM12 6v14"/></svg><h3>双层文献库与阅读器</h3><p>把文献存到全局或当前项目。对照原页与重排正文，四色批注和笔记会跟着论文保存。</p><a class="inline-action" href="guide.html#reader">阅读与批注 <svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a></div>
+      <div class="feature-image"><img loading="lazy" src="screenshots/reading-mode.png" alt="双层文献库与阅读器"></div>
+    </article><article class="home-feature">
+      <div class="feature-copy"><svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m3 7 9-5 9 5-9 5zM3 12l9 5 9-5M3 17l9 5 9-5"/></svg><h3>对话里的分层画板</h3><p>告诉模型要改哪条曲线，继续手动调整图层。每张插图有独立的编辑锁。</p><a class="inline-action" href="guide.html#figures">科研绘图 <svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a></div>
+      <div class="feature-image"><img loading="lazy" src="screenshots/figure-editor.png" alt="对话里的分层画板"></div>
+    </article><article class="home-feature">
+      <div class="feature-copy"><svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><h3>检索与技能</h3><p>通过本机网络查询六个学术来源，从 GitHub 取用工作区技能。</p><a class="inline-action" href="guide.html#workshop">科研工坊 <svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a></div>
+
+    </article><article class="home-feature">
+      <div class="feature-copy"><svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18a4.5 4.5 0 0 1-.7-8.9A6.7 6.7 0 0 1 18 8.7 4.7 4.7 0 0 1 18.5 18z"/></svg><h3>模型与项目迁移</h3><p>按需连接攻玉中国站，同步可用模型、收藏与云端项目，下载中断后可续传。</p><a class="inline-action" href="guide.html#migration">项目迁移 <svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a></div>
+
+    </article></div></div></section>
+<section class="home-block home-start"><div class="home-width"><h2>在自己的工作区读第一篇论文</h2>
+<ol class="home-steps"><li><span class="step-index" aria-hidden="true">1</span><div><h3>下载发行包</h3><p>保留 .tgz 原文件名，直接在下载目录打开终端。</p></div></li><li><span class="step-index" aria-hidden="true">2</span><div><h3>安装至 Desktop</h3><p>首次打开宿主后完全退出，在 PowerShell 运行下方命令。</p></div></li><li><span class="step-index" aria-hidden="true">3</span><div><h3>重启并导入 PDF</h3><p>打开「文献库」，拖入 PDF，选择「打开学术阅读器」。</p></div></li></ol>
+<div class="home-terminal"><div><span>Windows PowerShell · Desktop</span><a href="install.html">其他系统与 Web Host <svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a></div>
+<pre><code>dsh plugin --profile desktop add (Resolve-Path .\jadense-dsh-science-1.0.0.tgz).Path</code></pre></div>
+<p class="storage-note">全局文献与插图保存在本机 <code>$DSH_HOME/jadense/</code>。PDF 解析、批注和画板导出可离线使用。检索、模型和云服务按需联网。</p>
+<div class="home-actions"><a class="site-primary" href="https://github.com/jadense-ai/dsh-science/releases/download/v1.0.0/jadense-dsh-science-1.0.0.tgz">下载安装包 v1.0.0 <svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a><a class="site-secondary" href="guide.html#quickstart">第一次读论文 <svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a></div>
+</div></section></main>
+<footer class="site-footer"><div class="site-footer-inner">
+<div><a class="site-brand" href="index.html"><img src="logo.svg" width="37" height="37" alt=""><span>攻玉科研</span></a><small>@jadense/dsh-science · v1.0.0</small></div>
+<nav aria-label="项目资源"><a href="https://github.com/jadense-ai/dsh-science">GitHub</a><a href="https://github.com/jadense-ai/dsh-science/releases/tag/v1.0.0">发行说明</a><a href="https://github.com/jadense-ai/dsh-science/issues">问题反馈</a><a href="https://github.com/jadense-ai/dsh-science/blob/main/LICENSE">AGPL-3.0-only</a><a href="https://github.com/jadense-ai/dsh-science/blob/main/BRAND.md">品牌政策</a></nav>
+</div></footer>
+<dialog id="image-viewer" class="site-viewer" aria-label="图片预览">
+<div class="viewer-toolbar"><p id="image-caption"></p><a data-original href="logo.svg" target="_blank" rel="noopener">打开原图<svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a><button type="button" aria-label="关闭预览"><svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+<div class="viewer-scroll"></div>
+</dialog>
+</body></html>

@@ -1,0 +1,451 @@
+[
+  {
+    "id": "transport-section",
+    "width": 1120,
+    "height": 514,
+    "reference": {
+      "journal": "Nature Communications",
+      "year": 2026,
+      "figure": 5,
+      "article": "s41467-026-74110-z",
+      "url": "https://www.nature.com/articles/s41467-026-74110-z/figures/5"
+    },
+    "layers": 196,
+    "zh": {
+      "title": "水如何穿过多孔陶板",
+      "category": "机理剖面图",
+      "svg": "samples/zh/transport-section.svg",
+      "panels": [
+        {
+          "label": "a",
+          "text": "陶板与水槽的剖切示意。箭头表示热流、供水和蒸气逸出方向，层厚为示意。"
+        },
+        {
+          "label": "b",
+          "text": "两种合成孔隙截面，视野均宽 120 µm。下方在相同接触角下比较两种半径的孔口弯月面与毛细压力差。"
+        },
+        {
+          "label": "c",
+          "text": "同一骨架上四个时刻的液体前沿。"
+        },
+        {
+          "label": "d",
+          "text": "浸润模型 h² = Kt，K 分别为 0.36 和 0.16 mm² s⁻¹。形貌与数据均由模型生成。"
+        }
+      ]
+    },
+    "en": {
+      "title": "Capillary supply in a porous ceramic evaporator",
+      "category": "Mechanism",
+      "svg": "samples/en/transport-section.svg",
+      "panels": [
+        {
+          "label": "a",
+          "text": "Cutaway of the porous evaporator and reservoir. Arrows indicate heat, liquid and vapour transport. Layer thicknesses are schematic."
+        },
+        {
+          "label": "b",
+          "text": "Two synthetic pore sections (field width, 120 µm each). Corresponding pore mouths illustrate how radius changes meniscus curvature and capillary pressure at a common contact angle."
+        },
+        {
+          "label": "c",
+          "text": "Wetting fronts at four times in the same pore skeleton."
+        },
+        {
+          "label": "d",
+          "text": "Modelled height versus the square root of time for K = 0.36 and 0.16 mm² s⁻¹ in h² = Kt. Morphologies and data are simulated."
+        }
+      ]
+    }
+  },
+  {
+    "id": "strategy-atlas",
+    "width": 1120,
+    "height": 542,
+    "reference": {
+      "journal": "Nature Reviews Clean Technology",
+      "year": 2026,
+      "figure": 1,
+      "article": "s44359-026-00177-y",
+      "url": "https://www.nature.com/articles/s44359-026-00177-y/figures/1"
+    },
+    "layers": 388,
+    "zh": {
+      "title": "同一屋面的三种被动降温策略",
+      "category": "分类对照图",
+      "svg": "samples/zh/strategy-atlas.svg",
+      "panels": [
+        {
+          "label": "a",
+          "text": "建筑轴测图与屋顶平面中的数字定位三种构造。"
+        },
+        {
+          "label": "b",
+          "text": "对应截面的短波遮蔽、通风显热交换和蒸发散热。"
+        },
+        {
+          "label": "c",
+          "text": "晴天边界条件下的模拟表面温度。"
+        },
+        {
+          "label": "d",
+          "text": "相对基准屋面的峰值温降。弱通风、供水受限时的模型系数分别为 0.30、0.25。"
+        }
+      ]
+    },
+    "en": {
+      "title": "Passive roof cooling under common boundary conditions",
+      "category": "Comparison",
+      "svg": "samples/en/strategy-atlas.svg",
+      "panels": [
+        {
+          "label": "a",
+          "text": "Axonometric building and roof plan. Numerals locate three roof assemblies."
+        },
+        {
+          "label": "b",
+          "text": "Sections showing solar shading, sensible heat removal by airflow and evaporative cooling."
+        },
+        {
+          "label": "c",
+          "text": "Simulated roof temperatures over one clear day."
+        },
+        {
+          "label": "d",
+          "text": "Peak temperature reductions relative to the reference roof. Airflow and water-supply factors are 0.30 and 0.25 in the respective limiting cases."
+        }
+      ]
+    }
+  },
+  {
+    "id": "pipeline-3stage",
+    "width": 1120,
+    "height": 534,
+    "reference": {
+      "journal": "Nature Photonics",
+      "year": 2026,
+      "figure": 1,
+      "article": "s41566-026-01974-4",
+      "url": "https://www.nature.com/articles/s41566-026-01974-4/figures/1"
+    },
+    "layers": 248,
+    "zh": {
+      "title": "逐行扫描重建薄膜表面",
+      "category": "实验流程图",
+      "svg": "samples/zh/pipeline-3stage.svg",
+      "panels": [
+        {
+          "label": "a",
+          "text": "光杠杆、分割探测器与压电扫描台。"
+        },
+        {
+          "label": "b",
+          "text": "往返扫描读数，每行用两端各三个点估计偏置。"
+        },
+        {
+          "label": "c",
+          "text": "原始高度。"
+        },
+        {
+          "label": "d",
+          "text": "校正高度。c、d 共用色标。"
+        },
+        {
+          "label": "e",
+          "text": "校正值减去生成真值的残差。"
+        },
+        {
+          "label": "f",
+          "text": "第 17 行剖线。场宽 8 µm、高 6 µm，网格为 49 × 37 点，全部观测为模拟数据。"
+        }
+      ]
+    },
+    "en": {
+      "title": "Line-wise correction of a simulated thin-film surface scan",
+      "category": "Experiment",
+      "svg": "samples/en/pipeline-3stage.svg",
+      "panels": [
+        {
+          "label": "a",
+          "text": "Optical lever, split detector and piezo stage."
+        },
+        {
+          "label": "b",
+          "text": "Bidirectional line scans. Three points at either end of each row estimate its offset."
+        },
+        {
+          "label": "c",
+          "text": "Raw height."
+        },
+        {
+          "label": "d",
+          "text": "Corrected height, on the same scale as c."
+        },
+        {
+          "label": "e",
+          "text": "Corrected height minus the generating surface."
+        },
+        {
+          "label": "f",
+          "text": "Profiles along row 17. All readings are simulated on a 49 × 37 grid over 8 × 6 µm."
+        }
+      ]
+    }
+  },
+  {
+    "id": "ablation-compare",
+    "width": 1120,
+    "height": 496,
+    "reference": {
+      "journal": "Nature Climate Change",
+      "year": 2026,
+      "figure": 3,
+      "article": "s41558-026-02692-z",
+      "url": "https://www.nature.com/articles/s41558-026-02692-z/figures/3"
+    },
+    "layers": 294,
+    "zh": {
+      "title": "覆盖层怎样改变土柱失水",
+      "category": "定量结果组合图",
+      "svg": "samples/zh/ablation-compare.svg",
+      "panels": [
+        {
+          "label": "a",
+          "text": "来自同一模拟土样的裸土与覆盖土柱，共 12 对。"
+        },
+        {
+          "label": "b、c",
+          "text": "第 10 天的平均体积含水率 θ 及配对差 Δθ。截面宽 36 cm、深 30 cm，虚线对应 θ = 24% 或 Δθ = 6 个百分点。"
+        },
+        {
+          "label": "d",
+          "text": "整柱均值，色带为组内 ±1 个标准差。"
+        },
+        {
+          "label": "e",
+          "text": "分层配对差，菱形与横线表示均值及配对 t 的 95% 置信区间。"
+        },
+        {
+          "label": "f",
+          "text": "每条线连接同一对土柱的末次观测。"
+        }
+      ]
+    },
+    "en": {
+      "title": "Depth-resolved water retention in paired soil columns",
+      "category": "Quantitative results",
+      "svg": "samples/en/ablation-compare.svg",
+      "panels": [
+        {
+          "label": "a",
+          "text": "Bare and mulched soil columns from 12 simulated pairs."
+        },
+        {
+          "label": "b,c",
+          "text": "Mean volumetric water content θ at day 10 and its paired difference Δθ in percentage points (pp). Sections span 36 × 30 cm. Dashed isolines mark 24% and 6 pp, respectively."
+        },
+        {
+          "label": "d",
+          "text": "Column means with ±1 group standard deviation."
+        },
+        {
+          "label": "e",
+          "text": "Paired depth effects. Diamonds and bars denote means and paired-t 95% confidence intervals."
+        },
+        {
+          "label": "f",
+          "text": "Lines connect final observations from the same pair."
+        }
+      ]
+    }
+  },
+  {
+    "id": "closed-loop",
+    "width": 1120,
+    "height": 552,
+    "reference": {
+      "journal": "Nature Synthesis",
+      "year": 2026,
+      "figure": 2,
+      "article": "s44160-026-01053-0",
+      "url": "https://www.nature.com/articles/s44160-026-01053-0/figures/2"
+    },
+    "layers": 330,
+    "zh": {
+      "title": "双轴反射镜的光斑对准",
+      "category": "闭环优化图",
+      "svg": "samples/zh/closed-loop.svg",
+      "panels": [
+        {
+          "label": "a",
+          "text": "双轴反射镜与探测阵列。实线表示光束，虚线表示控制信号。"
+        },
+        {
+          "label": "b",
+          "text": "截至第 k 次测量的最佳光斑，十字为读出位置。"
+        },
+        {
+          "label": "c–e",
+          "text": "第八次观测后的预测均值、标准差和采集函数 UCB = μ + 1.15σ。角度单位为 mrad。实点为已有观测，空心圈为下一候选。"
+        },
+        {
+          "label": "f",
+          "text": "两种策略共用前三个观测，预算均为 14 次。光场与优化过程为数值模拟。"
+        }
+      ]
+    },
+    "en": {
+      "title": "Sequential alignment of a tip–tilt mirror",
+      "category": "Optimization",
+      "svg": "samples/en/closed-loop.svg",
+      "panels": [
+        {
+          "label": "a",
+          "text": "Tip–tilt mirror and detector array. Solid paths indicate the beam and dashed paths the control signal."
+        },
+        {
+          "label": "b",
+          "text": "Best spot through measurement k. Crosshairs mark the readout."
+        },
+        {
+          "label": "c–e",
+          "text": "Posterior mean, standard deviation and acquisition score UCB = μ + 1.15σ after eight observations. Angles are in mrad. Filled markers are sampled settings and the open ring marks the next candidate."
+        },
+        {
+          "label": "f",
+          "text": "Both searches share three initial observations and a budget of 14. The optical fields and searches are simulated."
+        }
+      ]
+    }
+  },
+  {
+    "id": "diffraction-workflow",
+    "width": 1110,
+    "height": 402,
+    "reference": {
+      "journal": "Nature Communications",
+      "year": 2026,
+      "figure": 1,
+      "article": "s41467-026-70035-9",
+      "url": "https://www.nature.com/articles/s41467-026-70035-9/figures/1"
+    },
+    "layers": 278,
+    "zh": {
+      "title": "粉末衍射的精修与核验",
+      "category": "流程图",
+      "svg": "samples/zh/diffraction-workflow.svg",
+      "panels": [
+        {
+          "label": "a",
+          "text": "原始衍射环与标准样同定探测几何，得到一维积分谱。候选相给出反射位置；背景与峰形拟合后查看差谱，未通过时重查峰形。"
+        },
+        {
+          "label": "b",
+          "text": "合成观测、拟合曲线、反射位置和同单位残差共用 2θ 坐标。全谱抽稀显示空心观测点，局部插图显示 (111) 峰附近的全部测点，横轴为相对峰心的角差。拟合使用全网格。示意图和模拟数据仅用于说明流程。"
+        }
+      ]
+    },
+    "en": {
+      "title": "Powder diffraction profile refinement and diagnostic checks",
+      "category": "Workflow",
+      "svg": "samples/en/diffraction-workflow.svg",
+      "panels": [
+        {
+          "label": "a",
+          "text": "A reference calibrant constrains detector geometry before azimuthal integration. Candidate reflections seed a profile model. Residual review either returns the fit for revision or releases the profile."
+        },
+        {
+          "label": "b",
+          "text": "Simulated observations, fitted profile, reflection positions and residuals share the 2θ axis. Open points are subsampled in the full pattern. The inset shows every point near (111) against angular offset from its centre. The fit uses the full grid. The detector image and data are synthetic."
+        }
+      ]
+    }
+  },
+  {
+    "id": "terrain-architecture",
+    "width": 1110,
+    "height": 388,
+    "reference": {
+      "journal": "Nature Communications",
+      "year": 2026,
+      "figure": 9,
+      "article": "s41467-026-73817-3",
+      "url": "https://www.nature.com/articles/s41467-026-73817-3/figures/9"
+    },
+    "layers": 279,
+    "zh": {
+      "title": "缺测高程场的多尺度重建",
+      "category": "架构图",
+      "svg": "samples/zh/terrain-architecture.svg",
+      "panels": [
+        {
+          "label": "a",
+          "text": "高程与二值观测掩膜为输入。编码器逐级降采样，解码器拼接同尺度跳跃特征。张量标记为高 × 宽 × 通道数，正方网格简写为边长²。"
+        },
+        {
+          "label": "b",
+          "text": "解码块在上采样后进行拼接、卷积和残差相加。"
+        },
+        {
+          "label": "c",
+          "text": "掩膜 m 在观测处取 1、缺测处取 0，用观测 zₒ 和预测 ẑ 合成输出 z*。三个地图的虚线标出第 40 行，剖线中的浅色区间对应缺测列。配套 CSV 从 0 计数，该剖线对应 row = 39。解析地形与示意预测用于解释计算图。"
+        }
+      ]
+    },
+    "en": {
+      "title": "A multiscale encoder–decoder for masked elevation fields",
+      "category": "Architecture",
+      "svg": "samples/en/terrain-architecture.svg",
+      "panels": [
+        {
+          "label": "a",
+          "text": "Elevation and a binary observation mask enter a multiscale encoder. Each decoder stage concatenates a same-resolution skip tensor. Tensor shapes use side² × channels."
+        },
+        {
+          "label": "b",
+          "text": "A decoder block upsamples, concatenates, convolves and adds a projected residual."
+        },
+        {
+          "label": "c",
+          "text": "The binary mask m is 1 for observed cells and 0 for gaps. It combines observations zₒ and predictions ẑ into the output z*. Dashed lines on the three maps locate row 40. Shading in its transect marks missing columns. The accompanying CSV uses zero-based indices (row = 39). The terrain and illustrative prediction are analytic."
+        }
+      ]
+    }
+  },
+  {
+    "id": "thermal-storage-wheel",
+    "width": 1000,
+    "height": 1000,
+    "reference": {
+      "journal": "Nature Reviews Clean Technology",
+      "year": 2026,
+      "figure": 1,
+      "supplement": true,
+      "article": "s44359-025-00131-4",
+      "url": "https://static-content.springer.com/esm/art%3A10.1038%2Fs44359-025-00131-4/MediaObjects/44359_2025_131_MOESM1_ESM.pdf#page=22"
+    },
+    "layers": 345,
+    "zh": {
+      "title": "储热机制与代表性介质",
+      "category": "综述圆盘图",
+      "svg": "samples/zh/thermal-storage-wheel.svg",
+      "panels": [
+        {
+          "label": "",
+          "text": "由中心向外依次为热储放、能量关系、储热介质及机制类别。关系式两侧用不同温度、固液粒子排列、结合与分离状态表示三个机制的能量变化。显热组包括分层水箱、岩石填充床和陶瓷蓄热砖。潜热组包括冰水、包封石蜡和金属共晶。热化学组包括沸石吸附、盐水合和碳酸盐反应。等角扇区表示分类，同组的容量关系为理想化表达；ΔH 取反应或吸附焓的绝对值。图示均为原创。"
+        }
+      ]
+    },
+    "en": {
+      "title": "Thermal energy storage mechanisms and representative media",
+      "category": "Review wheel",
+      "svg": "samples/en/thermal-storage-wheel.svg",
+      "panels": [
+        {
+          "label": "",
+          "text": "Read outwards from thermal charge and discharge to energy relations, storage media and mechanism families. The paired symbols beside each equation represent temperature, solid–liquid ordering or binding and separation, respectively. Sensible stores use stratified water, packed rock or ceramic bricks. Latent stores use ice–water, encapsulated paraffin or a metallic eutectic. Thermochemical stores use zeolite adsorption, salt hydration or a carbonate reaction. Equal angles denote categories. Relations give ideal capacities, with |ΔH| the magnitude of the reaction or adsorption enthalpy. All schematics are original."
+        }
+      ]
+    }
+  }
+]

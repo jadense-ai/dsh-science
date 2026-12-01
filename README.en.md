@@ -106,6 +106,8 @@ npm pack
 
 For the Windows host smoke test, install DSH Desktop and Microsoft Edge, set `DSH_DESKTOP_EXE` to the full path of the host executable and run `node test/smoke.mjs --package ./jadense-dsh-science-1.0.0.tgz --browser --transfers`. It uses a temporary DSH data directory and test account fixtures. To export the figure collection with SVG, PDF, PNG, captions and supporting data, run `node tools/export-journal-samples.mjs ./journal-samples`.
 
+To maintain the release site, edit the bilingual content and templates in `tools/site-content/` and the browser scripts and styles in `docs/assets/`. Run `npm run docs:build` to regenerate the four pages in each language and their Plotfig SVGs offline. Commit the generated files alongside the source. GitHub Pages serves `/docs` from `main`.
+
 ## License and feedback
 
 Original source code is licensed under AGPL-3.0-only. Bundled third-party components retain their own licenses. The names and three-whale logo are covered by the project's brand policy. [License](./LICENSE) · [Third-party notices](./THIRD_PARTY_NOTICES.md) · [Brand policy](./BRAND.md)
