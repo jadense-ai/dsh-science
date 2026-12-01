@@ -1,5 +1,5 @@
-// Host 统一账号与受控云请求：密码仅用于本次交换，浏览器授权与原生会话按各自身份域调用，绝不把凭据发给 UI 或其他站点。
-import { BrowserAuthorization, EXECUTION_SCOPES, READ_SCOPES } from './browser-auth.js'
+// Host 管理浏览器 OAuth 安装会话，只向对应来源发送凭据。
+import { BrowserAuthorization, validInstallSession } from './browser-auth.js'
 
 export const DEFAULT_ORIGIN = 'https://jadense.cn'
 export function serviceOrigin(input) {
@@ -21,16 +21,14 @@ export class AccessError extends Error {
   }
 }
 
-async function json(request, url, init, message, grant) {
+async function json(request, url, init, message) {
   let response
   try { response = await request(url, { ...init, signal: init?.signal ?? AbortSignal.timeout(15000), redirect: 'error' }) }
   catch (error) {
     if (init?.signal?.aborted) throw error
     throw new Error('无法连接攻玉服务，请检查网络。')
   }
-  if (response.status === 401 || (grant === 'browser' && response.status === 403) ||
-      (grant && grant !== 'browser' && response.status === 403) ||
-      (grant === 'refresh_token' && response.status === 400)) {
+  if (response.status === 401 || response.status === 403) {
     let code = 'AUTH_REQUIRED'
     try { const err = await response.clone().json(); if (typeof err?.code === 'string') code = err.code } catch {}
     throw new AccessError(message, response.status, code)
@@ -76,7 +74,7 @@ export class Account {
     if (scoped && method !== 'startBrowser' && attemptId !== this.browserAttemptId) {
       return Promise.resolve(superseded())
     }
-    const mutating = ['login', 'logout', 'startBrowser', 'cancelBrowser'].includes(method)
+    const mutating = ['logout', 'startBrowser', 'cancelBrowser'].includes(method)
     if (mutating) {
       this.browserAttemptId = method === 'startBrowser' ? attemptId : null
       this.epoch++
@@ -93,40 +91,21 @@ export class Account {
         await this.clear()
         this.notice = modelRevoked ? null : '已退出本机账号，服务端模型凭据撤销尚未确认。'
         if (session) {
-          try {
-            const response = await this.request(session.kind === 'browser' ? this.origin + '/api/extension/link/token' : this.authOrigin + '/auth/v1/logout?scope=local', {
-              method: session.kind === 'browser' ? 'DELETE' : 'POST', headers: { ...(session.kind === 'browser' ? {} : { apikey: this.key }), authorization: 'Bearer ' + session.access_token },
-              redirect: 'error', signal: AbortSignal.timeout(5000),
-            })
-            if (!response.ok && response.status !== 401) throw new Error()
-            if (response.ok) this.notice = null
-          } catch { this.notice = '已清除本机登录，服务端退出未确认。' }
+          try { await this.revokeSession(session, this.origin) }
+          catch { this.notice = '已清除本机登录，服务端退出未确认。' }
         }
-      } else if (method === 'login') {
-        const origin = serviceOrigin(input?.origin || DEFAULT_ORIGIN)
-        const id = typeof input?.identifier === 'string' ? input.identifier.trim() : ''
-        if (!id || typeof input?.password !== 'string' || !input.password) throw new Error('请填写账号和密码。')
-        await this.disconnectModel()
-        await this.clear()
-        this.origin = origin
-        await this.configure()
-        await this.exchange('password', { ...(id.includes('@') ? { email: id } : { phone: id.startsWith('+') ? id : '+86' + id }), password: input.password })
-        if (epoch !== this.epoch) await this.clear()
       } else if (method === 'status' && this.restore) {
         await this.resume()
       } else if (method === 'startBrowser') {
         const origin = serviceOrigin(input?.origin || DEFAULT_ORIGIN)
-        const config = await json(this.request, origin + '/api/extension/dsh/config', {}, '当前服务尚未支持浏览器授权，请使用账号密码登录。')
-        if (config.protocolVersion !== 1 || !['jadense-in-dsh', '@jadense/dsh-science', 'dsh-science'].includes(config.source)) throw new Error('当前服务尚未支持浏览器授权，请使用账号密码登录。')
+        const config = await json(this.request, origin + '/api/extension/dsh/config', {}, '当前服务尚未支持浏览器授权。')
+        if (config.protocolVersion !== 1 || !['jadense-in-dsh', '@jadense/dsh-science', 'dsh-science'].includes(config.source)) throw new Error('当前服务尚未支持浏览器授权。')
         if (epoch !== this.epoch) return scoped ? superseded() : this.snapshot()
-        // 同一服务补授权时继续使用旧账号。切换站点时先隔离旧凭据。
-        if (!this.session || origin !== this.origin) {
-          await this.disconnectModel()
-          await this.clear()
-          if (epoch !== this.epoch) return scoped ? superseded() : this.snapshot()
-          this.origin = origin
-        }
-        await this.browser.start(origin, (token, current) => this.acceptBrowser(token, origin, epoch, current))
+        // 切换站点也等新会话成功后提交，旧凭据只用于原来源。
+        if (this.restore) await this.resume()
+        const installId = await this.storage.installationId()
+        if (epoch !== this.epoch) return scoped ? superseded() : this.snapshot()
+        await this.browser.start(origin, installId, (token, current) => this.acceptBrowser(token, origin, epoch, current))
         if (epoch !== this.epoch) this.browser.cancel()
       } else if (method === 'openBrowser') {
         await this.browser.reopen()
@@ -149,37 +128,48 @@ export class Account {
         { headers: { authorization: 'Bearer ' + token.accessToken } }, '授权账号校验失败。')
       if (typeof summary.user?.id !== 'string' || !summary.user.id) throw new Error('授权账号校验失败。')
       if (!valid()) throw new Error('授权请求已结束。')
-      const scopes = Array.isArray(token.scopes) ? token.scopes.filter(s => typeof s === 'string') : [...READ_SCOPES]
-      const record = { kind: 'browser', origin, userId: summary.user.id, displayName: summary.user.displayName,
-        accessToken: token.accessToken, expiresAt: token.expiresAt, scopes }
+      const record = { kind: 'oauth', origin, linkId: token.linkId, userId: summary.user.id, displayName: summary.user.displayName,
+        accessToken: token.accessToken, expiresAt: token.expiresAt }
       const previous = this.session
+      const previousOrigin = this.origin
       this.connectionVersion++
       this.restore = false
       this.persistent = false
       this.origin = origin
-      this.session = { kind: 'browser', access_token: token.accessToken, expires_at: Date.parse(token.expiresAt) / 1000,
-        scopes, user: { id: record.userId, displayName: record.displayName } }
+      this.session = { kind: 'oauth', linkId: token.linkId, access_token: token.accessToken, expires_at: Date.parse(token.expiresAt) / 1000,
+        user: { id: record.userId, displayName: record.displayName } }
       this.notice = null
       this.notify()
-      return { record, previous }
+      return { record, previous, previousOrigin }
     })
     // 浏览器可以在提交后立即显示成功。后续账号操作按队列等待持久化和旧模型凭据释放。
-    this.pending = committed.then(async ({ record, previous }) => {
+    this.pending = committed.then(async ({ record, previous, previousOrigin }) => {
       try { this.persistent = await this.storage.save(record) } catch { this.persistent = false }
       if (!this.persistent) {
         this.notice = '本次运行内保持登录，重启后请重新连接。'
         await this.storage.clear().catch(() => {})
       }
-      if (previous && previous.access_token !== record.accessToken) {
-        try { await this.disconnectModel(previous, origin) }
+      // 同账号同安装重连会原位轮换凭据，只撤销不同账号、来源或安装的旧连接。
+      if (previous && previous.access_token !== record.accessToken &&
+          (previousOrigin !== record.origin || previous.user.id !== record.userId || previous.linkId !== record.linkId)) {
+        try { await this.disconnectModel(previous, previousOrigin) }
         catch { this.notice = [this.notice, '原连接的模型凭据撤销尚未确认。'].filter(Boolean).join(' ') }
+        try { await this.revokeSession(previous, previousOrigin) }
+        catch { this.notice = [this.notice, '原账号的远端退出未确认。'].filter(Boolean).join(' ') }
       }
     }).catch(() => {})
     return committed
   }
   dispose() { this.epoch++; this.browser.cancel() }
+  async revokeSession(session, origin) {
+    const response = await this.request(origin + '/api/extension/link/token', {
+      method: 'DELETE', headers: { authorization: 'Bearer ' + session.access_token },
+      redirect: 'error', signal: AbortSignal.timeout(5000),
+    })
+    if (!response.ok && response.status !== 401) throw new Error('账号连接撤销未确认。')
+  }
   async disconnectModel(session = this.session, origin = this.origin) {
-    if (!session || (session.kind === 'browser' && !session.scopes.includes('models:execute'))) return
+    if (!session) return
     const response = await this.request(origin + '/api/extension/dsh/service/model-connection', {
       method: 'DELETE', redirect: 'error', signal: AbortSignal.timeout(8000),
       headers: { authorization: 'Bearer ' + session.access_token },
@@ -193,12 +183,6 @@ export class Account {
     this.persistent = false
     await this.storage.clear()
   }
-  async configure() {
-    const config = await json(this.request, this.origin + '/api/desktop/v1/config', {}, '账号配置不可用。')
-    this.authOrigin = serviceOrigin(config.supabaseUrl)
-    if (typeof config.anonKey !== 'string' || !config.anonKey) throw new Error('账号配置不可用。')
-    this.key = config.anonKey
-  }
   async resume() {
     let saved
     try { saved = await this.storage.read() } catch (error) {
@@ -207,86 +191,35 @@ export class Account {
       return
     }
     if (!saved) { this.restore = false; return }
-    this.origin = serviceOrigin(saved.origin)
-    if (saved.kind === 'browser') {
-      this.restore = false
-      if (typeof saved.accessToken !== 'string' || !saved.accessToken.startsWith('jdx_ext_') || !saved.userId || !(Date.parse(saved.expiresAt) > Date.now())) {
-        await this.clear(); this.notice = '登录已失效，请重新登录。'; return
-      }
-      const scopes = Array.isArray(saved.scopes) ? saved.scopes.filter(s => typeof s === 'string') : [...READ_SCOPES]
-      this.session = { kind: 'browser', access_token: saved.accessToken, expires_at: Date.parse(saved.expiresAt) / 1000,
-        scopes, user: { id: saved.userId, displayName: saved.displayName } }
-      this.persistent = true
-      return
-    }
-    await this.configure()
-    if (this.authOrigin !== saved.authOrigin) {
-      await this.clear()
-      this.notice = '认证服务已变更，请重新登录。'
-      return
-    }
-    try { await this.exchange('refresh_token', { refresh_token: saved.refresh }, saved.userId) }
-    catch (error) {
-      if (!(error instanceof AccessError)) throw error
-      await this.clear()
-      this.notice = '登录已失效，请重新登录。'
-    }
     this.restore = false
+    if (saved.kind !== 'oauth' || !saved.userId || !validInstallSession(saved)) {
+      await this.clear()
+      this.notice = '请在浏览器中重新连接攻玉账号。'
+      return
+    }
+    this.origin = serviceOrigin(saved.origin)
+    this.session = { kind: 'oauth', linkId: saved.linkId, access_token: saved.accessToken, expires_at: Date.parse(saved.expiresAt) / 1000,
+      user: { id: saved.userId, displayName: saved.displayName } }
+    this.persistent = true
   }
-  async exchange(grant, payload, expectedUser) {
-    const session = await json(this.request, this.authOrigin + '/auth/v1/token?grant_type=' + grant, {
-      method: 'POST', headers: { apikey: this.key, 'content-type': 'application/json' }, body: JSON.stringify(payload),
-    }, grant === 'password' ? '登录失败，请检查账号和密码。' : '登录已失效，请重新登录。', grant)
-    if (!session.user?.id || !session.access_token || !session.refresh_token ||
-      (expectedUser && session.user.id !== expectedUser)) throw new AccessError('账号身份校验失败，请重新登录。')
-    this.session = session
-    this.notice = null
-    try {
-      this.persistent = await this.storage.save({ origin: this.origin, authOrigin: this.authOrigin, userId: session.user.id, refresh: session.refresh_token })
-    } catch { this.persistent = false }
-    if (!this.persistent) this.notice = '本次运行内保持登录，重启后请重新连接。'
-  }
-  async ensureSession(requiredScope) {
+  async ensureSession() {
     if (this.restore) {
-      const task = this.pending.then(() => this.resume())
+      const task = this.pending.then(() => this.restore && this.resume())
       this.pending = task.catch(() => {})
       await task
     }
     if (!this.session) throw new AccessError('请先在“设置 → 连接攻玉”中连接账号。', 401, 'AUTH_REQUIRED')
-    if (this.session.kind === 'browser') {
-      if (this.session.expires_at * 1000 <= Date.now()) {
-        await this.clear()
-        this.notify()
-        throw new AccessError('登录已失效，请重新登录。', 401, 'AUTH_EXPIRED')
-      }
-      const neededScopes = Array.isArray(requiredScope) ? requiredScope : (requiredScope ? [requiredScope] : [])
-      if (neededScopes.length > 0 && Array.isArray(this.session.scopes) && !neededScopes.every(scope => this.session.scopes.includes(scope))) {
-        throw Object.assign(new Error('当前浏览器授权未包含此功能权限，请在“设置 → 连接攻玉”重新发起浏览器授权或使用账号密码登录。'), {
-          status: 403, code: 'insufficient_scope',
-        })
-      }
-      return this.session
+    if (this.session.expires_at * 1000 <= Date.now()) {
+      await this.clear()
+      this.notify()
+      throw new AccessError('登录已失效，请重新登录。', 401, 'AUTH_EXPIRED')
     }
-    if ((this.session.expires_at ?? 0) * 1000 < Date.now() + 60000) {
-      const refreshTask = this.pending.then(async () => {
-        if (!this.session || this.session.kind === 'browser') return
-        if ((this.session.expires_at ?? 0) * 1000 >= Date.now() + 60000) return
-        try { await this.exchange('refresh_token', { refresh_token: this.session.refresh_token }, this.session.user.id) }
-        catch (error) {
-          if (error instanceof AccessError) { await this.clear(); this.notify() }
-          throw error
-        }
-      })
-      this.pending = refreshTask.catch(() => {})
-      await refreshTask
-    }
-    if (!this.session) throw new AccessError('登录已失效，请重新登录。', 401, 'AUTH_EXPIRED')
     return this.session
   }
-  async authorizedFetch(path, init = {}, requiredScope, { retryAuth = true } = {}) {
+  async authorizedFetch(path, init = {}) {
+    const session = await this.ensureSession()
     const connection = this.connectionVersion
     const origin = this.origin
-    const session = await this.ensureSession(requiredScope)
     const checkConnection = () => {
       if (connection !== this.connectionVersion || origin !== this.origin || session.user.id !== this.session?.user.id)
         throw new AccessError('账号连接已更改，请重新执行操作。', 409, 'CONNECTION_CHANGED')
@@ -305,21 +238,6 @@ export class Account {
       throw new Error('无法连接攻玉服务，请检查网络。')
     }
     checkConnection()
-    if (response.status === 401 && session.kind !== 'browser' && retryAuth) {
-      const refresh = this.pending.then(async () => {
-        checkConnection()
-        if (this.session !== session) return
-        try { await this.exchange('refresh_token', { refresh_token: session.refresh_token }, session.user.id) }
-        catch (error) {
-          if (error instanceof AccessError) { await this.clear(); this.notify() }
-          throw error
-        }
-      })
-      this.pending = refresh.catch(() => {})
-      await refresh
-      checkConnection()
-      return this.authorizedFetch(path, init, requiredScope, { retryAuth: false })
-    }
     if (response.status === 401) {
       await this.clear()
       this.notify()
@@ -338,9 +256,7 @@ export class Account {
         throw new AccessError('会员 CDN 需要有效的付费计划。你可以选择 GitHub 下载。', 403, detail.code)
       }
       if (detail?.code === 'insufficient_scope') {
-        throw Object.assign(new Error('当前浏览器授权未包含此功能权限，请在“设置 → 连接攻玉”重新发起浏览器授权或使用账号密码登录。'), {
-          status: 403, code: 'insufficient_scope',
-        })
+        throw new AccessError('该操作需要额外授权，请在「连接攻玉」点击「重新连接」，并在浏览器确认。', 403, detail.code)
       }
       throw Object.assign(new Error('当前账号无权执行该操作（HTTP 403）。'), { status: 403, code: detail?.code || 'FORBIDDEN' })
     }
@@ -354,45 +270,32 @@ export class Account {
     }
     return response
   }
-  // 浏览器连接和密码登录复用各自的积分接口，今日状态与奖励以服务端为准。
+  // 签到与奖励以服务端回执为准。
   async dailyCheckIn(write) {
     await this.pending
-    const scope = write ? 'points:check-in' : 'points:read'
-    const session = await this.ensureSession(scope)
-    const browser = session.kind === 'browser'
-    const path = browser ? '/api/extension/points/' + (write ? 'check-in' : 'status') : '/api/points/check-in'
-    const response = await this.authorizedFetch(path, { method: write ? 'POST' : 'GET' }, scope)
+    const path = '/api/extension/points/' + (write ? 'check-in' : 'status')
+    const response = await this.authorizedFetch(path, { method: write ? 'POST' : 'GET' })
     const data = await response.json()
     if (write) return {
       signedToday: true,
       alreadyCheckedIn: data.alreadyCheckedIn === true,
-      grantedPoints: (browser ? data.grantedPoints : data.record?.grantedPoints) ?? null,
+      grantedPoints: data.grantedPoints ?? null,
     }
-    const overview = browser ? data.checkIn : data
+    const overview = data.checkIn
     return { signedToday: overview.signedToday, grantedPoints: overview.todayReward?.grantedPoints ?? null }
   }
-  async snapshot(retried = false) {
+  async snapshot() {
     const base = { origin: this.origin, connectionVersion: this.connectionVersion, user: null, notice: this.notice || null, browser: this.browser.view() }
     if (!this.session) return base
-    const browser = this.session.kind === 'browser'
-    if (browser && this.session.expires_at * 1000 <= Date.now()) {
+    if (this.session.expires_at * 1000 <= Date.now()) {
       await this.clear(); return { ...base, notice: '登录已失效，请重新登录。' }
     }
-    if (!browser && (retried || (this.session.expires_at ?? 0) * 1000 < Date.now() + 60000)) {
-      try { await this.exchange('refresh_token', { refresh_token: this.session.refresh_token }, this.session.user.id) }
-      catch (error) {
-        if (!(error instanceof AccessError)) throw error
-        await this.clear()
-        return { ...base, notice: '登录已失效，请重新登录。' }
-      }
-    }
-    const read = (path, message) => json(this.request, this.origin + (browser ? '/api/extension/dsh/' : '/api/desktop/v1/') + path,
-      { headers: { authorization: 'Bearer ' + this.session.access_token } }, message, browser ? 'browser' : undefined)
+    const read = (path, message) => json(this.request, this.origin + '/api/extension/dsh/' + path,
+      { headers: { authorization: 'Bearer ' + this.session.access_token } }, message)
     let summary
     try { summary = await read('account-summary','积分暂不可用。') }
     catch (error) {
       if (error instanceof AccessError && error.status === 401) {
-        if (!browser && !retried) return this.snapshot(true)
         await this.clear()
         return { ...base, notice: '登录已失效，请重新登录。' }
       }
@@ -401,10 +304,8 @@ export class Account {
       await this.clear()
       return { ...base, notice: '登录已变更，请重新连接。' }
     }
-    return { ...base, loginMethod:browser ? 'browser' : 'password',
-      user:summary?.user?.displayName || this.session.user.displayName || this.session.user.email || this.session.user.phone || this.session.user.id,
-      points:Number.isFinite(summary?.billing?.balancePoints) ? summary.billing.balancePoints : null,
-      executionReady:!browser || EXECUTION_SCOPES.every(scope => this.session.scopes.includes(scope)),
-      scopes:browser ? this.session.scopes : null }
+    return { ...base, loginMethod: 'browser',
+      user: summary?.user?.displayName || this.session.user.displayName || this.session.user.id,
+      points: Number.isFinite(summary?.billing?.balancePoints) ? summary.billing.balancePoints : null }
   }
 }

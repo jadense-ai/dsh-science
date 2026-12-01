@@ -5,6 +5,7 @@ import React, { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef,
 import { Button, Input, Menu, Modal } from '@deepseek-ai/dsh-client-ui-primitives'
 import { ChoiceMenu } from './panel-controls.jsx'
 import { EmptyState } from './empty-state.jsx'
+import { DeleteFigureDialog, FigureActions } from './plotfig-figure-actions.jsx'
 import {
   ArrowLeftIcon,
   CloseXIcon,
@@ -490,7 +491,7 @@ export function PlotfigLibrary({
 
   const [renaming, setRenaming] = useState(false)
   const [titleDraft, setTitleDraft] = useState('')
-  const [confirmDeleteKey, setConfirmDeleteKey] = useState(null)
+  const [deleteTarget, setDeleteTarget] = useState(null)
 
   function showNotice(msg, isError = false, extra = {}) {
     if (!msg) return
@@ -628,7 +629,6 @@ export function PlotfigLibrary({
   useEffect(() => {
     setRenaming(false)
     setContinueMenuOpen(false)
-    setConfirmDeleteKey(null)
     setTitleDraft(activeDetailRecord?.title || '')
   }, [activeDetailRecord?.id, activeDetailRecord?.title])
 
@@ -902,23 +902,19 @@ export function PlotfigLibrary({
   }
 
   async function deleteRecordConfirmed(rec) {
-    if (!rec) return
-    try {
-      await researchCall('plotfig', {
-        action: 'deleteRecord',
-        ...recordScope(rec),
-        itemId: rec.itemId,
-        pruneEmptyBoard: true,
-      })
-      setConfirmDeleteKey(null)
+    await researchCall('plotfig', {
+      action: 'deleteRecord',
+      ...recordScope(rec),
+      itemId: rec.itemId,
+      pruneEmptyBoard: true,
+    })
+    if (recordMatchesKey(rec, selectedRecordKey)) {
       setSelectedRecordKey(null)
       if (!isWide) setNarrowDetailOpen(false)
-      await loadLibrary()
-      broadcastPlotfigUpdated({ canvasId: rec.canvasId })
-      showNotice(`已移除绘图记录《${rec.title}》。`)
-    } catch (e) {
-      showNotice(e.message, true)
     }
+    broadcastPlotfigUpdated({ deletedFigureId: rec.figureId || rec.versionRootId })
+    await loadLibrary()
+    showNotice(`已删除插图《${rec.title}》。`)
   }
 
   async function exportRecord(rec, actionId) {
@@ -1186,6 +1182,7 @@ export function PlotfigLibrary({
                       <div className="jds-pflib-card-body">
                         <div className="jds-pflib-card-head">
                           <strong className="jds-pflib-card-title" title={rec.title}>{rec.title}</strong>
+                          <FigureActions title={rec.title} onDelete={() => setDeleteTarget(rec)} />
                           <Button
                             size="sm"
                             variant="outline"
@@ -1255,6 +1252,7 @@ export function PlotfigLibrary({
                       </div>
 
                       <div className="jds-paper-row-side">
+                        <FigureActions title={rec.title} onDelete={() => setDeleteTarget(rec)} />
                         <Button
                           size="sm"
                           variant="outline"
@@ -1443,28 +1441,7 @@ export function PlotfigLibrary({
                 >
                   复制副本
                 </Button>
-                {confirmDeleteKey === activeDetailRecord.id ? (
-                  <>
-                    <Button
-                      size="sm"
-                      variant="primary"
-                      title="删除插图资产，并从所有关联对话中移除"
-                      onClick={() => void deleteRecordConfirmed(activeDetailRecord)}
-                    >
-                      {(activeDetailRecord.attachments || []).length > 1
-                        ? `确认删除（将从 ${activeDetailRecord.attachments.length} 处移除）`
-                        : '确认删除'}
-                    </Button>
-                    <Button size="sm" onClick={() => setConfirmDeleteKey(null)}>取消</Button>
-                  </>
-                ) : (
-                  <Button
-                    size="sm"
-                    onClick={() => setConfirmDeleteKey(activeDetailRecord.id)}
-                  >
-                    删除
-                  </Button>
-                )}
+                <Button size="sm" onClick={() => setDeleteTarget(activeDetailRecord)}>删除插图</Button>
               </div>
             </div>
 
@@ -1575,6 +1552,7 @@ export function PlotfigLibrary({
         )}
       </div>
 
+      {deleteTarget && <DeleteFigureDialog target={deleteTarget} onClose={() => setDeleteTarget(null)} onDelete={deleteRecordConfirmed} />}
       <PlotfigSampleDialog open={sampleDialogOpen} onClose={() => setSampleDialogOpen(false)} onUse={handleCreateFromTemplate} />
       <Modal
         open={settingsModalOpen}

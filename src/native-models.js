@@ -24,7 +24,7 @@ export class NativeModels {
     if (session === this.synced && this.origin === this.account.origin) return
     if (this.synced !== session) await credentials.unset(REF)
     const ops = protocols.map(([, , id]) => ({ op: 'unset', path: ['providers', id] }))
-    if (session && (session.kind !== 'browser' || session.scopes.includes('models:execute'))) {
+    if (session) {
       const origin = this.account.origin
       const response = await this.account.authorizedFetch(
         '/api/extension/dsh/service/model-connection',

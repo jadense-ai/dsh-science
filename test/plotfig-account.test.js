@@ -26,7 +26,7 @@ test('账号目录隔离、不可用选择与 BYOK 离线派发', async t => {
   account.restore = false
   function connect(scopes) {
     account.connectionVersion++
-    account.session = { kind: scopes ? 'browser' : 'password', user: { id: 'u' }, access_token: 'session-fixture',
+    account.session = { kind: 'oauth', user: { id: 'u' }, access_token: 'session-fixture',
       scopes, expires_at: Date.now() / 1000 + 3600 }
   }
   const localCalls = []
@@ -42,9 +42,6 @@ test('账号目录隔离、不可用选择与 BYOK 离线派发', async t => {
   const generate = (extra = {}) => service.handle({ action: 'generate', prompt: 'diagram', modelKey: 'jadense-account/online', ...extra }, session)
   assert.deepEqual((await config()).availableModels, [])
   connect(['models:read'])
-  assert.match((await config()).accountModelNotice, /重新授权/)
-  assert.equal(calls.length, 0)
-  connect(['models:read', 'models:execute'])
   const [a, b] = await Promise.all([config(), config()])
   assert.equal(a.defaultModelKey, 'jadense-account/online')
   assert.deepEqual(a.availableModels, b.availableModels)

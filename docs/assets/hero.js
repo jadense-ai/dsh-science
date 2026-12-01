@@ -1,162 +1,88 @@
-// 静态首页交互。所有数据都来自本页演示，工作台不会发起模型、文件或网络操作。
+// 首页工作台只切换静态演示内容；分栏与语言链接共用当前场景。
 (() => {
-  const hero = document.querySelector('[data-science-hero]')
-  if (!hero) return
-  const stage = hero.querySelector('[data-hero-stage]')
-  const host = stage.querySelector('.h-host')
-  const narrow = matchMedia('(max-width: 760px)')
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)')
-  const fine = matchMedia('(hover: hover) and (pointer: fine)')
-  const english = hero.dataset.heroLang === 'en'
-  const peer = document.querySelector('[data-language]')
+  const host = document.querySelector('[data-science-hero] .h-host')
+  if (!host) return
+  const panes = [...host.querySelectorAll('[data-hero-pane]')]
+  const languageLink = document.querySelector('[data-language]')
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
+  let opener
 
-  // 语言链接也承载图例选项与章节锚点；每次从当前链接更新，仅写入工作台自己的两个参数。
-  function syncLanguageLink() {
-    if (!peer) return
-    const url = new URL(peer.href)
-    const {activeScene, theme} = host.dataset
-    if (activeScene === 'reader') url.searchParams.delete('scene')
-    else url.searchParams.set('scene', activeScene)
-    if (theme === 'dark') url.searchParams.delete('theme')
-    else url.searchParams.set('theme', theme)
-    peer.href = url.href
+  // 图例和页内锚点也会更新语言链接，此处仅维护工作台的参数。
+  function syncLanguageLink(scene) {
+    if (!languageLink) return
+    const url = new URL(languageLink.href)
+    if (scene === 'chat') url.searchParams.delete('scene')
+    else url.searchParams.set('scene', scene)
+    if (host.dataset.theme === 'light') url.searchParams.set('theme', 'light')
+    else url.searchParams.delete('theme')
+    languageLink.href = url.href
   }
 
-  function showView(view) {
-    host.dataset.view = view
-    for (const control of stage.querySelectorAll('[data-hero-view]')) {
-      control.setAttribute('aria-pressed', String(control.dataset.heroView === view))
-    }
-  }
-
-  function restartEffect(element, className) {
-    element.classList.remove(className)
-    if (reduced.matches) return
-    void element.offsetWidth
-    element.classList.add(className)
-  }
-
-  function showScene(scene) {
-    const changed = host.dataset.activeScene !== scene
+  // 手机一次只呈现一个视图；宽屏用同一状态在对话旁展开选定面板。
+  function showWorkspace(target) {
+    const pane = panes.find(item => item.dataset.heroPane === target)
+    const scene = pane ? target : 'chat'
     host.dataset.activeScene = scene
-    for (const pane of host.querySelectorAll('[data-hero-pane]')) {
-      pane.hidden = pane.dataset.heroPane !== scene
+    host.dataset.view = pane ? 'pane' : target === 'nav' ? 'nav' : 'chat'
+    for (const item of panes) item.hidden = item !== pane
+    for (const button of host.querySelectorAll('button[aria-expanded]')) {
+      if (button.dataset.heroScene) button.setAttribute('aria-expanded', String(button.dataset.heroScene === scene))
+      else if (button.hasAttribute('data-hero-cite')) button.setAttribute('aria-expanded', String(scene === 'reader'))
+      else if (button.dataset.heroView === 'nav') button.setAttribute('aria-expanded', String(target === 'nav'))
     }
-    const reading = scene === 'reader' || scene === 'library'
-    for (const story of host.querySelectorAll('[data-hero-story]')) {
-      story.hidden = (story.dataset.heroStory === 'reader') !== reading
-    }
-    const modeLabels = english ? ['On','Auto'] : ['开','自动']
-    host.querySelector('[data-hero-mode]').textContent = modeLabels[reading ? 0 : 1]
-    for (const control of stage.querySelectorAll('.h-scene-switch [data-hero-scene]')) {
-      control.setAttribute('aria-pressed', String(control.dataset.heroScene === scene))
-    }
-    showView('pane')
-    if (changed) restartEffect(stage, 'h-orb-turn')
-    syncLanguageLink()
+    syncLanguageLink(scene)
+    return pane
   }
 
-  function traceCitation() {
-    showScene('reader')
-    const paragraph = host.querySelector('.h-paper-quote')
-    const viewport = host.querySelector('.h-paper-viewport')
-    // 只滚动演示阅读器，保留用户在发行页上的滚动位置。
+  function returnToChat() {
+    showWorkspace('chat')
+    // 窄屏下原入口可能在已收起的导航里；此时回到对话内可见的导航按钮。
+    const fallback = host.querySelectorAll('.h-chat-head button, .h-chat [data-hero-cite]')
+    const control = [opener, ...fallback].find(button => button?.getClientRects().length)
+    control?.focus({preventScroll: true})
+    opener = undefined
+  }
+
+  function focusCitation(pane) {
+    const paragraph = pane.querySelector('.h-paper-quote')
+    const viewport = pane.querySelector('.h-paper-viewport')
     const offset = paragraph.getBoundingClientRect().top - viewport.getBoundingClientRect().top
     viewport.scrollTop += offset - viewport.clientHeight * .4
     paragraph.focus({preventScroll: true})
-    restartEffect(paragraph, 'h-spotlight')
+    if (reducedMotion.matches) return
+    paragraph.classList.remove('h-spotlight')
+    void paragraph.offsetWidth
+    paragraph.classList.add('h-spotlight')
   }
 
-  stage.addEventListener('click', event => {
+  host.addEventListener('click', event => {
     const button = event.target.closest('button')
     if (!button) return
-    if (button.hasAttribute('data-hero-cite')) return traceCitation()
-    if (button.dataset.heroScene) {
-      showScene(button.dataset.heroScene)
-      // 窄屏中内部入口会随视图隐藏，将焦点交给当前场景选择器。
-      if (narrow.matches && !button.getClientRects().length) {
-        stage.querySelector(`.h-scene-switch [data-hero-scene="${button.dataset.heroScene}"]`).focus({preventScroll: true})
-      }
+    if (button.hasAttribute('data-hero-layer')) {
+      const active = button.closest('.h-canvas').classList.toggle('h-layer-active')
+      button.setAttribute('aria-pressed', String(active))
       return
     }
-    if (button.dataset.heroView) return showView(button.dataset.heroView)
-    let pressed
-    if (button.hasAttribute('data-hero-theme')) {
-      pressed = host.dataset.theme === 'dark'
-      host.dataset.theme = pressed ? 'light' : 'dark'
-      syncLanguageLink()
-    } else if (button.hasAttribute('data-hero-slots')) {
-      pressed = host.classList.toggle('h-show-slots')
-    } else if (button.hasAttribute('data-hero-layer')) {
-      pressed = button.closest('.h-canvas').classList.toggle('h-layer-active')
-    } else return
-    button.setAttribute('aria-pressed', String(pressed))
+    const citation = button.hasAttribute('data-hero-cite')
+    const target = citation ? 'reader' : button.dataset.heroScene || button.dataset.heroView
+    if (!target) return
+    if (target === 'chat') return returnToChat()
+    if (!button.closest('[data-hero-pane]')) opener = button
+    const pane = showWorkspace(target)
+    if (citation) focusCitation(pane)
+    else if (pane) pane.querySelector('.h-pane-title').focus({preventScroll: true})
+    else host.querySelector('.h-sidebar [data-hero-view="chat"]').focus({preventScroll: true})
+  })
+
+  host.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && host.dataset.view !== 'chat') {
+      event.preventDefault()
+      returnToChat()
+    }
   })
 
   const query = new URLSearchParams(location.search)
-  const selectedScene = [...host.querySelectorAll('[data-hero-pane]')].find(pane => pane.dataset.heroPane === query.get('scene'))
-  if (query.get('theme') === 'light') {
-    host.dataset.theme = 'light'
-    stage.querySelector('[data-hero-theme]').setAttribute('aria-pressed', 'true')
-  }
-  showScene(selectedScene?.dataset.heroPane || 'reader')
-
-  // 鼠标与滚动共用单一帧循环，稳定之后不再调度；离屏、后台及减动态时释放动画帧。
-  let x = 0, y = 0, targetX = 0, targetY = 0
-  let frame = 0, visible = true, active = false, scrollDirty = true
-  function paint() {
-    frame = 0
-    if (!active) return
-    if (scrollDirty) {
-      const progress = Math.min(1, Math.max(0, -hero.getBoundingClientRect().top / 440))
-      stage.style.setProperty('--hero-scroll', progress.toFixed(3))
-      scrollDirty = false
-    }
-    x += (targetX - x) * .08
-    y += (targetY - y) * .08
-    if (Math.abs(targetX - x) < .001) x = targetX
-    if (Math.abs(targetY - y) < .001) y = targetY
-    stage.style.setProperty('--hero-mx', x.toFixed(3))
-    stage.style.setProperty('--hero-my', y.toFixed(3))
-    if (x !== targetX || y !== targetY) schedule()
-  }
-  function schedule() {
-    if (active && !frame) frame = requestAnimationFrame(paint)
-  }
-  function onScroll() { scrollDirty = true; schedule() }
-  function resetPointer() { targetX = 0; targetY = 0; schedule() }
-  function onPointer(event) {
-    if (!active || !fine.matches || event.pointerType === 'touch') return
-    const bounds = stage.getBoundingClientRect()
-    targetX = Math.max(-1, Math.min(1, 2 * (event.clientX - bounds.left) / bounds.width - 1))
-    targetY = Math.max(-1, Math.min(1, 2 * (event.clientY - bounds.top) / bounds.height - 1))
-    schedule()
-  }
-  function syncMotion() {
-    active = visible && !document.hidden && !reduced.matches
-    hero.classList.toggle('h-paused', !active)
-    if (active) {
-      window.addEventListener('scroll', onScroll, {passive: true})
-      onScroll()
-    } else {
-      window.removeEventListener('scroll', onScroll)
-      cancelAnimationFrame(frame)
-      frame = 0
-      targetX = targetY = x = y = 0
-      for (const property of ['--hero-mx','--hero-my','--hero-scroll']) stage.style.removeProperty(property)
-    }
-  }
-  if ('IntersectionObserver' in window) {
-    new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting
-      syncMotion()
-    }).observe(stage)
-  }
-  stage.addEventListener('pointermove', onPointer, {passive: true})
-  stage.addEventListener('pointerleave', resetPointer)
-  reduced.addEventListener('change', syncMotion)
-  fine.addEventListener('change', resetPointer)
-  document.addEventListener('visibilitychange', syncMotion)
-  hero.classList.add('h-entered')
-  syncMotion()
+  if (query.get('theme') === 'light') host.dataset.theme = 'light'
+  const linkedPane = panes.find(pane => pane.dataset.heroPane === query.get('scene'))
+  showWorkspace(linkedPane?.dataset.heroPane || 'chat')
 })()

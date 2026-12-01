@@ -6,6 +6,66 @@ export function layerDimension(value, fallback) {
   return Number.isFinite(number) && number > 0 ? number : fallback
 }
 
+function getBoxAnchor(box, targetCenter) {
+  const cx = (Number(box.x) || 0) + (Number(box.width) || 0) / 2
+  const cy = (Number(box.y) || 0) + (Number(box.height) || 0) / 2
+  const dx = targetCenter.x - cx
+  const dy = targetCenter.y - cy
+  const w = Number(box.width) || 0
+  const h = Number(box.height) || 0
+
+  if (Math.abs(dx) * h >= Math.abs(dy) * w) {
+    return {
+      x: dx >= 0 ? (Number(box.x) || 0) + w : (Number(box.x) || 0),
+      y: cy,
+      side: dx >= 0 ? 'right' : 'left',
+    }
+  }
+  return {
+    x: cx,
+    xCenter: true,
+    y: dy >= 0 ? (Number(box.y) || 0) + h : (Number(box.y) || 0),
+    side: dy >= 0 ? 'bottom' : 'top',
+  }
+}
+
+/**
+ * 计算连线起止坐标：若绑定了 fromLayerId / toLayerId 则自动吸附到节点边框中点，随节点拖拽实时跟随。
+ */
+export function resolveConnectorPoints(connector, layers = []) {
+  const fromLayer = connector.fromLayerId ? layers.find(l => l.id === connector.fromLayerId && l.kind !== 'connector') : null
+  const toLayer = connector.toLayerId ? layers.find(l => l.id === connector.toLayerId && l.kind !== 'connector') : null
+
+  let x1 = Number(connector.x1 ?? 80)
+  let y1 = Number(connector.y1 ?? 80)
+  let x2 = Number(connector.x2 ?? 240)
+  let y2 = Number(connector.y2 ?? 80)
+  let side1 = 'right'
+  let side2 = 'left'
+
+  const toRefCenter = toLayer
+    ? { x: (Number(toLayer.x) || 0) + (Number(toLayer.width) || 0) / 2, y: (Number(toLayer.y) || 0) + (Number(toLayer.height) || 0) / 2 }
+    : { x: x2, y: y2 }
+  const fromRefCenter = fromLayer
+    ? { x: (Number(fromLayer.x) || 0) + (Number(fromLayer.width) || 0) / 2, y: (Number(fromLayer.y) || 0) + (Number(fromLayer.height) || 0) / 2 }
+    : { x: x1, y: y1 }
+
+  if (fromLayer) {
+    const a1 = getBoxAnchor(fromLayer, toRefCenter)
+    x1 = a1.x
+    y1 = a1.y
+    side1 = a1.side
+  }
+  if (toLayer) {
+    const a2 = getBoxAnchor(toLayer, fromRefCenter)
+    x2 = a2.x
+    y2 = a2.y
+    side2 = a2.side
+  }
+
+  return { x1, y1, x2, y2, side1, side2 }
+}
+
 /** 用起始几何计算拖动后的框。图层可以小于一个画板单位，外层画幅沿用整像素尺寸。 */
 export function computeResizeBox(orig, handle, dx, dy, lockAspect, isFigure = false) {
   const west = handle.includes('w')

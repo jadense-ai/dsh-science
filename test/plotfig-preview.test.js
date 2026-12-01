@@ -59,7 +59,8 @@ test('preview 合成当前修订的可见图层，多图、重复读取和会话
   const foreign = await call({ action: 'compose_artboard', layers: [
     { id: 'foreign', kind: 'image', assetId: imported.asset.id, originalAssetId: imported.asset.id },
   ] }, { ...session, id: 'preview-b' })
-  assert.equal(foreign.artboard.layers[0].assetId, '')
+  const isolated = await call({ action: 'inspect', figureId: foreign.figureId, layerIds: ['foreign'] }, { ...session, id: 'preview-b' })
+  assert.equal(isolated.figure.layers[0].assetId, '')
   await assert.rejects(call({ action: 'preview', figureId: foreign.figureId }, { ...session, id: 'preview-b' }), /素材缺失/)
   assert.equal((await service.buildPromptBlocks(session)).policy, '')
   await service.handle({ action: 'setSessionState', enabled: true }, session)

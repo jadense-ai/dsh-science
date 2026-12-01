@@ -12,6 +12,8 @@ export function escapeHtml(value) {
 }
 
 const paths = {
+  sun: '<circle cx="12" cy="12" r="4" fill="currentColor" stroke="none"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.5 1.5m11.2 11.2 1.5 1.5m0-14.2-1.5 1.5M6.4 17.6l-1.5 1.5"/>',
+  moon: '<path d="M20.9 13.3a9 9 0 0 1-10.3-11 9.2 9.2 0 1 0 10.3 11Z" fill="currentColor" stroke="none"/>',
   arrow: '<path d="M4 12h15m-6-6 6 6-6 6"/>',
   external: '<path d="M6 18 18 6M7 6h11v11"/>',
   globe: '<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>',

@@ -3,3 +3,6 @@
 /docs/en/*.html text eol=lf
 /docs/samples/catalog.json text eol=lf
 /docs/samples/**/*.svg text eol=lf
+/docs/readme/*.svg text eol=lf
+/docs/assets/figure-terrain.js text eol=lf
+/docs/assets/three-LICENSE.txt text eol=lf

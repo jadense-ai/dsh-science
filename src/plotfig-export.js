@@ -2,14 +2,15 @@
 // 上游消费画布 item / artboard 结构与本地资产 URL，完全在客户端离屏生成出版级文件，0 外部服务器依赖。
 import { zlibSync } from 'fflate'
 import { shapePath } from './plotfig-path.js'
-import { layerDimension } from './plotfig-geometry.js'
+import { layerDimension, resolveConnectorPoints } from './plotfig-geometry.js'
+export { resolveConnectorPoints } from './plotfig-geometry.js'
 import { bundledFontFamily, embedPlotfigFonts, figurePrintWidth, hasNativeLabel, plotfigTextStyle, pointsPerUnit, SAMPLE_PRINT_WIDTH_MM } from './plotfig-typography.js'
 export { PLOTFIG_FONT_STACKS } from './plotfig-typography.js'
 
 export const JOURNAL_SIZE_PRESETS = [
-  { id: 'nature-1col', label: '单栏图 (89mm · 1050×788)', width: 1050, height: 788, printWidthMm: 89 },
-  { id: 'nature-1.5col', label: '1.5 栏图 (140mm · 1650×1100)', width: 1650, height: 1100, printWidthMm: 140 },
-  { id: 'nature-2col', label: '双栏通栏 (183mm · 2160×1215)', width: 2160, height: 1215, printWidthMm: SAMPLE_PRINT_WIDTH_MM },
+  { id: 'nature-1col', label: '单栏 89 mm（1050 × 788 px）', width: 1050, height: 788, printWidthMm: 89 },
+  { id: 'nature-1.5col', label: '1.5 栏 140 mm（1650 × 1100 px）', width: 1650, height: 1100, printWidthMm: 140 },
+  { id: 'nature-2col', label: '双栏 183 mm（2160 × 1215 px）', width: 2160, height: 1215, printWidthMm: SAMPLE_PRINT_WIDTH_MM },
   { id: 'slide-16-9', label: '学术汇报 16:9 (1600×900)', width: 1600, height: 900 },
   { id: 'toc-1-1', label: 'TOC / 方幅 (1200×1200)', width: 1200, height: 1200 },
 ]
@@ -32,29 +33,6 @@ function escapeXml(str) {
     .replace(/'/g, '&apos;')
 }
 
-function getBoxAnchor(box, targetCenter) {
-  const cx = (Number(box.x) || 0) + (Number(box.width) || 0) / 2
-  const cy = (Number(box.y) || 0) + (Number(box.height) || 0) / 2
-  const dx = targetCenter.x - cx
-  const dy = targetCenter.y - cy
-  const w = Number(box.width) || 0
-  const h = Number(box.height) || 0
-
-  if (Math.abs(dx) * h >= Math.abs(dy) * w) {
-    return {
-      x: dx >= 0 ? (Number(box.x) || 0) + w : (Number(box.x) || 0),
-      y: cy,
-      side: dx >= 0 ? 'right' : 'left',
-    }
-  }
-  return {
-    x: cx,
-    xCenter: true,
-    y: dy >= 0 ? (Number(box.y) || 0) + h : (Number(box.y) || 0),
-    side: dy >= 0 ? 'bottom' : 'top',
-  }
-}
-
 function svgTextStyle(layer) {
   const { fontFamily, fontSize, fontWeight, fontStyle } = plotfigTextStyle(layer)
   return `font-family="${escapeXml(fontFamily)}" font-size="${fontSize}" font-weight="${fontWeight}" font-style="${fontStyle}"`
@@ -63,43 +41,6 @@ function svgTextStyle(layer) {
 function svgDimensions(w, h, widthMm) {
   if (!widthMm) return `width="${w}" height="${h}"`
   return `width="${widthMm}mm" height="${Number((widthMm * h / w).toFixed(6))}mm"`
-}
-
-/**
- * 计算连线起止坐标：若绑定了 fromLayerId / toLayerId 则自动吸附到节点边框中点，随节点拖拽实时跟随。
- */
-export function resolveConnectorPoints(connector, layers = []) {
-  const fromLayer = connector.fromLayerId ? layers.find(l => l.id === connector.fromLayerId && l.kind !== 'connector') : null
-  const toLayer = connector.toLayerId ? layers.find(l => l.id === connector.toLayerId && l.kind !== 'connector') : null
-
-  let x1 = Number(connector.x1 ?? 80)
-  let y1 = Number(connector.y1 ?? 80)
-  let x2 = Number(connector.x2 ?? 240)
-  let y2 = Number(connector.y2 ?? 80)
-  let side1 = 'right'
-  let side2 = 'left'
-
-  const toRefCenter = toLayer
-    ? { x: (Number(toLayer.x) || 0) + (Number(toLayer.width) || 0) / 2, y: (Number(toLayer.y) || 0) + (Number(toLayer.height) || 0) / 2 }
-    : { x: x2, y: y2 }
-  const fromRefCenter = fromLayer
-    ? { x: (Number(fromLayer.x) || 0) + (Number(fromLayer.width) || 0) / 2, y: (Number(fromLayer.y) || 0) + (Number(fromLayer.height) || 0) / 2 }
-    : { x: x1, y: y1 }
-
-  if (fromLayer) {
-    const a1 = getBoxAnchor(fromLayer, toRefCenter)
-    x1 = a1.x
-    y1 = a1.y
-    side1 = a1.side
-  }
-  if (toLayer) {
-    const a2 = getBoxAnchor(toLayer, fromRefCenter)
-    x2 = a2.x
-    y2 = a2.y
-    side2 = a2.side
-  }
-
-  return { x1, y1, x2, y2, side1, side2 }
 }
 
 export function buildConnectorSvgPath(pts, curve = 'straight') {

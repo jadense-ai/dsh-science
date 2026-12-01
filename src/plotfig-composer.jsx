@@ -602,7 +602,7 @@ export function PlotfigToolView({
   // 2. 单图隔离检视（action="inspect"）卡片
   if (data.isolatedFigure) {
     const fig = data.figure
-    const layerCount = Array.isArray(fig?.layers) ? fig.layers.length : 0
+    const layerCount = fig?.layerCount ?? fig?.layers?.length ?? 0
     return (
       <div className="jds-tool-card jds-pf-tool-card">
         <div className="jds-tool-header">
@@ -635,7 +635,7 @@ export function PlotfigToolView({
   const imgItem = data.item?.kind === 'image' ? data.item : null
   const targetId = data.figureId || board?.id || imgItem?.id || null
   const title = board?.title || imgItem?.title || data.title || '科研插图'
-  const layerCount = Array.isArray((board || imgItem)?.layers) ? (board || imgItem).layers.length : null
+  const layerCount = (board || imgItem)?.layerCount ?? (board || imgItem)?.layers?.length ?? null
   const previewAssetId = data.asset?.id || imgItem?.assetId || data.assetId || null
   const completedHeading = inferredAction === 'import_asset'
     ? (inputArgs.layerId ? '工作区子图已更新' : '工作区子图已插入')

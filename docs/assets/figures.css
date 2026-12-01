@@ -1,6 +1,6 @@
 /* 图例陈列以论文原图为中心。页面只承担选择、查阅图注和放大三项操作。 */
 .fg-wrap {
-  width: min(1180px, calc(100% - 96px));
+  width: var(--site-width);
   margin-inline: auto;
 }
 .fg-section {
@@ -9,13 +9,19 @@
   scroll-margin-top: var(--header-height, 72px);
 }
 .fg-heading, .ft-heading { margin-bottom: 30px; }
+body[data-page="home"] .fg-section {
+  min-height: 100vh;
+  min-height: 100svh;
+  display: grid;
+  align-content: center;
+}
 .fg-heading h2, .ft-heading h2 {
   margin: 0;
   color: var(--ink-primary, #161a18);
-  font-size: clamp(29px, 3.3vw, 48px);
+  font-size: var(--site-section-size);
   font-weight: 650;
-  letter-spacing: -.035em;
-  line-height: 1.19;
+  letter-spacing: -.025em;
+  line-height: 1.25;
   text-wrap: balance;
 }
 .fg-heading p, .ft-heading p {
@@ -96,13 +102,54 @@
 .fg-tile-name small { color: #53645a; font-size: 12px; }
 .fg-tile-name strong { display: block; margin-top: 3px; font-size: 15px; line-height: 1.45; }
 
+/* 首页保持画框与图注的基线。另一次选择可以在上一张图完全揭开前开始。 */
+body[data-page="home"] .fg-paper > a {
+  display: block;
+  position: relative;
+  height: clamp(220px, 38vw, 515px);
+  overflow: hidden;
+}
+body[data-page="home"] .fg-paper img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  background: white;
+}
+body[data-page="home"] :is(.fg-types, .fg-editions) {
+  position: relative;
+  isolation: isolate;
+}
+.fg-indicator {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  border-radius: 999px;
+}
+.fg-types .fg-indicator { background: #d8ecdf; border: 1px solid #8bb099; }
+.fg-editions .fg-indicator { background: white; box-shadow: 0 1px 3px #1f39251a; }
+.fg-tracking a { position: relative; }
+.fg-types.fg-tracking a { background: transparent; }
+.fg-types.fg-tracking a[aria-current] { border-color: transparent; color: #164a32; }
+.fg-editions.fg-tracking a[aria-current] { background: transparent; box-shadow: none; }
+.fg-tracking a:focus-visible { outline: 2px solid #176244; outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) {
+  .fg-tracking .fg-indicator {
+    transition: transform 340ms cubic-bezier(.22,.8,.24,1), width 340ms cubic-bezier(.22,.8,.24,1);
+  }
+  .fg-tracking a { transition: color 170ms, border-color 170ms; }
+  body[data-page="home"] .fg-notes summary svg { transition: transform 240ms cubic-bezier(.2,.76,.25,1); }
+}
+
 /* 功能页把实机截图、文件结构、操作顺序和权限边界按各自的阅读方式排版。 */
 .ft-page { color: var(--ink-primary, #161a18); }
 .ft-lead {
   display: grid; grid-template-columns: minmax(0,.9fr) minmax(0,1.12fr);
   align-items: center; gap: clamp(32px, 5vw, 76px); padding-block: clamp(50px, 6.7vw, 100px);
 }
-.ft-lead h1 { margin: 0; font-size: clamp(46px, 5.4vw, 77px); letter-spacing: -.04em; line-height: 1.06; text-wrap: balance; }
+.ft-lead h1 { margin: 0; font-size: var(--site-title-size); letter-spacing: -.025em; line-height: 1.2; text-wrap: balance; }
 :lang(zh) .ft-lead h1 { max-width: 9em; line-height: 1.15; }
 .ft-lead h1 span { display: inline-block; }
 .ft-lead > div > p { max-width: 48ch; margin: 20px 0 28px; color: #4a5550; font-size: clamp(16px, 1.4vw, 19px); line-height: 1.75; }
@@ -173,13 +220,11 @@
 .ft-tools tbody td { color: #46564b; }
 
 @media (max-width: 900px) {
-  .fg-wrap { width: min(100% - 48px, 1180px); }
   .fg-index > div { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .ft-tree dl > div { grid-template-columns: 1fr; gap: 1px; }
   .ft-lead { gap: 26px; }
 }
 @media (max-width: 700px) {
-  .fg-wrap { width: calc(100% - 36px); }
   .fg-toolbar, .fg-caption { padding: 14px 15px; }
   .fg-caption { align-items: start; flex-wrap: wrap; gap: 6px 16px; }
   .fg-paper { padding: 12px 6px; }
@@ -203,4 +248,48 @@
   .ft-tools tbody th, .ft-tools tbody td { border: 0; padding: 2px 0; }
   .ft-tools tbody td:last-child { font-size: 13px; color: #56655c; }
   .ft-tools [data-boundary]::before { content: attr(data-boundary) ' · '; font-weight: 600; }
+}
+
+/* 画框随界面变暗；图版自身的白色画纸、标注和数据颜色由原始文件决定。 */
+html[data-theme="dark"] {
+  & .fg-types a, & .fg-editions a, & .fg-notes, & .ft-lead > div > p, & .ft-tree dd,
+  & .ft-matrix p, & .ft-workshop p, & .ft-flow p, & .ft-data p, & .ft-tools tbody td {
+    color: var(--ink-secondary);
+  }
+  & .fg-caption p, & .fg-number span, & .fg-notes-content p, & .fg-tile-name small,
+  & .ft-network, & .ft-scan, & .ft-lead figcaption, & .ft-tools tbody td:last-child {
+    color: var(--ink-tertiary);
+  }
+  & .fg-number, & .ft-tools thead th { color: var(--ink-primary); }
+  & .fg-expand, & .fg-notes-content li b, & .ft-icon, & .ft-matrix strong,
+  & .ft-flow code, & .ft-data code, & .ft-tree > div { color: var(--jade-ink); }
+  & .fg-notes-content a, & .ft-citation code, & .ft-citation li::marker { color: var(--whale-accent); }
+
+  & .fg-types a, & .fg-editions, & .ft-band, & .ft-tree,
+  & .ft-screens a, & .ft-data > a, & .fg-tile-art { background: var(--bg-subtle); }
+  & .fg-exhibit, & .ft-matrix { background: var(--bg-canvas); }
+  & .fg-exhibit, & .fg-toolbar, & .fg-caption, & .fg-notes, & .fg-tile-art, & .ft-part + .ft-part,
+  & .ft-matrix, & .ft-matrix article + article, & .ft-data li, & .ft-tree dl,
+  & .ft-tools th, & .ft-tools td, & .ft-tools tbody tr { border-color: var(--border-hairline); }
+  & .ft-lead figure a, & .ft-matrix article:first-child, & .fg-editions a[aria-current] {
+    background: var(--jade-surface);
+  }
+  & .ft-citation { background: #222e44; }
+  & .ft-actions a:first-child { color: var(--bg-canvas); background: var(--ink-primary); }
+  & .ft-actions a:first-child:hover { background: var(--jade-ink); }
+  & .ft-flow li { border-color: #557569; }
+  & .ft-flow li::before { border-color: var(--bg-canvas); background: var(--jade-ink); }
+
+  & .fg-types a { border-color: #586b73; }
+  & .fg-types a:hover, & .fg-types a:focus-visible, & .fg-tile:hover .fg-tile-art { border-color: var(--jade-ink); }
+  & .fg-types a[aria-current], & .fg-types .fg-indicator {
+    background: var(--jade-ink);
+    color: #112a22;
+    border-color: transparent;
+  }
+  & .fg-editions a[aria-current] { color: var(--jade-ink); box-shadow: none; }
+  & .fg-editions .fg-indicator { background: var(--jade-surface); box-shadow: none; }
+  & .fg-types.fg-tracking a, & .fg-editions.fg-tracking a[aria-current] { background: transparent; }
+  & .fg-types.fg-tracking a[aria-current] { color: #112a22; }
+  & .fg-tracking a:focus-visible { outline-color: var(--jade-ink); }
 }

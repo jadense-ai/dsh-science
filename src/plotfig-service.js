@@ -8,8 +8,10 @@ import { mkdir, readFile, realpath, rename, rm, stat, writeFile } from 'node:fs/
 import { isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { locations } from './files.js'
 import { PlotfigAccount } from './plotfig-account.js'
+import { figureOutline, inspectFigure, layerChangeReceipt } from './plotfig-inspect.js'
 import { writeFigurePreview } from './plotfig-preview.js'
 import { layerDimension } from './plotfig-geometry.js'
+import { removeFigureLayers } from './plotfig-layer-removal.js'
 import { getPlotfigFonts, listPlotfigFonts, matchFont, missingFont } from './plotfig-font-catalog.js'
 import { applyPrintLayout, imageTypographyTasks, inspectPrintLayout } from './plotfig-print-layout.js'
 import { isFontPreset } from './plotfig-typography.js'
@@ -56,11 +58,11 @@ export const PLOTFIG_HARNESS_POLICY = [
   '## 攻玉可编辑科研插图准则（已在本会话开启）',
   '1. **会话挂载多插图标签架构（先列表定位、再单图精读与编辑）**：',
   '   - 每幅科研插图都是独立的插图资产（`figureId`），各自拥有互不干扰的独立图层栈（`layers`）；当前会话画布只挂载用户关联到本对话的插图，同一插图也可能同时挂载在其他对话中。',
-  '   - 当会话中已有插图或需修改指定插图时，先用 `jadense_plotfig_canvas`（`action: "list"`）查看插图列表获取目标 `figureId`，再用 `jadense_plotfig_canvas`（`action: "inspect"`, `figureId: "<目标ID>"`）**仅读取该单张插图的图层详情**，严禁把其他插图的图层坐标混入当前图。',
+  '   - 编辑前用 list 定位当前对话的 figureId，再用 inspect 查看该单图的分组与前 20 层索引。可按 groupId、kind、query 查找，传 nextOffset 作为 offset 翻页。传 layerIds 只读目标层的坐标、文字、字体及来源；仅需编辑路径控制点时加 includeGeometry: true。局部修改用 update_layers 的 patch，切勿用分页结果 replace 整幅图。',
   '   - 只能操作列表中的插图。若用户提到的插图不在列表中，请引导用户在左侧「绘图库」选择该插图并点「在当前对话继续」。若工具返回 `PLOTFIG_FIGURE_BUSY`（插图正被其他对话或任务占用），请如实告知并等待，不要反复重试。',
   '2. **按图表类型构建原生可编辑图层**：',
   '   - 用用户数据作定量图或固定视角三维图时，通过宿主工作区工具运行绘图代码。曲线和矢量示意图优先输出自包含 SVG，复杂三维表面可输出透明 PNG。新图先 compose_artboard 建画板，再用 import_asset 传 figureId、filePath，可带 scriptPath、dataPaths 和子层名称 name。保留返回的 layerId。',
-  '   - 修改代码生成的子图时，先 inspect 读出该层的 source 与 sourceStatus，核对工作区和缺失文件。改脚本或数据、重新生成文件后，使用原 figureId 与 layerId 调用 import_asset，保留已有排版；用户只要求调整位置、尺寸或角度时直接 update_layers。',
+  '   - 原生层按面板、子图或数据系列共用 groupId 与 groupName。密集散点、等值线、色带可通过工作区脚本生成为可重绘的矢量 SVG 子图，再叠加原生标注。修改代码生成的子图时，用 inspect 传 layerIds 读 source 与 sourceStatus，核对工作区和缺失文件，重绘后按原 layerId 调用 import_asset。移动或缩放只需 update_layers。',
   '   - 投稿排版先 inspect，按图层文字和 publicationRole 定位面板字母、坐标和其他标注。用 list_fonts（可传 query）确认本机字族与字形，再用 set_typography 设置 fontFamily、fontWeight、italic、fontSizePt。整图可省略 layerIds，面板字母等单独传 layerIds，一轮对话可以多次调用。有成品宽度时传 printWidthMm 或沿用图中值，needsPrintWidth 时只询问用户最终栏宽。missingFonts 中的字族保留原字体，向用户列出可用替代，等用户选择。',
   '   - 全图排版必须继续处理 set_typography 返回的 imageLayers。redraw_script 用宿主工作区工具修改源脚本并重跑；edit_svg 可直接改源 SVG。按 printSize.sourceWidthMm / sourceHeightMm 设置源图物理画幅，或按源图与版位比例反算字号（SVG 的 viewBox 高度乘目标 pt × 25.4 / 72 / sourceHeightMm）。保持长宽比、刻度内容与数据，按原 layerId 调用 import_asset 替换。缺字族时对子图也保留原字族。source_required 的带字位图应按层名和 ID 说明需要源文件。分别汇报改过的原生层、已重新导入的子图及待处理的图层，最后 inspect 和预览核验。固定视角可用工作区已有或按需配置的 Three.js 输出透明 PNG，标注放在原生图层。',
   '   - 当用户需要**方法架构图、实验流程图、机理框图、消融对照图**时，优先组合 `jadense_plotfig_generate`（局部视觉素材设 `transparentBg: true` 并指定 `figureId` 挂入目标图，或先生成素材）与 `jadense_plotfig_canvas`（新建传 `action: "compose_artboard"`，局部增改已有图传 `action: "update_layers"` + `figureId`），使模块框线、分组容器、连接箭头与中英学术术语全部作为**原生可编辑矢量图层**落入该插图标签。',
@@ -97,7 +99,6 @@ function summarizeCanvasFigures(canvas, locks = []) {
   return visible.map((it, idx) => {
     const rootId = it.versionOf || it.id
     const chain = allItems.filter(x => x && (x.id === rootId || x.versionOf === rootId))
-    const visLayers = Array.isArray(it.layers) ? it.layers.filter(l => l && l.visible !== false) : []
     const aiLock =
       locks.find(
         lk =>
@@ -112,7 +113,7 @@ function summarizeCanvasFigures(canvas, locks = []) {
       kind: it.kind === 'artboard' ? 'artboard' : 'image',
       width: Math.round(Number(it.width) || 800),
       height: Math.round(Number(it.height) || 600),
-      layerCount: Math.max(1, visLayers.length),
+      layerCount: (it.layers || []).length,
       versionCount: chain.length,
       versionIndex: Math.max(1, chain.findIndex(x => x.id === it.id) + 1),
       itemRevision: it.itemRevision || 1,
@@ -1043,7 +1044,7 @@ export class PlotfigService {
           revision: updatedCanvas.revision,
           figureId: createdItem?.id || null,
           asset: createdAsset,
-          item: exec ? await inspectWorkspaceArtwork(this.ctx, session, createdItem) : createdItem,
+          item: createdItem,
           modelLabel: `${targetModel.modelName} · ${targetModel.providerName}`,
           ...(fenceLost
             ? { fenceLost: true, notice: '原目标插图的操作锁已过期并被其他操作接管，本次付费结果已另存为独立新插图，未覆盖他人修改。' }
@@ -1108,6 +1109,7 @@ export class PlotfigService {
 
     try {
       let resultBoard = null
+      let priorLayers = []
       let layout
       const updated = await this.store.mutateCanvas(
         canvasId,
@@ -1160,6 +1162,7 @@ export class PlotfigService {
             delete l.fontName
             delete l.fontSizePt
             delete l.printSize
+            delete l.pathCommandCount
             // 新的素材引用须来自当前会话；忽略越界引用，保留本层原有内容及本次其他编辑。
             if (exec) {
               for (const field of ['assetId', 'originalAssetId']) {
@@ -1271,6 +1274,7 @@ export class PlotfigService {
           }
 
           if (existing) {
+            priorLayers = existing.layers || []
             existing.kind = 'artboard'
             existing.paletteId = input.paletteId ? pal.id : (existing.paletteId || pal.id)
             if (input.title) existing.title = String(input.title).trim()
@@ -1283,7 +1287,7 @@ export class PlotfigService {
             const removeSet = new Set(
               Array.isArray(input.removeLayerIds) ? input.removeLayerIds.map(x => String(x || '').trim()).filter(Boolean) : [],
             )
-            let baseLayers = (existing.layers || []).filter(l => l && !removeSet.has(l.id))
+            const baseLayers = removeFigureLayers(existing, removeSet).layers || []
             const effectiveMode = input.mergeMode || (action === 'update_layers' ? 'patch' : 'replace')
             const rawIncoming = Array.isArray(input.layers) ? input.layers : []
 
@@ -1369,7 +1373,8 @@ export class PlotfigService {
         canvasId: updated.id,
         revision: updated.revision,
         figureId: resultBoard?.id || null,
-        artboard: exec ? await inspectWorkspaceArtwork(this.ctx, session, resultBoard) : resultBoard,
+        artboard: exec ? figureOutline(resultBoard) : resultBoard,
+        ...(exec && { changes: layerChangeReceipt(priorLayers, resultBoard.layers) }),
         ...(missing.size && { missingFonts: [...missing.values()] }),
       }
     } finally {
@@ -1950,7 +1955,11 @@ export class PlotfigService {
           const cwd = getSvc(this.ctx, 'workingDirectory')?.get?.(session) || session.header?.cwd || session.cwd
           return writeFigurePreview(this.store, canvas, targetFigure, cwd, await this.getFonts())
         }
-        // 单图严格隔离：inspect 仅返回目标单图的完整 layers，其余插图仅附无图层的轻量标题目录
+        // 工具只投影目标单图；完整画布由编辑台的 getCanvas 读取。
+        if (exec) {
+          return { canvasId: canvas.id, revision: canvas.revision, isolatedFigure: true, figureId: targetFigure?.id || null,
+            figure: targetFigure ? await inspectFigure(this.ctx, session, targetFigure, input, () => this.getFonts()) : null }
+        }
         return {
           canvasId: canvas.id,
           title: canvas.title,
@@ -2140,7 +2149,11 @@ export class PlotfigService {
     // 生图与结构化可编辑画板编排（客户端与 Agent 共用）
     if (action === 'import_asset') return this.importWorkspaceAsset(input, session, exec)
     if (action === 'generate') {
-      return this.generateFigure(input, session, exec)
+      const result = await this.generateFigure(input, session, exec)
+      // 幂等缓存共享原始生成结果。按本次调用方投影，以免前端重放的完整画板进入模型对话。
+      if (!exec) return result
+      const layerId = result.item.addedLayerId || result.item.layers?.[0]?.id
+      return { ...result, item: figureOutline(result.item), layerId }
     }
     if (action === 'compose_artboard' || action === 'update_layers' || action === 'set_typography' || action === 'addTemplate') {
       return this.composeArtboard(input, session, exec)

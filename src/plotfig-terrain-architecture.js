@@ -99,7 +99,7 @@ function op(d, v, x, y, w, h, fill, stroke) {
 }
 export function terrainArchitecture(d) {
   const a = terrainStudy()
-  d.panel('a', 9, 5)
+  d.panel('a', 9, 5, ['多尺度网络', 'Multiscale network'])
   // 按空间分辨率对齐两行张量。每列的尺寸由相应的短跳跃连接共享。
   const operators = [
     [['降采样', 'Downsample'], blue, false],
@@ -205,7 +205,7 @@ export function terrainArchitecture(d) {
   legend(d, '1 × 1', 115, 174, 62, { color: muted })
   legend(d, 'ẑ', 50, 252, 52)
   // 在 b 中展开一个解码块，投影支路与主支路占据相邻的两行。
-  d.panel('b', 9, 275)
+  d.panel('b', 9, 275, ['特征融合', 'Feature fusion'])
   legend(d, 'sᵢ', 180, 263, 44)
   route(
     d,
@@ -273,7 +273,7 @@ export function terrainArchitecture(d) {
   ])
   legend(d, 'hᵢ', 601, 297, 34)
 
-  d.panel('c', 622, 5)
+  d.panel('c', 622, 5, ['重建与剖线', 'Reconstruction and transect'])
   const row = 39,
     y = 32,
     tile = 137

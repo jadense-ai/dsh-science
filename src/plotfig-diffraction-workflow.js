@@ -144,7 +144,7 @@ function operation(d, x, y, w, caption, icon) {
 }
 export function diffractionWorkflow(d) {
   const data = diffractionStudy()
-  d.panel('a', 9, 5)
+  d.panel('a', 9, 5, ['精修流程', 'Refinement workflow'])
   detector(d, 65, 49)
   label(d, ['二维衍射图', 'Detector frame'], 65, 85, 123, 14)
   lattice(d, 66, 161)
@@ -240,7 +240,7 @@ export function diffractionWorkflow(d) {
     { dashed: true },
   )
 
-  d.panel('b', 472, 5)
+  d.panel('b', 472, 5, ['衍射谱与残差', 'Diffraction pattern and residuals'])
   d.text(['强度（任意单位）', 'Intensity (a.u.)'], 497, 5, 168, 15)
   d.oval('observation key', 847, 15, 3, 3, paper, { stroke: ink, strokeWidth: 1.2 })
   d.text(['观测', 'Observed'], 854, 5, 88, 14)

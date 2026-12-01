@@ -28,9 +28,6 @@ export class PlotfigAccount {
     }
     const connection = this.connection()
     if (!connection) return { models: [], notice: '登录攻玉后可使用账号绘图模型。' }
-    if (account.session.kind === 'browser' && !account.session.scopes?.includes('models:execute')) {
-      return { models: [], notice: '请在「连接攻玉」重新授权模型调用。' }
-    }
     if (this.cache?.connection !== connection || this.cache.until <= Date.now()) {
       const entry = { connection, until: Date.now() + 60_000 }
       entry.promise = this.loadCatalog().catch(() => {

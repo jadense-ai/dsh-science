@@ -172,7 +172,7 @@ function LocalWorkbenchSettings({ call }) {
 }
 
 // 签到结果与余额来自不同接口，成功回执独立于随后刷新的余额。
-function DailyCheckIn({ accountCall, canSign, reauthorize, refreshBalance, revision }) {
+function DailyCheckIn({ accountCall, refreshBalance, revision }) {
   const load = useCallback(() => accountCall('checkInStatus'), [accountCall, revision])
   const state = useLoad(load)
   const [busy, work] = useState(false)
@@ -198,7 +198,6 @@ function DailyCheckIn({ accountCall, canSign, reauthorize, refreshBalance, revis
   return <section className="jds-checkin jds-section">
     <div className="jds-option-row"><h3 className="jds-heading">每日签到</h3>
       {signed ? <span className="jds-name">今日已签到</span>
-        : !canSign ? <Button size="sm" variant="outline" onClick={reauthorize}>授权签到</Button>
         : <Button size="sm" variant="primary" disabled={busy} onClick={sign}>{busy ? '正在签到…' : '签到'}</Button>}
     </div>
     {state.data && !signed && Number.isFinite(state.data.grantedPoints) && <p className="jds-muted">今日奖励 {state.data.grantedPoints} 积分</p>}
@@ -240,7 +239,6 @@ function AccountSection({ accountCall, researchCall, onOpenWorkspace, onOpenLibr
 
   const openLogin = () => setLogin({})
   const closeLogin = useCallback(() => setLogin(null), [])
-  const reauthorize = () => setLogin({ reauthorizeOrigin: state.origin })
   const refreshBalance = () => act('status')
   const lastAccountNoticeRef = useRef('')
   const lastModelErrRef = useRef('')
@@ -290,16 +288,11 @@ function AccountSection({ accountCall, researchCall, onOpenWorkspace, onOpenLibr
           {state?.user ? <span className="jds-muted">已连接</span> :
             <Button variant="primary" disabled={busy} onClick={openLogin}>连接账号</Button>}
         </div>
-        {state?.user && (state.executionReady === false || (state.scopes && !['favorites:read', 'points:check-in', 'project-memory:read'].every(scope => state.scopes.includes(scope)))) && (
-          <div className="jds-divider jds-account-row">
-            <p className="jds-muted">当前连接缺少部分服务权限，可重新授权。</p>
-            <Button size="sm" variant="primary" disabled={busy} onClick={reauthorize}>升级浏览器授权</Button>
-          </div>
-        )}
         {!sidebar && state?.user && <p className="jds-muted jds-settings-balance">可用积分 · {state.points == null ? '暂不可用' : formatPointBalance(state.points)}</p>}
         {!sidebar && state?.user && <p className="jds-muted">在 DSH 对话输入框的模型菜单中可选择已同步的攻玉文本模型。</p>}
         {state?.user && <div className="jds-actions jds-divider">
           <Button variant="outline" size="sm" disabled={busy} onClick={() => act('status')}>刷新</Button>
+          <Button size="sm" disabled={busy} onClick={openLogin}>重新连接</Button>
           <Button size="sm" disabled={busy} onClick={() => act('logout')}>退出攻玉账号</Button>
         </div>}
       </div>
@@ -314,8 +307,7 @@ function AccountSection({ accountCall, researchCall, onOpenWorkspace, onOpenLibr
       </div>
     </>}
     {sidebar && state?.user && <DailyCheckIn key={state.origin + '/' + state.connectionVersion + '/' + state.user} accountCall={accountCall}
-      revision={revision} refreshBalance={refreshBalance} reauthorize={reauthorize}
-      canSign={!state.scopes || state.scopes.includes('points:check-in')} />}
+      revision={revision} refreshBalance={refreshBalance} />}
     <ProjectMigrationEntryCard connected={Boolean(state?.user)} sidebar={sidebar} />
     {!sidebar && (
       <ProjectMigrationModalHost
@@ -424,7 +416,7 @@ export function apply(ctx) {
     if (!result.ok) throw new Error(result.error.message)
     if (result.value && Object.hasOwn(result.value, 'user')) {
       window.dispatchEvent(new CustomEvent(ACCOUNT_EVENT, { detail: result.value }))
-      const connection = JSON.stringify([result.value.origin, result.value.connectionVersion, Boolean(result.value.user), result.value.scopes])
+      const connection = JSON.stringify([result.value.origin, result.value.connectionVersion, Boolean(result.value.user)])
       if (connection !== plotfigConnection) {
         plotfigConnection = connection
         notifyPlotfigConfigChanged()
@@ -1002,7 +994,7 @@ export function apply(ctx) {
         openMigratedWorkspace,
         openLibraryMain: projPath => openLibraryMain(projPath),
         renderAccount: () => <AccountSection sidebar accountCall={accountCall} researchCall={researchCall} />,
-        renderAccountLogin: (onClose, reauthorizeOrigin) => <AccountLoginDialog accountCall={accountCall} onClose={onClose} reauthorizeOrigin={reauthorizeOrigin} />,
+        renderAccountLogin: onClose => <AccountLoginDialog accountCall={accountCall} onClose={onClose} />,
       }),
     }, ResearchPanel)))
 

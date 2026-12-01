@@ -20,6 +20,8 @@ const englishCategories = {
 const galleryCopy = {
   zh: {
     heading: '八幅可以拆开编辑的科研插图',
+    homeHeading: '八幅科研图例，打开就能改',
+    homeIntro: '从机理剖面到定量结果组合图，选择一种构图，放大查看标注与面板细节。在插件绘图库里选择同名样例，即可用自己的数据继续编辑。',
     intro: '这些图与插件绘图库使用同一组矢量图层。选一幅，切换语言，放大查看线条与排版。',
     types: '选择图型', edition: '图内文字', full: '放大查看', captions: '面板图注与数据说明',
     source: '图型参考', figure: '图', supplement: '补充图', synthetic: '原创示意与模拟数据',
@@ -27,6 +29,8 @@ const galleryCopy = {
   },
   en: {
     heading: 'Eight figures you can take apart',
+    homeHeading: 'Eight editable figures to start from',
+    homeIntro: 'Pick a layout, from a mechanism diagram to a multi-panel results figure. Zoom in to inspect its labels and panels, then open the same example in the plugin gallery to edit it with your data.',
     intro: 'Each figure uses the same vector layers as the plugin gallery. Pick a figure, switch its language, or zoom in to inspect the artwork.',
     types: 'Choose a figure type', edition: 'Figure language', full: 'Enlarge figure', captions: 'Panel captions and data notes',
     source: 'Figure format reference', figure: 'Fig.', supplement: 'Supplementary Fig.', synthetic: 'Original schematics and simulated data',
@@ -83,9 +87,12 @@ export async function buildFigures(docsDir) {
 const expandIcon = '<svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8V3.5H8m4 0h4.5V8m0 4v4.5H12m-4 0H3.5V12"/></svg>'
 const chevron = '<svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m5 8 5 5 5-5"/></svg>'
 
-export function renderGallery({ lang, root, catalog }) {
+export function renderGallery({ lang, root, catalog, page }) {
   const copy = galleryCopy[lang]
+  const home = page === 'home'
+  const reveal = home ? ' data-reveal' : ''
   const first = catalog[0]
+  const artworkInfo = `<p><span>${copy.synthetic}</span><span aria-hidden="true"> · </span><span data-fig-layers>${first.layers}</span> ${copy.layers}</p>`
   const local = first[lang]
   const firstUrl = root + local.svg
   const ref = first.reference
@@ -94,20 +101,20 @@ export function renderGallery({ lang, root, catalog }) {
   const embedded = JSON.stringify(catalog).replace(/</g, '\\u003c')
   return `<section class="fg-section" id="vector-gallery" data-gallery data-root="${root}" data-lang="${lang}">
     <div class="fg-wrap">
-      <header class="fg-heading"><h2>${copy.heading}</h2><p>${copy.intro}</p></header>
-      <nav class="fg-types" aria-label="${copy.types}">${catalog.map((item, index) => `<a href="${root + item[lang].svg}" data-figure-id="${item.id}"${index === 0 ? ' aria-current="true"' : ''}>${item[lang].category}</a>`).join('')}</nav>
-      <figure class="fg-exhibit">
+      <header class="fg-heading"${reveal}><h2>${home ? copy.homeHeading : copy.heading}</h2><p>${home ? copy.homeIntro : copy.intro}</p></header>
+      <nav class="fg-types"${reveal} aria-label="${copy.types}">${catalog.map((item, index) => `<a href="${root + item[lang].svg}" data-figure-id="${item.id}"${index === 0 ? ' aria-current="true"' : ''}>${item[lang].category}</a>`).join('')}</nav>
+      <figure class="fg-exhibit"${reveal}>
         <div class="fg-toolbar">
           <span class="fg-number"><i aria-hidden="true"></i>${copy.index} <b data-fig-number>01</b><span> / ${String(catalog.length).padStart(2, '0')}</span></span>
           <div class="fg-editions" role="group" aria-label="${copy.edition}">${['zh','en'].map((edition) => `<a href="${root + first[edition].svg}" data-figure-lang="${edition}" lang="${edition}"${edition === lang ? ' aria-current="true"' : ''}>${edition === 'zh' ? '中文' : 'English'}</a>`).join('')}</div>
         </div>
         <div class="fg-paper"><a data-fig-zoom data-lightbox href="${firstUrl}" aria-label="${copy.full}" data-caption="${escapeHtml(local.title)}"><img data-fig-art src="${firstUrl}" alt="${escapeHtml(local.title)}" width="${first.width}" height="${first.height}" loading="lazy"></a></div>
         <figcaption class="fg-caption">
-          <div><h3 data-fig-title>${escapeHtml(local.title)}</h3><p><span>${copy.synthetic}</span><span aria-hidden="true"> · </span><span data-fig-layers>${first.layers}</span> ${copy.layers}</p></div>
+          <div><h3 data-fig-title>${escapeHtml(local.title)}</h3>${artworkInfo}</div>
           <a class="fg-expand" data-fig-zoom data-lightbox href="${firstUrl}" data-caption="${escapeHtml(local.title)}">${expandIcon}${copy.full}</a>
         </figcaption>
       </figure>
-      <details class="fg-notes"><summary>${copy.captions}${chevron}</summary>
+      <details class="fg-notes"${reveal}><summary>${copy.captions}${chevron}</summary>
         <div class="fg-notes-content"><ul data-fig-panels>${local.panels.map(({label,text}) => `<li>${label ? '<b>'+escapeHtml(label)+'</b>' : ''}<span>${escapeHtml(text)}</span></li>`).join('')}</ul>
         <p>${copy.source} <a data-fig-source data-normal="${copy.figure}" data-supplement="${copy.supplement}" href="${escapeHtml(ref.url)}">${escapeHtml(refLabel)}</a></p></div>
       </details>

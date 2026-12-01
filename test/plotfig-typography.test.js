@@ -31,7 +31,8 @@ async function workspace(t, getFonts = getPlotfigFonts) {
   const call = (input, current = session, host = service) => host.handle(input, current, undefined, { callId: 'print-' + ++seq })
   const { figureId } = await call({ action: 'compose_artboard', width: 1120, height: 360, layers: nativeLayers })
   const set = args => call({ action: 'set_typography', figureId, ...args })
-  const inspect = async (host = service) => (await call({ action: 'inspect', figureId }, session, host)).figure
+  const inspect = async (host = service) => (await call({ action: 'inspect', figureId,
+    layerIds: nativeLayers.map(layer => layer.id), includeGeometry: true }, session, host)).figure
   return { root, open, call, service, session, figureId, set, inspect }
 }
 
@@ -80,11 +81,11 @@ test('缺少 Arial 的字体环境：保留原字体，报告可用随包字形�
   await w.set({ printWidthMm: 91.5 })
   close((await w.inspect()).layers[1].fontSizePt, 3.5)
   const unchanged = await w.call({ action: 'update_layers', figureId: w.figureId, layers: [{ id: 'panel', fontFamily: 'Arial' }] })
-  assert.equal(unchanged.artboard.layers[0].fontFamily, bundledFontFamily)
+  assert.equal((await w.inspect()).layers[0].fontFamily, bundledFontFamily)
   assert.deepEqual(unchanged.missingFonts, missing.missingFonts)
   const restored = await w.call({ action: 'compose_artboard', printWidthMm: 183,
     layers: [{ kind: 'text', id: 'exact', fontFamily: bundledFontFamily.toUpperCase() }] })
-  assert.equal(restored.artboard.layers[0].fontFamily, bundledFontFamily)
+  assert.equal((await w.call({ action: 'inspect', figureId: restored.figureId, layerIds: ['exact'] })).figure.layers[0].fontFamily, bundledFontFamily)
 })
 
 test('旧样例继承双栏宽度；旧图题裁切与用户新指定的字号同时保留', () => {
@@ -117,7 +118,8 @@ test('图片重绘清单按真实版位、裁剪和同工作区来源计算，PN
   close(printSize.widthMm, 91.5)
   close(printSize.sourceWidthMm, 91.5 * 96 / 80)
   close(printSize.sourceHeightMm, 183 * 210 / 1120 * 64 / 40)
-  assert.deepEqual((await w.inspect()).layers.find(l => l.id === band.layerId).printSize, printSize)
+  const importedDetail = await w.call({ action: 'inspect', figureId: w.figureId, layerIds: [band.layerId] })
+  assert.deepEqual(importedDetail.figure.layers[0].printSize, printSize)
   await rm(join(w.root, 'plot.mjs'))
   const fallback = await w.set({ fontSizePt: 7, layerIds: [band.layerId] })
   assert.equal(fallback.imageLayers[0].action, 'edit_svg')

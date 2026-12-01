@@ -674,6 +674,7 @@ export function thermalWheel(d) {
     const mid = 120 * k,
       from = mid - 60,
       to = mid + 60
+    d.group('family-' + k, f.title)
     sector(d, f.title[1], 445, 489, from, to, f.outer)
     sector(d, f.relation, 105, 177, from, to, f.inner)
     arcLabel(d, f.title, 467, mid, 110, 19, f.dark, 700)
@@ -684,12 +685,14 @@ export function thermalWheel(d) {
       const a = from + i * 40,
         b = a + 40,
         angle = (a + b) / 2
+      d.group('medium-' + k + '-' + i, label)
       sector(d, label[1], 178, 444, a, b, i % 2 ? f.inner : f.light)
       arcLabel(d, label, 419, angle, 37, 16, ink, 600)
       const [paint, magnification, radius] = illustrations[k * 3 + i]
       d.place([0, 0], polar(radius, angle), magnification, () => paint(glyph(d, 0, 0, label[1] + ' · ')))
     })
   })
+  d.group('hub', ['储能循环', 'Storage cycle'])
   d.oval('hub boundary', 500, 500, 101, 101, paper, { stroke: '#c3cccd', strokeWidth: 1.4 })
   hub(d)
 }

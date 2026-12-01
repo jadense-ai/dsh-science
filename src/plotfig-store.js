@@ -99,6 +99,10 @@ export function normalizeFigureItem(rawItem, assets = {}) {
   if (item.kind === 'artboard') {
     item.background = item.background === 'transparent' ? 'transparent' : (item.background || '#ffffff')
     item.layers = rawLayers
+    // 位图升维后删除底层时，旧顶层引用也须清除，以免重建底图或继续占用图片池。
+    if (!rawLayers.some(layer => layer.kind === 'image' && layer.assetId && layer.assetId === item.assetId)) {
+      for (const field of ['assetId', 'originalAssetId', 'naturalWidth', 'naturalHeight', 'crop']) delete item[field]
+    }
     return item
   }
 
@@ -713,9 +717,11 @@ export class PlotfigStore {
       }
 
       for (const fid of removed) {
-        if (options.onRemove === 'delete') await this.deleteFigureUnlocked(fid, { skipCanvasId: canvasId, skipGc: true })
+        const figure = figures.find(f => f.id === fid)
+        if (options.onRemove === 'delete') await this.deleteFigureUnlocked(fid, { skipCanvasId: canvasId, skipGc: true, figure })
         if (doc) {
-          doc.figureRefs = doc.figureRefs.filter(ref => ref.figureId !== fid)
+          await this.removeFigureRef(doc, fid, figure)
+          if (figure.items.some(it => it.id === draft.activeFigureId)) draft.activeFigureId = doc.activeFigureId
           refsChanged = true
         }
       }
@@ -838,6 +844,19 @@ export class PlotfigStore {
     })
   }
 
+  /** 删除当前页时焦点顺延到相邻插图的可见版本，持久化视图与编辑器共享同一焦点。 */
+  async removeFigureRef(doc, fid, figure) {
+    const index = doc.figureRefs.findIndex(ref => ref.figureId === fid)
+    if (index < 0) return false
+    doc.figureRefs.splice(index, 1)
+    if (doc.activeFigureId === fid || figure?.items.some(it => it.id === doc.activeFigureId)) {
+      const next = doc.figureRefs[Math.min(index, doc.figureRefs.length - 1)]
+      const neighbor = next && await this.readFigure(next.figureId)
+      doc.activeFigureId = neighbor?.items.find(it => !it.superseded)?.id || null
+    }
+    return true
+  }
+
   /** 从画布解除挂载（资产本身保留在绘图库）。 */
   async detachFigure(canvasId, figureId) {
     const cid = assertSafeCanvasId(canvasId)
@@ -847,9 +866,7 @@ export class PlotfigStore {
       if (!raw) return { canvas: await this.loadView(cid), detached: false }
       if (isLegacyCanvasDoc(raw)) raw = await this.migrateCanvasUnlocked(cid, raw)
       const doc = this.normalizeCanvasDoc(raw, cid)
-      const before = doc.figureRefs.length
-      doc.figureRefs = doc.figureRefs.filter(ref => ref.figureId !== fid)
-      if (doc.figureRefs.length === before) return { canvas: await this.loadView(cid), detached: false }
+      if (!await this.removeFigureRef(doc, fid, await this.readFigure(fid))) return { canvas: await this.loadView(cid), detached: false }
       doc.revision += 1
       doc.updatedAt = this.nextStamp()
       await atomicWriteJson(this.manifestPath(cid), doc)
@@ -878,8 +895,9 @@ export class PlotfigStore {
   }
 
   /** 删除插图资产并清理所有画布中的挂载引用，随后回收无引用的池资产。 */
-  async deleteFigureUnlocked(figureId, { skipCanvasId = null, skipGc = false } = {}) {
+  async deleteFigureUnlocked(figureId, { skipCanvasId = null, skipGc = false, figure = null } = {}) {
     const fid = assertSafeFigureId(figureId)
+    const removedFigure = figure || await this.readFigure(fid)
     const dir = this.figureDir(fid)
     if (await stat(dir).then(s => s.isDirectory(), () => false)) {
       const deletingDir = `${dir}.${randomUUID().slice(0, 8)}.deleting`
@@ -893,8 +911,7 @@ export class PlotfigStore {
         const raw = await readJsonOrNull(join(this.root, entry.name, 'canvas.json'))
         if (!raw || isLegacyCanvasDoc(raw)) continue
         const doc = this.normalizeCanvasDoc(raw, entry.name)
-        if (!doc.figureRefs.some(ref => ref.figureId === fid)) continue
-        doc.figureRefs = doc.figureRefs.filter(ref => ref.figureId !== fid)
+        if (!await this.removeFigureRef(doc, fid, removedFigure)) continue
         doc.revision += 1
         doc.updatedAt = this.nextStamp()
         await atomicWriteJson(this.manifestPath(entry.name), doc)
@@ -1328,15 +1345,15 @@ function previewAssetOf(visibleItems) {
 /** 构造单条绘图库记录（保留 v1 字段名以兼容现有界面，并附 figureId / origin / attachments）。 */
 function buildFigureRecord({ figure, item: it, chain: rawChain, assets, orderIndex, attachments, primary, isCurrentSession, fallbackTime }) {
   const isArtboard = it.kind === 'artboard'
-  const visLayers = (it.layers || []).filter(l => l && l.visible !== false)
+  const layers = it.layers || []
   const breakdown = {
-    total: Math.max(1, visLayers.length),
-    text: visLayers.filter(l => l.kind === 'text').length,
-    shape: visLayers.filter(l => l.kind === 'shape').length,
-    connector: visLayers.filter(l => l.kind === 'connector').length,
-    image: isArtboard ? visLayers.filter(l => l.kind === 'image').length : 1,
+    total: layers.length,
+    text: layers.filter(l => l.kind === 'text').length,
+    shape: layers.filter(l => l.kind === 'shape').length,
+    connector: layers.filter(l => l.kind === 'connector').length,
+    image: layers.filter(l => l.kind === 'image').length,
   }
-  const textExcerpts = visLayers
+  const textExcerpts = layers.filter(l => l.visible !== false)
     .flatMap(l => {
       if (l.kind === 'text' && l.text) return [String(l.text).replace(/\s+/g, ' ').trim()]
       if (l.kind === 'connector' && l.label) return [String(l.label).trim()]

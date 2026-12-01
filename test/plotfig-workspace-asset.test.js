@@ -34,7 +34,10 @@ async function workspace(t) {
     root, cwd, owner, service, open, agent, figureId, canvasId,
     draw: (...args) => runNode(process.execPath, [scriptPath, ...args], { cwd }),
     insert: (params, session, host) => agent({ action: 'import_asset', figureId, ...params }, session, host),
-    inspect: async (session, host) => (await agent({ action: 'inspect', figureId }, session, host)).figure,
+    inspect: async (session, host) => {
+      const { figure } = await agent({ action: 'inspect', figureId }, session, host)
+      return (await agent({ action: 'inspect', figureId, layerIds: figure.layers.map(layer => layer.id) }, session, host)).figure
+    },
     preview: async (host = service) => {
       const { file_path } = await agent({ action: 'preview', figureId }, owner, host)
       return decodePngRgba(await readFile(file_path))
@@ -59,10 +62,11 @@ test('替换 CSV 误差带原位重绘；保留变换、层级与来源；移除
   assert.equal(inserted.figureId, w.figureId)
   assert.ok(inserted.layerId && inserted.assetId)
   assert.equal(pixel(await w.preview(), 16 + 46, 8 + 37)[3], 255)
-  const { artboard: edited } = await w.agent({ action: 'update_layers', figureId: w.figureId, layers: [
+  await w.agent({ action: 'update_layers', figureId: w.figureId, layers: [
     { id: inserted.layerId, x: 27, y: 14, width: 144, height: 96, rotation: 15, opacity: 0.75 },
     { id: 'legend', kind: 'text', text: '均值 ± 标准误', x: 10, y: 129 },
   ] })
+  const edited = await w.inspect()
   const imageBefore = edited.layers.find(layer => layer.id === inserted.layerId)
   const originalFrame = await w.preview()
 
@@ -153,11 +157,12 @@ test('同一宿主调用并发或重启后重投递只追加一次，跨工作�
   const other = { id: 'layout-edit', cwd: join(w.root, '排版工作区') }
   await mkdir(other.cwd)
   await reopened.handle({ action: 'attachFigure', figureId: w.figureId }, other)
-  const { artboard } = await w.agent({
+  const update = await w.agent({
     action: 'update_layers', figureId: w.figureId,
     layers: [{ id: first.layerId, x: 48, source: { scriptPath: '排版稿.mjs' }, sourceWorkspaceKey: 'untrusted' }],
   }, other, reopened)
-  const foreign = artboard.layers.find(layer => layer.id === first.layerId)
+  assert.equal(update.artboard.layers, undefined)
+  const foreign = (await w.inspect(other, reopened)).layers.find(layer => layer.id === first.layerId)
   assert.equal(foreign.x, 48)
   assert.equal(foreign.source, undefined)
   assert.equal(foreign.sourceWorkspaceKey, undefined)

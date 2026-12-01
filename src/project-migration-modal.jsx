@@ -9,7 +9,6 @@ import { showToast } from './toast.jsx'
 
 export const OPEN_PROJECT_MIGRATION_EVENT = 'jadense-open-project-migration'
 const PROJECT_MIGRATION_RUNTIME_EVENT = 'jadense-project-migration-runtime'
-const REQUIRED_MIGRATION_SCOPES = ['files:read', 'favorites:read', 'lab:read']
 
 const ZONE_LABELS = {
   paper: '文献',
@@ -290,11 +289,6 @@ export function ProjectMigrationModalHost({
   const trimmedRootInput = rootInput.trim()
   const isRootDirty = Boolean(trimmedRootInput && trimmedRootInput !== (migState?.rootDir || ''))
 
-  const missingScopes = useMemo(() => {
-    if (!accountState?.user || !Array.isArray(accountState.scopes)) return false
-    return !REQUIRED_MIGRATION_SCOPES.every(s => accountState.scopes.includes(s))
-  }, [accountState])
-
   const syncStatePayload = useCallback((next, syncRootField = false) => {
     if (!next) return
     setMigState(next)
@@ -319,7 +313,6 @@ export function ProjectMigrationModalHost({
           mig.rootDir &&
           !mig.running &&
           acct?.user &&
-          (!Array.isArray(acct.scopes) || REQUIRED_MIGRATION_SCOPES.every(s => acct.scopes.includes(s))) &&
           Array.isArray(mig.projects) &&
           mig.projects.length === 0 &&
           autoPreviewedRootRef.current !== mig.rootDir
@@ -853,24 +846,6 @@ export function ProjectMigrationModalHost({
                     }}
                   >
                     前往连接账号
-                  </Button>
-                )}
-              </div>
-            )}
-
-            {missingScopes && (
-              <div className="jds-mig-banner is-warn" role="status">
-                <span>当前账号连接缺少云盘、论文收藏或实验资源读取权限，请先升级浏览器授权后再开始迁移。</span>
-                {onJumpToAccount && (
-                  <Button
-                    size="sm"
-                    variant="primary"
-                    onClick={() => {
-                      setOpen(false)
-                      onJumpToAccount()
-                    }}
-                  >
-                    前往升级授权
                   </Button>
                 )}
               </div>
@@ -1504,7 +1479,7 @@ export function ProjectMigrationModalHost({
                                 type="button"
                                 size="sm"
                                 variant="outline"
-                                disabled={Boolean(busyAction) || !accountState?.user || missingScopes}
+                                disabled={Boolean(busyAction) || !accountState?.user}
                                 onClick={() => handleStartOrResume('start', proj.projectId)}
                               >
                                 {proj.status === 'partial_failed'
@@ -1626,7 +1601,7 @@ export function ProjectMigrationModalHost({
                     <Button
                       type="button"
                       variant="outline"
-                      disabled={Boolean(busyAction) || !accountState?.user || missingScopes}
+                      disabled={Boolean(busyAction) || !accountState?.user}
                       onClick={() => handleStartOrResume('retryFailed')}
                     >
                       重试失败项
@@ -1639,7 +1614,6 @@ export function ProjectMigrationModalHost({
                       Boolean(busyAction) ||
                       (!migState?.rootDir && !trimmedRootInput) ||
                       !accountState?.user ||
-                      missingScopes ||
                       (eligibleProjects.length > 0 && selectedEligibleIds.length === 0)
                     }
                     onClick={() => handleStartOrResume(primaryRunAction)}

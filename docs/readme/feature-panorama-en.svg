@@ -1,0 +1,1037 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 560" width="1280" height="560" role="img" aria-label="Jadense Science four everyday workflows: paper reading, source verification, editable figures, and search">
+  <rect x="0.5" y="0.5" width="1279" height="559" rx="16" fill="#FFFFFF" stroke="#E5E7EB"/>
+  <line x1="640" y1="1" x2="640" y2="559" stroke="#E5E7EB"/>
+  <line x1="1" y1="280" x2="1279" y2="280" stroke="#E5E7EB"/>
+  <g>
+    <text x="40" y="54" font-family="ui-monospace, 'SFMono-Regular', 'Cascadia Code', Consolas, monospace" font-size="12" font-weight="600" fill="#3867F6">01</text>
+    <text x="40" y="88" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="19.5" font-weight="700" letter-spacing="-0.3" fill="#0F172A">Comfortable Paper Reading</text>
+    <text x="40" y="124" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="13.2" fill="#475569">Drop in PDFs or BibTeX files to extract titles</text>
+    <text x="40" y="148" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="13.2" fill="#475569">and authors automatically. Reflow two-column</text>
+    <text x="40" y="172" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="13.2" fill="#475569">pages into a clean view with synced notes.</text>
+    <text x="40" y="224" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="11.8" fill="#64748B">Personal &amp; project libraries  ·  Auto-deduplication</text>
+    <g transform="translate(388 44)">
+        <rect width="212" height="192" rx="10" fill="#F6F8FA" stroke="#E5E7EB"/>
+        <!-- 左：双栏原页 -->
+        <rect x="14" y="22" width="78" height="148" rx="5" fill="#FFFFFF" stroke="#E5E7EB"/>
+        <text x="22" y="37" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="8.5" font-weight="600" fill="#64748B">2-Col PDF</text>
+        <rect x="22" y="46" width="28" height="6" rx="1.5" fill="#EDF4FF"/>
+        <rect x="22" y="56" width="28" height="4" rx="1" fill="#CBD5E1"/>
+        <rect x="22" y="64" width="28" height="4" rx="1" fill="#CBD5E1"/>
+        <rect x="54" y="46" width="28" height="4" rx="1" fill="#CBD5E1"/>
+        <rect x="54" y="54" width="28" height="4" rx="1" fill="#CBD5E1"/>
+        <rect x="54" y="62" width="28" height="6" rx="1.5" fill="#EDF4FF"/>
+        <rect x="22" y="78" width="60" height="34" rx="3" fill="#F6F8FA" stroke="#E5E7EB"/>
+        <rect x="22" y="120" width="28" height="4" rx="1" fill="#CBD5E1"/>
+        <rect x="54" y="120" width="28" height="4" rx="1" fill="#CBD5E1"/>
+        <rect x="22" y="128" width="28" height="4" rx="1" fill="#CBD5E1"/>
+        <rect x="54" y="128" width="28" height="4" rx="1" fill="#CBD5E1"/>
+
+        <!-- 转换箭头 -->
+        <path d="M99 96h13m-4-4 4 4-4 4" fill="none" stroke="#3867F6" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+        <!-- 右：单栏重排 -->
+        <rect x="120" y="22" width="78" height="148" rx="5" fill="#FFFFFF" stroke="#C7DAFE"/>
+        <text x="128" y="37" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="8.5" font-weight="600" fill="#1D4ED8">Reflow</text>
+        <rect x="128" y="46" width="62" height="9" rx="2" fill="#EDF4FF"/>
+        <rect x="128" y="46" width="2" height="9" rx="1" fill="#3867F6"/>
+        <rect x="128" y="61" width="62" height="4.5" rx="1" fill="#CBD5E1"/>
+        <rect x="128" y="70" width="52" height="4.5" rx="1" fill="#CBD5E1"/>
+        <line x1="128" y1="86" x2="190" y2="86" stroke="#111827" stroke-opacity="0.45" stroke-width="1"/>
+        <line x1="128" y1="96" x2="190" y2="96" stroke="#E5E7EB"/>
+        <line x1="128" y1="114" x2="190" y2="114" stroke="#111827" stroke-opacity="0.45" stroke-width="1"/>
+        <rect x="128" y="126" width="62" height="4.5" rx="1" fill="#CBD5E1"/>
+        <rect x="128" y="135" width="46" height="4.5" rx="1" fill="#CBD5E1"/>
+      </g>
+  </g>
+  <g>
+    <text x="680" y="54" font-family="ui-monospace, 'SFMono-Regular', 'Cascadia Code', Consolas, monospace" font-size="12" font-weight="600" fill="#3867F6">02</text>
+    <text x="680" y="88" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="19.5" font-weight="700" letter-spacing="-0.3" fill="#0F172A">Answers Linked to Sources</text>
+    <text x="680" y="124" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="13.2" fill="#475569">Ask about methods or numbers and get clickable</text>
+    <text x="680" y="148" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="13.2" fill="#475569">page links in every response. Jump straight back</text>
+    <text x="680" y="172" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="13.2" fill="#475569">to the passage; scanned pages are clearly noted.</text>
+    <text x="680" y="224" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="11.8" fill="#64748B">Hover to preview quotes  ·  Verify claims fast</text>
+    <g transform="translate(1028 44)">
+        <rect width="212" height="192" rx="10" fill="#F6F8FA" stroke="#E5E7EB"/>
+        <!-- AI 回答摘要 -->
+        <rect x="16" y="18" width="180" height="62" rx="7" fill="#FFFFFF" stroke="#E5E7EB"/>
+        <text x="26" y="37" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="10.2" font-weight="600" fill="#0F172A">Lifetime reaches 420 ps</text>
+        <rect x="26" y="47" width="118" height="21" rx="5" fill="#EEF4FF" stroke="#C7DAFE"/>
+        <text x="35" y="61" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="9.5" font-weight="600" fill="#1D4ED8">Page 1 · Open PDF</text>
+        <g transform="translate(127 52) scale(0.4583)"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="#3867F6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>
+
+        <!-- 垂直指向细线 -->
+        <path d="M106 80v24m-3.5-4 3.5 4 3.5-4" fill="none" stroke="#3867F6" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+
+        <!-- 原文定位段 -->
+        <rect x="16" y="108" width="180" height="66" rx="7" fill="#FFFFFF" stroke="#E5E7EB"/>
+        <text x="26" y="124" font-family="ui-monospace, 'SFMono-Regular', 'Cascadia Code', Consolas, monospace" font-size="8" fill="#64748B">PDF · Section 1</text>
+        <rect x="24" y="131" width="164" height="33" rx="4" fill="#EDF4FF"/>
+        <rect x="24" y="131" width="2.2" height="33" rx="1.1" fill="#3867F6"/>
+        <text x="33" y="145" font-family="Georgia, 'Times New Roman', 'Songti SC', serif" font-size="9.4" fill="#111827">"...exciton lifetime reaches</text>
+        <text x="33" y="158" font-family="Georgia, 'Times New Roman', 'Songti SC', serif" font-size="9.4" font-weight="700" fill="#1D4ED8">420 ps under hBN stack."</text>
+      </g>
+  </g>
+  <g>
+    <text x="40" y="334" font-family="ui-monospace, 'SFMono-Regular', 'Cascadia Code', Consolas, monospace" font-size="12" font-weight="600" fill="#3867F6">03</text>
+    <text x="40" y="368" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="19.5" font-weight="700" letter-spacing="-0.3" fill="#0F172A">Editable Layered Figures</text>
+    <text x="40" y="404" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="13.2" fill="#475569">Start from 8 journal templates or plot CSV data.</text>
+    <text x="40" y="428" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="13.2" fill="#475569">Text, arrows, and curves stay on independent</text>
+    <text x="40" y="452" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="13.2" fill="#475569">layers so you never redraw from scratch.</text>
+    <text x="40" y="504" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="11.8" fill="#64748B">183 mm double-column sizing  ·  Local SVG &amp; PDF</text>
+    <g>
+        <rect x="388" y="324" width="212" height="192" rx="10" fill="#F6F8FA" stroke="#E5E7EB"/>
+        <line x1="408" y1="349" x2="580" y2="349" stroke="#64748B" stroke-opacity="0.55"/>
+        <line x1="408" y1="345" x2="408" y2="353" stroke="#64748B" stroke-opacity="0.55"/>
+        <line x1="580" y1="345" x2="580" y2="353" stroke="#64748B" stroke-opacity="0.55"/>
+        <rect x="454" y="340" width="80" height="17" rx="4" fill="#F6F8FA"/>
+        <text x="494" y="351.5" text-anchor="middle" font-family="ui-monospace, 'SFMono-Regular', 'Cascadia Code', Consolas, monospace" font-size="8.8" font-weight="600" fill="#475569">183 mm · 7 pt</text>
+        <rect x="404" y="368" width="180" height="92" rx="6" fill="#FFFFFF" stroke="#DCE3EC"/>
+        <defs>
+    <clipPath id="fp-en-l-ablation-clip">
+      <rect x="406" y="374" width="176" height="79" rx="4"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#fp-en-l-ablation-clip)">
+    <svg x="406" y="374" width="176" height="79" viewBox="2 278 472 212" preserveAspectRatio="xMidYMid meet">
+      
+  <rect id="fp-en-l-ac-artboard-background" x="0" y="0" width="1120" height="496" fill="#ffffff" />
+  <g id="fp-en-l-ac-figure-ablation-compare-text-1">
+    <text text-anchor="start" font-family="Arial, Helvetica, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Segoe UI Symbol&quot;, sans-serif" font-size="17.272616879174258" font-weight="700" font-style="normal" fill="#20333d">
+      <tspan x="10" y="20.272616879174258">a</tspan>
+    </text>
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-text-2">
+    <text text-anchor="start" font-family="Arial, Helvetica, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Segoe UI Symbol&quot;, sans-serif" font-size="17.272616879174258" font-weight="700" font-style="normal" fill="#20333d">
+      <tspan x="265" y="20.272616879174258">b</tspan>
+    </text>
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-text-3">
+    <text text-anchor="start" font-family="Arial, Helvetica, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Segoe UI Symbol&quot;, sans-serif" font-size="17.272616879174258" font-weight="700" font-style="normal" fill="#20333d">
+      <tspan x="838" y="20.272616879174258">c</tspan>
+    </text>
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-text-4">
+    <text text-anchor="middle" font-family="Arial, Helvetica, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Segoe UI Symbol&quot;, sans-serif" font-size="15.113539769277475" font-weight="650" font-style="normal" fill="#bb512d">
+      <tspan x="69" y="21.113539769277473">Bare</tspan>
+    </text>
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-text-5">
+    <text text-anchor="middle" font-family="Arial, Helvetica, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Segoe UI Symbol&quot;, sans-serif" font-size="15.113539769277475" font-weight="650" font-style="normal" fill="#0f766e">
+      <tspan x="184" y="21.113539769277473">Mulch</tspan>
+    </text>
+  </g>
+  <path id="fp-en-l-ac-figure-ablation-compare-shape-6" d="M29 59 Q69.3 40.4 109.6 59 L109.6 214 Q69.3 232.6 29 214 Z" fill="#dacaaf" fill-rule="evenodd" stroke="#8d806d" stroke-width="1.8599999999999999" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="fp-en-l-ac-figure-ablation-compare-shape-7" d="M30.24 86.28 Q69.92 96.2 108.36 86.28 L108.36 114.8 Q66.2 124.72 30.24 114.8 Z" fill="#cab892" fill-rule="evenodd" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="fp-en-l-ac-figure-ablation-compare-shape-8" d="M30.24 117.28 Q69.92 127.2 108.36 117.28 L108.36 145.8 Q66.2 155.72 30.24 145.8 Z" fill="#b3b297" fill-rule="evenodd" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="fp-en-l-ac-figure-ablation-compare-shape-9" d="M30.24 148.28 Q69.92 158.2 108.36 148.28 L108.36 176.8 Q66.2 186.72 30.24 176.8 Z" fill="#9daea0" fill-rule="evenodd" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="fp-en-l-ac-figure-ablation-compare-shape-10" d="M30.24 179.28 Q69.92 189.2 108.36 179.28 L108.36 207.8 Q66.2 217.72 30.24 207.8 Z" fill="#91a8a3" fill-rule="evenodd" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="fp-en-l-ac-figure-ablation-compare-shape-11" d="M58.03 98.81 Q60.29 96.83 62.55 98.81 Q60.29 100.17 58.03 98.81 Z M81.05 206.29 Q83.27 204.31 85.48 206.29 Q83.27 207.65 81.05 206.29 Z M37.11 87.64 Q38.82 85.66 40.53 87.64 Q38.82 89.01 37.11 87.64 Z M88.6 140.73 Q90.76 138.75 92.93 140.73 Q90.76 142.1 88.6 140.73 Z M65.82 198.61 Q67.11 196.63 68.4 198.61 Q67.11 199.98 65.82 198.61 Z M73.08 155.99 Q74.97 154.01 76.87 155.99 Q74.97 157.35 73.08 155.99 Z M66.13 180.08 Q68.29 178.1 70.44 180.08 Q68.29 181.45 66.13 180.08 Z M78.9 114.91 Q80.43 112.93 81.96 114.91 Q80.43 116.27 78.9 114.91 Z M55.25 178.89 Q57.74 176.91 60.23 178.89 Q57.74 180.26 55.25 178.89 Z M76.57 142.57 Q77.97 140.58 79.37 142.57 Q77.97 143.93 76.57 142.57 Z M45.2 156.99 Q46.66 155 48.11 156.99 Q46.66 158.35 45.2 156.99 Z M91 190.55 Q92.41 188.56 93.82 190.55 Q92.41 191.91 91 190.55 Z M41.72 141.94 Q42.7 139.95 43.68 141.94 Q42.7 143.3 41.72 141.94 Z M42.79 79.29 Q43.78 77.3 44.77 79.29 Q43.78 80.65 42.79 79.29 Z M72.29 171.25 Q74.19 169.27 76.09 171.25 Q74.19 172.62 72.29 171.25 Z M92.33 186.19 Q94.09 184.21 95.84 186.19 Q94.09 187.55 92.33 186.19 Z M41.83 91.89 Q44.09 89.91 46.34 91.89 Q44.09 93.26 41.83 91.89 Z M90.06 161.17 Q91.79 159.19 93.52 161.17 Q91.79 162.54 90.06 161.17 Z M39.07 117.1 Q39.9 115.11 40.73 117.1 Q39.9 118.46 39.07 117.1 Z M46.29 150.49 Q48 148.5 49.72 150.49 Q48 151.85 46.29 150.49 Z M95.48 140.91 Q98.07 138.93 100.66 140.91 Q98.07 142.27 95.48 140.91 Z M41 171.5 Q43.55 169.52 46.11 171.5 Q43.55 172.86 41 171.5 Z M38.22 142.8 Q39.74 140.82 41.26 142.8 Q39.74 144.17 38.22 142.8 Z M51.11 109.02 Q51.99 107.03 52.87 109.02 Q51.99 110.38 51.11 109.02 Z M55.87 138.76 Q58.04 136.77 60.21 138.76 Q58.04 140.12 55.87 138.76 Z M45.81 169.66 Q46.99 167.67 48.17 169.66 Q46.99 171.02 45.81 169.66 Z M81.69 121.42 Q82.46 119.43 83.23 121.42 Q82.46 122.78 81.69 121.42 Z M53.33 167.1 Q55.55 165.12 57.76 167.1 Q55.55 168.47 53.33 167.1 Z M47.7 199.29 Q50.04 197.3 52.39 199.29 Q50.04 200.65 47.7 199.29 Z M96.48 171.16 Q98.09 169.18 99.7 171.16 Q98.09 172.52 96.48 171.16 Z M48.91 125.77 Q49.62 123.79 50.33 125.77 Q49.62 127.14 48.91 125.77 Z M78.07 193.98 Q79.04 192 80.02 193.98 Q79.04 195.35 78.07 193.98 Z M44.32 159.98 Q46.37 157.99 48.42 159.98 Q46.37 161.34 44.32 159.98 Z M100.29 76.27 Q102.56 74.28 104.82 76.27 Q102.56 77.63 100.29 76.27 Z M43.11 100.2 Q45.48 98.22 47.85 100.2 Q45.48 101.57 43.11 100.2 Z M41.33 153.75 Q42.35 151.76 43.36 153.75 Q42.35 155.11 41.33 153.75 Z M79.67 72.87 Q80.37 70.89 81.07 72.87 Q80.37 74.24 79.67 72.87 Z M85.14 166.18 Q87.37 164.2 89.6 166.18 Q87.37 167.55 85.14 166.18 Z M86.69 150.29 Q88.73 148.3 90.77 150.29 Q88.73 151.65 86.69 150.29 Z M92.33 100.08 Q94.04 98.1 95.75 100.08 Q94.04 101.45 92.33 100.08 Z M95.88 110.34 Q98.46 108.35 101.03 110.34 Q98.46 111.7 95.88 110.34 Z M48.16 159.63 Q48.84 157.65 49.51 159.63 Q48.84 161 48.16 159.63 Z M93.17 129.13 Q94.81 127.15 96.46 129.13 Q94.81 130.5 93.17 129.13 Z M86.14 136.42 Q88.44 134.43 90.74 136.42 Q88.44 137.78 86.14 136.42 Z M87.49 109.05 Q88.96 107.06 90.44 109.05 Q88.96 110.41 87.49 109.05 Z M71.39 134.64 Q72.1 132.65 72.8 134.64 Q72.1 136 71.39 134.64 Z M54.2 149.82 Q54.78 147.83 55.36 149.82 Q54.78 151.18 54.2 149.82 Z M54.35 122.33 Q55.78 120.35 57.22 122.33 Q55.78 123.69 54.35 122.33 Z M83.64 121.6 Q84.46 119.61 85.29 121.6 Q84.46 122.96 83.64 121.6 Z M100.56 127.84 Q102.55 125.86 104.54 127.84 Q102.55 129.2 100.56 127.84 Z M49.7 77.52 Q51.99 75.54 54.28 77.52 Q51.99 78.89 49.7 77.52 Z M63.34 191.64 Q65.34 189.66 67.33 191.64 Q65.34 193.01 63.34 191.64 Z M75.92 185.36 Q76.48 183.38 77.03 185.36 Q76.48 186.72 75.92 185.36 Z M38.55 119.15 Q39.56 117.16 40.57 119.15 Q39.56 120.51 38.55 119.15 Z M55.99 117.14 Q57.94 115.16 59.9 117.14 Q57.94 118.5 55.99 117.14 Z M87.85 127.11 Q89.97 125.12 92.1 127.11 Q89.97 128.47 87.85 127.11 Z M39.43 191.89 Q40.07 189.91 40.72 191.89 Q40.07 193.26 39.43 191.89 Z M61.87 199.86 Q62.94 197.88 64 199.86 Q62.94 201.23 61.87 199.86 Z M100.27 202.6 Q102.55 200.62 104.84 202.6 Q102.55 203.96 100.27 202.6 Z M71.82 115.29 Q74.31 113.3 76.79 115.29 Q74.31 116.65 71.82 115.29 Z M69.61 80.32 Q71.77 78.33 73.94 80.32 Q71.77 81.68 69.61 80.32 Z M58.94 201.69 Q60.31 199.71 61.67 201.69 Q60.31 203.06 58.94 201.69 Z M87.27 95.4 Q88.92 93.41 90.57 95.4 Q88.92 96.76 87.27 95.4 Z M71.43 162.74 Q72.71 160.76 73.99 162.74 Q72.71 164.1 71.43 162.74 Z M94.16 196.33 Q96.23 194.34 98.31 196.33 Q96.23 197.69 94.16 196.33 Z M78.04 181.99 Q80.21 180 82.38 181.99 Q80.21 183.35 78.04 181.99 Z M94.59 190.12 Q95.17 188.14 95.75 190.12 Q95.17 191.49 94.59 190.12 Z M56.91 72.18 Q58.61 70.19 60.32 72.18 Q58.61 73.54 56.91 72.18 Z M97.76 165.37 Q99.25 163.39 100.74 165.37 Q99.25 166.74 97.76 165.37 Z M75.59 139.83 Q78.18 137.85 80.77 139.83 Q78.18 141.19 75.59 139.83 Z M43.42 143.09 Q44.69 141.11 45.96 143.09 Q44.69 144.46 43.42 143.09 Z M81.84 106.62 Q84.23 104.63 86.63 106.62 Q84.23 107.98 81.84 106.62 Z M93.73 79.82 Q95.23 77.84 96.73 79.82 Q95.23 81.18 93.73 79.82 Z M66.14 149.99 Q67.95 148.01 69.76 149.99 Q67.95 151.36 66.14 149.99 Z M45.88 113.23 Q46.75 111.25 47.62 113.23 Q46.75 114.6 45.88 113.23 Z M73.2 143.41 Q73.95 141.43 74.7 143.41 Q73.95 144.78 73.2 143.41 Z M43.28 195.93 Q44.49 193.94 45.7 195.93 Q44.49 197.29 43.28 195.93 Z M38.18 192.14 Q40.5 190.15 42.82 192.14 Q40.5 193.5 38.18 192.14 Z M40.77 134.19 Q41.49 132.21 42.22 134.19 Q41.49 135.56 40.77 134.19 Z M34.82 154.24 Q36.65 152.25 38.48 154.24 Q36.65 155.6 34.82 154.24 Z M92.33 93.38 Q94.72 91.4 97.11 93.38 Q94.72 94.75 92.33 93.38 Z M89.91 98.43 Q91.67 96.44 93.42 98.43 Q91.67 99.79 89.91 98.43 Z M84.91 115.37 Q86.56 113.38 88.2 115.37 Q86.56 116.73 84.91 115.37 Z M85.61 160.08 Q86.2 158.09 86.79 160.08 Q86.2 161.44 85.61 160.08 Z M53.73 90.12 Q54.48 88.14 55.24 90.12 Q54.48 91.48 53.73 90.12 Z M83.13 77.41 Q85.66 75.42 88.19 77.41 Q85.66 78.77 83.13 77.41 Z M93.96 87.69 Q96.08 85.7 98.21 87.69 Q96.08 89.05 93.96 87.69 Z M100.53 205.92 Q101.16 203.93 101.79 205.92 Q101.16 207.28 100.53 205.92 Z M62.37 101.59 Q63.31 99.61 64.26 101.59 Q63.31 102.95 62.37 101.59 Z M35.78 84.64 Q37.36 82.66 38.94 84.64 Q37.36 86.01 35.78 84.64 Z M48.97 206.01 Q51.3 204.02 53.62 206.01 Q51.3 207.37 48.97 206.01 Z M73.49 101.16 Q73.99 99.17 74.48 101.16 Q73.99 102.52 73.49 101.16 Z M56.21 195.44 Q58.72 193.46 61.23 195.44 Q58.72 196.8 56.21 195.44 Z M80.45 95.18 Q81.36 93.2 82.28 95.18 Q81.36 96.55 80.45 95.18 Z M91.89 193.36 Q94.11 191.38 96.33 193.36 Q94.11 194.72 91.89 193.36 Z M96.07 95.46 Q97.2 93.48 98.33 95.46 Q97.2 96.83 96.07 95.46 Z M38.68 183.42 Q40.03 181.44 41.37 183.42 Q40.03 184.79 38.68 183.42 Z M41.8 173.19 Q44.31 171.2 46.83 173.19 Q44.31 174.55 41.8 173.19 Z M72.12 169.28 Q74.17 167.29 76.21 169.28 Q74.17 170.64 72.12 169.28 Z M80.32 83.5 Q82.68 81.52 85.05 83.5 Q82.68 84.87 80.32 83.5 Z M35.54 71.11 Q36.88 69.13 38.23 71.11 Q36.88 72.48 35.54 71.11 Z M66.64 102.34 Q68.45 100.36 70.26 102.34 Q68.45 103.71 66.64 102.34 Z M44.87 117.12 Q45.64 115.13 46.41 117.12 Q45.64 118.48 44.87 117.12 Z M33.48 105.27 Q34.58 103.29 35.67 105.27 Q34.58 106.64 33.48 105.27 Z M49.14 165.45 Q50.78 163.46 52.42 165.45 Q50.78 166.81 49.14 165.45 Z M75.15 180.56 Q76.43 178.57 77.7 180.56 Q76.43 181.92 75.15 180.56 Z M45.64 140.87 Q47.45 138.88 49.25 140.87 Q47.45 142.23 45.64 140.87 Z M86.38 82.74 Q88.42 80.76 90.45 82.74 Q88.42 84.1 86.38 82.74 Z M41.91 91.43 Q43.55 89.45 45.19 91.43 Q43.55 92.8 41.91 91.43 Z M52.82 95.47 Q55.35 93.48 57.87 95.47 Q55.35 96.83 52.82 95.47 Z" fill="#887a60" fill-rule="evenodd" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" opacity="0.600" />
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-12">
+    <ellipse cx="69.3" cy="59" rx="40.3" ry="9.92" fill="#c6a780" stroke="#887b64" stroke-width="1.364" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-connector-13">
+    <path d="M 93.48 86.9 L 114.56 86.9" fill="none" stroke="#bb512d" stroke-width="2.48" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-14">
+    <ellipse cx="115.8" cy="86.9" rx="3.7199999999999998" ry="3.7199999999999998" fill="#bb512d" stroke="none" stroke-width="0" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-connector-15">
+    <path d="M 93.48 134.95 L 114.56 134.95" fill="none" stroke="#bb512d" stroke-width="2.48" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-16">
+    <ellipse cx="115.8" cy="134.95000000000002" rx="3.7199999999999998" ry="3.7199999999999998" fill="#bb512d" stroke="none" stroke-width="0" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-connector-17">
+    <path d="M 93.48 184.55 L 114.56 184.55" fill="none" stroke="#bb512d" stroke-width="2.48" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-18">
+    <ellipse cx="115.8" cy="184.54999999999998" rx="3.7199999999999998" ry="3.7199999999999998" fill="#bb512d" stroke="none" stroke-width="0" />
+  </g>
+  <path id="fp-en-l-ac-figure-ablation-compare-shape-19" d="M148 59 Q188.3 40.4 228.6 59 L228.6 214 Q188.3 232.6 148 214 Z" fill="#dacaaf" fill-rule="evenodd" stroke="#8d806d" stroke-width="1.8599999999999999" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="fp-en-l-ac-figure-ablation-compare-shape-20" d="M149.24 86.28 Q188.92 96.2 227.36 86.28 L227.36 114.8 Q185.2 124.72 149.24 114.8 Z" fill="#cab892" fill-rule="evenodd" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="fp-en-l-ac-figure-ablation-compare-shape-21" d="M149.24 117.28 Q188.92 127.2 227.36 117.28 L227.36 145.8 Q185.2 155.72 149.24 145.8 Z" fill="#b3b297" fill-rule="evenodd" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="fp-en-l-ac-figure-ablation-compare-shape-22" d="M149.24 148.28 Q188.92 158.2 227.36 148.28 L227.36 176.8 Q185.2 186.72 149.24 176.8 Z" fill="#9daea0" fill-rule="evenodd" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="fp-en-l-ac-figure-ablation-compare-shape-23" d="M149.24 179.28 Q188.92 189.2 227.36 179.28 L227.36 207.8 Q185.2 217.72 149.24 207.8 Z" fill="#91a8a3" fill-rule="evenodd" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="fp-en-l-ac-figure-ablation-compare-shape-24" d="M188.42 188.92 Q189.75 186.94 191.08 188.92 Q189.75 190.28 188.42 188.92 Z M210.75 149.36 Q212.18 147.38 213.61 149.36 Q212.18 150.73 210.75 149.36 Z M201.79 83.54 Q204.2 81.55 206.6 83.54 Q204.2 84.9 201.79 83.54 Z M204.58 185.62 Q205.9 183.63 207.22 185.62 Q205.9 186.98 204.58 185.62 Z M195.73 142.27 Q197.49 140.29 199.24 142.27 Q197.49 143.64 195.73 142.27 Z M195.91 87.23 Q197.39 85.25 198.88 87.23 Q197.39 88.6 195.91 87.23 Z M189.32 145.4 Q191.47 143.41 193.61 145.4 Q191.47 146.76 189.32 145.4 Z M197.12 118.92 Q199.47 116.94 201.83 118.92 Q199.47 120.29 197.12 118.92 Z M163.48 147.21 Q165.85 145.22 168.22 147.21 Q165.85 148.57 163.48 147.21 Z M197.57 193.1 Q198.58 191.12 199.58 193.1 Q198.58 194.46 197.57 193.1 Z M197.07 192.64 Q198.5 190.66 199.92 192.64 Q198.5 194.01 197.07 192.64 Z M183.66 162.34 Q186.1 160.35 188.54 162.34 Q186.1 163.7 183.66 162.34 Z M175.21 142.57 Q176.63 140.58 178.04 142.57 Q176.63 143.93 175.21 142.57 Z M159.99 192.55 Q160.64 190.57 161.29 192.55 Q160.64 193.91 159.99 192.55 Z M175.05 116.99 Q176.32 115 177.59 116.99 Q176.32 118.35 175.05 116.99 Z M188.48 137.57 Q189.02 135.59 189.56 137.57 Q189.02 138.94 188.48 137.57 Z M217.44 128.19 Q218.57 126.21 219.7 128.19 Q218.57 129.55 217.44 128.19 Z M171.31 198.38 Q172.17 196.39 173.02 198.38 Q172.17 199.74 171.31 198.38 Z M215.1 125.1 Q217.4 123.11 219.69 125.1 Q217.4 126.46 215.1 125.1 Z M212.57 109.32 Q213.12 107.34 213.67 109.32 Q213.12 110.68 212.57 109.32 Z M155.07 199.39 Q157.3 197.41 159.54 199.39 Q157.3 200.75 155.07 199.39 Z M185.21 171.23 Q186.61 169.25 188.01 171.23 Q186.61 172.6 185.21 171.23 Z M198.51 87.44 Q201.02 85.46 203.54 87.44 Q201.02 88.81 198.51 87.44 Z M185.92 72.99 Q188.39 71 190.86 72.99 Q188.39 74.35 185.92 72.99 Z M218.18 160.11 Q218.84 158.12 219.49 160.11 Q218.84 161.47 218.18 160.11 Z M182.75 131.24 Q183.28 129.25 183.81 131.24 Q183.28 132.6 182.75 131.24 Z M202.57 161.64 Q203.58 159.65 204.59 161.64 Q203.58 163 202.57 161.64 Z M186.33 175.32 Q186.99 173.33 187.65 175.32 Q186.99 176.68 186.33 175.32 Z M159.87 135.97 Q161.18 133.99 162.48 135.97 Q161.18 137.34 159.87 135.97 Z M173.17 137.5 Q175.23 135.52 177.28 137.5 Q175.23 138.87 173.17 137.5 Z M174.42 101.4 Q174.99 99.42 175.56 101.4 Q174.99 102.77 174.42 101.4 Z M186.4 155.04 Q188.53 153.06 190.66 155.04 Q188.53 156.4 186.4 155.04 Z M201.94 171.43 Q203.04 169.45 204.14 171.43 Q203.04 172.79 201.94 171.43 Z M193.94 198.4 Q195.35 196.42 196.75 198.4 Q195.35 199.76 193.94 198.4 Z M154.38 113.45 Q156.95 111.47 159.53 113.45 Q156.95 114.82 154.38 113.45 Z M167.35 197.4 Q169.69 195.42 172.03 197.4 Q169.69 198.76 167.35 197.4 Z M221.78 162.8 Q223.2 160.81 224.62 162.8 Q223.2 164.16 221.78 162.8 Z M195.62 171.07 Q197.84 169.08 200.06 171.07 Q197.84 172.43 195.62 171.07 Z M214.66 187.35 Q215.79 185.36 216.91 187.35 Q215.79 188.71 214.66 187.35 Z M179.59 153.72 Q181.61 151.74 183.63 153.72 Q181.61 155.09 179.59 153.72 Z M192.53 125.1 Q193.47 123.12 194.41 125.1 Q193.47 126.47 192.53 125.1 Z M181.21 160.18 Q183.03 158.2 184.85 160.18 Q183.03 161.55 181.21 160.18 Z M196.82 135.64 Q199.12 133.66 201.42 135.64 Q199.12 137.01 196.82 135.64 Z M164.88 83.74 Q166.35 81.75 167.81 83.74 Q166.35 85.1 164.88 83.74 Z M160.42 130.85 Q161.21 128.86 162 130.85 Q161.21 132.21 160.42 130.85 Z M162.23 155.19 Q164.68 153.21 167.14 155.19 Q164.68 156.56 162.23 155.19 Z M220.45 116.44 Q221.09 114.46 221.74 116.44 Q221.09 117.81 220.45 116.44 Z M198.52 113.4 Q200.59 111.42 202.66 113.4 Q200.59 114.76 198.52 113.4 Z M163.06 126.81 Q164.49 124.83 165.91 126.81 Q164.49 128.18 163.06 126.81 Z M179.43 179.79 Q181.78 177.81 184.14 179.79 Q181.78 181.15 179.43 179.79 Z M181.8 195.32 Q182.85 193.33 183.89 195.32 Q182.85 196.68 181.8 195.32 Z M174.84 135.53 Q175.9 133.55 176.96 135.53 Q175.9 136.9 174.84 135.53 Z M197.37 147.62 Q198.13 145.63 198.88 147.62 Q198.13 148.98 197.37 147.62 Z M219.76 178.97 Q221.22 176.98 222.69 178.97 Q221.22 180.33 219.76 178.97 Z M184.96 176.98 Q187.16 174.99 189.35 176.98 Q187.16 178.34 184.96 176.98 Z M202.45 193.05 Q204.28 191.06 206.12 193.05 Q204.28 194.41 202.45 193.05 Z M152.7 90.49 Q154.46 88.51 156.22 90.49 Q154.46 91.86 152.7 90.49 Z M215.92 153.58 Q218.15 151.6 220.38 153.58 Q218.15 154.95 215.92 153.58 Z M187.9 138.57 Q189.42 136.58 190.95 138.57 Q189.42 139.93 187.9 138.57 Z M156.15 197.22 Q157.82 195.24 159.5 197.22 Q157.82 198.59 156.15 197.22 Z M172.92 194.92 Q174.92 192.94 176.93 194.92 Q174.92 196.28 172.92 194.92 Z M175.78 114.95 Q177.03 112.97 178.28 114.95 Q177.03 116.32 175.78 114.95 Z M211.79 186.72 Q213.62 184.74 215.45 186.72 Q213.62 188.09 211.79 186.72 Z M159.83 167.97 Q161.09 165.99 162.34 167.97 Q161.09 169.33 159.83 167.97 Z M168.41 72.27 Q170.14 70.29 171.87 72.27 Q170.14 73.64 168.41 72.27 Z M189.73 161.1 Q191.45 159.12 193.17 161.1 Q191.45 162.46 189.73 161.1 Z M217.04 78.65 Q217.67 76.67 218.3 78.65 Q217.67 80.02 217.04 78.65 Z M196.72 134.67 Q197.66 132.69 198.59 134.67 Q197.66 136.04 196.72 134.67 Z M179.58 137.29 Q181.64 135.31 183.71 137.29 Q181.64 138.65 179.58 137.29 Z M156.93 177.71 Q158.35 175.73 159.78 177.71 Q158.35 179.08 156.93 177.71 Z M192.18 76.4 Q194.71 74.42 197.25 76.4 Q194.71 77.77 192.18 76.4 Z M188.21 120.66 Q190.25 118.68 192.28 120.66 Q190.25 122.03 188.21 120.66 Z M164.7 161.67 Q166.04 159.69 167.38 161.67 Q166.04 163.04 164.7 161.67 Z M199.65 90.45 Q201.64 88.47 203.62 90.45 Q201.64 91.81 199.65 90.45 Z M194.63 133.14 Q195.4 131.15 196.17 133.14 Q195.4 134.5 194.63 133.14 Z M162.41 113.77 Q164.5 111.78 166.59 113.77 Q164.5 115.13 162.41 113.77 Z M200.99 121 Q203.33 119.02 205.67 121 Q203.33 122.37 200.99 121 Z M221.06 102.17 Q222.53 100.18 224 102.17 Q222.53 103.53 221.06 102.17 Z M185.42 99.92 Q186.34 97.93 187.25 99.92 Q186.34 101.28 185.42 99.92 Z M193.72 98.79 Q195.06 96.8 196.41 98.79 Q195.06 100.15 193.72 98.79 Z M168.13 207.94 Q169.69 205.95 171.25 207.94 Q169.69 209.3 168.13 207.94 Z M190.02 105.68 Q192.46 103.7 194.89 105.68 Q192.46 107.05 190.02 105.68 Z M169.55 204.47 Q171.96 202.49 174.37 204.47 Q171.96 205.84 169.55 204.47 Z M201.22 123.81 Q203.43 121.83 205.64 123.81 Q203.43 125.17 201.22 123.81 Z M192.8 113.75 Q194.41 111.77 196.02 113.75 Q194.41 115.12 192.8 113.75 Z M206.01 136.12 Q206.58 134.13 207.15 136.12 Q206.58 137.48 206.01 136.12 Z M175.36 115.78 Q176.74 113.8 178.13 115.78 Q176.74 117.15 175.36 115.78 Z M188.82 128.98 Q189.63 127 190.45 128.98 Q189.63 130.34 188.82 128.98 Z M197.01 75.81 Q199.18 73.83 201.36 75.81 Q199.18 77.18 197.01 75.81 Z M180.18 150.67 Q182.12 148.68 184.05 150.67 Q182.12 152.03 180.18 150.67 Z M196.21 81.69 Q197.19 79.71 198.17 81.69 Q197.19 83.05 196.21 81.69 Z M152.38 134.59 Q154.47 132.6 156.55 134.59 Q154.47 135.95 152.38 134.59 Z M156.29 112.72 Q157.52 110.73 158.75 112.72 Q157.52 114.08 156.29 112.72 Z M162.05 97.11 Q163.26 95.12 164.48 97.11 Q163.26 98.47 162.05 97.11 Z M178.71 161.93 Q179.73 159.94 180.76 161.93 Q179.73 163.29 178.71 161.93 Z M186.77 169.94 Q188.29 167.96 189.8 169.94 Q188.29 171.3 186.77 169.94 Z M184.53 153.06 Q185.22 151.07 185.91 153.06 Q185.22 154.42 184.53 153.06 Z M160.98 156.06 Q162.65 154.07 164.32 156.06 Q162.65 157.42 160.98 156.06 Z M168.71 141.05 Q169.43 139.07 170.15 141.05 Q169.43 142.42 168.71 141.05 Z M157.79 192.65 Q159.82 190.67 161.86 192.65 Q159.82 194.01 157.79 192.65 Z M155.08 187.66 Q156.09 185.68 157.1 187.66 Q156.09 189.03 155.08 187.66 Z M181.28 104.51 Q183.15 102.52 185.03 104.51 Q183.15 105.87 181.28 104.51 Z M153.63 101.71 Q155.54 99.72 157.45 101.71 Q155.54 103.07 153.63 101.71 Z M221.41 143.63 Q223.11 141.64 224.8 143.63 Q223.11 144.99 221.41 143.63 Z M179.3 165.35 Q180.22 163.37 181.13 165.35 Q180.22 166.71 179.3 165.35 Z M161.38 116.05 Q162.73 114.07 164.07 116.05 Q162.73 117.41 161.38 116.05 Z M216.75 145.78 Q218.06 143.8 219.38 145.78 Q218.06 147.14 216.75 145.78 Z M197.23 179.11 Q197.75 177.12 198.27 179.11 Q197.75 180.47 197.23 179.11 Z M187.36 81.41 Q189.95 79.43 192.54 81.41 Q189.95 82.78 187.36 81.41 Z M166.15 70.41 Q168.1 68.43 170.06 70.41 Q168.1 71.78 166.15 70.41 Z" fill="#887a60" fill-rule="evenodd" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" opacity="0.600" />
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-25">
+    <ellipse cx="188.3" cy="59" rx="40.3" ry="9.92" fill="#997c58" stroke="#887b64" stroke-width="1.364" />
+  </g>
+  <path id="fp-en-l-ac-figure-ablation-compare-shape-26" d="M183.96 61.48 L192.64 56.52 M179.76 62.22 L188.44 57.26 M184.67 59.94 L193.35 54.98 M189.97 62.99 L198.65 58.03 M172.74 61.1 L181.42 56.14 M194.71 60.17 L203.39 55.2 M180.33 64.07 L189.01 59.11 M177.01 58.91 L185.69 53.95 M199.1 62.54 L207.78 57.58 M168.15 62.73 L176.83 57.77 M191.6 58.34 L200.29 53.38 M189.61 64.95 L198.29 59.99 M166.88 59.57 L175.56 54.61 M204.03 60.63 L212.71 55.67 M171.69 64.83 L180.37 59.87 M181.14 57.27 L189.82 52.31 M201.38 64.31 L210.06 59.35 M160.48 61.66 L169.16 56.7 M201.11 58.2 L209.79 53.24 M182.8 66.25 L191.48 61.29 M167.64 57.71 L176.32 52.75 M209.84 62.15 L218.52 57.19 M162 64.41 L170.68 59.45 M189.98 56.35 L198.66 51.39 M197.82 66.14 L206.5 61.18 M156.82 59.81 L165.5 54.85 M210.35 59.14 L219.03 54.18 M172.5 66.73 L181.18 61.77 M173.78 56.02 L182.46 51.06 M211.11 64.23 L219.79 59.27 M153.77 63 L162.45 58.04" fill="none" fill-rule="evenodd" stroke="#715838" stroke-width="1.736" stroke-linejoin="round" stroke-linecap="round" />
+  <g id="fp-en-l-ac-figure-ablation-compare-connector-27">
+    <path d="M 212.48000000000002 86.9 L 233.56 86.9" fill="none" stroke="#0f766e" stroke-width="2.48" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-28">
+    <ellipse cx="234.79999999999998" cy="86.9" rx="3.7199999999999998" ry="3.7199999999999998" fill="#0f766e" stroke="none" stroke-width="0" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-connector-29">
+    <path d="M 212.48000000000002 134.95 L 233.56 134.95" fill="none" stroke="#0f766e" stroke-width="2.48" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-30">
+    <ellipse cx="234.79999999999998" cy="134.95000000000002" rx="3.7199999999999998" ry="3.7199999999999998" fill="#0f766e" stroke="none" stroke-width="0" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-connector-31">
+    <path d="M 212.48000000000002 184.55 L 233.56 184.55" fill="none" stroke="#0f766e" stroke-width="2.48" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-32">
+    <ellipse cx="234.79999999999998" cy="184.54999999999998" rx="3.7199999999999998" ry="3.7199999999999998" fill="#0f766e" stroke="none" stroke-width="0" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-text-33">
+    <text text-anchor="start" font-family="Arial, Helvetica, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Segoe UI Symbol&quot;, sans-serif" font-size="13" font-weight="450" font-style="normal" fill="#506671">
+      <tspan x="240" y="89.9">5</tspan>
+    </text>
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-text-34">
+    <text text-anchor="start" font-family="Arial, Helvetica, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Segoe UI Symbol&quot;, sans-serif" font-size="13" font-weight="450" font-style="normal" fill="#506671">
+      <tspan x="240" y="137.95">15</tspan>
+    </text>
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-text-35">
+    <text text-anchor="start" font-family="Arial, Helvetica, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Segoe UI Symbol&quot;, sans-serif" font-size="13" font-weight="450" font-style="normal" fill="#506671">
+      <tspan x="240" y="187.55">25</tspan>
+    </text>
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-text-36">
+    <text text-anchor="start" font-family="Arial, Helvetica, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Segoe UI Symbol&quot;, sans-serif" font-size="13" font-weight="450" font-style="normal" fill="#506671">
+      <tspan x="239" y="51">cm</tspan>
+    </text>
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-text-37">
+    <text text-anchor="start" font-family="Arial, Helvetica, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Segoe UI Symbol&quot;, sans-serif" font-size="14" font-weight="450" font-style="normal" fill="#20333d">
+      <tspan x="292" y="19">Depth (cm)</tspan>
+    </text>
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-text-38">
+    <text text-anchor="start" font-family="Arial, Helvetica, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Segoe UI Symbol&quot;, sans-serif" font-size="15.113539769277475" font-weight="650" font-style="normal" fill="#bb512d">
+      <tspan x="410" y="21.113539769277473">Bare</tspan>
+    </text>
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-text-39">
+    <text text-anchor="start" font-family="Arial, Helvetica, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Segoe UI Symbol&quot;, sans-serif" font-size="15.113539769277475" font-weight="650" font-style="normal" fill="#0f766e">
+      <tspan x="670" y="21.113539769277473">Mulch</tspan>
+    </text>
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-text-40">
+    <text text-anchor="start" font-family="Arial, Helvetica, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Segoe UI Symbol&quot;, sans-serif" font-size="15" font-weight="450" font-style="normal" fill="#20333d">
+      <tspan x="869" y="21">Δθ (pp)</tspan>
+    </text>
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-41">
+    <rect x="295" y="36" width="237.6" height="198" rx="0" ry="0" fill="#b68862" stroke="none" stroke-width="0" />
+  </g>
+  <path id="fp-en-l-ac-figure-ablation-compare-shape-42" d="M295 36 L295 42.6 L295 49.2 L295 55.8 L295 62.4 L295 69 L295 75.6 L295 82.2 L295 88.8 L295 95.4 L295 102 L295 108.6 L295 115.2 L295 121.8 L295 128.4 L295 135 L295 141.6 L295 148.2 L295 154.8 L295 161.4 L295 168 L295 174.6 L295 181.2 L295 187.8 L295 194.4 L295 201 L295 207.6 L295 214.2 L295 220.8 L295 227.4 L295 234 L304.14 234 L313.28 234 L322.41 234 L331.55 234 L340.69 234 L349.83 234 L358.97 234 L368.11 234 L377.25 234 L386.39 234 L395.52 234 L404.66 234 L413.8 234 L422.94 234 L432.08 234 L441.21 234 L450.35 234 L459.49 234 L468.63 234 L477.77 234 L486.91 234 L496.05 234 L505.19 234 L514.32 234 L523.46 234 L532.6 234 L532.6 227.4 L532.6 220.8 L532.6 214.2 L532.6 207.6 L532.6 201 L532.6 194.4 L532.6 187.8 L532.6 181.2 L532.6 174.6 L532.6 168 L532.6 161.4 L532.6 154.8 L532.6 148.2 L532.6 141.6 L532.6 135 L532.6 128.4 L532.6 121.8 L532.6 115.2 L532.6 108.6 L532.6 102 L532.6 95.4 L532.6 88.8 L532.6 82.2 L532.6 75.6 L532.6 69 L532.6 62.4 L532.6 55.8 L532.6 49.2 L532.6 42.6 L532.6 36 L523.46 36 L514.32 36 L505.19 36 L496.05 36 L486.91 36 L477.77 36 L468.63 36 L463.86 36 L462.95 42.6 L459.49 44.54 L450.35 45.78 L441.21 44.75 L433.26 42.6 L432.08 42.24 L422.94 37.92 L419.77 36 L413.8 36 L404.66 36 L395.52 36 L386.39 36 L377.25 36 L368.11 36 L358.97 36 L349.83 36 L340.69 36 L331.55 36 L322.41 36 L313.28 36 L304.14 36 Z M340.69 42.21 L340.34 42.6 L337.78 49.2 L340.18 55.8 L340.69 56.22 L349.83 60.09 L358.97 61.11 L368.11 59.08 L372.62 55.8 L370.57 49.2 L368.11 46.89 L362.53 42.6 L358.97 40.59 L349.83 38.83 Z" fill="#c6a37c" fill-rule="evenodd" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="fp-en-l-ac-figure-ablation-compare-shape-43" d="M295 36 L295 42.6 L295 49.2 L295 55.8 L295 62.4 L295 69 L295 75.6 L295 82.2 L295 88.8 L295 95.4 L295 102 L295 108.6 L295 115.2 L295 121.8 L295 128.4 L295 135 L295 141.6 L295 148.2 L295 154.8 L295 161.4 L295 168 L295 174.6 L295 181.2 L295 187.8 L295 194.4 L295 201 L295 207.6 L295 214.2 L295 220.8 L295 227.4 L295 234 L304.14 234 L313.28 234 L322.41 234 L331.55 234 L340.69 234 L349.83 234 L358.97 234 L368.11 234 L377.25 234 L386.39 234 L395.52 234 L404.66 234 L413.8 234 L422.94 234 L432.08 234 L441.21 234 L450.35 234 L459.49 234 L468.63 234 L477.77 234 L486.91 234 L496.05 234 L505.19 234 L514.32 234 L523.46 234 L532.6 234 L532.6 227.4 L532.6 220.8 L532.6 214.2 L532.6 207.6 L532.6 201 L532.6 194.4 L532.6 187.8 L532.6 181.2 L532.6 174.6 L532.6 168 L532.6 161.4 L532.6 154.8 L532.6 148.2 L532.6 141.6 L532.6 135 L532.6 128.4 L532.6 121.8 L532.6 115.2 L532.6 108.6 L532.6 102 L532.6 95.4 L532.6 88.8 L532.6 82.2 L532.6 75.6 L532.6 69 L532.6 62.4 L532.6 55.8 L532.6 49.2 L532.6 42.6 L532.6 36 L523.46 36 L514.32 36 L505.19 36 L496.05 36 L492.15 36 L492.3 42.6 L491.18 49.2 L486.91 54.91 L485.35 55.8 L477.77 57.13 L468.63 56.22 L466.63 55.8 L459.49 54.27 L450.35 52.38 L441.21 50.32 L437.44 49.2 L432.08 47.52 L422.94 43.9 L420.27 42.6 L413.8 38.85 L409.46 36 L404.66 36 L395.52 36 L386.39 36 L377.25 36 L371.29 36 L377.25 40.7 L379.4 42.6 L386.39 49.14 L386.45 49.2 L392 55.8 L394.75 62.4 L386.39 67.73 L380.17 69 L377.25 69.35 L368.11 70.4 L358.97 70.65 L349.83 69.23 L349.17 69 L340.69 66.49 L332.65 62.4 L331.55 61.44 L327.92 55.8 L327.28 49.2 L328.34 42.6 L330.5 36 L322.41 36 L313.28 36 L304.14 36 Z" fill="#d6be96" fill-rule="evenodd" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="fp-en-l-ac-figure-ablation-compare-shape-44" d="M304.14 36 L300.39 36 L295 37.02 L295 42.6 L295 49.2 L295 55.8 L295 62.4 L295 69 L295 75.6 L295 82.2 L295 88.8 L295 95.4 L295 102 L295 108.6 L295 115.2 L295 121.8 L295 128.4 L295 135 L295 141.6 L295 148.2 L295 154.8 L295 161.4 L295 168 L295 174.6 L295 181.2 L295 187.8 L295 194.4 L295 201 L295 207.6 L295 214.2 L295 220.8 L295 227.4 L295 234 L304.14 234 L313.28 234 L322.41 234 L331.55 234 L340.69 234 L349.83 234 L358.97 234 L368.11 234 L377.25 234 L386.39 234 L395.52 234 L404.66 234 L413.8 234 L422.94 234 L432.08 234 L441.21 234 L450.35 234 L459.49 234 L468.63 234 L477.77 234 L486.91 234 L496.05 234 L505.19 234 L514.32 234 L523.46 234 L532.6 234 L532.6 227.4 L532.6 220.8 L532.6 214.2 L532.6 207.6 L532.6 201 L532.6 194.4 L532.6 187.8 L532.6 181.2 L532.6 174.6 L532.6 168 L532.6 161.4 L532.6 154.8 L532.6 148.2 L532.6 141.6 L532.6 135 L532.6 128.4 L532.6 121.8 L532.6 115.2 L532.6 108.6 L532.6 102 L532.6 95.4 L532.6 88.8 L532.6 82.2 L532.6 75.6 L532.6 69 L532.6 62.4 L532.6 55.8 L532.6 49.2 L532.6 42.6 L532.6 39.46 L523.46 42.22 L522.49 42.6 L514.32 46.18 L510.1 49.2 L505.19 54.25 L503.83 55.8 L498.14 62.4 L496.05 64.61 L486.91 67.71 L477.77 66.35 L468.63 63.5 L465.65 62.4 L459.49 60.4 L450.35 57.77 L443.2 55.8 L441.21 55.27 L432.08 52.97 L422.94 50.42 L418.05 49.2 L413.8 47.88 L404.91 49.2 L407.93 55.8 L410.38 62.4 L412.07 69 L409.13 75.6 L404.66 77.09 L395.52 77.45 L386.39 77.87 L377.25 79.6 L369.56 82.2 L368.11 87.76 L367.81 88.8 L368.11 89.01 L372.08 95.4 L377.25 101.79 L377.37 102 L380.69 108.6 L381.04 115.2 L377.25 116.87 L368.11 116.53 L358.97 115.26 L358.64 115.2 L349.83 112.87 L340.69 109.58 L339.16 108.6 L336.95 102 L339.1 95.4 L340.69 92.45 L344.6 88.8 L346.96 82.2 L340.69 77.7 L338.16 75.6 L331.55 72.77 L323.92 69 L322.41 67.76 L319.01 62.4 L318.59 55.8 L318.88 49.2 L318.63 42.6 L314.16 36 L313.28 36 Z M514.32 94.25 L510.96 95.4 L505.19 98.22 L496.05 100.98 L493.61 102 L486.91 105.27 L482.54 108.6 L484.6 115.2 L486.91 116.31 L496.05 116.07 L497.76 115.2 L505.19 109.45 L506.15 108.6 L513.64 102 L514.32 100.96 L523.46 95.87 L524.33 95.4 L523.46 93.58 Z" fill="#e0cfaa" fill-rule="evenodd" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="fp-en-l-ac-figure-ablation-compare-shape-45" d="M295 42.5 L295 42.6 L295 49.2 L295 55.8 L295 62.4 L295 69 L295 73.85 L301.11 69 L304.14 66.38 L306.81 62.4 L309.48 55.8 L310.02 49.2 L305.33 42.6 L304.14 42.11 Z M532.6 47.22 L526.53 49.2 L523.46 50.4 L515.74 55.8 L514.32 57.44 L510.61 62.4 L507.84 69 L508.34 75.6 L514.32 78.14 L523.46 78.01 L531.92 75.6 L532.6 75.4 L532.6 69 L532.6 62.4 L532.6 55.8 L532.6 49.2 Z M432.08 59.71 L424.17 62.4 L423.69 69 L424.76 75.6 L424.29 82.2 L422.94 83.65 L413.8 85.96 L404.66 85.83 L395.52 86.24 L388.23 88.8 L386.39 94.07 L386.15 95.4 L386.39 95.88 L388.69 102 L392.25 108.6 L395.52 113.61 L396.47 115.2 L399.96 121.8 L402.93 128.4 L395.52 131.45 L386.39 129.17 L384.22 128.4 L377.25 126.18 L368.11 123.66 L360.28 121.8 L358.97 121.47 L349.83 119.59 L340.69 118.11 L331.55 116.24 L329.06 115.2 L325.22 108.6 L325.34 102 L326.13 95.4 L326.02 88.8 L322.41 83.8 L316.88 82.2 L313.28 81.47 L308.67 82.2 L304.14 82.74 L295 85 L295 88.8 L295 95.4 L295 102 L295 108.6 L295 115.2 L295 121.8 L295 128.4 L295 135 L295 141.6 L295 148.2 L295 154.8 L295 161.4 L295 168 L295 174.6 L295 181.2 L295 187.8 L295 194.4 L295 201 L295 207.6 L295 214.2 L295 220.8 L295 227.4 L295 234 L304.14 234 L313.28 234 L322.41 234 L331.55 234 L340.69 234 L349.83 234 L358.97 234 L368.11 234 L377.25 234 L386.39 234 L395.52 234 L404.66 234 L413.8 234 L422.94 234 L432.08 234 L441.21 234 L450.35 234 L459.49 234 L468.63 234 L477.77 234 L486.91 234 L496.05 234 L505.19 234 L514.32 234 L523.46 234 L532.6 234 L532.6 227.4 L532.6 220.8 L532.6 214.2 L532.6 207.6 L532.6 201 L532.6 194.4 L532.6 187.8 L532.6 181.2 L532.6 174.6 L532.6 168 L532.6 161.4 L532.6 154.8 L532.6 148.2 L532.6 141.6 L532.6 135 L532.6 128.4 L532.6 121.8 L532.6 115.2 L532.6 108.6 L532.6 103.35 L523.73 108.6 L523.46 108.78 L515.16 115.2 L514.32 115.99 L507.27 121.8 L505.19 123.28 L496.05 126.33 L486.91 126.03 L477.77 122.96 L475.85 121.8 L468.63 115.78 L468.04 115.2 L464.96 108.6 L467.94 102 L468.63 101.55 L477.77 95.99 L478.83 95.4 L486.86 88.8 L486.91 88.45 L488.5 82.2 L486.91 81.37 L479.72 75.6 L477.77 74.91 L468.63 70.28 L466.28 69 L459.49 66.27 L450.35 63.02 L448.06 62.4 L441.21 60.76 Z" fill="#e9dfbe" fill-rule="evenodd" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="fp-en-l-ac-figure-ablation-compare-shape-46" d="M295 54.41 L295 55.8 L295 57.04 L295.9 55.8 Z M532.6 62.37 L532.53 62.4 L532.6 62.41 L532.6 62.4 Z M441.21 68.42 L439.57 69 L436.63 75.6 L438.43 82.2 L441.21 87.97 L442.11 88.8 L450.35 94.04 L459.49 92.5 L466.9 88.8 L468.63 85.22 L469.47 82.2 L468.63 81.33 L463.22 75.6 L459.49 73.61 L450.35 69.59 L446.43 69 Z M304.14 94.22 L300.83 95.4 L295 97.7 L295 102 L295 108.6 L295 115.2 L295 121.04 L304.14 119.17 L309.81 115.2 L313.28 109.73 L313.69 108.6 L314.45 102 L313.28 98.06 L309.69 95.4 Z M404.66 94.39 L402.28 95.4 L399.28 102 L401.47 108.6 L404.66 113.84 L405.44 115.2 L410.03 121.8 L413.8 126.5 L415.33 128.4 L420.12 135 L422.94 139.51 L424.33 141.6 L423.27 148.2 L422.94 148.38 L413.8 148.61 L412.25 148.2 L404.66 146.18 L395.52 142.29 L394.42 141.6 L386.39 137.71 L381.4 135 L377.25 133.26 L368.11 129.71 L364.23 128.4 L358.97 126.91 L349.83 125.13 L340.69 124.32 L331.55 124.64 L322.41 126.93 L319.91 128.4 L313.28 134.05 L312.52 135 L305.46 141.6 L304.14 142.56 L295.89 148.2 L295 148.75 L295 154.8 L295 161.4 L295 168 L295 174.6 L295 181.2 L295 187.8 L295 194.4 L295 201 L295 207.6 L295 214.2 L295 220.8 L295 227.4 L295 234 L304.14 234 L313.28 234 L322.41 234 L331.55 234 L340.69 234 L349.83 234 L358.97 234 L368.11 234 L377.25 234 L386.39 234 L395.52 234 L404.66 234 L413.8 234 L422.94 234 L432.08 234 L441.21 234 L450.35 234 L459.49 234 L468.63 234 L477.77 234 L486.91 234 L496.05 234 L505.19 234 L514.32 234 L523.46 234 L532.6 234 L532.6 227.4 L532.6 220.8 L532.6 214.2 L532.6 211.91 L530.76 207.6 L532.6 202.85 L532.6 201 L532.6 194.4 L532.6 187.8 L532.6 181.2 L532.6 174.6 L532.6 168 L532.6 161.4 L532.6 154.8 L532.6 154.37 L523.46 153.92 L518.5 148.2 L517.74 141.6 L522.27 135 L523.46 134.6 L532.6 132.37 L532.6 128.4 L532.6 121.8 L532.6 115.2 L532.6 112.96 L529.25 115.2 L523.46 120.52 L522.19 121.8 L518.16 128.4 L514.32 132.55 L505.19 134.22 L496.05 134.25 L486.91 133 L477.77 130.06 L474.75 128.4 L468.63 124.73 L464.9 121.8 L459.49 116.65 L457.95 115.2 L452.29 108.6 L450.35 105.24 L446.83 102 L441.21 96.88 L432.08 95.91 L428.22 95.4 L422.94 94.75 L413.8 93.89 Z M386.39 165.33 L377.77 168 L377.25 168.62 L375.5 174.6 L377.25 177.79 L379.04 181.2 L385.23 187.8 L386.39 188.75 L394.94 194.4 L395.52 194.73 L404.66 198.19 L413.8 200.54 L419.01 194.4 L415.85 187.8 L413.8 184.82 L410.9 181.2 L405.34 174.6 L404.66 173.8 L396.49 168 L395.52 167.28 Z" fill="#d4dabf" fill-rule="evenodd" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="fp-en-l-ac-figure-ablation-compare-shape-47" d="M413.8 104.09 L411.64 108.6 L413.8 115.04 L413.86 115.2 L418.6 121.8 L422.94 127.21 L424.02 128.4 L429.99 135 L432.08 137.5 L436.26 141.6 L441.21 147.77 L441.69 148.2 L444.86 154.8 L441.21 158.53 L432.08 160.05 L422.94 159.89 L413.8 160.48 L411.51 161.4 L411.48 168 L413.8 171.52 L415.35 174.6 L419.76 181.2 L422.94 185.47 L424.67 187.8 L429.67 194.4 L432.08 197.53 L435.12 201 L441.2 207.6 L441.21 207.62 L446.09 214.2 L441.21 219.05 L432.08 215.4 L429.45 214.2 L422.94 211.57 L413.8 208.49 L411.17 207.6 L404.66 205.37 L395.52 202.05 L393.36 201 L386.39 197.29 L382.52 194.4 L377.25 190.03 L374.83 187.8 L368.31 181.2 L368.11 180.92 L362.17 174.6 L359.42 168 L363.76 161.4 L368.11 158.83 L376.59 154.8 L377.25 154.16 L382.37 148.2 L377.25 142.74 L376.48 141.6 L368.11 136.84 L364.77 135 L358.97 133.02 L349.83 130.97 L340.69 130.52 L331.55 132.31 L326.2 135 L322.41 137.51 L317.53 141.6 L313.28 144.84 L308.63 148.2 L304.14 150.97 L297.87 154.8 L295 156.66 L295 161.4 L295 168 L295 174.6 L295 181.2 L295 186.13 L304.14 181.87 L310.62 181.2 L313.28 180.89 L314.02 181.2 L318.68 187.8 L318.15 194.4 L315.78 201 L313.28 204.6 L307.99 207.6 L304.14 209.04 L295 209.13 L295 214.2 L295 220.8 L295 227.4 L295 234 L301.51 234 L304.14 231.52 L310.06 227.4 L313.28 224.31 L319.41 220.8 L322.41 218.88 L331.55 217.4 L340.69 217.94 L349.83 219.26 L358.9 220.8 L358.97 220.85 L368.11 226.79 L368.81 227.4 L368.11 227.78 L358.97 230.23 L349.83 233.46 L349.05 234 L349.83 234 L358.97 234 L368.11 234 L377.25 234 L386.39 234 L395.52 234 L404.66 234 L413.8 234 L422.94 234 L432.08 234 L441.21 234 L450.35 234 L459.49 234 L468.63 234 L477.77 234 L486.91 234 L496.05 234 L505.19 234 L514.32 234 L523.46 234 L532.6 234 L532.6 227.4 L532.6 223.67 L523.46 221.77 L522.21 220.8 L519.72 214.2 L520.87 207.6 L523.46 202.01 L524.02 201 L529.64 194.4 L532.6 191.63 L532.6 187.8 L532.6 181.2 L532.6 174.6 L532.6 168 L532.6 163.22 L523.46 164.09 L514.32 162.34 L512.4 161.4 L505.93 154.8 L505.19 153.49 L501.6 148.2 L496.05 144.14 L490.72 141.6 L486.91 140.56 L477.77 137.32 L473.66 135 L468.63 132.39 L463.28 128.4 L459.49 125.4 L455.37 121.8 L450.35 117.08 L448.02 115.2 L441.21 109.74 L439.1 108.6 L432.08 105.09 L422.94 102.8 Z M448.3 220.8 L450.35 220.09 L450.94 220.8 L450.35 221.36 Z" fill="#bfd5bf" fill-rule="evenodd" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="fp-en-l-ac-figure-ablation-compare-shape-48" d="M432.08 115.37 L429.97 121.8 L432.08 124.89 L435.7 128.4 L441.22 134.18 L442.72 135 L450.35 140.41 L453.71 141.6 L459.49 144.54 L462.48 141.6 L459.49 138.85 L456.32 135 L450.9 128.4 L450.35 127.88 L443.14 121.8 L441.22 120.19 Z M340.69 139.68 L335.17 141.6 L331.55 144.69 L327.8 148.2 L322.41 153.86 L320.69 154.8 L322.41 157.13 L331.55 155.4 L334.65 154.8 L340.69 153.72 L349.83 151.28 L355.98 148.2 L354.74 141.6 L349.83 139.9 Z M468.48 148.2 L468.63 148.13 L468.75 148.2 L468.63 148.28 Z M304.14 161.31 L304 161.4 L298.97 168 L304.14 169.26 L308.35 168 L313.28 164.72 L319.16 161.4 L313.28 158.53 Z M432.08 170.92 L427.56 174.6 L429.09 181.2 L432.08 186.09 L433.21 187.8 L438.84 194.4 L441.22 196.91 L445.51 201 L450.35 205.34 L453.07 207.6 L459.49 212.77 L461.49 214.2 L468.63 219.49 L471.09 220.8 L477.77 225.35 L484.03 227.4 L486.91 229.71 L496.05 231.11 L500.27 227.4 L505.18 224.23 L506.88 220.8 L510.2 214.2 L513.17 207.6 L514.32 205.29 L516.35 201 L520.16 194.4 L523.46 189.85 L525.44 187.8 L531.35 181.2 L532.43 174.6 L523.46 173.71 L514.32 173.21 L505.18 171.99 L496.05 169.97 L486.91 168.61 L477.77 169.38 L468.63 170.98 L459.49 171.63 L450.35 171.28 L441.22 170.61 Z M340.69 179.43 L338.08 181.2 L332.06 187.8 L331.55 189.1 L330.14 194.4 L330.7 201 L331.55 202.18 L340.69 207.42 L341.48 207.6 L349.83 208.98 L358.97 209.64 L368.11 209.71 L377.25 209.34 L381.79 207.6 L377.25 203.69 L376.29 201 L370.53 194.4 L368.11 192.02 L363.51 187.8 L358.97 184 L353.04 181.2 L349.83 179.43 Z M384.63 214.2 L386.38 211.59 L395.52 211.2 L404.66 212.55 L410.47 214.2 L413.8 215.19 L422.94 219.02 L426.34 220.8 L432.08 224.32 L436.89 227.4 L441.22 230.86 L446.05 234 L441.22 234 L432.08 234 L422.94 234 L413.8 234 L404.66 234 L395.57 234 L395.52 233.9 L392.64 227.4 L389.12 220.8 L386.38 215.66 Z" fill="#9ac1b3" fill-rule="evenodd" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="fp-en-l-ac-figure-ablation-compare-shape-49" d="M450.35 182.8 L446.16 187.8 L449.77 194.4 L450.35 194.98 L456.39 201 L459.49 203.62 L464.35 207.6 L468.63 210.65 L474.93 214.2 L477.77 215.76 L486.91 218.08 L496.05 216.61 L499.16 214.2 L505.18 207.66 L505.22 207.6 L508.03 201 L509.87 194.4 L509.01 187.8 L505.18 185.18 L496.05 183.09 L486.91 182.47 L477.77 182.42 L468.63 182.48 L459.49 182.37 Z M413.8 225.31 L410.2 227.4 L412.4 234 L413.8 234 L422.94 234 L429.59 234 L422.94 228.16 L421.24 227.4 Z" fill="#75aca7" fill-rule="evenodd" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="fp-en-l-ac-figure-ablation-compare-shape-50" d="M477.77 192.89 L471.79 194.4 L471.61 201 L477.77 205.79 L482.66 207.6 L486.91 208.48 L489.54 207.6 L496.05 202.12 L496.6 201 L496.05 198.99 L492.13 194.4 L486.91 192.89 Z" fill="#55949c" fill-rule="evenodd" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="fp-en-l-ac-figure-ablation-compare-shape-51" d="M441.21 72.37 L439.43 75.6 L441.19 82.2 L441.21 82.25 L448.26 88.8 L450.35 90.13 L459.49 89.65 L461.19 88.8 L465.49 82.2 L460.01 75.6 L459.49 75.32 L450.35 71.91 Z M413.8 95.39 L413.7 95.4 L404.66 97.06 L401.59 102 L403.24 108.6 L404.66 110.93 L407.12 115.2 L411.75 121.8 L413.8 124.36 L417.04 128.4 L422.43 135 L422.94 135.82 L426.77 141.6 L428.15 148.2 L422.94 150.99 L413.8 150.73 L404.66 148.35 L404.33 148.2 L395.52 144.63 L390.72 141.6 L386.39 139.51 L378.1 135 L377.25 134.64 L368.11 131 L360.42 128.4 L358.97 127.99 L349.83 126.2 L340.69 125.48 L331.55 126.12 L324.39 128.4 L322.41 129.27 L315.19 135 L313.28 136.61 L307.82 141.6 L304.14 144.27 L298.39 148.2 L295 150.29 L295 154.8 L295 161.4 L295 168 L295 174.6 L295 181.2 L295 187.8 L295 194.4 L295 201 L295 207.6 L295 214.2 L295 220.8 L295 227.4 L295 234 L304.14 234 L313.28 234 L318.27 234 L322.41 232.85 L324.77 234 L331.55 234 L340.69 234 L349.83 234 L358.97 234 L368.11 234 L377.25 234 L386.39 234 L395.52 234 L404.66 234 L413.8 234 L422.94 234 L432.08 234 L441.21 234 L450.35 234 L459.49 234 L468.63 234 L477.77 234 L486.91 234 L496.05 234 L505.19 234 L514.32 234 L523.46 234 L532.6 234 L532.6 227.4 L532.6 220.8 L532.6 215.4 L530.67 214.2 L528.56 207.6 L531.36 201 L532.6 199.57 L532.6 194.4 L532.6 187.8 L532.6 181.2 L532.6 174.6 L532.6 168 L532.6 161.4 L532.6 156.28 L523.46 156.42 L520.09 154.8 L514.9 148.2 L514.32 145.75 L512.95 141.6 L505.19 136.97 L496.05 135.94 L491.38 135 L486.91 134.34 L477.77 131.41 L472.29 128.4 L468.63 126.2 L463.02 121.8 L459.49 118.44 L456.04 115.2 L450.35 109.03 L449.82 108.6 L442.23 102 L441.21 101.08 L432.08 97.83 L422.94 96.39 L413.87 95.4 Z M295 100.07 L295 102 L295 108.6 L295 115.2 L295 118.36 L304.14 116.43 L305.9 115.2 L310.61 108.6 L311.28 102 L304.14 96.78 Z M532.6 115.17 L532.56 115.2 L526.61 121.8 L527.38 128.4 L532.6 129.03 L532.6 128.4 L532.6 121.8 L532.6 115.2 Z M377.25 165.36 L373.84 168 L372.93 174.6 L376.68 181.2 L377.25 181.78 L383.14 187.8 L386.39 190.46 L392.35 194.4 L395.52 196.18 L404.66 199.86 L408.69 201 L413.8 202.36 L422.94 202.07 L423.92 201 L422.94 198.01 L421.87 194.4 L417.64 187.8 L413.8 182.22 L412.99 181.2 L407.33 174.6 L404.66 171.47 L399.77 168 L395.52 164.85 L386.39 163.03 Z" fill="none" fill-rule="evenodd" stroke="#5b7168" stroke-width="1.15" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 3" />
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-52">
+    <rect x="295" y="36" width="237.6" height="198" rx="0" ry="0" fill="none" stroke="#7f8984" stroke-width="1" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-connector-53">
+    <path d="M 291 36 L 295 36" fill="none" stroke="#506671" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-text-54">
+    <text text-anchor="end" font-family="Arial, Helvetica, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Segoe UI Symbol&quot;, sans-serif" font-size="14" font-weight="450" font-style="normal" fill="#506671">
+      <tspan x="282" y="39">0</tspan>
+    </text>
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-connector-55">
+    <path d="M 291 135 L 295 135" fill="none" stroke="#506671" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-text-56">
+    <text text-anchor="end" font-family="Arial, Helvetica, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Segoe UI Symbol&quot;, sans-serif" font-size="14" font-weight="450" font-style="normal" fill="#506671">
+      <tspan x="282" y="138">15</tspan>
+    </text>
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-connector-57">
+    <path d="M 291 234 L 295 234" fill="none" stroke="#506671" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-text-58">
+    <text text-anchor="end" font-family="Arial, Helvetica, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Segoe UI Symbol&quot;, sans-serif" font-size="14" font-weight="450" font-style="normal" fill="#506671">
+      <tspan x="282" y="237">30</tspan>
+    </text>
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-connector-59">
+    <path d="M 304 223 L 337 223" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-text-60">
+    <text text-anchor="start" font-family="Arial, Helvetica, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Segoe UI Symbol&quot;, sans-serif" font-size="13" font-weight="450" font-style="normal" fill="#20333d">
+      <tspan x="344" y="223">5 cm</tspan>
+    </text>
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-connector-61">
+    <path d="M 304 223 L 337 223" fill="none" stroke="#20333d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-62">
+    <rect x="568" y="36" width="237.6" height="198" rx="0" ry="0" fill="#b68862" stroke="none" stroke-width="0" />
+  </g>
+  <path id="fp-en-l-ac-figure-ablation-compare-shape-63" d="M568 36 L568 42.6 L568 49.2 L568 55.8 L568 62.4 L568 69 L568 75.6 L568 82.2 L568 88.8 L568 95.4 L568 102 L568 108.6 L568 115.2 L568 121.8 L568 128.4 L568 135 L568 141.6 L568 148.2 L568 154.8 L568 161.4 L568 168 L568 174.6 L568 181.2 L568 187.8 L568 194.4 L568 201 L568 207.6 L568 214.2 L568 220.8 L568 227.4 L568 234 L577.14 234 L586.28 234 L595.41 234 L604.55 234 L613.69 234 L622.83 234 L631.97 234 L641.11 234 L650.25 234 L659.39 234 L668.52 234 L677.66 234 L686.8 234 L695.94 234 L705.08 234 L714.21 234 L723.35 234 L732.49 234 L741.63 234 L750.77 234 L759.91 234 L769.05 234 L778.19 234 L787.32 234 L796.46 234 L805.6 234 L805.6 227.4 L805.6 220.8 L805.6 214.2 L805.6 207.6 L805.6 201 L805.6 194.4 L805.6 187.8 L805.6 181.2 L805.6 174.6 L805.6 168 L805.6 161.4 L805.6 154.8 L805.6 148.2 L805.6 141.6 L805.6 135 L805.6 128.4 L805.6 121.8 L805.6 115.2 L805.6 108.6 L805.6 102 L805.6 95.4 L805.6 88.8 L805.6 82.2 L805.6 75.6 L805.6 69 L805.6 62.4 L805.6 55.8 L805.6 49.2 L805.6 42.6 L805.6 36 L796.46 36 L787.32 36 L778.19 36 L769.05 36 L759.91 36 L750.77 36 L741.63 36 L732.49 36 L723.35 36 L714.21 36 L705.08 36 L695.94 36 L686.8 36 L677.66 36 L668.52 36 L659.39 36 L650.25 36 L641.11 36 L631.97 36 L622.83 36 L613.69 36 L604.55 36 L595.41 36 L586.28 36 L577.14 36 Z" fill="#c6a37c" fill-rule="evenodd" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="fp-en-l-ac-figure-ablation-compare-shape-64" d="M568 36 L568 42.6 L568 49.2 L568 55.8 L568 62.4 L568 69 L568 75.6 L568 82.2 L568 88.8 L568 95.4 L568 102 L568 108.6 L568 115.2 L568 121.8 L568 128.4 L568 135 L568 141.6 L568 148.2 L568 154.8 L568 161.4 L568 168 L568 174.6 L568 181.2 L568 187.8 L568 194.4 L568 201 L568 207.6 L568 214.2 L568 220.8 L568 227.4 L568 234 L577.14 234 L586.28 234 L595.41 234 L604.55 234 L613.69 234 L622.83 234 L631.97 234 L641.11 234 L650.25 234 L659.39 234 L668.52 234 L677.66 234 L686.8 234 L695.94 234 L705.08 234 L714.21 234 L723.35 234 L732.49 234 L741.63 234 L750.77 234 L759.91 234 L769.05 234 L778.19 234 L787.32 234 L796.46 234 L805.6 234 L805.6 227.4 L805.6 220.8 L805.6 214.2 L805.6 207.6 L805.6 201 L805.6 194.4 L805.6 187.8 L805.6 181.2 L805.6 174.6 L805.6 168 L805.6 161.4 L805.6 154.8 L805.6 148.2 L805.6 141.6 L805.6 135 L805.6 128.4 L805.6 121.8 L805.6 115.2 L805.6 108.6 L805.6 102 L805.6 95.4 L805.6 88.8 L805.6 82.2 L805.6 75.6 L805.6 69 L805.6 62.4 L805.6 55.8 L805.6 49.2 L805.6 42.6 L805.6 36 L796.46 36 L787.32 36 L778.19 36 L769.05 36 L759.91 36 L750.77 36 L741.63 36 L732.49 36 L723.35 36 L714.21 36 L705.08 36 L695.94 36 L686.8 36 L677.66 36 L668.52 36 L659.39 36 L650.25 36 L641.11 36 L631.97 36 L622.83 36 L613.69 36 L604.55 36 L595.41 36 L586.28 36 L577.14 36 Z" fill="#d6be96" fill-rule="evenodd" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="fp-en-l-ac-figure-ablation-compare-shape-65" d="M568 36 L568 42.6 L568 49.2 L568 55.8 L568 62.4 L568 69 L568 75.6 L568 82.2 L568 88.8 L568 95.4 L568 102 L568 108.6 L568 115.2 L568 121.8 L568 128.4 L568 135 L568 141.6 L568 148.2 L568 154.8 L568 161.4 L568 168 L568 174.6 L568 181.2 L568 187.8 L568 194.4 L568 201 L568 207.6 L568 214.2 L568 220.8 L568 227.4 L568 234 L577.14 234 L586.28 234 L595.41 234 L604.55 234 L613.69 234 L622.83 234 L631.97 234 L641.11 234 L650.25 234 L659.39 234 L668.52 234 L677.66 234 L686.8 234 L695.94 234 L705.08 234 L714.21 234 L723.35 234 L732.49 234 L741.63 234 L750.77 234 L759.91 234 L769.05 234 L778.19 234 L787.32 234 L796.46 234 L805.6 234 L805.6 227.4 L805.6 220.8 L805.6 214.2 L805.6 207.6 L805.6 201 L805.6 194.4 L805.6 187.8 L805.6 181.2 L805.6 174.6 L805.6 168 L805.6 161.4 L805.6 154.8 L805.6 148.2 L805.6 141.6 L805.6 135 L805.6 128.4 L805.6 121.8 L805.6 115.2 L805.6 108.6 L805.6 102 L805.6 95.4 L805.6 88.8 L805.6 82.2 L805.6 75.6 L805.6 69 L805.6 62.4 L805.6 55.8 L805.6 49.2 L805.6 42.6 L805.6 36 L796.46 36 L787.32 36 L778.19 36 L769.05 36 L759.91 36 L750.77 36 L741.63 36 L732.49 36 L723.35 36 L714.21 36 L705.08 36 L695.94 36 L686.8 36 L677.66 36 L668.52 36 L659.39 36 L650.25 36 L641.11 36 L631.97 36 L622.83 36 L613.69 36 L604.55 36 L595.41 36 L586.28 36 L577.14 36 Z" fill="#e0cfaa" fill-rule="evenodd" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="fp-en-l-ac-figure-ablation-compare-shape-66" d="M568 36 L568 42.6 L568 49.2 L568 55.8 L568 62.4 L568 69 L568 75.6 L568 82.2 L568 88.8 L568 95.4 L568 102 L568 108.6 L568 115.2 L568 121.8 L568 128.4 L568 135 L568 141.6 L568 148.2 L568 154.8 L568 161.4 L568 168 L568 174.6 L568 181.2 L568 187.8 L568 194.4 L568 201 L568 207.6 L568 214.2 L568 220.8 L568 227.4 L568 234 L577.14 234 L586.28 234 L595.41 234 L604.55 234 L613.69 234 L622.83 234 L631.97 234 L641.11 234 L650.25 234 L659.39 234 L668.52 234 L677.66 234 L686.8 234 L695.94 234 L705.08 234 L714.21 234 L723.35 234 L732.49 234 L741.63 234 L750.77 234 L759.91 234 L769.05 234 L778.19 234 L787.32 234 L796.46 234 L805.6 234 L805.6 227.4 L805.6 220.8 L805.6 214.2 L805.6 207.6 L805.6 201 L805.6 194.4 L805.6 187.8 L805.6 181.2 L805.6 174.6 L805.6 168 L805.6 161.4 L805.6 154.8 L805.6 148.2 L805.6 141.6 L805.6 135 L805.6 128.4 L805.6 121.8 L805.6 115.2 L805.6 108.6 L805.6 102 L805.6 95.4 L805.6 88.8 L805.6 82.2 L805.6 75.6 L805.6 69 L805.6 62.4 L805.6 55.8 L805.6 49.2 L805.6 42.6 L805.6 36 L796.46 36 L787.32 36 L778.19 36 L769.05 36 L759.91 36 L750.77 36 L741.63 36 L732.49 36 L723.35 36 L714.21 36 L705.08 36 L695.94 36 L686.8 36 L677.66 36 L668.52 36 L659.39 36 L650.25 36 L641.11 36 L631.97 36 L622.83 36 L613.69 36 L604.55 36 L595.41 36 L586.28 36 L577.14 36 Z" fill="#e9dfbe" fill-rule="evenodd" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="fp-en-l-ac-figure-ablation-compare-shape-67" d="M568 36 L568 42.6 L568 49.2 L568 55.8 L568 62.4 L568 69 L568 75.6 L568 82.2 L568 88.8 L568 95.4 L568 102 L568 108.6 L568 115.2 L568 121.8 L568 128.4 L568 135 L568 141.6 L568 148.2 L568 154.8 L568 161.4 L568 168 L568 174.6 L568 181.2 L568 187.8 L568 194.4 L568 201 L568 207.6 L568 214.2 L568 220.8 L568 227.4 L568 234 L577.14 234 L586.28 234 L595.41 234 L604.55 234 L613.69 234 L622.83 234 L631.97 234 L641.11 234 L650.25 234 L659.39 234 L668.52 234 L677.66 234 L686.8 234 L695.94 234 L705.08 234 L714.21 234 L723.35 234 L732.49 234 L741.63 234 L750.77 234 L759.91 234 L769.05 234 L778.19 234 L787.32 234 L796.46 234 L805.6 234 L805.6 227.4 L805.6 220.8 L805.6 214.2 L805.6 207.6 L805.6 201 L805.6 194.4 L805.6 187.8 L805.6 181.2 L805.6 174.6 L805.6 168 L805.6 161.4 L805.6 154.8 L805.6 148.2 L805.6 141.6 L805.6 135 L805.6 128.4 L805.6 121.8 L805.6 115.2 L805.6 108.6 L805.6 102 L805.6 95.4 L805.6 88.8 L805.6 82.2 L805.6 75.6 L805.6 69 L805.6 62.4 L805.6 55.8 L805.6 49.2 L805.6 42.6 L805.6 36 L796.46 36 L787.32 36 L778.19 36 L769.05 36 L759.91 36 L750.77 36 L741.63 36 L732.49 36 L723.35 36 L714.21 36 L713.93 36 L705.08 37.28 L702.69 36 L695.94 36 L686.8 36 L677.66 36 L668.52 36 L659.39 36 L650.25 36 L641.11 36 L631.97 36 L622.83 36 L613.69 36 L604.55 36 L595.41 36 L586.28 36 L577.14 36 Z" fill="#d4dabf" fill-rule="evenodd" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="fp-en-l-ac-figure-ablation-compare-shape-68" d="M568 36 L568 42.6 L568 49.2 L568 55.8 L568 62.4 L568 69 L568 75.6 L568 82.2 L568 88.8 L568 95.4 L568 102 L568 108.6 L568 115.2 L568 121.8 L568 128.4 L568 135 L568 141.6 L568 148.2 L568 154.8 L568 161.4 L568 168 L568 174.6 L568 181.2 L568 187.8 L568 194.4 L568 201 L568 207.6 L568 214.2 L568 220.8 L568 227.4 L568 234 L577.14 234 L586.28 234 L595.41 234 L604.55 234 L613.69 234 L622.83 234 L631.97 234 L641.11 234 L650.25 234 L659.39 234 L668.52 234 L677.66 234 L686.8 234 L695.94 234 L705.08 234 L714.21 234 L723.35 234 L732.49 234 L741.63 234 L750.77 234 L759.91 234 L769.05 234 L778.19 234 L787.32 234 L796.46 234 L805.6 234 L805.6 227.4 L805.6 220.8 L805.6 214.2 L805.6 207.6 L805.6 201 L805.6 194.4 L805.6 187.8 L805.6 181.2 L805.6 174.6 L805.6 168 L805.6 161.4 L805.6 154.8 L805.6 148.2 L805.6 141.6 L805.6 135 L805.6 128.4 L805.6 121.8 L805.6 115.2 L805.6 108.6 L805.6 102 L805.6 95.4 L805.6 88.8 L805.6 82.2 L805.6 75.6 L805.6 69 L805.6 62.4 L805.6 55.8 L805.6 49.2 L805.6 42.6 L805.6 36 L796.46 36 L787.32 36 L778.19 36 L769.05 36 L759.91 36 L750.77 36 L741.63 36 L732.49 36 L723.35 36 L723.24 36 L718.43 42.6 L714.21 44.17 L705.08 43.81 L702.01 42.6 L695.94 39.32 L692.25 36 L686.8 36 L677.66 36 L668.52 36 L659.39 36 L650.25 36 L641.11 36 L631.97 36 L622.83 36 L613.69 36 L604.55 36 L595.41 36 L586.28 36 L577.14 36 Z M622.83 48.89 L622.54 49.2 L622.83 52.15 L623.32 55.8 L629.6 62.4 L631.97 64.38 L638.75 69 L641.11 70.88 L650.25 73.46 L654.1 69 L653.2 62.4 L650.25 58.65 L647.78 55.8 L641.11 50.4 L638.63 49.2 L631.97 46.72 Z M622.83 104.2 L618.68 108.6 L622.83 111.73 L631.97 114.87 L641.04 108.6 L631.97 103.28 Z" fill="#bfd5bf" fill-rule="evenodd" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="fp-en-l-ac-figure-ablation-compare-shape-69" d="M568 36 L568 42.6 L568 49.2 L568 55.8 L568 62.4 L568 69 L568 75.6 L568 82.2 L568 88.8 L568 95.4 L568 102 L568 108.6 L568 115.2 L568 121.8 L568 128.4 L568 135 L568 141.6 L568 148.2 L568 154.8 L568 161.4 L568 168 L568 174.6 L568 181.2 L568 187.8 L568 194.4 L568 201 L568 207.6 L568 214.2 L568 220.8 L568 227.4 L568 234 L577.14 234 L586.28 234 L595.41 234 L604.55 234 L613.69 234 L622.83 234 L631.97 234 L641.11 234 L650.25 234 L659.39 234 L668.52 234 L677.66 234 L686.8 234 L695.94 234 L705.08 234 L714.21 234 L723.35 234 L732.49 234 L741.63 234 L750.77 234 L759.91 234 L769.05 234 L778.19 234 L787.32 234 L796.46 234 L805.6 234 L805.6 227.4 L805.6 220.8 L805.6 214.2 L805.6 214.09 L801.59 207.6 L805.6 204.91 L805.6 201 L805.6 194.4 L805.6 187.8 L805.6 181.2 L805.6 174.6 L805.6 168 L805.6 161.4 L805.6 154.8 L805.6 148.2 L805.6 144.69 L805.21 141.6 L805.6 141.06 L805.6 135 L805.6 128.4 L805.6 121.8 L805.6 115.2 L805.6 108.6 L805.6 102 L805.6 95.4 L805.6 88.8 L805.6 82.2 L805.6 75.6 L805.6 69 L805.6 62.4 L805.6 55.8 L805.6 49.2 L805.6 42.6 L805.6 36 L796.46 36 L787.32 36 L778.19 36 L769.05 36 L759.91 36 L750.77 36 L741.63 36 L732.49 36 L731.22 36 L732.49 42.44 L732.61 42.6 L732.49 42.91 L723.35 49 L721.81 49.2 L714.21 49.7 L708.83 49.2 L705.08 48.84 L695.94 45.82 L690.99 42.6 L686.8 38.59 L684.63 36 L677.66 36 L668.52 36 L659.39 36 L650.25 36 L641.11 36 L631.97 36 L622.83 36 L613.69 36 L604.55 36 L595.41 36 L586.28 36 L577.14 36 Z M622.83 39.22 L615.36 42.6 L613.69 44.68 L611.59 49.2 L612.9 55.8 L613.69 56.8 L618.53 62.4 L622.83 66.15 L626.27 69 L631.97 74.44 L633.45 75.6 L638.54 82.2 L638.61 88.8 L631.97 91.16 L622.83 93.28 L618.07 95.4 L613.69 97.41 L607.88 102 L604.55 106.09 L602.81 108.6 L601.47 115.2 L604.55 117.4 L613.69 119.19 L622.83 121.08 L625.69 121.8 L631.97 123.14 L641.11 124.39 L650.25 124.05 L659.39 123.8 L668.52 122.39 L668.93 121.8 L668.7 115.2 L668.52 114.68 L665.33 108.6 L662.29 102 L660.41 95.4 L660.78 88.8 L664.15 82.2 L668.12 75.6 L668.52 71.76 L668.84 69 L668.52 68.53 L665.37 62.4 L659.39 57.26 L658.1 55.8 L650.25 49.92 L649.33 49.2 L641.11 44 L638.08 42.6 L631.97 39.97 Z" fill="#9ac1b3" fill-rule="evenodd" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="fp-en-l-ac-figure-ablation-compare-shape-70" d="M568 36 L568 42.6 L568 49.2 L568 55.8 L568 62.4 L568 69 L568 75.6 L568 82.2 L568 88.8 L568 95.4 L568 102 L568 108.6 L568 115.2 L568 121.8 L568 128.4 L568 132.03 L572.29 128.4 L577.14 124.76 L581.24 121.8 L586.28 117.13 L588.26 115.2 L593.46 108.6 L595.41 105.92 L598.59 102 L604.55 95.6 L604.8 95.4 L613.69 88.93 L613.97 88.8 L621.9 82.2 L621.06 75.6 L615.24 69 L613.69 67.62 L607.84 62.4 L604.55 57.59 L603.45 55.8 L602.91 49.2 L604.55 44.46 L605.29 42.6 L611.67 36 L604.55 36 L595.41 36 L586.28 36 L577.14 36 Z M641.11 36 L635.11 36 L641.11 38.69 L648.06 42.6 L650.25 43.99 L659.39 49.05 L659.87 49.2 L668.52 53.12 L675.03 55.8 L677.66 57.68 L681.88 62.4 L685.08 69 L686.32 75.6 L682.26 82.2 L677.66 85.18 L674.55 88.8 L671.92 95.4 L672.37 102 L674.41 108.6 L677.52 115.2 L677.66 115.51 L680.06 121.8 L681.63 128.4 L679.59 135 L677.66 136.19 L668.52 135.55 L665.51 135 L659.39 133.91 L650.25 133.4 L641.11 132.05 L631.97 129.3 L628.89 128.4 L622.83 126.83 L613.69 125.88 L604.55 127.25 L602.04 128.4 L595.41 132.31 L592.38 135 L586.28 140.47 L584.83 141.6 L577.14 146.77 L573.94 148.2 L568 151.15 L568 154.8 L568 161.4 L568 168 L568 174.6 L568 181.2 L568 187.8 L568 194.4 L568 201 L568 207.6 L568 214.2 L568 220.8 L568 227.4 L568 233.6 L577.14 233.55 L577.75 234 L586.28 234 L595.41 234 L604.55 234 L613.69 234 L622.83 234 L631.97 234 L641.11 234 L650.25 234 L659.39 234 L668.52 234 L677.66 234 L686.8 234 L695.94 234 L705.08 234 L714.21 234 L723.35 234 L727.99 234 L726.33 227.4 L732.49 223.57 L739.13 227.4 L736.95 234 L741.63 234 L750.77 234 L759.91 234 L769.05 234 L778.19 234 L787.32 234 L796.46 234 L805.6 234 L805.6 227.4 L805.6 223.03 L796.46 221.7 L794.77 220.8 L789.93 214.2 L790.03 207.6 L793.19 201 L796.46 198.09 L805.6 195.55 L805.6 194.4 L805.6 187.8 L805.6 181.2 L805.6 174.6 L805.6 168 L805.6 161.4 L805.6 157.22 L800.11 154.8 L796.46 150.97 L794.8 148.2 L794.13 141.6 L795.99 135 L796.46 134.25 L805.6 128.97 L805.6 128.4 L805.6 121.8 L805.6 115.2 L805.6 108.6 L805.6 102 L805.6 95.4 L805.6 90.79 L805.29 88.8 L805.6 88.52 L805.6 82.2 L805.6 75.6 L805.6 69 L805.6 62.4 L805.6 55.8 L805.6 49.2 L805.6 42.6 L805.6 36 L796.46 36 L787.32 36 L778.19 36 L769.05 36 L766.55 36 L769.05 39.2 L770.05 42.6 L769.05 44.13 L767.15 49.2 L761.83 55.8 L759.91 57.23 L751.24 62.4 L750.77 62.59 L741.63 63.79 L737.55 62.4 L732.49 60.23 L723.35 55.96 L722.51 55.8 L714.21 54.64 L705.08 53.96 L695.94 52.68 L687.42 49.2 L686.8 48.83 L680.57 42.6 L677.66 37.53 L676.91 36 L668.52 36 L659.39 36 L650.25 36 Z M769.05 101.16 L766.25 102 L759.91 104 L750.77 108.43 L750.53 108.6 L747.37 115.2 L748.9 121.8 L750.77 124.48 L759.23 128.4 L759.91 128.6 L762.98 128.4 L769.05 127.85 L778.19 125.07 L785.06 121.8 L787.32 119.85 L790.98 115.2 L794.42 108.6 L796.46 104.14 L797.61 102 L796.46 96.86 L787.32 97.01 L778.19 99.02 Z M659.39 165.48 L656.33 168 L656.02 174.6 L659.39 180.57 L659.84 181.2 L666.7 187.8 L668.52 189.26 L676.24 194.4 L677.66 195.29 L686.8 199.19 L695.67 201 L695.94 201.05 L696.01 201 L695.94 200.69 L694.24 194.4 L689.15 187.8 L686.8 185.36 L682.56 181.2 L677.66 176.26 L675.46 174.6 L668.52 168.88 L665.75 168 Z M586.28 187.27 L584.86 187.8 L577.14 191.11 L572.3 194.4 L568.12 201 L570.26 207.6 L577.14 211.22 L583.22 207.6 L586.28 205.74 L589.63 201 L591.95 194.4 L588.36 187.8 Z" fill="#75aca7" fill-rule="evenodd" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="fp-en-l-ac-figure-ablation-compare-shape-71" d="M568 36 L568 42.6 L568 49.2 L568 55.8 L568 62.4 L568 69 L568 73.43 L577.14 73.34 L578.75 75.6 L577.14 78.02 L574.84 82.2 L568.57 88.8 L568 89.23 L568 95.4 L568 102 L568 108.6 L568 115.2 L568 121.8 L568 124.22 L571.24 121.8 L577.14 117.53 L579.86 115.2 L585.93 108.6 L586.28 108.14 L590.74 102 L595.41 95.7 L595.68 95.4 L601.38 88.8 L604.55 84.85 L607.05 82.2 L607.28 75.6 L604.55 72.31 L600.22 69 L595.41 64.26 L593.61 62.4 L593.19 55.8 L594.6 49.2 L595.41 46.87 L596.85 42.6 L600.22 36 L595.41 36 L586.28 36 L577.14 36 Z M650.25 36 L646.75 36 L650.25 37.84 L659.39 40.67 L666.36 36 L659.39 36 Z M796.46 36 L796.14 36 L793.32 42.6 L787.32 47.83 L785.47 49.2 L778.19 54.05 L776.13 55.8 L769.05 61.41 L767.72 62.4 L759.91 66.71 L753.21 69 L750.77 69.75 L741.63 71.26 L732.49 69.02 L732.46 69 L723.35 63.02 L721.92 62.4 L714.21 60.37 L705.08 60.47 L699.35 62.4 L697.42 69 L699.32 75.6 L702.66 82.2 L705.08 86.32 L710.9 88.8 L714.21 90.57 L723.35 94.14 L724.55 95.4 L723.35 98.64 L714.21 98.07 L707.72 95.4 L705.08 92.84 L695.94 92.13 L686.8 93.84 L684.78 95.4 L681.32 102 L682.01 108.6 L684.17 115.2 L686.8 121.06 L687.12 121.8 L689.76 128.4 L691.56 135 L691.29 141.6 L686.8 145.95 L677.66 146.8 L668.52 146.76 L663.19 148.2 L665.26 154.8 L668.52 157.1 L671.92 161.4 L677.66 166.99 L678.46 168 L684.87 174.6 L686.8 176.42 L691.74 181.2 L695.94 185.27 L698.58 187.8 L704.48 194.4 L705.08 195.24 L708.73 201 L712.86 207.6 L714.21 209.64 L723.11 214.2 L723.35 214.26 L732.49 215.48 L741.63 217.57 L747.36 220.8 L750.77 225.61 L752.46 227.4 L751.62 234 L759.91 234 L769.05 234 L778.19 234 L787.32 234 L796.46 234 L805.6 234 L805.6 230.8 L796.46 229.85 L787.32 228.33 L785.21 227.4 L780.89 220.8 L781.03 214.2 L782.11 207.6 L783.94 201 L787.32 194.78 L787.69 194.4 L796.46 189.88 L805.6 188.89 L805.6 187.8 L805.6 181.2 L805.6 174.6 L805.6 168 L805.6 164.28 L796.46 162.7 L791.72 161.4 L787.32 157.89 L785.77 154.8 L784.19 148.2 L782.19 141.6 L778.19 137.52 L769.05 136.18 L759.91 135.83 L756.32 135 L750.77 133.66 L745.42 128.4 L741.63 122.44 L741.33 121.8 L738.97 115.2 L737.79 108.6 L741.63 104.7 L745.37 102 L750.77 100.12 L759.91 96.74 L763.79 95.4 L769.05 93.21 L778.19 89.99 L781.81 88.8 L787.32 86.99 L796.46 83.19 L797.67 82.2 L805.6 75.63 L805.6 75.6 L805.6 69 L805.6 62.4 L805.6 55.8 L805.6 49.2 L805.6 42.6 L805.6 36 Z M613.69 132.29 L604.58 135 L604.55 135.01 L595.92 141.6 L595.41 142.04 L587.56 148.2 L586.28 149.01 L577.14 154.39 L576.4 154.8 L568 160.69 L568 161.4 L568 168 L568 174.6 L568 181.2 L568 183.95 L576.55 181.2 L577.14 181.05 L586.28 176.71 L590.74 174.6 L595.41 171.46 L603.34 168 L604.55 167.38 L609.57 168 L613.69 170.16 L615.29 174.6 L613.69 177.38 L611.93 181.2 L608.36 187.8 L605.54 194.4 L604.55 197.59 L603.57 201 L602.65 207.6 L603.76 214.2 L604.55 215.58 L613.69 219.77 L622.83 219.7 L631.97 218.18 L641.11 220.02 L642.05 220.8 L646.68 227.4 L641.11 229.21 L633.95 227.4 L631.97 225.8 L622.83 222.02 L613.69 222.64 L609.96 227.4 L604.55 231.99 L603.61 234 L604.55 234 L613.69 234 L622.83 234 L631.97 234 L641.11 234 L650.25 234 L659.39 234 L668.52 234 L677.66 234 L686.8 234 L695.94 234 L705.08 234 L714.21 234 L716.84 234 L715.09 227.4 L714.21 225.02 L712.13 220.8 L705.08 215.49 L703 214.2 L695.94 211.02 L689.16 207.6 L686.8 206.5 L677.66 201.6 L676.67 201 L668.52 195.81 L666.48 194.4 L659.39 188.76 L658.08 187.8 L651.26 181.2 L650.25 179.81 L645.08 174.6 L642.43 168 L643.03 161.4 L646.08 154.8 L648.04 148.2 L642.19 141.6 L641.11 141.21 L631.97 135.88 L630.04 135 L622.83 132.81 Z" fill="#55949c" fill-rule="evenodd" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="fp-en-l-ac-figure-ablation-compare-shape-72" d="M568 36 L568 42.6 L568 49.2 L568 55.8 L568 62.4 L568 65.01 L573.2 62.4 L577.14 59.76 L581.83 55.8 L585.9 49.2 L586.28 48.13 L588.05 42.6 L588.7 36 L586.28 36 L577.14 36 Z M805.6 39.44 L804.54 42.6 L800.53 49.2 L796.46 53.12 L792.32 55.8 L787.32 59.06 L782.92 62.4 L778.19 67.22 L775.97 69 L769.05 75.04 L766.06 75.6 L759.91 77.16 L750.77 78.5 L741.63 81.32 L739.64 82.2 L739.78 88.8 L741.63 90.44 L750.77 91.14 L757.68 88.8 L759.91 87.15 L768.83 82.2 L769.05 81.27 L778.19 78.44 L787.32 77.55 L792.19 75.6 L796.46 73.59 L801.88 69 L805.6 66 L805.6 62.4 L805.6 55.8 L805.6 49.2 L805.6 42.6 Z M577.14 93.27 L574.32 95.4 L568 99.49 L568 102 L568 108.6 L568 115.2 L568 116.29 L569.51 115.2 L577.14 109.47 L577.93 108.6 L581.56 102 L583.12 95.4 Z M695.94 104.32 L691.61 108.6 L691.65 115.2 L693.56 121.8 L695.94 127.8 L696.19 128.4 L698.88 135 L701.16 141.6 L702.75 148.2 L699.16 154.8 L695.94 156.06 L686.8 160.72 L686.33 161.4 L686.8 162.49 L688.98 168 L694.16 174.6 L695.94 176.41 L701.08 181.2 L705.08 185.36 L707.12 187.8 L711.91 194.4 L714.21 197.62 L716.75 201 L723.35 207.09 L724.68 207.6 L732.49 209.89 L741.63 211.03 L750.77 213.72 L752.24 214.2 L759.91 217.85 L769.05 215.67 L769.99 214.2 L772.9 207.6 L774.13 201 L773.43 194.4 L769.05 188.16 L768.76 187.8 L763.4 181.2 L760.44 174.6 L761.78 168 L766.15 161.4 L769.05 156.2 L769.66 154.8 L769.05 151.05 L768.21 148.2 L759.91 144.87 L750.77 143.13 L748.3 141.6 L741.63 135.74 L741.36 135 L738.35 128.4 L735.15 121.8 L732.49 117.28 L730.09 115.2 L723.35 111.19 L714.21 108.77 L713.57 108.6 L705.08 105.63 Z M613.69 141.44 L613.33 141.6 L608.94 148.2 L613.69 151.07 L622.83 153.41 L628.87 148.2 L623.53 141.6 L622.83 141.3 Z M723.35 160.04 L721.12 161.4 L723.35 163.32 L732.49 161.97 L733.12 161.4 L732.49 160.53 Z M805.6 174.43 L804.6 174.6 L805.6 175.25 L805.6 174.6 Z M631.97 183.53 L626.39 187.8 L622.83 193.76 L622.52 194.4 L622.83 195.24 L626.32 201 L631.97 203.34 L638.76 207.6 L641.11 208.65 L647.69 214.2 L650.25 216.24 L654.37 220.8 L659.39 226.76 L659.92 227.4 L664.22 234 L668.52 234 L677.66 234 L686.8 234 L695.94 234 L705.08 234 L708.83 234 L706.73 227.4 L705.08 225.37 L700.65 220.8 L695.94 217.71 L690.52 214.2 L686.8 212.15 L678.9 207.6 L677.66 206.91 L668.52 201.43 L667.79 201 L659.39 195.28 L657.9 194.4 L650.25 188.67 L648.32 187.8 L641.11 183.41 Z" fill="#347c90" fill-rule="evenodd" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="fp-en-l-ac-figure-ablation-compare-shape-73" d="M568 42.41 L568 42.6 L568 49.2 L568 55.8 L568 56.8 L569.48 55.8 L575.09 49.2 L571 42.6 Z M705.08 114.93 L704.56 115.2 L701.56 121.8 L702.84 128.4 L705.08 134.17 L705.5 135 L710.08 141.6 L714.22 145.88 L723.35 147.18 L732.49 142.03 L732.85 141.6 L733.94 135 L732.49 129.26 L732.25 128.4 L727.5 121.8 L723.35 118.4 L714.22 115.56 L708.63 115.2 Z M723.35 177.83 L716.1 181.2 L716.47 187.8 L719.47 194.4 L723.35 199.6 L725.24 201 L732.49 204.16 L741.63 204.58 L750.77 203.68 L757.21 201 L756.9 194.4 L753.68 187.8 L750.77 183.16 L749.3 181.2 L741.63 175.19 L732.49 175.74 Z M659.38 204.32 L654.73 207.6 L658.24 214.2 L659.38 215.6 L663.7 220.8 L668.52 227.31 L668.61 227.4 L675.75 234 L677.66 234 L686.8 234 L695.94 234 L699.05 234 L697.56 227.4 L695.94 225.76 L690.33 220.8 L686.8 218.53 L679.75 214.2 L677.66 213.04 L668.52 208.1 L667.09 207.6 Z" fill="#2b6581" fill-rule="evenodd" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="fp-en-l-ac-figure-ablation-compare-shape-74" d="M714.22 125.68 L712.48 128.4 L714.22 134.73 L714.79 135 L723.35 136.4 L724.36 135 L723.83 128.4 L723.35 127.76 Z M732.49 185.95 L729.77 187.8 L730.4 194.4 L732.49 195.96 L740.85 194.4 L739.16 187.8 Z" fill="#214d72" fill-rule="evenodd" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="fp-en-l-ac-figure-ablation-compare-shape-75" d="M568 36 L568 42.6 L568 49.2 L568 55.8 L568 62.4 L568 69 L568 75.6 L568 82.2 L568 88.8 L568 95.4 L568 102 L568 108.6 L568 115.2 L568 121.8 L568 128.4 L568 135 L568 141.6 L568 148.2 L568 154.8 L568 161.4 L568 168 L568 174.6 L568 181.2 L568 187.8 L568 194.4 L568 201 L568 207.6 L568 214.2 L568 220.8 L568 227.4 L568 234 L577.14 234 L586.28 234 L595.41 234 L604.55 234 L613.69 234 L622.83 234 L631.97 234 L641.11 234 L650.25 234 L659.39 234 L668.52 234 L677.66 234 L686.8 234 L695.94 234 L705.08 234 L714.21 234 L723.35 234 L732.49 234 L741.63 234 L750.77 234 L759.91 234 L769.05 234 L778.19 234 L787.32 234 L796.46 234 L805.6 234 L805.6 227.4 L805.6 220.8 L805.6 214.2 L805.6 207.6 L805.6 201 L805.6 194.4 L805.6 187.8 L805.6 181.2 L805.6 174.6 L805.6 168 L805.6 161.4 L805.6 154.8 L805.6 148.2 L805.6 141.6 L805.6 135 L805.6 128.4 L805.6 121.8 L805.6 115.2 L805.6 108.6 L805.6 102 L805.6 95.4 L805.6 88.8 L805.6 82.2 L805.6 75.6 L805.6 69 L805.6 62.4 L805.6 55.8 L805.6 49.2 L805.6 42.6 L805.6 36 L796.46 36 L787.32 36 L778.19 36 L769.05 36 L759.91 36 L750.77 36 L741.63 36 L732.49 36 L723.35 36 L715.98 36 L714.21 37.8 L705.08 38.68 L700.08 36 L695.94 36 L686.8 36 L677.66 36 L668.52 36 L659.39 36 L650.25 36 L641.11 36 L631.97 36 L622.83 36 L613.69 36 L604.55 36 L595.41 36 L586.28 36 L577.14 36 Z" fill="none" fill-rule="evenodd" stroke="#5b7168" stroke-width="1.15" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 3" />
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-76">
+    <rect x="568" y="36" width="237.6" height="198" rx="0" ry="0" fill="none" stroke="#7f8984" stroke-width="1" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-connector-77">
+    <path d="M 564 36 L 568 36" fill="none" stroke="#506671" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-text-78">
+    <text text-anchor="end" font-family="Arial, Helvetica, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Segoe UI Symbol&quot;, sans-serif" font-size="14" font-weight="450" font-style="normal" fill="#506671">
+      <tspan x="555" y="39">0</tspan>
+    </text>
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-connector-79">
+    <path d="M 564 135 L 568 135" fill="none" stroke="#506671" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-text-80">
+    <text text-anchor="end" font-family="Arial, Helvetica, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Segoe UI Symbol&quot;, sans-serif" font-size="14" font-weight="450" font-style="normal" fill="#506671">
+      <tspan x="555" y="138">15</tspan>
+    </text>
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-connector-81">
+    <path d="M 564 234 L 568 234" fill="none" stroke="#506671" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-text-82">
+    <text text-anchor="end" font-family="Arial, Helvetica, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Segoe UI Symbol&quot;, sans-serif" font-size="14" font-weight="450" font-style="normal" fill="#506671">
+      <tspan x="555" y="237">30</tspan>
+    </text>
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-connector-83">
+    <path d="M 577 223 L 610 223" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-connector-84">
+    <path d="M 577 223 L 610 223" fill="none" stroke="#20333d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-85">
+    <rect x="855" y="36" width="237.6" height="198" rx="0" ry="0" fill="#f4f0d7" stroke="none" stroke-width="0" />
+  </g>
+  <path id="fp-en-l-ac-figure-ablation-compare-shape-86" d="M855 36 L855 42.6 L855 49.2 L855 55.8 L855 62.4 L855 69 L855 75.6 L855 82.2 L855 88.8 L855 95.4 L855 102 L855 108.6 L855 115.2 L855 121.8 L855 128.4 L855 135 L855 141.6 L855 148.2 L855 154.8 L855 161.4 L855 168 L855 174.6 L855 181.2 L855 187.8 L855 194.4 L855 201 L855 207.6 L855 214.2 L855 216.06 L863.94 220.8 L861.26 227.4 L858.9 234 L864.14 234 L873.28 234 L882.41 234 L891.55 234 L900.69 234 L909.83 234 L918.97 234 L928.11 234 L937.25 234 L946.39 234 L955.52 234 L964.66 234 L973.8 234 L982.94 234 L992.08 234 L1001.21 234 L1005.38 234 L1010.35 229.57 L1013.84 227.4 L1019.49 223.16 L1025.17 220.8 L1028.63 218.12 L1032.58 220.8 L1031.15 227.4 L1029.05 234 L1037.77 234 L1046.91 234 L1056.05 234 L1065.19 234 L1074.32 234 L1083.46 234 L1092.6 234 L1092.6 227.4 L1092.6 220.8 L1092.6 214.2 L1092.6 207.6 L1092.6 201 L1092.6 194.4 L1092.6 187.8 L1092.6 181.2 L1092.6 174.6 L1092.6 168 L1092.6 161.4 L1092.6 154.8 L1092.6 148.2 L1092.6 141.6 L1092.6 135 L1092.6 128.4 L1092.6 121.8 L1092.6 115.2 L1092.6 108.6 L1092.6 102 L1092.6 95.4 L1092.6 88.8 L1092.6 82.2 L1092.6 75.6 L1092.6 69 L1092.6 62.4 L1092.6 55.8 L1092.6 49.2 L1092.6 42.6 L1092.6 36 L1083.46 36 L1074.32 36 L1065.19 36 L1056.05 36 L1046.91 36 L1037.77 36 L1028.63 36 L1019.49 36 L1010.35 36 L1001.21 36 L992.08 36 L982.94 36 L973.8 36 L964.66 36 L955.52 36 L946.39 36 L937.25 36 L928.11 36 L918.97 36 L909.83 36 L900.69 36 L891.55 36 L882.41 36 L873.28 36 L864.14 36 Z M891.55 187.55 L891.28 187.8 L891.55 188.48 L891.99 187.8 Z M1056.05 183.26 L1050.84 187.8 L1046.91 192.03 L1045.43 194.4 L1042.14 201 L1038.29 207.6 L1037.77 210.16 L1036.78 214.2 L1037.77 214.99 L1039.69 214.2 L1046.91 212.45 L1056.05 212.56 L1065.19 213.89 L1067 214.2 L1074.32 215.35 L1083.46 216.05 L1086.57 214.2 L1087.94 207.6 L1086.18 201 L1083.46 194.91 L1083.11 194.4 L1077.08 187.8 L1074.32 185.23 L1065.19 181.28 Z" fill="#e3e9c7" fill-rule="evenodd" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="fp-en-l-ac-figure-ablation-compare-shape-87" d="M855 36 L855 42.6 L855 49.2 L855 55.8 L855 62.4 L855 69 L855 75.6 L855 82.2 L855 88.8 L855 95.4 L855 102 L855 108.6 L855 115.2 L855 121.8 L855 128.4 L855 135 L855 141.6 L855 148.2 L855 154.8 L855 161.4 L855 168 L855 174.6 L855 181.2 L855 187.8 L855 194.4 L855 201 L855 206.18 L862.37 201 L864.14 199.71 L869.56 194.4 L873.28 189.52 L874.65 187.8 L879.42 181.2 L882.41 177.01 L885.83 174.6 L891.55 170.94 L900.69 174 L901.18 174.6 L906.15 181.2 L909.83 186.72 L910.3 187.8 L912.02 194.4 L911.62 201 L909.83 202.9 L900.69 204.28 L891.55 205.39 L885.83 207.6 L882.41 208.89 L876.41 214.2 L873.28 217.77 L871.36 220.8 L867.9 227.4 L864.76 234 L873.28 234 L882.41 234 L891.55 234 L900.69 234 L909.83 234 L918.97 234 L928.11 234 L937.25 234 L946.39 234 L955.52 234 L964.66 234 L973.8 234 L982.94 234 L992.08 234 L997.37 234 L1001.21 230.27 L1004.41 227.4 L1010.35 222.81 L1013.06 220.8 L1019.49 215.8 L1021.65 214.2 L1028.18 207.6 L1028.63 207.11 L1033.86 201 L1037.77 194.87 L1038.11 194.4 L1043 187.8 L1046.91 182.5 L1048.44 181.2 L1056.05 175.55 L1062.22 174.6 L1065.19 174.18 L1066.45 174.6 L1074.32 177.42 L1079.14 181.2 L1083.46 185.21 L1085.52 187.8 L1089.62 194.4 L1092.6 199.73 L1092.6 194.4 L1092.6 187.8 L1092.6 181.2 L1092.6 174.6 L1092.6 168 L1092.6 161.4 L1092.6 154.8 L1092.6 148.2 L1092.6 141.6 L1092.6 135 L1092.6 128.4 L1092.6 121.8 L1092.6 115.2 L1092.6 108.6 L1092.6 102 L1092.6 95.4 L1092.6 88.8 L1092.6 82.2 L1092.6 75.6 L1092.6 69 L1092.6 62.4 L1092.6 55.8 L1092.6 49.2 L1092.6 42.6 L1092.6 36 L1083.46 36 L1074.32 36 L1065.19 36 L1056.05 36 L1046.91 36 L1037.77 36 L1028.63 36 L1019.49 36 L1010.35 36 L1001.21 36 L992.08 36 L982.94 36 L973.8 36 L964.66 36 L955.52 36 L946.39 36 L937.25 36 L928.11 36 L918.97 36 L909.83 36 L900.69 36 L891.55 36 L882.41 36 L873.28 36 L864.14 36 Z M1046.91 224.61 L1043.27 227.4 L1037.77 232.52 L1036.96 234 L1037.77 234 L1046.91 234 L1056.05 234 L1065.19 234 L1074.32 234 L1083.46 234 L1092.6 234 L1092.6 228.14 L1088.26 227.4 L1083.46 226.63 L1074.32 225.67 L1065.19 224.89 L1056.05 223.59 Z" fill="#d2e2b6" fill-rule="evenodd" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="fp-en-l-ac-figure-ablation-compare-shape-88" d="M855 36 L855 42.6 L855 49.2 L855 55.8 L855 62.4 L855 69 L855 75.6 L855 82.2 L855 88.8 L855 95.4 L855 102 L855 108.6 L855 115.2 L855 121.8 L855 128.4 L855 135 L855 141.6 L855 148.2 L855 150.18 L856.94 148.2 L861.32 141.6 L864.14 135.92 L864.97 135 L870.83 128.4 L873.28 125.49 L880.7 121.8 L882.41 121 L891.55 121.69 L892.33 121.8 L900.69 128.09 L909.83 122.34 L918.97 122.31 L928.08 128.4 L928.11 128.42 L931.91 135 L935.44 141.6 L937.25 145.59 L937.78 148.2 L937.25 149.94 L931.49 148.2 L928.11 147.63 L920.36 141.6 L918.97 140.47 L911.56 135 L909.83 132.55 L900.69 128.63 L896.15 135 L891.55 140.38 L890.79 141.6 L886.38 148.2 L882.41 153.25 L873.28 154.75 L873.2 154.8 L864.14 160.35 L863.07 161.4 L858.79 168 L855.25 174.6 L855 175.07 L855 181.2 L855 187.8 L855 194.4 L855 194.45 L855.07 194.4 L864.14 188.72 L864.9 187.8 L869.23 181.2 L873.28 175.69 L873.99 174.6 L877.29 168 L880.71 161.4 L882.41 156.95 L891.55 155.4 L899.96 161.4 L900.69 161.72 L905.47 168 L909.83 173.65 L910.32 174.6 L913.65 181.2 L916.78 187.8 L918.97 192.32 L919.79 194.4 L921.85 201 L923.52 207.6 L923.84 214.2 L918.97 216.47 L910.82 214.2 L909.83 213.99 L900.69 212.58 L891.55 213.29 L889.44 214.2 L882.41 217.44 L879.1 220.8 L873.56 227.4 L873.28 227.77 L870.01 234 L873.28 234 L882.41 234 L891.55 234 L900.69 234 L909.83 234 L918.97 234 L928.11 234 L937.25 234 L946.39 234 L955.52 234 L964.66 234 L973.8 234 L982.94 234 L989.12 234 L992.08 230.19 L994.6 227.4 L1001.21 221.72 L1002.37 220.8 L1010.35 215.93 L1012.57 214.2 L1019.49 209.22 L1021.22 207.6 L1027.32 201 L1028.63 199.6 L1032.52 194.4 L1036.95 187.8 L1037.77 186.63 L1041.81 181.2 L1046.91 174.9 L1047.31 174.6 L1056.05 168.74 L1062.1 168 L1065.19 167.6 L1066.63 168 L1074.32 170.16 L1081.23 174.6 L1083.46 176.38 L1088.34 181.2 L1092.31 187.8 L1092.6 188.3 L1092.6 187.8 L1092.6 181.2 L1092.6 174.6 L1092.6 168 L1092.6 161.4 L1092.6 158.14 L1091.06 154.8 L1089.08 148.2 L1088.12 141.6 L1088.98 135 L1092.6 130.86 L1092.6 128.4 L1092.6 121.8 L1092.6 115.2 L1092.6 108.6 L1092.6 102 L1092.6 95.4 L1092.6 88.8 L1092.6 82.2 L1092.6 75.6 L1092.6 69 L1092.6 62.4 L1092.6 55.8 L1092.6 49.2 L1092.6 42.6 L1092.6 36 L1083.46 36 L1074.32 36 L1065.19 36 L1056.05 36 L1046.91 36 L1037.77 36 L1028.63 36 L1019.49 36 L1010.35 36 L1001.21 36 L992.08 36 L982.94 36 L973.8 36 L964.66 36 L955.52 36 L946.39 36 L937.25 36 L928.11 36 L918.97 36 L909.83 36 L900.69 36 L891.55 36 L882.41 36 L873.28 36 L864.14 36 Z" fill="#bcd8ab" fill-rule="evenodd" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="fp-en-l-ac-figure-ablation-compare-shape-89" d="M855 36 L855 42.6 L855 49.2 L855 55.8 L855 62.4 L855 69 L855 75.6 L855 82.2 L855 88.8 L855 95.4 L855 102 L855 108.6 L855 115.2 L855 121.8 L855 128.4 L855 135 L855 140.43 L859.05 135 L863.24 128.4 L864.14 127.14 L869.24 121.8 L873.28 117.65 L877.82 115.2 L882.41 112.85 L891.55 111.23 L900.69 110.65 L909.83 110.52 L918.97 112.3 L924.68 115.2 L928.11 117.34 L933.21 121.8 L937.25 127.08 L938.33 128.4 L942.16 135 L945.1 141.6 L946.39 144.29 L948.25 148.2 L950.89 154.8 L953.75 161.4 L955.52 164.82 L957.32 168 L961.32 174.6 L964.66 176.97 L973.8 179.52 L982.94 179.81 L992.08 179.15 L1001.21 179.1 L1003.51 181.2 L1004.64 187.8 L1004.32 194.4 L1004.3 201 L1010.35 207.16 L1019.49 202.04 L1020.46 201 L1026.12 194.4 L1028.63 191.83 L1031.26 187.8 L1035.41 181.2 L1037.77 177.87 L1040.09 174.6 L1045.33 168 L1046.91 166.33 L1055.77 161.4 L1056.05 161.26 L1065.19 160.14 L1072.79 161.4 L1074.32 161.64 L1081.26 161.4 L1083.38 154.8 L1081.64 148.2 L1080.28 141.6 L1079.68 135 L1080.82 128.4 L1083.46 124.86 L1092.6 122.34 L1092.6 121.8 L1092.6 115.2 L1092.6 108.6 L1092.6 102 L1092.6 95.4 L1092.6 88.8 L1092.6 82.2 L1092.6 75.6 L1092.6 69 L1092.6 62.4 L1092.6 55.8 L1092.6 49.2 L1092.6 42.6 L1092.6 36 L1083.46 36 L1074.32 36 L1065.19 36 L1056.05 36 L1046.91 36 L1037.77 36 L1028.63 36 L1019.49 36 L1010.35 36 L1001.21 36 L992.08 36 L982.94 36 L973.8 36 L964.66 36 L955.52 36 L946.39 36 L937.25 36 L928.11 36 L918.97 36 L909.83 36 L900.69 36 L891.55 36 L882.41 36 L873.28 36 L864.14 36 Z M946.39 83.18 L939.52 88.8 L940.47 95.4 L942.38 102 L945.46 108.6 L946.39 109.92 L951.74 115.2 L955.52 118.14 L964.66 118.21 L967.19 115.2 L967.79 108.6 L964.9 102 L964.66 101.72 L959.59 95.4 L955.52 90.75 L952.9 88.8 Z M918.97 154.29 L917.14 154.8 L913.25 161.4 L914.73 168 L916.98 174.6 L918.97 179.26 L919.77 181.2 L922.49 187.8 L925.08 194.4 L928.11 200.92 L928.15 201 L931.02 207.6 L934.15 214.2 L937.25 218.68 L938.63 220.8 L943.4 227.4 L946.39 230.1 L951.02 234 L955.52 234 L964.66 234 L973.8 234 L979.27 234 L982.94 227.88 L983.23 227.4 L984.27 220.8 L982.94 218.1 L981.59 214.2 L977.14 207.6 L973.8 203.64 L972.18 201 L968.19 194.4 L964.66 189.07 L963.84 187.8 L960.24 181.2 L955.52 177.74 L952.31 174.6 L946.39 171.58 L941.98 168 L937.25 165.09 L931.86 161.4 L928.11 158.76 L919.77 154.8 Z M900.69 220.38 L893.9 220.8 L891.55 220.98 L882.41 225.98 L881.2 227.4 L876.59 234 L882.41 234 L891.55 234 L900.69 234 L909.83 234 L918.97 234 L925.42 234 L918.97 227.54 L918.75 227.4 L909.83 222.62 L902.67 220.8 Z" fill="#a1cba6" fill-rule="evenodd" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="fp-en-l-ac-figure-ablation-compare-shape-90" d="M855 36 L855 42.6 L855 49.2 L855 55.8 L855 62.4 L855 69 L855 75.6 L855 82.2 L855 88.8 L855 95.4 L855 102 L855 108.6 L855 115.2 L855 121.8 L855 128.4 L855 133.28 L858.42 128.4 L863.04 121.8 L864.14 120.45 L869.31 115.2 L873.28 111.64 L878.96 108.6 L882.41 106.87 L891.55 104.71 L900.69 103.61 L909.83 103.33 L918.97 104.42 L928.11 106.11 L931.71 102 L932.07 95.4 L931.66 88.8 L931.46 82.2 L932.73 75.6 L937.25 71.66 L946.28 75.6 L946.39 75.64 L954.43 82.2 L955.52 83.08 L961.73 88.8 L964.66 91.87 L968.74 95.4 L973.8 101.1 L975.14 102 L980.31 108.6 L980.78 115.2 L977.75 121.8 L973.8 126.71 L971.18 128.4 L964.66 132.11 L955.52 134.38 L955.07 135 L954.89 141.6 L955.52 143.63 L957.26 148.2 L960.65 154.8 L964.66 160.99 L965.02 161.4 L973.26 168 L973.8 168.33 L982.94 170.96 L992.08 170.74 L1000.66 168 L1001.21 167.82 L1010.35 161.5 L1010.5 161.4 L1016.46 154.8 L1019.49 148.82 L1019.97 148.2 L1024.61 141.6 L1028.23 135 L1028.63 134.41 L1036.2 128.4 L1037.77 127.11 L1046.91 128.17 L1047.29 128.4 L1050.32 135 L1050.39 141.6 L1053.59 148.2 L1056.05 148.78 L1065.19 148.24 L1065.26 148.2 L1068.68 141.6 L1068.65 135 L1069.09 128.4 L1072.39 121.8 L1074.32 120.31 L1083.46 115.31 L1092.6 115.6 L1092.6 115.2 L1092.6 108.6 L1092.6 102 L1092.6 95.4 L1092.6 88.8 L1092.6 82.2 L1092.6 75.6 L1092.6 69 L1092.6 62.4 L1092.6 55.8 L1092.6 49.2 L1092.6 42.6 L1092.6 36 L1083.46 36 L1074.32 36 L1065.19 36 L1056.05 36 L1046.91 36 L1037.77 36 L1028.63 36 L1019.49 36 L1010.35 36 L1001.21 36 L992.08 36 L982.94 36 L973.8 36 L964.66 36 L955.52 36 L946.39 36 L937.25 36 L928.11 36 L918.97 36 L909.83 36 L900.69 36 L891.55 36 L882.41 36 L873.28 36 L864.14 36 Z M1028.63 166.92 L1027.47 168 L1022.39 174.6 L1019.49 176.96 L1018.01 181.2 L1017.99 187.8 L1019.49 189.78 L1020.86 187.8 L1026.09 181.2 L1028.63 179.6 L1030.18 174.6 L1029.9 168 Z M928.11 170.45 L925.81 174.6 L926.17 181.2 L927.81 187.8 L928.11 188.55 L930.79 194.4 L933.5 201 L936.58 207.6 L937.25 208.75 L940.89 214.2 L945.44 220.8 L946.39 221.91 L952.7 227.4 L955.52 229.73 L964.66 232.3 L971.56 227.4 L972.63 220.8 L970.58 214.2 L967.09 207.6 L964.66 204.08 L962.66 201 L957.98 194.4 L955.52 191.54 L952.23 187.8 L946.39 181.91 L945.44 181.2 L937.7 174.6 L937.25 174.24 Z M891.55 233.51 L890.87 234 L891.55 234 L900.69 234 L908.1 234 L900.69 232.51 Z" fill="#86bea0" fill-rule="evenodd" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="fp-en-l-ac-figure-ablation-compare-shape-91" d="M855 36 L855 42.6 L855 49.2 L855 55.8 L855 62.4 L855 69 L855 75.6 L855 82.2 L855 88.8 L855 95.4 L855 102 L855 108.6 L855 115.2 L855 121.8 L855 126.16 L857.9 121.8 L862.97 115.2 L864.14 113.99 L869.88 108.6 L873.28 106.07 L881.57 102 L882.41 101.62 L891.55 99.2 L900.69 97.74 L909.83 96.89 L918.97 96.02 L920.12 95.4 L924.19 88.8 L924.77 82.2 L924.97 75.6 L925.92 69 L928.11 64.88 L937.25 64.95 L944.28 69 L946.39 70.14 L953.82 75.6 L955.52 76.96 L962.3 82.2 L964.66 84.38 L970.83 88.8 L973.8 91.42 L982.35 95.4 L982.94 95.79 L985.94 95.4 L992.08 94.56 L999.17 88.8 L1001.21 87.17 L1007.86 82.2 L1010.35 80.41 L1013.4 82.2 L1014.28 88.8 L1012.38 95.4 L1010.35 99.52 L1007.81 102 L1002.09 108.6 L1001.21 109.55 L995.01 115.2 L992.08 118.41 L989.44 121.8 L984.25 128.4 L982.94 130.18 L978.58 135 L973.8 141.45 L973.62 141.6 L970.99 148.2 L973.17 154.8 L973.8 155.52 L981.01 161.4 L982.94 162.28 L992.08 163.24 L997.37 161.4 L1001.21 160.03 L1007.28 154.8 L1010.35 151.79 L1013.08 148.2 L1017.2 141.6 L1019.49 138.1 L1021.68 135 L1026.16 128.4 L1028.63 125.38 L1033.1 121.8 L1037.77 118.36 L1046.91 115.72 L1056.05 115.48 L1057.12 115.2 L1065.19 113.74 L1074.32 110.15 L1082.99 108.6 L1083.46 108.54 L1085.77 108.6 L1092.6 108.8 L1092.6 108.6 L1092.6 102 L1092.6 95.4 L1092.6 88.8 L1092.6 82.2 L1092.6 75.6 L1092.6 69 L1092.6 62.4 L1092.6 55.8 L1092.6 49.2 L1092.6 42.6 L1092.6 36 L1083.46 36 L1074.32 36 L1065.19 36 L1056.05 36 L1046.91 36 L1037.77 36 L1028.63 36 L1019.49 36 L1010.35 36 L1001.21 36 L992.08 36 L982.94 36 L973.8 36 L964.66 36 L955.52 36 L946.39 36 L937.25 36 L928.11 36 L918.97 36 L909.83 36 L900.69 36 L891.55 36 L882.41 36 L873.28 36 L864.14 36 Z M937.25 187.52 L937.1 187.8 L937.07 194.4 L937.25 194.96 L940.99 201 L943.93 207.6 L946.39 212.2 L949.43 214.2 L955.52 219.97 L959.52 214.2 L957.72 207.6 L955.52 203.58 L953.2 201 L948.17 194.4 L946.39 192.27 L937.6 187.8 Z" fill="#6aab98" fill-rule="evenodd" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="fp-en-l-ac-figure-ablation-compare-shape-92" d="M855 36 L855 42.6 L855 49.2 L855 55.8 L855 62.4 L855 69 L855 75.6 L855 82.2 L855 88.8 L855 95.4 L855 102 L855 108.6 L855 115.2 L855 117.12 L856.21 115.2 L861.29 108.6 L864.14 106.54 L870.12 102 L873.28 100.35 L882.41 96.54 L886.57 95.4 L891.55 93.98 L900.69 92.03 L909.83 90.02 L912.67 88.8 L918.18 82.2 L918.97 77.09 L919.11 75.6 L919.37 69 L920.68 62.4 L928.11 56.65 L937.25 59.72 L941.95 62.4 L946.39 65.05 L952.84 69 L955.52 70.97 L963.07 75.6 L964.66 76.85 L973.73 82.2 L973.8 82.25 L982.94 84.65 L991.34 82.2 L992.08 81.93 L1000.96 75.6 L1001.21 75.45 L1010.35 70.09 L1014.39 69 L1019.49 67.64 L1021.48 69 L1024.04 75.6 L1023.62 82.2 L1022.28 88.8 L1020.14 95.4 L1019.49 96.89 L1016.83 102 L1012.94 108.6 L1010.35 111.61 L1006.95 115.2 L1001.21 120.88 L1000.29 121.8 L994.5 128.4 L992.08 131.49 L989.51 135 L986.22 141.6 L985.58 148.2 L992.08 154.4 L1001.21 151.86 L1004.88 148.2 L1010.35 142.76 L1011.12 141.6 L1014.85 135 L1019.49 128.55 L1019.59 128.4 L1023.93 121.8 L1028.63 117.27 L1031.43 115.2 L1037.77 111.38 L1046.37 108.6 L1046.91 108.44 L1056.05 107 L1065.19 105.16 L1074.32 103.01 L1083.46 102.06 L1083.93 102 L1092.6 100.04 L1092.6 95.4 L1092.6 88.8 L1092.6 82.2 L1092.6 75.6 L1092.6 69 L1092.6 62.4 L1092.6 55.8 L1092.6 49.2 L1092.6 42.6 L1092.6 36 L1083.46 36 L1074.32 36 L1065.19 36 L1056.05 36 L1046.91 36 L1037.77 36 L1028.63 36 L1019.49 36 L1010.35 36 L1001.21 36 L992.08 36 L982.94 36 L973.8 36 L964.66 36 L955.52 36 L946.39 36 L937.25 36 L928.11 36 L918.97 36 L909.83 36 L900.69 36 L891.55 36 L882.41 36 L873.28 36 L864.14 36 Z" fill="#4e9890" fill-rule="evenodd" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="fp-en-l-ac-figure-ablation-compare-shape-93" d="M855 36 L855 42.6 L855 49.2 L855 55.8 L855 62.4 L855 69 L855 70.88 L860.73 75.6 L862.08 82.2 L862.52 88.8 L864.14 93.77 L873.28 93.66 L882.41 91.04 L891.03 88.8 L891.55 88.65 L900.69 85.85 L908.32 82.2 L909.83 80.62 L912.19 75.6 L913.19 69 L913.77 62.4 L915.39 55.8 L918.97 51.46 L928.11 51.19 L937.25 55.03 L938.86 55.8 L946.39 59.99 L952.08 62.4 L955.52 64.35 L964.66 66.32 L970.57 62.4 L970.51 55.8 L969.97 49.2 L970.63 42.6 L973.8 36.74 L974.46 36 L973.8 36 L964.66 36 L955.52 36 L946.39 36 L937.25 36 L928.11 36 L918.97 36 L909.83 36 L900.69 36 L891.55 36 L882.41 36 L873.28 36 L864.14 36 Z M1001.21 36 L1000.54 36 L1000.93 42.6 L1000.15 49.2 L999.73 55.8 L1001.21 59.44 L1010.35 61.46 L1019.49 59.42 L1028.63 59.79 L1030.56 62.4 L1031.41 69 L1030.73 75.6 L1029.41 82.2 L1028.63 85.31 L1027.78 88.8 L1026.52 95.4 L1026.02 102 L1028.63 106.68 L1037.77 104.4 L1046.91 102.08 L1047.32 102 L1056.05 100.18 L1065.19 98.2 L1074.32 96.34 L1080 95.4 L1083.46 94.54 L1089.4 88.8 L1091.06 82.2 L1091.65 75.6 L1092.6 70.96 L1092.6 69 L1092.6 62.4 L1092.6 55.8 L1092.6 49.2 L1092.6 42.6 L1092.6 36 L1083.46 36 L1074.32 36 L1065.19 36 L1056.05 36 L1046.91 36 L1037.77 36 L1028.63 36 L1019.49 36 L1010.35 36 Z" fill="#3a8385" fill-rule="evenodd" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="fp-en-l-ac-figure-ablation-compare-shape-94" d="M855 36 L855 42.6 L855 49.2 L855 55.8 L855 62.4 L855 62.68 L857.46 62.4 L864.14 61.53 L865.38 62.4 L869.03 69 L870.36 75.6 L872.34 82.2 L873.28 83.4 L882.41 84.47 L891.55 82.42 L892.21 82.2 L900.69 77.87 L903.14 75.6 L906.04 69 L906.87 62.4 L907.49 55.8 L909.63 49.2 L909.83 48.95 L918.97 44.43 L928.11 46.46 L934.15 49.2 L937.25 50.6 L946.39 54.68 L955.52 55.79 L959.96 49.2 L961.5 42.6 L963.64 36 L955.52 36 L946.39 36 L937.25 36 L928.11 36 L918.97 36 L909.83 36 L900.69 36 L891.55 36 L882.41 36 L873.28 36 L864.14 36 Z M1010.35 36 L1007.27 36 L1007.88 42.6 L1009.59 49.2 L1010.35 50.31 L1019.49 52.24 L1028.63 50.36 L1037.77 50.98 L1040.06 55.8 L1039.29 62.4 L1037.77 67.98 L1037.56 69 L1036.09 75.6 L1035.03 82.2 L1034.74 88.8 L1037.37 95.4 L1037.77 95.69 L1046.91 95.46 L1047.22 95.4 L1056.05 93.52 L1065.19 91.27 L1074.32 88.9 L1074.61 88.8 L1082.88 82.2 L1083.46 79.81 L1084.04 75.6 L1083.87 69 L1083.73 62.4 L1092.6 57.58 L1092.6 55.8 L1092.6 49.2 L1092.6 42.6 L1092.6 36 L1083.46 36 L1074.32 36 L1065.19 36 L1056.05 36 L1046.91 36 L1037.77 36 L1028.63 36 L1019.49 36 Z" fill="#2f6d78" fill-rule="evenodd" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="fp-en-l-ac-figure-ablation-compare-shape-95" d="M855 36 L855 42.6 L855 49.2 L855 55.8 L855 56.3 L856.71 55.8 L864.14 53.52 L873.28 55.13 L874.3 55.8 L877.88 62.4 L879.58 69 L882.41 73.9 L891.55 72.7 L895.31 69 L897.8 62.4 L898.47 55.8 L899.78 49.2 L900.69 47.79 L903.76 42.6 L909.83 39.28 L918.97 39.15 L928.11 42.07 L929.43 42.6 L937.25 46.03 L946.39 48.5 L953.43 42.6 L955.52 37.13 L955.88 36 L955.52 36 L946.39 36 L937.25 36 L928.11 36 L918.97 36 L909.83 36 L900.69 36 L891.55 36 L882.41 36 L873.28 36 L864.14 36 Z M1019.49 36 L1013.96 36 L1017.14 42.6 L1019.49 44.43 L1028.63 43.2 L1030.42 42.6 L1037.77 39.69 L1046.45 36 L1037.77 36 L1028.63 36 Z M1074.32 36 L1065.87 36 L1074.32 40.36 L1077.97 42.6 L1083.46 45.2 L1089.58 49.2 L1092.6 50.61 L1092.6 49.2 L1092.6 42.6 L1092.6 36 L1083.46 36 Z M1056.05 54.16 L1054.52 55.8 L1048.13 62.4 L1046.91 63.81 L1044.98 69 L1043.45 75.6 L1043.64 82.2 L1046.91 86.11 L1056.05 85.53 L1065.19 82.77 L1066.5 82.2 L1073.33 75.6 L1073.79 69 L1071.1 62.4 L1066.05 55.8 L1065.19 54.82 Z" fill="#24576b" fill-rule="evenodd" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="fp-en-l-ac-figure-ablation-compare-shape-96" d="M855 36 L855 42.6 L855 49.2 L855 55.8 L855 62.4 L855 69 L855 75.6 L855 82.2 L855 88.8 L855 95.4 L855 102 L855 108.6 L855 115.2 L855 121.8 L855 128.4 L855 129.84 L856.01 128.4 L860.47 121.8 L864.14 117.28 L866.19 115.2 L873.28 108.83 L873.71 108.6 L882.41 104.24 L890.8 102 L891.55 101.8 L900.69 100.57 L909.83 100.07 L918.97 100.39 L928.11 95.63 L928.17 95.4 L928.36 88.8 L928.11 84.85 L927.94 82.2 L927.9 75.6 L928.11 74.43 L932.33 69 L937.25 67.87 L939.21 69 L946.39 72.88 L950.08 75.6 L955.52 79.96 L958.42 82.2 L964.66 87.96 L965.83 88.8 L973.36 95.4 L973.8 95.9 L982.9 102 L982.94 102.06 L990.79 108.6 L987.88 115.2 L983.78 121.8 L982.94 122.91 L978.49 128.4 L973.8 133.54 L971.24 135 L964.66 140.79 L963.9 141.6 L963.41 148.2 L964.66 151.36 L966.2 154.8 L971.96 161.4 L973.8 162.86 L982.94 166.75 L992.08 166.98 L1001.21 163.91 L1004.82 161.4 L1010.35 156.38 L1011.8 154.8 L1016.4 148.2 L1019.49 142.98 L1020.5 141.6 L1024.96 135 L1028.63 129.59 L1030.13 128.4 L1037.77 122.14 L1039.72 121.8 L1046.91 120.58 L1053.9 121.8 L1056.05 122.91 L1059.43 121.8 L1065.19 120.76 L1072.28 115.2 L1074.32 114.35 L1083.46 111.91 L1092.6 112.21 L1092.6 108.6 L1092.6 102 L1092.6 95.4 L1092.6 88.8 L1092.6 82.2 L1092.6 75.6 L1092.6 69 L1092.6 62.4 L1092.6 55.8 L1092.6 49.2 L1092.6 42.6 L1092.6 36 L1083.46 36 L1074.32 36 L1065.19 36 L1056.05 36 L1046.91 36 L1037.77 36 L1028.63 36 L1019.49 36 L1010.35 36 L1001.21 36 L992.08 36 L982.94 36 L973.8 36 L964.66 36 L955.52 36 L946.39 36 L937.25 36 L928.11 36 L918.97 36 L909.83 36 L900.69 36 L891.55 36 L882.41 36 L873.28 36 L864.14 36 Z M937.25 179.51 L933.18 181.2 L932.34 187.8 L933.93 194.4 L936.17 201 L937.25 203.27 L940.14 207.6 L944.09 214.2 L946.39 217.5 L950.4 220.8 L955.52 225.44 L964.66 226.2 L967.11 220.8 L965.95 214.2 L964.66 211.69 L962.5 207.6 L958.47 201 L955.52 197 L953.21 194.4 L947.57 187.8 L946.39 186.6 L939.22 181.2 Z" fill="none" fill-rule="evenodd" stroke="#365e57" stroke-width="1.15" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 3" />
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-97">
+    <rect x="855" y="36" width="237.6" height="198" rx="0" ry="0" fill="none" stroke="#7f8984" stroke-width="1" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-connector-98">
+    <path d="M 851 36 L 855 36" fill="none" stroke="#506671" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-text-99">
+    <text text-anchor="end" font-family="Arial, Helvetica, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Segoe UI Symbol&quot;, sans-serif" font-size="14" font-weight="450" font-style="normal" fill="#506671">
+      <tspan x="842" y="39">0</tspan>
+    </text>
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-connector-100">
+    <path d="M 851 135 L 855 135" fill="none" stroke="#506671" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-text-101">
+    <text text-anchor="end" font-family="Arial, Helvetica, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Segoe UI Symbol&quot;, sans-serif" font-size="14" font-weight="450" font-style="normal" fill="#506671">
+      <tspan x="842" y="138">15</tspan>
+    </text>
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-connector-102">
+    <path d="M 851 234 L 855 234" fill="none" stroke="#506671" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-text-103">
+    <text text-anchor="end" font-family="Arial, Helvetica, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Segoe UI Symbol&quot;, sans-serif" font-size="14" font-weight="450" font-style="normal" fill="#506671">
+      <tspan x="842" y="237">30</tspan>
+    </text>
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-connector-104">
+    <path d="M 864 223 L 897 223" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-connector-105">
+    <path d="M 864 223 L 897 223" fill="none" stroke="#20333d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-106">
+    <rect x="296" y="243" width="15.073076923076924" height="9" rx="0" ry="0" fill="#b68862" stroke="none" stroke-width="0" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-107">
+    <rect x="310.9230769230769" y="243" width="15.073076923076924" height="9" rx="0" ry="0" fill="#c6a37c" stroke="none" stroke-width="0" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-108">
+    <rect x="325.84615384615387" y="243" width="15.073076923076924" height="9" rx="0" ry="0" fill="#d6be96" stroke="none" stroke-width="0" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-109">
+    <rect x="340.7692307692308" y="243" width="15.073076923076924" height="9" rx="0" ry="0" fill="#e0cfaa" stroke="none" stroke-width="0" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-110">
+    <rect x="355.6923076923077" y="243" width="15.073076923076924" height="9" rx="0" ry="0" fill="#e9dfbe" stroke="none" stroke-width="0" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-111">
+    <rect x="370.61538461538464" y="243" width="15.073076923076924" height="9" rx="0" ry="0" fill="#d4dabf" stroke="none" stroke-width="0" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-112">
+    <rect x="385.53846153846155" y="243" width="15.073076923076924" height="9" rx="0" ry="0" fill="#bfd5bf" stroke="none" stroke-width="0" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-113">
+    <rect x="400.46153846153845" y="243" width="15.073076923076924" height="9" rx="0" ry="0" fill="#9ac1b3" stroke="none" stroke-width="0" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-114">
+    <rect x="415.38461538461536" y="243" width="15.073076923076924" height="9" rx="0" ry="0" fill="#75aca7" stroke="none" stroke-width="0" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-115">
+    <rect x="430.3076923076923" y="243" width="15.073076923076924" height="9" rx="0" ry="0" fill="#55949c" stroke="none" stroke-width="0" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-116">
+    <rect x="445.2307692307692" y="243" width="15.073076923076924" height="9" rx="0" ry="0" fill="#347c90" stroke="none" stroke-width="0" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-117">
+    <rect x="460.1538461538462" y="243" width="15.073076923076924" height="9" rx="0" ry="0" fill="#2b6581" stroke="none" stroke-width="0" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-118">
+    <rect x="475.0769230769231" y="243" width="15.073076923076924" height="9" rx="0" ry="0" fill="#214d72" stroke="none" stroke-width="0" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-text-119">
+    <text text-anchor="start" font-family="Arial, Helvetica, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Segoe UI Symbol&quot;, sans-serif" font-size="14" font-weight="450" font-style="normal" fill="#506671">
+      <tspan x="296" y="266">16</tspan>
+    </text>
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-text-120">
+    <text text-anchor="end" font-family="Arial, Helvetica, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Segoe UI Symbol&quot;, sans-serif" font-size="14" font-weight="450" font-style="normal" fill="#506671">
+      <tspan x="488" y="266">36</tspan>
+    </text>
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-text-121">
+    <text text-anchor="start" font-family="Arial, Helvetica, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Segoe UI Symbol&quot;, sans-serif" font-size="15" font-weight="450" font-style="normal" fill="#506671">
+      <tspan x="499" y="251">θ (%)</tspan>
+    </text>
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-122">
+    <rect x="856" y="243" width="16.695454545454545" height="9" rx="0" ry="0" fill="#f4f0d7" stroke="none" stroke-width="0" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-123">
+    <rect x="872.5454545454545" y="243" width="16.695454545454545" height="9" rx="0" ry="0" fill="#e3e9c7" stroke="none" stroke-width="0" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-124">
+    <rect x="889.0909090909091" y="243" width="16.695454545454545" height="9" rx="0" ry="0" fill="#d2e2b6" stroke="none" stroke-width="0" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-125">
+    <rect x="905.6363636363636" y="243" width="16.695454545454545" height="9" rx="0" ry="0" fill="#bcd8ab" stroke="none" stroke-width="0" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-126">
+    <rect x="922.1818181818182" y="243" width="16.695454545454545" height="9" rx="0" ry="0" fill="#a1cba6" stroke="none" stroke-width="0" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-127">
+    <rect x="938.7272727272727" y="243" width="16.695454545454545" height="9" rx="0" ry="0" fill="#86bea0" stroke="none" stroke-width="0" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-128">
+    <rect x="955.2727272727273" y="243" width="16.695454545454545" height="9" rx="0" ry="0" fill="#6aab98" stroke="none" stroke-width="0" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-129">
+    <rect x="971.8181818181818" y="243" width="16.695454545454545" height="9" rx="0" ry="0" fill="#4e9890" stroke="none" stroke-width="0" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-130">
+    <rect x="988.3636363636364" y="243" width="16.695454545454545" height="9" rx="0" ry="0" fill="#3a8385" stroke="none" stroke-width="0" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-131">
+    <rect x="1004.9090909090909" y="243" width="16.695454545454545" height="9" rx="0" ry="0" fill="#2f6d78" stroke="none" stroke-width="0" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-132">
+    <rect x="1021.4545454545455" y="243" width="16.695454545454545" height="9" rx="0" ry="0" fill="#24576b" stroke="none" stroke-width="0" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-text-133">
+    <text text-anchor="start" font-family="Arial, Helvetica, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Segoe UI Symbol&quot;, sans-serif" font-size="14" font-weight="450" font-style="normal" fill="#506671">
+      <tspan x="856" y="266">2</tspan>
+    </text>
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-text-134">
+    <text text-anchor="end" font-family="Arial, Helvetica, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Segoe UI Symbol&quot;, sans-serif" font-size="14" font-weight="450" font-style="normal" fill="#506671">
+      <tspan x="1036" y="266">10</tspan>
+    </text>
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-text-135">
+    <text text-anchor="start" font-family="Arial, Helvetica, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Segoe UI Symbol&quot;, sans-serif" font-size="17.272616879174258" font-weight="700" font-style="normal" fill="#20333d">
+      <tspan x="10" y="297.2726168791743">d</tspan>
+    </text>
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-text-136">
+    <text text-anchor="start" font-family="Arial, Helvetica, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Segoe UI Symbol&quot;, sans-serif" font-size="17.272616879174258" font-weight="700" font-style="normal" fill="#20333d">
+      <tspan x="486" y="297.2726168791743">e</tspan>
+    </text>
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-text-137">
+    <text text-anchor="start" font-family="Arial, Helvetica, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Segoe UI Symbol&quot;, sans-serif" font-size="17.272616879174258" font-weight="700" font-style="normal" fill="#20333d">
+      <tspan x="834" y="297.2726168791743">f</tspan>
+    </text>
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-text-138">
+    <text text-anchor="start" font-family="Arial, Helvetica, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Segoe UI Symbol&quot;, sans-serif" font-size="15" font-weight="450" font-style="normal" fill="#20333d">
+      <tspan x="39" y="297">Water content (%)</tspan>
+    </text>
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-connector-139">
+    <path d="M 239 293 L 262 293" fill="none" stroke="#0f766e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-text-140">
+    <text text-anchor="start" font-family="Arial, Helvetica, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Segoe UI Symbol&quot;, sans-serif" font-size="15" font-weight="450" font-style="normal" fill="#20333d">
+      <tspan x="269" y="296">Mulch</tspan>
+    </text>
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-connector-141">
+    <path d="M 360 293 L 383 293" fill="none" stroke="#bb512d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="9 6" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-text-142">
+    <text text-anchor="start" font-family="Arial, Helvetica, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Segoe UI Symbol&quot;, sans-serif" font-size="15" font-weight="450" font-style="normal" fill="#20333d">
+      <tspan x="390" y="296">Bare</tspan>
+    </text>
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-connector-143">
+    <path d="M 54 442 L 460 442" fill="none" stroke="#d5dfe1" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-text-144">
+    <text text-anchor="end" font-family="Arial, Helvetica, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Segoe UI Symbol&quot;, sans-serif" font-size="15" font-weight="450" font-style="normal" fill="#506671">
+      <tspan x="41" y="446">16</tspan>
+    </text>
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-connector-145">
+    <path d="M 54 401.6666666666667 L 460 401.6666666666667" fill="none" stroke="#d5dfe1" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-text-146">
+    <text text-anchor="end" font-family="Arial, Helvetica, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Segoe UI Symbol&quot;, sans-serif" font-size="15" font-weight="450" font-style="normal" fill="#506671">
+      <tspan x="41" y="405.6666666666667">24</tspan>
+    </text>
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-connector-147">
+    <path d="M 54 361.33333333333337 L 460 361.33333333333337" fill="none" stroke="#d5dfe1" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-text-148">
+    <text text-anchor="end" font-family="Arial, Helvetica, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Segoe UI Symbol&quot;, sans-serif" font-size="15" font-weight="450" font-style="normal" fill="#506671">
+      <tspan x="41" y="365.33333333333337">32</tspan>
+    </text>
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-connector-149">
+    <path d="M 54 321 L 460 321" fill="none" stroke="#d5dfe1" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-text-150">
+    <text text-anchor="end" font-family="Arial, Helvetica, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Segoe UI Symbol&quot;, sans-serif" font-size="15" font-weight="450" font-style="normal" fill="#506671">
+      <tspan x="41" y="325">40</tspan>
+    </text>
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-connector-151">
+    <path d="M 54 442 L 460 442" fill="none" stroke="#506671" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-connector-152">
+    <path d="M 54 442 L 54 446" fill="none" stroke="#506671" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-text-153">
+    <text text-anchor="middle" font-family="Arial, Helvetica, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Segoe UI Symbol&quot;, sans-serif" font-size="15" font-weight="450" font-style="normal" fill="#506671">
+      <tspan x="54" y="461">0</tspan>
+    </text>
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-connector-154">
+    <path d="M 135.2 442 L 135.2 446" fill="none" stroke="#506671" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-text-155">
+    <text text-anchor="middle" font-family="Arial, Helvetica, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Segoe UI Symbol&quot;, sans-serif" font-size="15" font-weight="450" font-style="normal" fill="#506671">
+      <tspan x="135.2" y="461">2</tspan>
+    </text>
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-connector-156">
+    <path d="M 216.4 442 L 216.4 446" fill="none" stroke="#506671" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-text-157">
+    <text text-anchor="middle" font-family="Arial, Helvetica, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Segoe UI Symbol&quot;, sans-serif" font-size="15" font-weight="450" font-style="normal" fill="#506671">
+      <tspan x="216.4" y="461">4</tspan>
+    </text>
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-connector-158">
+    <path d="M 297.6 442 L 297.6 446" fill="none" stroke="#506671" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-text-159">
+    <text text-anchor="middle" font-family="Arial, Helvetica, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Segoe UI Symbol&quot;, sans-serif" font-size="15" font-weight="450" font-style="normal" fill="#506671">
+      <tspan x="297.6" y="461">6</tspan>
+    </text>
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-connector-160">
+    <path d="M 378.8 442 L 378.8 446" fill="none" stroke="#506671" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-text-161">
+    <text text-anchor="middle" font-family="Arial, Helvetica, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Segoe UI Symbol&quot;, sans-serif" font-size="15" font-weight="450" font-style="normal" fill="#506671">
+      <tspan x="378.8" y="461">8</tspan>
+    </text>
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-connector-162">
+    <path d="M 460 442 L 460 446" fill="none" stroke="#506671" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-text-163">
+    <text text-anchor="middle" font-family="Arial, Helvetica, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Segoe UI Symbol&quot;, sans-serif" font-size="15" font-weight="450" font-style="normal" fill="#506671">
+      <tspan x="460" y="461">10</tspan>
+    </text>
+  </g>
+  <path id="fp-en-l-ac-figure-ablation-compare-shape-164" d="M54 339.24 L135.2 358.48 L216.4 372.01 L297.6 381.63 L378.8 388.52 L460 393.46 L460 412.16 L378.8 406.27 L297.6 398.13 L216.4 386.9 L135.2 371.47 L54 350.52 Z" fill="#f1dad3" fill-rule="evenodd" stroke="none" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="fp-en-l-ac-figure-ablation-compare-shape-165" d="M54 344.88 L135.2 364.98 L216.4 379.45 L297.6 389.88 L378.8 397.4 L460 402.81" fill="none" fill-rule="evenodd" stroke="#bb512d" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="8.399999999999999 5.6" />
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-166">
+    <rect x="50.4" y="341.2817555391067" width="7.2" height="7.2" rx="0" ry="0" fill="#ffffff" stroke="#bb512d" stroke-width="1.8" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-167">
+    <rect x="131.6" y="361.3755898975809" width="7.2" height="7.2" rx="0" ry="0" fill="#ffffff" stroke="#bb512d" stroke-width="1.8" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-168">
+    <rect x="212.8" y="375.8523435596614" width="7.2" height="7.2" rx="0" ry="0" fill="#ffffff" stroke="#bb512d" stroke-width="1.8" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-169">
+    <rect x="294" y="386.28222930738457" width="7.2" height="7.2" rx="0" ry="0" fill="#ffffff" stroke="#bb512d" stroke-width="1.8" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-170">
+    <rect x="375.2" y="393.79651871575516" width="7.2" height="7.2" rx="0" ry="0" fill="#ffffff" stroke="#bb512d" stroke-width="1.8" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-171">
+    <rect x="456.4" y="399.2102448752267" width="7.2" height="7.2" rx="0" ry="0" fill="#ffffff" stroke="#bb512d" stroke-width="1.8" />
+  </g>
+  <path id="fp-en-l-ac-figure-ablation-compare-shape-172" d="M54 339.24 L135.2 344.74 L216.4 350.57 L297.6 355.91 L378.8 360.41 L460 364.03 L460 381.98 L378.8 377.71 L297.6 372.3 L216.4 365.69 L135.2 358.12 L54 350.52 Z" fill="#cde2e1" fill-rule="evenodd" stroke="none" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round" />
+  <path id="fp-en-l-ac-figure-ablation-compare-shape-173" d="M54 344.88 L135.2 351.43 L216.4 358.13 L297.6 364.1 L378.8 369.06 L460 373.01" fill="none" fill-rule="evenodd" stroke="#0f766e" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round" />
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-174">
+    <ellipse cx="54" cy="344.88175553910673" rx="4" ry="4" fill="#0f766e" stroke="none" stroke-width="0" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-175">
+    <ellipse cx="135.2" cy="351.4289933499763" rx="4" ry="4" fill="#0f766e" stroke="none" stroke-width="0" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-176">
+    <ellipse cx="216.4" cy="358.1333409035186" rx="4" ry="4" fill="#0f766e" stroke="none" stroke-width="0" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-177">
+    <ellipse cx="297.6" cy="364.10378205910763" rx="4" ry="4" fill="#0f766e" stroke="none" stroke-width="0" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-178">
+    <ellipse cx="378.8" cy="369.059449878152" rx="4" ry="4" fill="#0f766e" stroke="none" stroke-width="0" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-179">
+    <ellipse cx="460" cy="373.00515814837513" rx="4" ry="4" fill="#0f766e" stroke="none" stroke-width="0" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-text-180">
+    <text text-anchor="middle" font-family="Arial, Helvetica, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Segoe UI Symbol&quot;, sans-serif" font-size="15.113539769277475" font-weight="450" font-style="normal" fill="#20333d">
+      <tspan x="241.5" y="483.11353976927745">Time without irrigation (d)</tspan>
+    </text>
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-text-181">
+    <text text-anchor="start" font-family="Arial, Helvetica, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Segoe UI Symbol&quot;, sans-serif" font-size="15" font-weight="450" font-style="normal" fill="#20333d">
+      <tspan x="515" y="297">Δθ (pp)</tspan>
+    </text>
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-connector-182">
+    <path d="M 569 315 L 569 442" fill="none" stroke="#dbe3df" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-text-183">
+    <text text-anchor="middle" font-family="Arial, Helvetica, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Segoe UI Symbol&quot;, sans-serif" font-size="14" font-weight="450" font-style="normal" fill="#506671">
+      <tspan x="569" y="462">0</tspan>
+    </text>
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-connector-184">
+    <path d="M 616 315 L 616 442" fill="none" stroke="#dbe3df" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-text-185">
+    <text text-anchor="middle" font-family="Arial, Helvetica, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Segoe UI Symbol&quot;, sans-serif" font-size="14" font-weight="450" font-style="normal" fill="#506671">
+      <tspan x="616" y="462">2</tspan>
+    </text>
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-connector-186">
+    <path d="M 663 315 L 663 442" fill="none" stroke="#dbe3df" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-text-187">
+    <text text-anchor="middle" font-family="Arial, Helvetica, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Segoe UI Symbol&quot;, sans-serif" font-size="14" font-weight="450" font-style="normal" fill="#506671">
+      <tspan x="663" y="462">4</tspan>
+    </text>
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-connector-188">
+    <path d="M 710 315 L 710 442" fill="none" stroke="#dbe3df" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-text-189">
+    <text text-anchor="middle" font-family="Arial, Helvetica, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Segoe UI Symbol&quot;, sans-serif" font-size="14" font-weight="450" font-style="normal" fill="#506671">
+      <tspan x="710" y="462">6</tspan>
+    </text>
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-connector-190">
+    <path d="M 757 315 L 757 442" fill="none" stroke="#dbe3df" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-text-191">
+    <text text-anchor="middle" font-family="Arial, Helvetica, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Segoe UI Symbol&quot;, sans-serif" font-size="14" font-weight="450" font-style="normal" fill="#506671">
+      <tspan x="757" y="462">8</tspan>
+    </text>
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-connector-192">
+    <path d="M 804 315 L 804 442" fill="none" stroke="#dbe3df" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-text-193">
+    <text text-anchor="middle" font-family="Arial, Helvetica, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Segoe UI Symbol&quot;, sans-serif" font-size="14" font-weight="450" font-style="normal" fill="#506671">
+      <tspan x="804" y="462">10</tspan>
+    </text>
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-text-194">
+    <text text-anchor="start" font-family="Arial, Helvetica, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Segoe UI Symbol&quot;, sans-serif" font-size="15" font-weight="450" font-style="normal" fill="#20333d">
+      <tspan x="489" y="335">0–10 cm</tspan>
+    </text>
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-195">
+    <ellipse cx="789.4830225385577" cy="326.75" rx="2.7" ry="2.7" fill="#acc2bc" stroke="none" stroke-width="0" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-196">
+    <ellipse cx="769.2806310308748" cy="330.25" rx="2.7" ry="2.7" fill="#acc2bc" stroke="none" stroke-width="0" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-197">
+    <ellipse cx="734.2606383326938" cy="333.75" rx="2.7" ry="2.7" fill="#acc2bc" stroke="none" stroke-width="0" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-198">
+    <ellipse cx="729.2398922348224" cy="337.25" rx="2.7" ry="2.7" fill="#acc2bc" stroke="none" stroke-width="0" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-199">
+    <ellipse cx="760.7120139955344" cy="326.75" rx="2.7" ry="2.7" fill="#acc2bc" stroke="none" stroke-width="0" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-200">
+    <ellipse cx="788.5648787470079" cy="330.25" rx="2.7" ry="2.7" fill="#acc2bc" stroke="none" stroke-width="0" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-201">
+    <ellipse cx="777.2346441646163" cy="333.75" rx="2.7" ry="2.7" fill="#acc2bc" stroke="none" stroke-width="0" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-202">
+    <ellipse cx="741.0603929025663" cy="337.25" rx="2.7" ry="2.7" fill="#acc2bc" stroke="none" stroke-width="0" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-203">
+    <ellipse cx="725.9993076989495" cy="326.75" rx="2.7" ry="2.7" fill="#acc2bc" stroke="none" stroke-width="0" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-204">
+    <ellipse cx="751.0207099660378" cy="330.25" rx="2.7" ry="2.7" fill="#acc2bc" stroke="none" stroke-width="0" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-205">
+    <ellipse cx="783.9181992758264" cy="333.75" rx="2.7" ry="2.7" fill="#acc2bc" stroke="none" stroke-width="0" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-206">
+    <ellipse cx="782.3862479247958" cy="337.25" rx="2.7" ry="2.7" fill="#acc2bc" stroke="none" stroke-width="0" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-connector-207">
+    <path d="M 745.8528615732162 332 L 776.3405682288311 332" fill="none" stroke="#0f766e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-connector-208">
+    <path d="M 745.8528615732162 327 L 745.8528615732162 337" fill="none" stroke="#0f766e" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-connector-209">
+    <path d="M 776.3405682288311 327 L 776.3405682288311 337" fill="none" stroke="#0f766e" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <path id="fp-en-l-ac-figure-ablation-compare-shape-210" d="M761.1 326 L767.1 332 L761.1 338 L755.1 332 Z" fill="#20333d" fill-rule="evenodd" stroke="none" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round" />
+  <g id="fp-en-l-ac-figure-ablation-compare-text-211">
+    <text text-anchor="start" font-family="Arial, Helvetica, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Segoe UI Symbol&quot;, sans-serif" font-size="15" font-weight="450" font-style="normal" fill="#20333d">
+      <tspan x="489" y="378">10–20 cm</tspan>
+    </text>
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-212">
+    <ellipse cx="729.3186855816788" cy="369.75" rx="2.7" ry="2.7" fill="#acc2bc" stroke="none" stroke-width="0" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-213">
+    <ellipse cx="708.5176015209674" cy="373.25" rx="2.7" ry="2.7" fill="#acc2bc" stroke="none" stroke-width="0" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-214">
+    <ellipse cx="672.936173378728" cy="376.75" rx="2.7" ry="2.7" fill="#acc2bc" stroke="none" stroke-width="0" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-215">
+    <ellipse cx="667.3993239192135" cy="380.25" rx="2.7" ry="2.7" fill="#acc2bc" stroke="none" stroke-width="0" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-216">
+    <ellipse cx="698.4080973751201" cy="369.75" rx="2.7" ry="2.7" fill="#acc2bc" stroke="none" stroke-width="0" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-217">
+    <ellipse cx="725.8570330913965" cy="373.25" rx="2.7" ry="2.7" fill="#acc2bc" stroke="none" stroke-width="0" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-218">
+    <ellipse cx="714.1880983449795" cy="376.75" rx="2.7" ry="2.7" fill="#acc2bc" stroke="none" stroke-width="0" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-219">
+    <ellipse cx="677.7452472225077" cy="380.25" rx="2.7" ry="2.7" fill="#acc2bc" stroke="none" stroke-width="0" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-220">
+    <ellipse cx="662.4895256608851" cy="369.75" rx="2.7" ry="2.7" fill="#acc2bc" stroke="none" stroke-width="0" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-221">
+    <ellipse cx="687.3930544742348" cy="373.25" rx="2.7" ry="2.7" fill="#acc2bc" stroke="none" stroke-width="0" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-222">
+    <ellipse cx="720.2511285764136" cy="376.75" rx="2.7" ry="2.7" fill="#acc2bc" stroke="none" stroke-width="0" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-223">
+    <ellipse cx="718.7587871621191" cy="380.25" rx="2.7" ry="2.7" fill="#acc2bc" stroke="none" stroke-width="0" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-connector-224">
+    <path d="M 683.2797770056607 375 L 713.9306823790467 375" fill="none" stroke="#0f766e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-connector-225">
+    <path d="M 683.2797770056607 370 L 683.2797770056607 380" fill="none" stroke="#0f766e" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-connector-226">
+    <path d="M 713.9306823790467 370 L 713.9306823790467 380" fill="none" stroke="#0f766e" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <path id="fp-en-l-ac-figure-ablation-compare-shape-227" d="M698.61 369 L704.61 375 L698.61 381 L692.61 375 Z" fill="#20333d" fill-rule="evenodd" stroke="none" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round" />
+  <g id="fp-en-l-ac-figure-ablation-compare-text-228">
+    <text text-anchor="start" font-family="Arial, Helvetica, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Segoe UI Symbol&quot;, sans-serif" font-size="15" font-weight="450" font-style="normal" fill="#20333d">
+      <tspan x="489" y="421">20–30 cm</tspan>
+    </text>
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-229">
+    <ellipse cx="695.8596037878208" cy="412.75" rx="2.7" ry="2.7" fill="#acc2bc" stroke="none" stroke-width="0" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-230">
+    <ellipse cx="675.4278080024731" cy="416.25" rx="2.7" ry="2.7" fill="#acc2bc" stroke="none" stroke-width="0" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-231">
+    <ellipse cx="640.2806080946845" cy="419.75" rx="2.7" ry="2.7" fill="#acc2bc" stroke="none" stroke-width="0" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-232">
+    <ellipse cx="635.236681441993" cy="423.25" rx="2.7" ry="2.7" fill="#acc2bc" stroke="none" stroke-width="0" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-233">
+    <ellipse cx="666.7899827022945" cy="412.75" rx="2.7" ry="2.7" fill="#acc2bc" stroke="none" stroke-width="0" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-234">
+    <ellipse cx="694.8272194250844" cy="416.25" rx="2.7" ry="2.7" fill="#acc2bc" stroke="none" stroke-width="0" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-235">
+    <ellipse cx="683.7818975137642" cy="419.75" rx="2.7" ry="2.7" fill="#acc2bc" stroke="none" stroke-width="0" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-236">
+    <ellipse cx="647.9890018010084" cy="423.25" rx="2.7" ry="2.7" fill="#acc2bc" stroke="none" stroke-width="0" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-237">
+    <ellipse cx="633.4002300916585" cy="412.75" rx="2.7" ry="2.7" fill="#acc2bc" stroke="none" stroke-width="0" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-238">
+    <ellipse cx="658.9781106413295" cy="416.25" rx="2.7" ry="2.7" fill="#acc2bc" stroke="none" stroke-width="0" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-239">
+    <ellipse cx="692.5082393460792" cy="419.75" rx="2.7" ry="2.7" fill="#acc2bc" stroke="none" stroke-width="0" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-240">
+    <ellipse cx="691.6759894218617" cy="423.25" rx="2.7" ry="2.7" fill="#acc2bc" stroke="none" stroke-width="0" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-connector-241">
+    <path d="M 652.6374990918654 418 L 683.4883962864766 418" fill="none" stroke="#0f766e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-connector-242">
+    <path d="M 652.6374990918654 413 L 652.6374990918654 423" fill="none" stroke="#0f766e" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-connector-243">
+    <path d="M 683.4883962864766 413 L 683.4883962864766 423" fill="none" stroke="#0f766e" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <path id="fp-en-l-ac-figure-ablation-compare-shape-244" d="M668.06 412 L674.06 418 L668.06 424 L662.06 418 Z" fill="#20333d" fill-rule="evenodd" stroke="none" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round" />
+  <g id="fp-en-l-ac-figure-ablation-compare-text-245">
+    <text text-anchor="start" font-family="Arial, Helvetica, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Segoe UI Symbol&quot;, sans-serif" font-size="15" font-weight="450" font-style="normal" fill="#20333d">
+      <tspan x="862" y="297">Water content (%)</tspan>
+    </text>
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-connector-246">
+    <path d="M 874 442 L 1091 442" fill="none" stroke="#d5dfe1" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-text-247">
+    <text text-anchor="end" font-family="Arial, Helvetica, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Segoe UI Symbol&quot;, sans-serif" font-size="15" font-weight="450" font-style="normal" fill="#506671">
+      <tspan x="861" y="446">18</tspan>
+    </text>
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-connector-248">
+    <path d="M 874 411.75 L 1091 411.75" fill="none" stroke="#d5dfe1" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-text-249">
+    <text text-anchor="end" font-family="Arial, Helvetica, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Segoe UI Symbol&quot;, sans-serif" font-size="15" font-weight="450" font-style="normal" fill="#506671">
+      <tspan x="861" y="415.75">22</tspan>
+    </text>
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-connector-250">
+    <path d="M 874 381.5 L 1091 381.5" fill="none" stroke="#d5dfe1" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-text-251">
+    <text text-anchor="end" font-family="Arial, Helvetica, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Segoe UI Symbol&quot;, sans-serif" font-size="15" font-weight="450" font-style="normal" fill="#506671">
+      <tspan x="861" y="385.5">26</tspan>
+    </text>
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-connector-252">
+    <path d="M 874 351.25 L 1091 351.25" fill="none" stroke="#d5dfe1" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-text-253">
+    <text text-anchor="end" font-family="Arial, Helvetica, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Segoe UI Symbol&quot;, sans-serif" font-size="15" font-weight="450" font-style="normal" fill="#506671">
+      <tspan x="861" y="355.25">30</tspan>
+    </text>
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-connector-254">
+    <path d="M 874 321 L 1091 321" fill="none" stroke="#d5dfe1" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-text-255">
+    <text text-anchor="end" font-family="Arial, Helvetica, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Segoe UI Symbol&quot;, sans-serif" font-size="15" font-weight="450" font-style="normal" fill="#506671">
+      <tspan x="861" y="325">34</tspan>
+    </text>
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-connector-256">
+    <path d="M 874 442 L 1091 442" fill="none" stroke="#506671" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-connector-257">
+    <path d="M 892.05 397.9471413225121 L 1062.05 343.9303088356317" fill="none" stroke="#91aaa4" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-258">
+    <rect x="888.65" y="394.5471413225121" width="6.8" height="6.8" rx="0" ry="0" fill="#ffffff" stroke="#bb512d" stroke-width="1.6" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-259">
+    <ellipse cx="1062.05" cy="343.9303088356317" rx="3.6" ry="3.6" fill="#0f766e" stroke="#ffffff" stroke-width="0.6" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-connector-260">
+    <path d="M 895.35 400.1825441961589 L 1065.35 352.75535872609845" fill="none" stroke="#91aaa4" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-261">
+    <rect x="891.95" y="396.78254419615894" width="6.8" height="6.8" rx="0" ry="0" fill="#ffffff" stroke="#bb512d" stroke-width="1.6" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-262">
+    <ellipse cx="1065.35" cy="352.75535872609845" rx="3.6" ry="3.6" fill="#0f766e" stroke="#ffffff" stroke-width="0.6" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-connector-263">
+    <path d="M 898.65 408.3721346148042 L 1068.65 372.2874888062212" fill="none" stroke="#91aaa4" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-264">
+    <rect x="895.25" y="404.97213461480425" width="6.8" height="6.8" rx="0" ry="0" fill="#ffffff" stroke="#bb512d" stroke-width="1.6" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-265">
+    <ellipse cx="1068.65" cy="372.2874888062212" rx="3.6" ry="3.6" fill="#0f766e" stroke="#ffffff" stroke-width="0.6" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-connector-266">
+    <path d="M 901.95 391.9466918948244 L 1071.95 357.5339881760805" fill="none" stroke="#91aaa4" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-267">
+    <rect x="898.5500000000001" y="388.54669189482445" width="6.8" height="6.8" rx="0" ry="0" fill="#ffffff" stroke="#bb512d" stroke-width="1.6" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-268">
+    <ellipse cx="1071.95" cy="357.5339881760805" rx="3.6" ry="3.6" fill="#0f766e" stroke="#ffffff" stroke-width="0.6" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-connector-269">
+    <path d="M 892.05 380.4983055763812 L 1062.05 335.9964351461094" fill="none" stroke="#91aaa4" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-270">
+    <rect x="888.65" y="377.0983055763812" width="6.8" height="6.8" rx="0" ry="0" fill="#ffffff" stroke="#bb512d" stroke-width="1.6" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-271">
+    <ellipse cx="1062.05" cy="335.9964351461094" rx="3.6" ry="3.6" fill="#0f766e" stroke="#ffffff" stroke-width="0.6" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-connector-272">
+    <path d="M 895.35 410.0416213961465 L 1065.35 356.597340135057" fill="none" stroke="#91aaa4" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-273">
+    <rect x="891.95" y="406.64162139614655" width="6.8" height="6.8" rx="0" ry="0" fill="#ffffff" stroke="#bb512d" stroke-width="1.6" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-274">
+    <ellipse cx="1065.35" cy="356.597340135057" rx="3.6" ry="3.6" fill="#0f766e" stroke="#ffffff" stroke-width="0.6" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-connector-275">
+    <path d="M 898.65 417.84637213171584 L 1068.65 368.05088276766065" fill="none" stroke="#91aaa4" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-276">
+    <rect x="895.25" y="414.44637213171586" width="6.8" height="6.8" rx="0" ry="0" fill="#ffffff" stroke="#bb512d" stroke-width="1.6" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-277">
+    <ellipse cx="1068.65" cy="368.05088276766065" rx="3.6" ry="3.6" fill="#0f766e" stroke="#ffffff" stroke-width="0.6" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-connector-278">
+    <path d="M 901.95 381.49813397464425 L 1071.95 343.32816263383404" fill="none" stroke="#91aaa4" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-279">
+    <rect x="898.5500000000001" y="378.09813397464427" width="6.8" height="6.8" rx="0" ry="0" fill="#ffffff" stroke="#bb512d" stroke-width="1.6" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-280">
+    <ellipse cx="1071.95" cy="343.32816263383404" rx="3.6" ry="3.6" fill="#0f766e" stroke="#ffffff" stroke-width="0.6" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-connector-281">
+    <path d="M 892.05 381.566851023498 L 1062.05 348.2099365916695" fill="none" stroke="#91aaa4" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-282">
+    <rect x="888.65" y="378.166851023498" width="6.8" height="6.8" rx="0" ry="0" fill="#ffffff" stroke="#bb512d" stroke-width="1.6" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-283">
+    <ellipse cx="1062.05" cy="348.2099365916695" rx="3.6" ry="3.6" fill="#0f766e" stroke="#ffffff" stroke-width="0.6" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-connector-284">
+    <path d="M 895.35 416.13048353908744 L 1065.35 374.6701609381658" fill="none" stroke="#91aaa4" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-285">
+    <rect x="891.95" y="412.73048353908746" width="6.8" height="6.8" rx="0" ry="0" fill="#ffffff" stroke="#bb512d" stroke-width="1.6" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-286">
+    <ellipse cx="1065.35" cy="374.6701609381658" rx="3.6" ry="3.6" fill="#0f766e" stroke="#ffffff" stroke-width="0.6" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-connector-287">
+    <path d="M 898.65 409.1962113667825 L 1068.65 357.0810472220637" fill="none" stroke="#91aaa4" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-288">
+    <rect x="895.25" y="405.79621136678253" width="6.8" height="6.8" rx="0" ry="0" fill="#ffffff" stroke="#bb512d" stroke-width="1.6" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-289">
+    <ellipse cx="1068.65" cy="357.0810472220637" rx="3.6" ry="3.6" fill="#0f766e" stroke="#ffffff" stroke-width="0.6" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-connector-290">
+    <path d="M 901.95 384.85791671752577 L 1071.95 333.1517366921594" fill="none" stroke="#91aaa4" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-291">
+    <rect x="898.5500000000001" y="381.4579167175258" width="6.8" height="6.8" rx="0" ry="0" fill="#ffffff" stroke="#bb512d" stroke-width="1.6" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-shape-292">
+    <ellipse cx="1071.95" cy="333.1517366921594" rx="3.6" ry="3.6" fill="#0f766e" stroke="#ffffff" stroke-width="0.6" />
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-text-293">
+    <text text-anchor="middle" font-family="Arial, Helvetica, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Segoe UI Symbol&quot;, sans-serif" font-size="15" font-weight="450" font-style="normal" fill="#20333d">
+      <tspan x="897" y="466">Bare</tspan>
+    </text>
+  </g>
+  <g id="fp-en-l-ac-figure-ablation-compare-text-294">
+    <text text-anchor="middle" font-family="Arial, Helvetica, &quot;Microsoft YaHei&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans CJK SC&quot;, &quot;Segoe UI Symbol&quot;, sans-serif" font-size="15" font-weight="450" font-style="normal" fill="#20333d">
+      <tspan x="1067.5" y="466">Mulch</tspan>
+    </text>
+  </g>
+
+    </svg>
+  </g>
+        <rect x="404" y="481" width="86" height="21" rx="5" fill="#EEF4FF" stroke="#C7DAFE"/>
+        <text x="447" y="495" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="9.2" font-weight="600" fill="#1D4ED8">Curve Layer</text>
+        <rect x="498" y="481" width="86" height="21" rx="5" fill="#FFFFFF" stroke="#E5E7EB"/>
+        <text x="541" y="495" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="9.2" fill="#475569">Labels · SVG</text>
+      </g>
+  </g>
+  <g>
+    <text x="680" y="334" font-family="ui-monospace, 'SFMono-Regular', 'Cascadia Code', Consolas, monospace" font-size="12" font-weight="600" fill="#3867F6">04</text>
+    <text x="680" y="368" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="19.5" font-weight="700" letter-spacing="-0.3" fill="#0F172A">Built-in Search &amp; Skills</text>
+    <text x="680" y="404" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="13.2" fill="#475569">Query arXiv, PubMed, Crossref, and Scholar</text>
+    <text x="680" y="428" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="13.2" fill="#475569">directly with one-click import. Automatically</text>
+    <text x="680" y="452" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="13.2" fill="#475569">stays quiet during everyday coding sessions.</text>
+    <text x="680" y="504" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="11.8" fill="#64748B">Open-source GitHub skills  ·  Optional cloud sync</text>
+    <g transform="translate(1028 324)">
+      <rect width="212" height="192" rx="10" fill="#F6F8FA" stroke="#E5E7EB"/>
+      <!-- 搜索框 -->
+      <rect x="16" y="16" width="180" height="30" rx="6" fill="#FFFFFF" stroke="#E5E7EB"/>
+      <g transform="translate(24 24) scale(0.5833)"><circle cx="10.5" cy="10.5" r="6" fill="none" stroke="#64748B" stroke-width="1.65"/>
+      <path d="m15 15 4.5 4.5" stroke="#3867F6" stroke-width="1.75" stroke-linecap="round"/></g>
+      <text x="44" y="35" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="9.8" fill="#475569">arXiv · PubMed · Scholar</text>
+
+      <!-- 两条干净检索结果 -->
+      <rect x="16" y="56" width="180" height="34" rx="6" fill="#FFFFFF" stroke="#E5E7EB"/>
+      <text x="26" y="77" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="9.8" font-weight="600" fill="#0F172A">arXiv  ·  OpenAlex</text>
+      <text x="186" y="77" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="9.5" font-weight="600" fill="#1D4ED8">+ Save</text>
+
+      <rect x="16" y="98" width="180" height="34" rx="6" fill="#FFFFFF" stroke="#E5E7EB"/>
+      <text x="26" y="119" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="9.8" font-weight="600" fill="#0F172A">PubMed  ·  Crossref</text>
+      <text x="186" y="119" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="9.5" font-weight="600" fill="#1D4ED8">+ Save</text>
+
+      <!-- 普通代码工作区静默状态 -->
+      <rect x="16" y="142" width="180" height="34" rx="6" fill="#FFFFFF" stroke="#E5E7EB"/>
+      <text x="26" y="163" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="9.5" fill="#475569">Coding projects</text>
+      <text x="186" y="163" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="9.5" font-weight="600" fill="#64748B">Auto-off</text>
+    </g>
+  </g>
+</svg>

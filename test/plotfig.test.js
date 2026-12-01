@@ -606,9 +606,12 @@ test('多图会话按插图标签隔离图层：list 零图层开销、inspect �
       { callId: 'c-fig2' },
     )
     // 验证独立位图插图天生具备自身的单元素 layers 图层栈与 itemRevision
-    assert.equal(Array.isArray(fig2.item.layers), true)
-    assert.equal(fig2.item.layers.length, 1)
-    assert.equal(fig2.item.layers[0].assetId, fig2.asset.id)
+    const stored = async figureId => (await service.handle({ action: 'getCanvas' }, session)).canvas.items.find(item => item.id === figureId)
+    assert.equal(fig2.item.layers, undefined)
+    assert.equal(fig2.item.layerCount, 1)
+    const generatedLayer = (await stored(fig2.figureId)).layers[0]
+    assert.equal(generatedLayer.assetId, fig2.asset.id)
+    assert.equal(fig2.layerId, generatedLayer.id)
     assert.equal(fig2.item.itemRevision, 1)
 
     const fig3 = await service.handle(
@@ -679,8 +682,9 @@ test('多图会话按插图标签隔离图层：list 零图层开销、inspect �
       undefined,
       { callId: 'c-patch-4' },
     )
-    assert.equal(patchedFig4.artboard.layers.length, 2, 'patch 更新应原位保留未改动的 shp-f4-box 图层')
-    assert.equal(patchedFig4.artboard.layers.find(l => l.id === 'txt-f4-title').text, 'Refined Fig4 Mechanism')
+    assert.equal(patchedFig4.artboard.layerCount, 2, 'patch 更新应原位保留未改动的 shp-f4-box 图层')
+    const patchedBoard = await stored(fig4.figureId)
+    assert.equal(patchedBoard.layers.find(l => l.id === 'txt-f4-title').text, 'Refined Fig4 Mechanism')
 
     const annotatedFig2 = await service.handle(
       {
@@ -693,8 +697,8 @@ test('多图会话按插图标签隔离图层：list 零图层开销、inspect �
       { callId: 'c-annotate-2' },
     )
     assert.equal(annotatedFig2.artboard.kind, 'artboard', '位图插图叠加文本标注后应无缝升维为多层画板并保留底图')
-    assert.equal(annotatedFig2.artboard.layers.length, 2)
-    assert.equal(annotatedFig2.artboard.layers[0].assetId, fig2.asset.id)
+    assert.equal(annotatedFig2.artboard.layerCount, 2)
+    assert.equal((await stored(fig2.figureId)).layers[0].assetId, fig2.asset.id)
 
     // 5. 验证 AI 操作第 4 张图时的单图交互锁：锁住图 4 人工修改，但允许人类同时无冲突保存图 1！
     let releaseSlowFetch
@@ -737,7 +741,7 @@ test('多图会话按插图标签隔离图层：list 零图层开销、inspect �
             canvasId: fig4.canvasId,
             figureId: fig4.figureId,
             expectedItemRevision: patchedFig4.artboard.itemRevision,
-            item: { ...patchedFig4.artboard, title: '人类并发抢改图4' },
+            item: { ...patchedBoard, title: '人类并发抢改图4' },
           },
           session,
         ),
@@ -763,7 +767,7 @@ test('多图会话按插图标签隔离图层：list 零图层开销、inspect �
         canvasId: fig1.canvasId,
         figureId: fig1.figureId,
         expectedItemRevision: fig1.artboard.itemRevision,
-        item: { ...fig1.artboard, title: '图1：人类已微调定稿' },
+        item: { ...await stored(fig1.figureId), title: '图1：人类已微调定稿' },
         viewport: { x: 64, y: 52, zoom: 1.1 },
       },
       session,
@@ -774,7 +778,7 @@ test('多图会话按插图标签隔离图层：list 零图层开销、inspect �
     // 5c) 放行 AI 完成图 4 操作：锁自动解除，且人类对图 1 的修改与 AI 对图 4 追加的子图层同时完好保留
     releaseSlowFetch()
     const finishedAiFig4 = await aiJobOnFig4
-    assert.equal(finishedAiFig4.item.layers.length, 3, 'AI 生成的透明子图层应成功追加至图 4')
+    assert.equal(finishedAiFig4.item.layerCount, 3, 'AI 生成的透明子图层应成功追加至图 4')
 
     const locksAfter = await service.handle({ action: 'getLocks', canvasId: fig4.canvasId }, session)
     assert.equal(locksAfter.activeLocks.length, 0, 'AI 任务结束后必须立即自动释放图 4 锁')

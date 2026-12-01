@@ -32,7 +32,8 @@ test('论文图例经三个真实创建入口保留图层、图源和独立身�
     const args = { templateId: sample.id, paletteId: 'science-navy', sampleEdition: edition }
     const { canvas } = await service.handle({ ...args, action: 'createCanvas', forSession: false }, session)
     const { artboard: inserted } = await service.handle({ ...args, action: 'addTemplate' }, session)
-    const { artboard: composed } = await agent({ ...args, action: 'compose_artboard' })
+    const { figureId } = await agent({ ...args, action: 'compose_artboard' })
+    const composed = (await service.handle({ action: 'getCanvas' }, session)).canvas.items.find(it => it.id === figureId)
     const items = [canvas.items[0], inserted, composed]
     const ids = new Set()
     for (const item of items) {
@@ -68,12 +69,12 @@ test('论文图例经三个真实创建入口保留图层、图源和独立身�
     const firstText = inserted.layers.find(l => l.kind === 'text' && l.publicationRole !== 'panel')
     const sibling = composed.layers.find(l => l.kind === 'text' && l.publicationRole !== 'panel')
     await agent({ action: 'update_layers', figureId: inserted.id, layers: [{ id: firstText.id, text: '自定义标记' }] })
-    assert.equal((await agent({ action: 'inspect', figureId: composed.id })).figure.layers.find(l => l.id === sibling.id).text, sibling.text)
-    assert.equal((await agent({ action: 'inspect', figureId: inserted.id })).figure.layers.find(l => l.id === firstText.id).text, '自定义标记')
+    assert.equal((await agent({ action: 'inspect', figureId: composed.id, layerIds: [sibling.id] })).figure.layers[0].text, sibling.text)
+    assert.equal((await agent({ action: 'inspect', figureId: inserted.id, layerIds: [firstText.id] })).figure.layers[0].text, '自定义标记')
     if (sample.id === 'transport-section') {
       const original = inserted.layers.find(l => l.shape === 'path' && l.fill)
-      const updated = await agent({ action: 'update_layers', figureId: inserted.id, layers: [{ id: original.id, fill: '#123456' }] })
-      const changed = updated.artboard.layers.find(l => l.id === original.id)
+      await agent({ action: 'update_layers', figureId: inserted.id, layers: [{ id: original.id, fill: '#123456' }] })
+      const changed = (await agent({ action: 'inspect', figureId: inserted.id, layerIds: [original.id], includeGeometry: true })).figure.layers[0]
       assert.equal(changed.shape, 'path')
       assert.equal(changed.fill, '#123456')
       assert.equal(shapePath(changed), shapePath(original))

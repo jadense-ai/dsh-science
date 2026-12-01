@@ -9,9 +9,12 @@ export function documentPage({ lang, page, root, version, copy, content }) {
   const localUrl = file === 'index.html' ? '' : file
   const canonical = origin + (zh ? '' : 'en/') + localUrl
   const peer = (zh ? 'en/' : '../') + file
-  const modules = { home: ['hero', 'figures'], features: ['figures'], install: ['manual'], guide: ['manual'] }[page]
-  const cssJs = ['site', ...modules]
-  const brand = `<img src="${root}logo.svg" width="37" height="37" alt=""><span>${copy.brand}</span>`
+  const modules = { home: ['hero', 'showcase', 'feature-evidence'], features: ['figures'], install: ['manual'], guide: ['manual'] }[page]
+  const scripts = ['site', ...modules]
+  const styles = page === 'home' ? [...scripts, 'feature-figure', 'figure-typesetting', 'home-features', 'feature-skills'] : scripts
+  const logo = `<img src="${root}logo.svg" width="37" height="37" alt="">`
+  const themeSwitch = `<button class="theme-switch" type="button" role="switch" aria-label="${zh ? '暗色主题' : 'Dark theme'}" aria-checked="false">
+<span class="theme-track" aria-hidden="true"><span class="theme-thumb">${icon('sun')}${icon('moon')}</span></span></button>`
   const links = Object.entries(routes).map(([key, url]) =>
     `<a href="${url}"${page === key ? ' aria-current="page"' : ''}>${copy.nav[key]}</a>`).join('\n')
   const description = escapeHtml(copy.descriptions[page])
@@ -27,7 +30,8 @@ export function documentPage({ lang, page, root, version, copy, content }) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escapeHtml(copy.titles[page])}</title>
 <meta name="description" content="${description}">
-<meta name="color-scheme" content="light">
+<meta name="color-scheme" content="light dark">
+<script src="${root}assets/theme.js"></script>
 <link rel="icon" type="image/svg+xml" href="${root}logo.svg">
 <link rel="canonical" href="${canonical}">
 <link rel="alternate" hreflang="zh-CN" href="${origin}${localUrl}">
@@ -40,19 +44,20 @@ export function documentPage({ lang, page, root, version, copy, content }) {
 <meta property="og:image" content="${origin}screenshots/citations.png">
 <meta property="og:locale" content="${zh ? 'zh_CN' : 'en_US'}">
 <script type="application/ld+json">${JSON.stringify(software)}</script>
-${cssJs.map(name => `<link rel="stylesheet" href="${root}assets/${name}.css">`).join('\n')}
-${cssJs.map(name => `<script defer src="${root}assets/${name}.js"></script>`).join('\n')}
+${styles.map(name => `<link rel="stylesheet" href="${root}assets/${name}.css">`).join('\n')}
+${[...scripts.map(name => `<script defer src="${root}assets/${name}.js"></script>`),
+    ...(page === 'home' ? [`<script type="module" src="${root}assets/figure-stage.js"></script>`] : [])].join('\n')}
 </head>
 <body data-page="${page}" id="top">
 <a class="skip-link" href="#main">${copy.skip}</a>
 <header class="site-header"><div class="site-bar">
-<a href="index.html" class="site-brand">${brand}</a>
+<a href="index.html" class="site-brand">${logo}<span${zh ? ' lang="en"' : ''}>${software.name}</span></a>
 <nav class="site-navigation" aria-label="${copy.navName}">${links}</nav>
-<div class="site-actions"><a data-language lang="${other}" hreflang="${other}" href="${peer}">${icon('globe')}<span>${copy.language}</span></a><a class="site-github" href="${repository}" aria-label="GitHub">GitHub ${icon('external')}</a></div>
+<div class="site-actions">${themeSwitch}<a data-language lang="${other}" hreflang="${other}" href="${peer}">${icon('globe')}<span>${copy.language}</span></a><a class="site-github" href="${repository}" aria-label="GitHub">GitHub ${icon('external')}</a></div>
 </div></header>
 <main id="main">${content}</main>
-<footer class="site-footer"><div class="site-footer-inner">
-<div><a class="site-brand" href="index.html">${brand}</a><small>@jadense/dsh-science · v${version}</small></div>
+<footer class="site-footer"><div class="site-footer-inner"${page === 'home' ? ' data-reveal' : ''}>
+<div><a class="site-brand" href="index.html">${logo}<span>${copy.brand}</span></a><small>@jadense/dsh-science · v${version}</small></div>
 <nav aria-label="${copy.resourceName}"><a href="${repository}">GitHub</a><a href="${repository}/releases/tag/v${version}">${copy.footer[0]}</a><a href="${repository}/issues">${copy.footer[1]}</a><a href="${repository}/blob/main/LICENSE">AGPL-3.0-only</a><a href="${repository}/blob/main/BRAND.md">${copy.footer[2]}</a></nav>
 </div></footer>
 <dialog id="image-viewer" class="site-viewer" aria-label="${copy.preview}">

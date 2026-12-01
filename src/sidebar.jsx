@@ -313,8 +313,8 @@ function Lab({ call }) {
 function CloudStorage({ storage, call, accountCall, accountEvent, renderAccountLogin, openPaperReader }) {
   const [account, setAccount] = useState(null)
   const [statusError, setStatusError] = useState('')
-  const [attempt, setAttempt] = useState(0)
   const [denied, setDenied] = useState(null)
+  const [attempt, setAttempt] = useState(0)
   const [login, setLogin] = useState(null)
   const latest = useRef(null)
   const retry = () => setAttempt(value => value + 1)
@@ -359,7 +359,7 @@ function CloudStorage({ storage, call, accountCall, accountEvent, renderAccountL
       if (latest.current?.user && latest.current.connectionVersion === version && latest.current.origin === origin) {
         if (error.status === 401 || error.code === 'AUTH_REQUIRED' || error.code === 'AUTH_EXPIRED') {
           setAttempt(value => value + 1)
-        } else if (error.code === 'insufficient_scope' && ['list', 'folders'].includes(input?.action)) {
+        } else if (error.status === 403 && error.code === 'insufficient_scope') {
           setDenied({ storage, version, origin })
         }
       }
@@ -367,25 +367,25 @@ function CloudStorage({ storage, call, accountCall, accountEvent, renderAccountL
     }
   }, [call, storage, version, origin])
 
-  const needsScope = Boolean(denied && denied.storage === storage && denied.version === version && denied.origin === origin)
   let content
   if (statusError) {
     content = <Feedback state={{ error: statusError, refresh: retry }} />
   } else if (!account) {
     content = <p className="jds-muted" role="status">正在读取连接状态…</p>
-  } else if (!account.user || needsScope) {
-    content = <EmptyState kind="cloud" title={needsScope ? '需要补充授权' : '尚未连接云存储'}
-      hint={needsScope ? '当前连接缺少读取此分类的权限。' : '连接后可在这里查看云文件、论文收藏和实验资源。'}
-      action={<Button variant="primary" onClick={() => setLogin({ origin: needsScope ? origin : undefined })}>
-        {needsScope ? '更新授权' : '连接攻玉'}
-      </Button>} />
+  } else if (account.user && denied?.version === version && denied.origin === origin && denied.storage === storage) {
+    content = <EmptyState kind="cloud" title="需要额外授权" hint="请在浏览器中确认访问此分类。"
+      action={<Button variant="primary" onClick={() => setLogin(true)}>在浏览器中授权</Button>} />
+  } else if (!account.user) {
+    content = <EmptyState kind="cloud" title="尚未连接云存储"
+      hint="连接后可在这里查看云文件、论文收藏和实验资源。"
+      action={<Button variant="primary" onClick={() => setLogin(true)}>连接攻玉</Button>} />
   } else {
     content = <React.Fragment key={origin + '/' + version}>
       {storage === '文件' ? <Cloud call={cloudCall} /> : storage === '论文收藏'
         ? <Favorites call={cloudCall} onOpenReader={openPaperReader} /> : <Lab call={cloudCall} />}
     </React.Fragment>
   }
-  return <>{content}{login && renderAccountLogin(closeLogin, login.origin)}</>
+  return <>{content}{login && renderAccountLogin(closeLogin)}</>
 }
 
 function applyNavigationTarget(target, selectTab, selectLibrary, selectStorage) {

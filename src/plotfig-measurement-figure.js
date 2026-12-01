@@ -224,9 +224,11 @@ export function scanPipeline(d) {
     teal = d.palette.primary
   const colors = ramp(['#211d42', '#394879', '#297b8a', '#79b7a0', '#e8d377', '#faf0bc'], 11)
   const diff = ramp(['#385f98', '#97bbd5', '#f5f5eb', '#dbab88', '#a54c37'], 11)
-  d.panel('a', 9, 5)
-  d.panel('b', 530, 5)
+  d.panel('a', 9, 5, ['扫描装置', 'Scanning apparatus'])
+  d.panel('b', 530, 5, ['逐行读数', 'Scan lines'])
+  d.group('a')
   d.place([38, 137], [22, 8], 0.89, () => apparatus(d, o.truth, o.lineIndex))
+  d.group('b')
   const x = 562,
     y = 57,
     w = 491
@@ -256,7 +258,7 @@ export function scanPipeline(d) {
     [562, 'e', '残差场', o.residual, diff, [-3, 3]],
   ]
   for (const [left, letter, label, field, cs, limits] of boxes) {
-    d.panel(letter, left - 3, 269)
+    d.panel(letter, left - 3, 269, [label, { c: 'Raw height', d: 'Corrected height', e: 'Residual field' }[letter]])
     const mapY = 294,
       mw = 252,
       mh = (mw * 6) / 8
@@ -273,7 +275,7 @@ export function scanPipeline(d) {
     if (letter === 'e') d.text('0', left + 53, mapY + mh + 20, 45, 14, { align: 'center', color: muted })
     scale(d, left, mapY + mh + 11, 151, cs, limits[0], limits[1], letter === 'e' ? '误差 / nm' : '高度 / nm')
   }
-  d.panel('f', 832, 269)
+  d.panel('f', 832, 269, ['高度剖线', 'Height profiles'])
   d.text('高度（nm）', 858, 269, 147, 15)
   const ax = axes(d, 865, 310, 232, 142, [0, 8], [-20, 120], [0, 2, 4, 6, 8], [-20, 20, 60, 100])
   const j = o.lineIndex

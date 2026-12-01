@@ -222,7 +222,7 @@ function WhaleMark({ detailed = false }) {
 
 export const JadenseScienceLogoIcon = JadenseLogoIcon
 
-// 裁掉功能轮廓右下角的一小段，为三鲸保留透明间隔，悬浮、选中和明暗背景均可透出。
+// 主体和右下三鲸角标在同一 24×24 画布内分别留位，保留小尺寸下的完整描边。
 function FeatureIcon({ size, className, children, branded = true }) {
   return (
     <svg
@@ -239,10 +239,8 @@ function FeatureIcon({ size, className, children, branded = true }) {
     >
       {branded ? (
         <>
-          <g clipPath="path('M0 0H24V12.3H19A6.7 6.7 0 0 0 12.3 19V24H0Z')">
-            <g transform="translate(-0.4 -0.6) scale(.92)">{children}</g>
-          </g>
-          <g className="jds-nav-brand-mark" transform="translate(12.35 13.9) scale(.023)">
+          <g transform="scale(.84)">{children}</g>
+          <g className="jds-nav-brand-mark" transform="translate(14.2 15.8) scale(.019)">
             <WhaleMark />
           </g>
         </>

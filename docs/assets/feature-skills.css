@@ -1,0 +1,139 @@
+/* 发行页科研技能章节：按研究任务展开项目目录中的技能。 */
+.skills-feature {
+  background: #f4f4f8;
+  color: var(--ink-primary);
+  padding-block: clamp(4rem, 7vw, 7rem);
+}
+.skills-layout {
+  width: var(--site-width);
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+  align-items: center;
+  gap: clamp(2.5rem, 6vw, 6rem);
+}
+.skills-intro h2 {
+  font-size: var(--site-section-size);
+  line-height: 1.23;
+  letter-spacing: -.025em;
+}
+.skills-intro h2 span { display: inline-block; max-width: 100%; }
+.skills-intro p {
+  margin-block: 1.1rem 1.4rem;
+  max-width: 41ch;
+  color: var(--ink-secondary);
+  line-height: 1.8;
+}
+.skills-intro a {
+  display: inline-flex;
+  align-items: center;
+  gap: .45em;
+  min-height: 44px;
+  color: var(--jade-ink);
+  font-weight: 640;
+  text-decoration: none;
+}
+.skills-intro a:hover { text-decoration: underline; }
+.skills-folder {
+  --folder-cover: #dcddeb;
+  --folder-ink: #474762;
+  min-width: 0;
+}
+.skills-folder-tab {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem .75rem;
+  align-items: baseline;
+  position: relative;
+  width: fit-content;
+  max-width: calc(100% - 1rem);
+  padding: .6rem 1.1rem .4rem;
+  border-radius: 12px 10px 0 0;
+  background: var(--folder-cover);
+  color: var(--folder-ink);
+  font-size: .875rem;
+  font-weight: 630;
+}
+.skills-folder-tab::after {
+  content: "";
+  position: absolute;
+  right: -.95rem;
+  bottom: 0;
+  width: 1.2rem;
+  height: 75%;
+  background: var(--folder-cover);
+  clip-path: polygon(0 0, 100% 100%, 0 100%);
+}
+.skills-folder-tab code { font-size: .78rem; font-weight: 450; }
+.skills-index {
+  background: #fff;
+  border: .55rem solid var(--folder-cover);
+  border-radius: 0 14px 14px 14px;
+  padding-inline: clamp(1rem, 2.5vw, 2.2rem);
+}
+.skills-entry + .skills-entry { border-top: 1px solid #dedee5; }
+.skills-entry summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 1.15rem;
+  font-size: clamp(1.05rem, 1rem + .34vw, 1.3rem);
+  font-weight: 610;
+  line-height: 1.4;
+  list-style: none;
+}
+.skills-entry summary::-webkit-details-marker { display: none; }
+.skills-entry summary:hover, .skills-entry[open] summary { color: var(--folder-ink); }
+.skills-entry summary:focus-visible { outline-offset: 1px; }
+.skills-disclosure { width: .85rem; height: .85rem; position: relative; flex: none; }
+.skills-disclosure::before, .skills-disclosure::after {
+  content: "";
+  position: absolute;
+  inset: 50% 0 auto;
+  height: 1.5px;
+  background: currentColor;
+}
+.skills-disclosure::after { transform: rotate(90deg); }
+.skills-entry[open] .skills-disclosure::after { transform: rotate(0); }
+.skills-description { padding: 0 0 1.35rem; }
+.skills-description code {
+  color: var(--folder-ink);
+  font-size: .94rem;
+  overflow-wrap: anywhere;
+}
+.skills-description p { margin-top: .5rem; color: var(--ink-secondary); line-height: 1.7; }
+
+html[data-theme="dark"] .skills-feature { background: #1a1e29; }
+html[data-theme="dark"] .skills-folder { --folder-cover: #394055; --folder-ink: #d4d8ee; }
+html[data-theme="dark"] .skills-index { background: #252a37; }
+html[data-theme="dark"] .skills-entry + .skills-entry { border-color: #414757; }
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  .home-motion .skills-folder[data-reveal] { --entry-rise: 22px; --entry-duration: 520ms; --entry-delay: 55ms; }
+  .home-motion .skills-folder:not(.is-revealed) .skills-folder-tab { transform: translateY(70%); }
+  .home-motion .skills-folder.is-revealed .skills-folder-tab { transition: transform 400ms cubic-bezier(.22,.83,.2,1) 125ms; }
+  .skills-index { position: relative; }
+  .skills-disclosure::after { transition: transform 210ms cubic-bezier(.22,.83,.2,1); }
+  @supports (interpolate-size: allow-keywords) and selector(details::details-content) {
+    .skills-entry { interpolate-size: allow-keywords; }
+    .skills-entry::details-content {
+      block-size: 0;
+      overflow: clip;
+      opacity: 0;
+      transition: block-size 300ms cubic-bezier(.22,.83,.2,1), opacity 120ms ease-out,
+        content-visibility 300ms allow-discrete;
+    }
+    .skills-entry[open]::details-content {
+      block-size: auto;
+      opacity: 1;
+      transition: block-size 300ms cubic-bezier(.22,.83,.2,1), opacity 180ms ease-out 50ms,
+        content-visibility 300ms allow-discrete;
+    }
+  }
+}
+@media (max-width: 760px) {
+  .skills-layout { grid-template-columns: minmax(0, 1fr); gap: 1.6rem; }
+  .skills-intro p { max-width: 55ch; margin-block: .8rem .4rem; }
+  .skills-entry summary { padding-block: .95rem; }
+}

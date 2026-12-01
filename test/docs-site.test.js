@@ -32,7 +32,8 @@ test('Bilingual HTML is complete, public, linked symmetrically and independent o
   for (const [page, doc] of documents) {
     const english = page.startsWith('en/')
     assert.equal(doc.documentElement.getAttribute('lang'), english ? 'en' : 'zh-CN', page)
-    for (const name of ['title', 'h1', 'main', 'footer']) assert.equal(elements(doc, name).length, 1, `${page} ${name}`)
+    assert.equal(elements(elements(doc, 'head')[0], 'title').length, 1, `${page} document title`)
+    for (const name of ['h1', 'main', 'footer']) assert.equal(elements(doc, name).length, 1, `${page} ${name}`)
     const canonical = page.startsWith('en/') ? 'en/' : ''
     const file = page.split('/').at(-1)
     const links = elements(doc, 'link')
@@ -46,6 +47,13 @@ test('Bilingual HTML is complete, public, linked symmetrically and independent o
     assert.equal(new Set(ids).size, ids.length, `${page} contains duplicate ids`)
     const peer = all.find(el => el.hasAttribute('data-language'))
     assert.equal(new URL(peer.getAttribute('href'), baseUrl + page).href, baseUrl + (english ? '' : 'en/') + file)
+    // 两种语言、四个入口都应在首次绘制前恢复发行页主题，并提供独立的键盘开关。
+    const bootstrap = elements(doc, 'script').find(el => el.getAttribute('src')?.endsWith('/theme.js'))
+    assert.ok(bootstrap && !bootstrap.hasAttribute('defer') && !bootstrap.hasAttribute('async'))
+    assert.ok(all.indexOf(bootstrap) < all.indexOf(links.find(el => el.getAttribute('rel') === 'stylesheet')))
+    const switches = elements(elements(doc, 'header')[0], 'button').filter(el => el.getAttribute('role') === 'switch')
+    assert.equal(switches.length, 1)
+    assert.equal(switches[0].getAttribute('aria-label'), english ? 'Dark theme' : '暗色主题')
     const metadata = elements(doc, 'script').find(el => el.getAttribute('type') === 'application/ld+json')
     assert.equal(JSON.parse(metadata.textContent)['@type'], 'SoftwareApplication')
     for (const element of all) {
@@ -78,6 +86,116 @@ test('Bilingual HTML is complete, public, linked symmetrically and independent o
   }
 })
 
+// 首页的三个特征均能直接阅读；现有书签、工具箱、图例与安装入口继续可用。
+for (const prefix of editions) {
+  test(`The ${prefix || 'zh/'} home page retains its feature explanations and getting-started path`, async () => {
+    const doc = parse(await source(prefix + 'index.html'), 'text/html')
+    const all = elements(doc, '*')
+    const hrefs = element => elements(element, 'a').map(link => link.getAttribute('href'))
+    const sectionOf = element => {
+      while (element && element.localName !== 'section') element = element.parentNode
+      assert.ok(element, 'Expected the content within a home page section')
+      return element
+    }
+
+    const toolbox = all.find(el => el.hasAttribute('data-showcase'))
+    assert.ok(toolbox, 'Missing the research toolbox')
+    const previews = elements(toolbox, 'li')
+    assert.equal(previews.length, 6, 'Six feature previews')
+    for (const preview of previews) {
+      assert.ok(elements(preview, 'img').length)
+      assert.ok(hrefs(preview).some(href => href.startsWith('guide.html#')))
+    }
+
+    for (const retired of ['showcase-jumps', 'home-compare', 'fs-story', 'feature-spread', 'spread-item', 'spread-art']) {
+      assert.equal(doc.getElementsByClassName(retired).length, 0, 'Retired home content: ' + retired)
+    }
+
+    const featureChapters = [
+      ['compare-title', 'reader', '科研问答，依据可查', /research answers/i],
+      ['figure-story', 'figures', '可编辑科研绘图', /figure/i],
+      ['research-workflow', 'workshop', '科研技能库，一键安装所需', /skill/i],
+    ]
+    const main = elements(doc, 'main')[0]
+    for (const [bookmark, chapter, chineseTitle, englishTopic] of featureChapters) {
+      const feature = doc.getElementById(bookmark)
+      assert.equal(feature?.localName, 'section', 'Bookmark should identify an independent section: ' + bookmark)
+      assert.equal(feature.parentNode, main, 'Feature should be a top-level chapter: ' + bookmark)
+      const headings = elements(feature, 'h2')
+      assert.equal(headings.length, 1, 'Each chapter has its own heading: ' + bookmark)
+      const title = headings[0].textContent.trim()
+      if (prefix) assert.match(title, englishTopic)
+      else assert.equal(title.replace(/\s+/g, ''), chineseTitle)
+      assert.ok(hrefs(feature).includes('guide.html#' + chapter), 'Feature guide: ' + chapter)
+    }
+
+    const evidenceChapter = doc.getElementById('compare-title')
+    const excerpts = elements(evidenceChapter, 'blockquote')
+    assert.equal(excerpts.length, 1, 'One citation opens one verifiable passage')
+    assert.equal(elements(excerpts[0], 'mark')[0]?.textContent, '100,000 steps or 12 hours')
+    const originalPage = 'https://arxiv.org/pdf/1706.03762v7#page=7'
+    const answer = doc.getElementById('trace-answer')
+    assert.equal(sectionOf(answer), evidenceChapter)
+    const reply = answer.getElementsByClassName('trace-reply')[0]
+    assert.deepEqual(hrefs(reply), [originalPage], 'Without scripting, the inline citation opens the original page')
+    assert.ok(hrefs(excerpts[0].parentNode).includes(originalPage), 'Read the original paper from the expanded passage')
+
+    const figureChapter = doc.getElementById('figure-story')
+    const methods = prefix ? ['Vector drawing', 'Data charts', 'AI image generation', 'Code-based drawing'] : ['矢量绘图', '数据图表', 'AI 生图', '代码绘图']
+    assert.deepEqual(elements(figureChapter, 'li').map(li => li.textContent.trim()), methods, 'Four parallel ways to draw the figure')
+    const stages = prefix ? ['AI combines drawing methods', 'Format for the journal'] : ['AI 按需组合绘图方式', '按期刊要求排版']
+    const sources = figureChapter.getElementsByClassName('figure-sources')[0]
+    assert.deepEqual(elements(sources, 'h3').map(h => h.textContent.trim()), stages, 'Journal layout follows the drawing methods in the same column')
+    const sheet = figureChapter.getElementsByClassName('figure-sheet')[0]
+    assert.equal(sheet.getElementsByClassName('figure-editor-tag')[0].textContent, prefix ? 'User is editing' : '用户正在编辑')
+    assert.doesNotMatch(figureChapter.textContent, /栏宽 · 字体 · 字号|改标注 · 移箭头 · 换子图|Column width · Typeface · Type size|Edit labels · Move arrows · Replace panels/)
+    assert.equal(elements(figureChapter, 'input').length, 0, 'The workflow is readable without editing a sample')
+
+    const skillsChapter = doc.getElementById('research-workflow')
+    const skills = elements(skillsChapter, 'details')
+    assert.deepEqual(skills.map(detail => detail.hasAttribute('open')), [true, false, false])
+    for (const [index, command] of ['/literature-review', '/statistical-analysis', '/peer-review'].entries()) {
+      assert.ok(elements(skills[index], 'summary').some(label => label.textContent.trim()), 'Each skill has a keyboard-operable title')
+      assert.ok(skills[index].textContent.includes(command), 'Example command for ' + command)
+    }
+
+    const panorama = doc.getElementsByClassName('home-features')[0]
+    assert.ok(panorama, 'Missing the feature panorama')
+    const cards = Array.from(panorama.getElementsByClassName('home-feature'))
+    assert.equal(cards.length, 4)
+    const guideLinks = new Set(cards.flatMap(card => {
+      assert.ok(elements(card, 'h3').some(title => title.textContent.trim()), 'Feature title')
+      assert.ok(elements(card, 'p').some(body => body.textContent.trim()), 'Feature explanation')
+      assert.ok(elements(card, 'img').length, 'Feature illustration')
+      return hrefs(card)
+    }))
+    for (const anchor of ['reader', 'figures', 'workshop', 'migration']) {
+      assert.ok(guideLinks.has('guide.html#' + anchor), 'Missing guide link for ' + anchor)
+    }
+
+    assert.ok(!doc.getElementById('vector-gallery'), 'The standalone gallery belongs on the features page')
+
+    const steps = doc.getElementsByClassName('home-steps')[0]
+    assert.ok(steps && elements(steps, 'li').length === 3, 'Three installation steps')
+    const start = sectionOf(steps)
+    assert.match(doc.getElementById('start-title').textContent, /DeepSeek Harness/)
+    const [download, install, chat] = elements(steps, 'li')
+    assert.match(download.textContent, /\.tgz/)
+    assert.match(install.textContent, prefix ? /Add plugin.*Enable now/ : /添加插件.*立即启用/)
+    assert.match(chat.textContent, prefix ? /Start a conversation.*research mode/i : /开启对话.*科研模式/)
+    assert.doesNotMatch(start.textContent, /PowerShell|dsh plugin|终端/i)
+    assert.ok(hrefs(start).includes('guide.html#modes'), 'Link to research mode in a conversation')
+    assert.match(start.textContent, /\$DSH_HOME\/jadense\//)
+    assert.ok(hrefs(start).includes('install.html'), 'Link to the complete installation guide')
+    assert.ok(hrefs(start).includes('guide.html#faq'), 'Link to local storage locations')
+
+    const installPage = parse(await source(prefix + 'install.html'), 'text/html')
+    const windowsDesktop = installPage.getElementById('desktop-windows')
+    assert.match(windowsDesktop.textContent, prefix ? /Add plugin/i : /添加插件/)
+    assert.doesNotMatch(windowsDesktop.textContent, /dsh plugin --profile desktop add/)
+  })
+}
+
 test('Legacy bookmarks replace the home URL for either language and leave native guide anchors alone', async () => {
   const js = await source('assets/site.js')
   for (const prefix of editions) {
@@ -88,7 +206,8 @@ test('Legacy bookmarks replace the home URL for either language and leave native
       const document = {body: {dataset: {page: 'home'}}, querySelector: () => null, getElementById: () => null}
       const context = {location: url, URL, document, window: {addEventListener() {}}}
       runInNewContext(js, context)
-      if (['top','vector-gallery'].includes(hash)) assert.equal(destination, undefined)
+      if (hash === 'top') assert.equal(destination, undefined)
+      else if (hash === 'vector-gallery') assert.equal(destination, baseUrl + prefix + 'features.html?from=readme#vector-gallery')
       else assert.equal(destination, baseUrl + prefix + (hash === 'install' ? 'install.html?from=readme' : `guide.html?from=readme#${hash}`))
       document.body.dataset.page = 'guide'
       destination = undefined
@@ -120,7 +239,7 @@ test('The committed pages, catalog and sixteen editable 183 mm SVG files reprodu
       assert.equal(elements(svg, 'image').length, 0)
     }
   }
-  for (const file of [...pages, 'samples/catalog.json', ...figures]) {
+  for (const file of [...pages, 'assets/figure-terrain.js', 'assets/three-LICENSE.txt', 'samples/catalog.json', ...figures]) {
     assert.ok((await source(file)) === (await source(file, output)), `Regenerate ${file} with npm run docs:build`)
   }
 })

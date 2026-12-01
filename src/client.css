@@ -3828,6 +3828,31 @@ a[href^="jadense-cite:"][data-cite-busy="true"] {
 .jds-pf-tabbar::-webkit-scrollbar {
   display: none;
 }
+.jds-pf-tab-scroll {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  padding-bottom: 4px;
+}
+.jds-pf-tab-scroll button {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: none;
+  border-radius: 4px;
+  color: var(--dsw-alias-label-secondary);
+  background: transparent;
+  cursor: pointer;
+}
+.jds-pf-tab-scroll button:enabled:hover {
+  color: var(--dsw-alias-label-primary);
+  background: color-mix(in srgb, currentColor 8%, transparent);
+}
+.jds-pf-tab-scroll button:disabled { opacity: .4; cursor: default; }
+.jds-pf-tab-scroll button:focus-visible,
+.jds-pf-stage:focus-visible { outline: 2px solid #3867f6; outline-offset: -2px; }
 .jds-pf-tab {
   position: relative;
   bottom: -1px;
@@ -3851,6 +3876,29 @@ a[href^="jadense-cite:"][data-cite-busy="true"] {
 .jds-pf-tab:hover {
   color: var(--dsw-alias-label-primary);
   background: color-mix(in srgb, var(--dsw-alias-label-primary) 7%, transparent);
+}
+.jds-pf-tab-group {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+}
+.jds-pf-figure-actions { flex: none; display: inline-flex; }
+.jds-pf-figure-menu {
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+.jds-pf-figure-menu:hover, .jds-pf-figure-menu:focus-visible {
+  color: var(--dsw-alias-label-primary);
+  background: color-mix(in srgb, var(--dsw-alias-label-primary) 8%, transparent);
 }
 .jds-pf-tab:focus-visible {
   outline: 2px solid #3867f6;
@@ -4723,6 +4771,25 @@ a[href^="jadense-cite:"][data-cite-busy="true"] {
   border: 1px solid transparent;
   cursor: pointer;
 }
+.jds-pf-layer-list.is-grouped { max-height: 290px; }
+.jds-pf-layer-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 5px 4px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--dsw-alias-label-primary);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.jds-pf-layer-group:hover { background: color-mix(in srgb, currentColor 6%, transparent); }
+.jds-pf-layer-group svg, .jds-pf-layer-group small { flex: none; }
+.jds-pf-layer-group small { margin-inline-start: auto; color: var(--dsw-alias-label-secondary); }
+.jds-pf-layer-list.is-grouped .jds-pf-layer-row { margin-inline-start: 10px; }
 .jds-pf-layer-row:hover {
   background: color-mix(in srgb, var(--dsw-alias-label-primary) 5%, transparent);
 }

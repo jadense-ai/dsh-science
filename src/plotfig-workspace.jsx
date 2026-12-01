@@ -5,9 +5,12 @@
 import React, { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Button, Input, Menu, Modal } from '@deepseek-ai/dsh-client-ui-primitives'
 import { ChoiceMenu } from './panel-controls.jsx'
+import { PlotfigLayerList } from './plotfig-layer-list.jsx'
 import { EmptyState } from './empty-state.jsx'
+import { removeFigureLayers } from './plotfig-layer-removal.js'
+import { DeleteFigureDialog, FigureActions } from './plotfig-figure-actions.jsx'
 import { CloseXIcon, QuoteAtIcon, SidebarDetailIcon } from './paper-detail.jsx'
-import { getEffectiveFigureLayers, InfinitePlotfigStage } from './plotfig-canvas.jsx'
+import { getEffectiveFigureLayers, InfinitePlotfigStage, plotfigInputSelector } from './plotfig-canvas.jsx'
 import { figurePrintWidth, hasNativeLabel, isFontPreset, plotfigTextStyle, pointsPerUnit } from './plotfig-typography.js'
 import {
   consumePendingPlotfigFocus,
@@ -21,6 +24,7 @@ import {
   assetUrl,
   JOURNAL_SIZE_PRESETS,
   renderItemExportBundle,
+  resolveConnectorPoints,
   triggerLocalDownload,
 } from './plotfig-export.js'
 import { PlotfigLibrary, PlotfigLibraryNavIcon } from './plotfig-library.jsx'
@@ -165,7 +169,7 @@ function RedoSvgIcon() {
 function ChevronMiniIcon({ dir = 'up' }) {
   return (
     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      {dir === 'up' ? <path d="m18 15-6-6-6 6" /> : <path d="m6 9 6 6 6-6" />}
+      <path d={{ up: 'm18 15-6-6-6 6', down: 'm6 9 6 6 6-6', left: 'm15 6-6 6 6 6', right: 'm9 6 6 6-6 6' }[dir]} />
     </svg>
   )
 }
@@ -223,6 +227,13 @@ const STAGE_TOOLS = [
   { id: 'extract', label: '框选拆出独立图层 (E)', mutating: true, icon: <ExtractLayerIcon /> },
   { id: 'brush', label: '局部擦除 / 恢复画笔 (B)', mutating: true, icon: <EraserToolIcon /> },
 ]
+
+/** 连线平移按当前吸附位置计算两个端点，普通图层以画板左上角为原点。 */
+function offsetLayer(layer, layers, dx, dy) {
+  if (layer.kind !== 'connector') return { x: (Number(layer.x) || 0) + dx, y: (Number(layer.y) || 0) + dy }
+  const { x1, x2, y1, y2 } = resolveConnectorPoints(layer, layers)
+  return { fromLayerId: null, toLayerId: null, x1: x1 + dx, x2: x2 + dx, y1: y1 + dy, y2: y2 + dy }
+}
 
 async function rasterizeAssetToPngDataUrl(canvasId, assetId) {
   const resp = await fetch(assetUrl(canvasId, assetId, '', true))
@@ -283,6 +294,8 @@ export function PlotfigWorkspace({
   const inspectorDomId = useId()
   const shellRef = useRef(null)
   const tabListRef = useRef(null)
+  const tabScrollControlsRef = useRef(null)
+  const [tabScroll, setTabScroll] = useState({ overflow: false, left: false, right: false })
   const uploadInputRef = useRef(null)
 
   const [isWide, setIsWide] = useState(isMain)
@@ -327,6 +340,7 @@ export function PlotfigWorkspace({
   const [exportMenuOpen, setExportMenuOpen] = useState(false)
   const [settingsModalOpen, setSettingsModalOpen] = useState(false)
   const [attachMenuOpen, setAttachMenuOpen] = useState(false)
+  const [deleteTarget, setDeleteTarget] = useState(null)
   const [attachCandidates, setAttachCandidates] = useState([])
   const [presenceList, setPresenceList] = useState([])
   // 编辑在场租约的界面实例标识（仅用于提示「该插图也在其他对话打开」）
@@ -337,6 +351,10 @@ export function PlotfigWorkspace({
   const viewportByFigureRef = useRef(new Map())
   const dirtyFiguresRef = useRef(new Set())
   const saveTimersRef = useRef(new Map())
+  const removedItemsRef = useRef(new Set())
+  const lastViewRevisionRef = useRef(new Map())
+  const saveRequestsRef = useRef(new Map())
+  const editSequenceRef = useRef(new Map())
   const writesInFlightRef = useRef(0)
   const selfBroadcastRef = useRef(false)
   const latestCanvasRef = useRef(null)
@@ -353,11 +371,11 @@ export function PlotfigWorkspace({
     setAutoFitTicket(prev => ({ seq: prev.seq + 1, itemId }))
   }, [])
 
-  const notifyPlotfigChanged = useCallback(canvasId => {
+  const notifyPlotfigChanged = useCallback((canvasId, extra = {}) => {
     if (typeof window === 'undefined' || typeof window.dispatchEvent !== 'function') return
     selfBroadcastRef.current = true
     try {
-      window.dispatchEvent(new CustomEvent(PLOTFIG_CANVAS_UPDATED_EVENT, { detail: { canvasId, fromWorkspace: true } }))
+      window.dispatchEvent(new CustomEvent(PLOTFIG_CANVAS_UPDATED_EVENT, { detail: { canvasId, fromWorkspace: true, ...extra } }))
     } finally {
       selfBroadcastRef.current = false
     }
@@ -424,12 +442,34 @@ export function PlotfigWorkspace({
     }
   }, [researchCall, sessionId])
 
-  /**
-   * 智能合并远端最新画布：更新新增插图与 AI 修改完成的插图，同时完整保留用户在其他未锁定插图上的未存微调草稿。
-   */
+  // 清理同一插图的全部版本，避免挂起的防抖保存或在途响应干扰相邻图页。
+  const forgetItems = useCallback(ids => {
+    for (const id of ids) {
+      if (saveRequestsRef.current.has(id)) removedItemsRef.current.add(id)
+      clearTimeout(saveTimersRef.current.get(id))
+      saveTimersRef.current.delete(id)
+      dirtyFiguresRef.current.delete(id)
+      historyByFigureRef.current.delete(id)
+      viewportByFigureRef.current.delete(id)
+      editSequenceRef.current.delete(id)
+    }
+    setConflictState(prev => ids.includes(prev?.figureId) ? null : prev)
+    setCroppingTarget(prev => ids.includes(prev?.itemId) ? null : prev)
+    syncDirtyState()
+  }, [syncDirtyState])
+
   const applyRemoteCanvasPayload = useCallback(
     (incomingCanvas, incomingLocks = null, { preserveSelection = true, focusItemId = null, resetDirty = false } = {}) => {
       if (!incomingCanvas) return
+      const lastRevision = lastViewRevisionRef.current.get(incomingCanvas.id) || 0
+      if (incomingCanvas.revision < lastRevision) return
+      lastViewRevisionRef.current.set(incomingCanvas.id, incomingCanvas.revision)
+      const previous = latestCanvasRef.current
+      const currentIds = new Set((incomingCanvas.items || []).map(it => it.id))
+      if (previous?.id === incomingCanvas.id) {
+        const missing = previous.items.filter(it => !currentIds.has(it.id)).map(it => it.id)
+        if (missing.length) forgetItems(missing)
+      }
       if (Array.isArray(incomingLocks)) setHostLocks(incomingLocks)
 
       if (resetDirty) {
@@ -441,14 +481,13 @@ export function PlotfigWorkspace({
       }
 
       setCanvasData(prev => {
-        if (!prev || prev.id !== incomingCanvas.id || dirtyFiguresRef.current.size === 0 || resetDirty) {
+        if (!prev || prev.id !== incomingCanvas.id || resetDirty) {
           return incomingCanvas
         }
         const localById = new Map((prev.items || []).map(it => [it.id, it]))
         const mergedItems = (incomingCanvas.items || []).map(remoteItem => {
-          if (dirtyFiguresRef.current.has(remoteItem.id) && localById.has(remoteItem.id)) {
-            return localById.get(remoteItem.id)
-          }
+          const local = localById.get(remoteItem.id)
+          if (local && (dirtyFiguresRef.current.has(local.id) || local.itemRevision > remoteItem.itemRevision)) return local
           return remoteItem
         })
         return {
@@ -472,7 +511,11 @@ export function PlotfigWorkspace({
         setSelectedLayerId(null)
         requestAutoFit(focusItemId)
       } else if (!preserveSelection || !curSel || !vis.some(it => it.id === curSel)) {
-        const fallbackId =
+        const previousOrder = [...prevVisIds]
+        const previousIndex = previousOrder.indexOf(curSel)
+        const neighbor = previousIndex >= 0 && !currentIds.has(curSel)
+          ? vis[Math.min(previousIndex, vis.length - 1)]?.id : null
+        const fallbackId = neighbor ||
           newlyAdded[newlyAdded.length - 1]?.id ||
           (incomingCanvas.activeFigureId && vis.some(it => it.id === incomingCanvas.activeFigureId)
             ? incomingCanvas.activeFigureId
@@ -490,7 +533,7 @@ export function PlotfigWorkspace({
         requestAutoFit(newest.id)
       }
     },
-    [requestAutoFit, syncDirtyState],
+    [requestAutoFit, syncDirtyState, forgetItems],
   )
 
   const loadCanvasById = useCallback(
@@ -504,11 +547,8 @@ export function PlotfigWorkspace({
             sessionId,
           })
           resolvedId = created.canvas.id
-          setCanvasData(created.canvas)
-          setHostLocks(created.activeLocks || [])
+          applyRemoteCanvasPayload(created.canvas, created.activeLocks || [], { preserveSelection: true })
           setActiveCanvasId(resolvedId)
-          historyByFigureRef.current.clear()
-          viewportByFigureRef.current.clear()
           return
         }
         const res = await researchCall('plotfig', {
@@ -545,8 +585,13 @@ export function PlotfigWorkspace({
 
   useEffect(() => {
     if (activeCanvasId) {
-      historyByFigureRef.current.clear()
-      void loadCanvasById(activeCanvasId, true, null, true)
+      const switchingCanvas = latestCanvasRef.current && latestCanvasRef.current.id !== activeCanvasId
+      if (switchingCanvas) {
+        historyByFigureRef.current.clear()
+        viewportByFigureRef.current.clear()
+      }
+      // 初次关联后宿主也会触发刷新。首次可交互起就保护编辑草稿和每幅图的历史。
+      void loadCanvasById(activeCanvasId, true, null, Boolean(switchingCanvas))
     } else if (canvasesList.length === 0 && sessionId) {
       void loadCanvasById('', false, null, true)
     }
@@ -579,7 +624,12 @@ export function PlotfigWorkspace({
     const onCanvasRemoteUpdated = ({ detail }) => {
       if (selfBroadcastRef.current) return
       void loadMetaAndList()
-      if (!detail?.canvasId || detail.canvasId === activeCanvasId) {
+      if (detail?.deletedFigureId) {
+        const ids = (latestCanvasRef.current?.items || []).filter(it => (it.versionOf || it.id) === detail.deletedFigureId).map(it => it.id)
+        if (!ids.length) return
+        forgetItems(ids)
+        if (activeCanvasId) void loadCanvasById(activeCanvasId, true)
+      } else if (!detail?.canvasId || detail.canvasId === activeCanvasId) {
         const focusId = detail?.figureId || detail?.artboard?.id || detail?.item?.id || null
         if (activeCanvasId) {
           void loadCanvasById(activeCanvasId, true, dirtyFiguresRef.current.size === 0 ? focusId : null, false)
@@ -598,7 +648,7 @@ export function PlotfigWorkspace({
       window.removeEventListener(PLOTFIG_AI_LOCK_EVENT, onAiLockChanged)
       window.removeEventListener(PLOTFIG_CANVAS_UPDATED_EVENT, onCanvasRemoteUpdated)
     }
-  }, [activeCanvasId, loadCanvasById, loadMetaAndList, requestAutoFit])
+  }, [activeCanvasId, loadCanvasById, loadMetaAndList, requestAutoFit, forgetItems])
 
   // Host 权威单图锁与远端版本号轻量心跳同步（覆盖聊天消息滚出视口或中途打开侧栏场景）
   useEffect(() => {
@@ -756,7 +806,13 @@ export function PlotfigWorkspace({
 
   // 单图隔离持久化：仅提交目标 figureId 的修改与 expectedItemRevision，不影响画布中其他插图标签
   const persistFigureNow = useCallback(
-    async (figureId, force = false) => {
+    async function saveFigure(figureId, force = false) {
+      const writing = saveRequestsRef.current.get(figureId)
+      if (writing) {
+        if (!await writing) return false
+        if (!dirtyFiguresRef.current.has(figureId)) return true
+        return saveFigure(figureId, force)
+      }
       const curCanvas = latestCanvasRef.current
       if (!curCanvas?.id || !figureId) return
       const targetItem = (curCanvas.items || []).find(it => it.id === figureId)
@@ -770,6 +826,10 @@ export function PlotfigWorkspace({
 
       writesInFlightRef.current += 1
       setSaving(true)
+      const editSequence = editSequenceRef.current.get(figureId)
+      let release
+      let saved = false
+      saveRequestsRef.current.set(figureId, new Promise(resolve => { release = resolve }))
       try {
         const vp = viewportByFigureRef.current.get(figureId) || targetItem.viewport || curCanvas.viewport
         const res = await researchCall('plotfig', {
@@ -783,28 +843,36 @@ export function PlotfigWorkspace({
           viewport: vp,
           item: targetItem,
         })
+        if (removedItemsRef.current.has(figureId)) return false
         if (res?.canvas && res?.item) {
-          dirtyFiguresRef.current.delete(figureId)
+          if (editSequenceRef.current.get(figureId) === editSequence) dirtyFiguresRef.current.delete(figureId)
           syncDirtyState()
           setConflictState(prev => (prev?.figureId === figureId ? null : prev))
           if (Array.isArray(res.activeLocks)) setHostLocks(res.activeLocks)
-          setCanvasData(prev => {
+          const applySavedRevision = prev => {
             if (!prev || prev.id !== res.canvas.id) return prev
             return {
               ...prev,
-              revision: res.canvas.revision,
-              updatedAt: res.canvas.updatedAt,
-              activeFigureId: res.canvas.activeFigureId,
+              ...(res.canvas.revision >= prev.revision ? {
+                revision: res.canvas.revision,
+                updatedAt: res.canvas.updatedAt,
+                activeFigureId: res.canvas.activeFigureId,
+              } : {}),
               items: prev.items.map(it =>
                 it.id === figureId
-                  ? (dirtyFiguresRef.current.has(figureId) ? { ...it, itemRevision: res.item.itemRevision } : res.item)
+                  ? (it !== targetItem ? { ...it, itemRevision: res.item.itemRevision } : res.item)
                   : it,
               ),
             }
-          })
+          }
+          latestCanvasRef.current = applySavedRevision(latestCanvasRef.current)
+          setCanvasData(applySavedRevision)
           notifyPlotfigChanged(res.canvas.id)
+          saved = true
+          return true
         }
       } catch (e) {
+        if (removedItemsRef.current.has(figureId)) return false
         const msg = String(e?.message || '')
         if (msg.includes('已被对话中的新结果') || msg.includes('已被对话中的新生成结果')) {
           setConflictState({ figureId, figureDraft: targetItem, canvasTitle: curCanvas.title })
@@ -812,8 +880,11 @@ export function PlotfigWorkspace({
           showMsg(msg || '保存插图失败。', true)
         }
       } finally {
+        removedItemsRef.current.delete(figureId)
+        saveRequestsRef.current.delete(figureId)
+        release(saved)
         writesInFlightRef.current = Math.max(0, writesInFlightRef.current - 1)
-        setSaving(false)
+        setSaving(writesInFlightRef.current > 0)
       }
     },
     [researchCall, sessionId, notifyPlotfigChanged, syncDirtyState],
@@ -822,6 +893,7 @@ export function PlotfigWorkspace({
   const scheduleFigureAutoSave = useCallback(
     figureId => {
       if (!figureId) return
+      editSequenceRef.current.set(figureId, (editSequenceRef.current.get(figureId) || 0) + 1)
       dirtyFiguresRef.current.add(figureId)
       syncDirtyState()
       const prevTimer = saveTimersRef.current.get(figureId)
@@ -848,7 +920,7 @@ export function PlotfigWorkspace({
     (figureId, snapshotItem) => {
       if (!figureId || !snapshotItem) return
       const hist = getFigureHistory(figureId)
-      hist.past.push(JSON.parse(JSON.stringify(snapshotItem)))
+      hist.past.push(snapshotItem)
       if (hist.past.length > 40) hist.past.shift()
       hist.future = []
     },
@@ -861,19 +933,18 @@ export function PlotfigWorkspace({
       const targetId = selectedItem?.id
       if (!targetId) return
 
-      setCanvasData(prev => {
-        if (!prev) return prev
-        const curFig = (prev.items || []).find(it => it.id === targetId)
-        if (!curFig) return prev
-        if (options.commit) {
-          pushFigureHistorySnapshot(targetId, curFig)
-        }
-        const updatedFig = typeof updater === 'function' ? updater(curFig) : updater
-        const nextItems = prev.items.map(it => (it.id === targetId ? updatedFig : it))
-        return { ...prev, items: nextItems }
-      })
-
+      const canvas = latestCanvasRef.current
+      const curFig = canvas?.items.find(it => it.id === targetId)
+      if (!curFig) return
+      const updatedFig = typeof updater === 'function' ? updater(curFig) : updater
+      if (updatedFig === curFig) return
+      const replaceFigure = prev => prev?.id === canvas.id
+        ? { ...prev, items: prev.items.map(it => it.id === targetId ? { ...updatedFig, itemRevision: it.itemRevision } : it) }
+        : prev
+      latestCanvasRef.current = replaceFigure(canvas)
+      setCanvasData(replaceFigure)
       if (options.commit) {
+        pushFigureHistorySnapshot(targetId, curFig)
         scheduleFigureAutoSave(targetId)
       }
       if (options.resetTool) setActiveTool('select')
@@ -881,14 +952,15 @@ export function PlotfigWorkspace({
     [isActiveFigureLocked, selectedItem?.id, pushFigureHistorySnapshot, scheduleFigureAutoSave],
   )
 
-  const commitInteractiveHistory = useCallback(() => {
+  const commitInteractiveHistory = useCallback(before => {
     if (isActiveFigureLocked) return
     const targetId = selectedItem?.id
     const curFig = latestCanvasRef.current?.items?.find(it => it.id === targetId)
-    if (targetId && curFig) {
-      pushFigureHistorySnapshot(targetId, curFig)
-      scheduleFigureAutoSave(targetId)
-    }
+    if (!before || before.id !== targetId || !curFig) return
+    if (before.width === curFig.width && before.height === curFig.height && before.rotation === curFig.rotation &&
+        JSON.stringify(before.layers) === JSON.stringify(curFig.layers)) return
+    pushFigureHistorySnapshot(targetId, before)
+    scheduleFigureAutoSave(targetId)
   }, [isActiveFigureLocked, selectedItem?.id, pushFigureHistorySnapshot, scheduleFigureAutoSave])
 
   const handleUndo = useCallback(() => {
@@ -898,12 +970,12 @@ export function PlotfigWorkspace({
     const curFig = latestCanvasRef.current?.items?.find(it => it.id === figId)
     if (!hist.past.length || !curFig) return
     const prevFig = hist.past.pop()
-    hist.future.push(JSON.parse(JSON.stringify(curFig)))
+    hist.future.push(curFig)
     setCanvasData(prev =>
       prev
         ? {
             ...prev,
-            items: prev.items.map(it => (it.id === figId ? { ...prevFig, itemRevision: curFig.itemRevision } : it)),
+            items: prev.items.map(it => (it.id === figId ? { ...prevFig, viewport: it.viewport, itemRevision: it.itemRevision } : it)),
           }
         : prev,
     )
@@ -917,46 +989,76 @@ export function PlotfigWorkspace({
     const curFig = latestCanvasRef.current?.items?.find(it => it.id === figId)
     if (!hist.future.length || !curFig) return
     const nextFig = hist.future.pop()
-    hist.past.push(JSON.parse(JSON.stringify(curFig)))
+    hist.past.push(curFig)
     setCanvasData(prev =>
       prev
         ? {
             ...prev,
-            items: prev.items.map(it => (it.id === figId ? { ...nextFig, itemRevision: curFig.itemRevision } : it)),
+            items: prev.items.map(it => (it.id === figId ? { ...nextFig, viewport: it.viewport, itemRevision: it.itemRevision } : it)),
           }
         : prev,
     )
     scheduleFigureAutoSave(figId)
   }, [isActiveFigureLocked, selectedItem?.id, getFigureHistory, scheduleFigureAutoSave])
 
-  // 快捷键支持：Ctrl/Cmd+S 保存当前插图、Ctrl/Cmd+Z 撤销当前插图、V/H/T/R/C/E/B 切工具
-  useEffect(() => {
-    const onKeyDown = e => {
-      const inField = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
-        e.preventDefault()
-        if (selectedItem?.id && !isActiveFigureLocked) {
-          void persistFigureNow(selectedItem.id, false).then(() => showMsg('当前插图修改已保存。'))
-        }
-        return
-      }
-      if (inField) return
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
-        e.preventDefault()
+  /** 从工具栏和快捷键复制同一选区，图片、路径和文字仍引用各自的原始素材。 */
+  function duplicateSelectedLayer() {
+    if (!selectedLayer || selectedLayer.locked || isActiveFigureLocked) return false
+    const id = `${selectedLayer.kind.slice(0, 3)}-${Math.random().toString(36).slice(2, 12)}`
+    mutateActiveFigure(fig => {
+      const layers = getEffectiveFigureLayers(fig, canvasData?.assets)
+      const layer = layers.find(item => item.id === selectedLayer.id)
+      if (!layer) return fig
+      const copy = { ...layer, ...offsetLayer(layer, layers, 24, 24), id, role: undefined, name: `${layer.name || '图层'} 副本` }
+      return { ...fig, kind: 'artboard', background: fig.background || '#ffffff', paletteId: fig.paletteId || 'nature-jade', layers: [...layers, copy] }
+    }, { commit: true })
+    setSelectedLayerId(id)
+    return true
+  }
+
+  function nudgeSelectedLayer(key, step) {
+    if (!selectedLayer || selectedLayer.locked || isActiveFigureLocked || !isLayerGeometry) return false
+    const dx = key === 'ArrowLeft' ? -step : key === 'ArrowRight' ? step : 0
+    const dy = key === 'ArrowUp' ? -step : key === 'ArrowDown' ? step : 0
+    mutateActiveFigure(fig => {
+      const layers = getEffectiveFigureLayers(fig, canvasData?.assets)
+      return { ...fig, layers: layers.map(l => l.id === selectedLayer.id ? { ...l, ...offsetLayer(l, layers, dx, dy) } : l) }
+    }, { commit: true })
+    return true
+  }
+
+  // 键盘事件从当前面板冒泡。宿主对话、弹窗和正在输入的文字保留自己的撤销栈。
+  function handleWorkspaceKeyDown(e) {
+    if (e.defaultPrevented || e.nativeEvent.isComposing || e.nativeEvent.keyCode === 229 || e.altKey ||
+        !e.currentTarget.contains(e.target) || e.target.closest(`${plotfigInputSelector}, [role="dialog"], [role="menu"]`)) return
+    const key = e.key.toLowerCase()
+    if (e.ctrlKey || e.metaKey) {
+      if (!selectedItem || isActiveFigureLocked) return
+      if (key === 'z') {
         if (e.shiftKey) handleRedo()
         else handleUndo()
-        return
-      }
-      const keyMap = { v: 'select', h: 'pan', t: 'text', r: 'rect', c: 'connector', e: 'extract', b: 'brush' }
-      const mapped = keyMap[e.key.toLowerCase()]
-      if (mapped && !e.ctrlKey && !e.metaKey && !e.altKey) {
-        if (isActiveFigureLocked && STAGE_TOOLS.some(t => t.id === mapped && t.mutating)) return
-        setActiveTool(mapped)
-      }
+      } else if (key === 'y' && e.ctrlKey && !e.shiftKey) handleRedo()
+      else if (key === 's' && !e.shiftKey) {
+        void persistFigureNow(selectedItem.id, false).then(saved => { if (saved) showMsg('当前插图修改已保存。') })
+      } else if (key !== 'd' || e.shiftKey || !duplicateSelectedLayer()) return
+    } else if (key === 'delete' || key === 'backspace') {
+      if (!deleteSelectedLayer()) return
+    } else if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) {
+      if (!nudgeSelectedLayer(e.key, e.shiftKey ? 10 : 1)) return
+    } else if (key === 'escape') {
+      setCroppingTarget(null)
+      setSelectedLayerId(null)
+      setActiveTool('select')
+    } else {
+      if (e.shiftKey) return
+      const tools = { v: 'select', h: 'pan', t: 'text', r: 'rect', c: 'connector', e: 'extract', b: 'brush' }
+      const tool = STAGE_TOOLS.find(t => t.id === tools[key])
+      if (!tool || (isActiveFigureLocked && tool.mutating)) return
+      setActiveTool(tool.id)
     }
-    window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
-  }, [handleRedo, handleUndo, persistFigureNow, selectedItem?.id, isActiveFigureLocked])
+    e.preventDefault()
+    e.stopPropagation()
+  }
 
   function selectFigureTab(figId) {
     if (!figId) return
@@ -978,21 +1080,60 @@ export function PlotfigWorkspace({
   }
 
   function handleTabBarKeyDown(e) {
-    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key) || !visibleItems.length) return
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key) || e.altKey || e.metaKey || e.ctrlKey) return
+    const tabs = [...e.currentTarget.querySelectorAll('[role="tab"]')]
+    const index = tabs.indexOf(e.target)
+    if (index < 0) return
     e.preventDefault()
-    const curIdx = Math.max(0, visibleItems.findIndex(it => it.id === selectedItem?.id))
-    let nextIdx = curIdx
-    if (e.key === 'ArrowLeft') nextIdx = (curIdx - 1 + visibleItems.length) % visibleItems.length
-    else if (e.key === 'ArrowRight') nextIdx = (curIdx + 1) % visibleItems.length
-    else if (e.key === 'Home') nextIdx = 0
-    else if (e.key === 'End') nextIdx = visibleItems.length - 1
-    const nextFig = visibleItems[nextIdx]
-    if (nextFig) {
-      selectFigureTab(nextFig.id)
-      const tabBtns = tabListRef.current?.querySelectorAll?.('[role="tab"][data-fig-tab]')
-      tabBtns?.[nextIdx]?.focus?.()
-    }
+    e.stopPropagation()
+    const nextIndex = { Home: 0, End: tabs.length - 1, ArrowLeft: (index + tabs.length - 1) % tabs.length, ArrowRight: (index + 1) % tabs.length }[e.key]
+    tabs[nextIndex].focus({ preventScroll: true })
+    tabs[nextIndex].click()
   }
+
+  const tabCount = visibleItems.length + pendingNewLocks.length
+  useLayoutEffect(() => {
+    const list = tabListRef.current
+    if (!list || !tabCount) return
+    const measure = () => {
+      const max = list.scrollWidth - list.clientWidth
+      // 把翻页按钮及其间距加回可用宽度，容器变宽后能及时隐藏按钮。
+      const controls = tabScrollControlsRef.current
+      const reserved = controls ? controls.offsetWidth + (parseFloat(getComputedStyle(list.parentElement).columnGap) || 0) : 0
+      const next = { overflow: max > reserved + 1, left: list.scrollLeft > 1, right: list.scrollLeft < max - 1 }
+      setTabScroll(prev => prev.overflow === next.overflow && prev.left === next.left && prev.right === next.right ? prev : next)
+    }
+    const wheel = e => {
+      if (e.ctrlKey || e.metaKey || e.deltaX || !e.deltaY) return
+      const max = list.scrollWidth - list.clientWidth
+      const scale = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? list.clientWidth : 1
+      const next = Math.max(0, Math.min(max, list.scrollLeft + e.deltaY * scale))
+      if (next === list.scrollLeft) return
+      e.preventDefault()
+      list.scrollLeft = next
+    }
+    measure()
+    const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(measure) : null
+    observer?.observe(list)
+    for (const tab of list.children) observer?.observe(tab)
+    list.addEventListener('scroll', measure)
+    list.addEventListener('wheel', wheel, { passive: false })
+    return () => {
+      observer?.disconnect()
+      list.removeEventListener('scroll', measure)
+      list.removeEventListener('wheel', wheel)
+    }
+  }, [tabCount])
+
+  useLayoutEffect(() => {
+    const list = tabListRef.current
+    const tab = list?.querySelector('[role="tab"][aria-selected="true"]')
+    if (!tab) return
+    const viewport = list.getBoundingClientRect()
+    const bounds = tab.getBoundingClientRect()
+    if (bounds.left < viewport.left) list.scrollLeft += bounds.left - viewport.left
+    else if (bounds.right > viewport.right) list.scrollLeft += bounds.right - viewport.right
+  }, [selectedItem?.id, activePendingLock?.lockId, tabScroll.overflow])
 
   function toggleInspector() {
     if (visibleItems.length === 0) {
@@ -1280,6 +1421,16 @@ export function PlotfigWorkspace({
     setSelectedLayerId(newLayer.id)
   }
 
+  function deleteSelectedLayer() {
+    if (!selectedLayer || selectedLayer.locked || isActiveFigureLocked) return false
+    const ids = new Set([selectedLayer.id])
+    mutateActiveFigure(fig => removeFigureLayers({ ...fig, layers: getEffectiveFigureLayers(fig, canvasData?.assets) }, ids), { commit: true })
+    setSelectedLayerId(null)
+    setCroppingTarget(null)
+    shellRef.current?.querySelector('.jds-pf-stage')?.focus({ preventScroll: true })
+    return true
+  }
+
   function updateActiveTargetPatch(patch) {
     if (isActiveFigureLocked || !selectedItem) return
     mutateActiveFigure(
@@ -1435,27 +1586,20 @@ export function PlotfigWorkspace({
   async function handleDetachFigure(targetFigId) {
     if (!targetFigId || !canvasData?.id) return
     const targetFig = visibleItems.find(it => it.id === targetFigId)
-    if (
-      targetFig &&
-      effectiveAiLocks.some(lk => matchLockToFigure(lk, targetFig) && (!lk.sessionId || lk.sessionId === sessionId))
-    ) {
-      showMsg('当前对话的 AI 正在操作该插图，请待任务完成后再移除。', true)
-      return
-    }
     try {
+      const root = targetFig?.versionOf || targetFigId
+      for (const item of canvasData.items.filter(it => (it.versionOf || it.id) === root)) {
+        if ((dirtyFiguresRef.current.has(item.id) || saveRequestsRef.current.has(item.id)) && !await persistFigureNow(item.id)) return
+      }
       const res = await researchCall('plotfig', {
         action: 'detachFigure',
         canvasId: canvasData.id,
         itemId: targetFigId,
         sessionId,
       })
-      dirtyFiguresRef.current.delete(targetFigId)
-      syncDirtyState()
-      historyByFigureRef.current.delete(targetFigId)
-      viewportByFigureRef.current.delete(targetFigId)
       if (res?.canvas) {
         applyRemoteCanvasPayload(res.canvas, res.activeLocks || null, {
-          preserveSelection: false,
+          preserveSelection: true,
           focusItemId: null,
           resetDirty: false,
         })
@@ -1517,36 +1661,31 @@ export function PlotfigWorkspace({
     }
   }
 
-  async function handleDeleteFigureTab(targetFigId) {
-    if (!targetFigId || !canvasData?.id) return
-    const targetFig = visibleItems.find(it => it.id === targetFigId)
-    if (targetFig && effectiveAiLocks.some(lk => matchLockToFigure(lk, targetFig))) {
-      showMsg('AI 正在操作该插图，请待任务完成后再删除。', true)
-      return
+  async function handleDeleteFigureTab(target) {
+    const root = target.versionOf || target.id
+    const ids = canvasData.items.filter(it => (it.versionOf || it.id) === root).map(it => it.id)
+    const pending = ids.filter(id => saveTimersRef.current.has(id))
+    for (const id of pending) {
+      clearTimeout(saveTimersRef.current.get(id))
+      saveTimersRef.current.delete(id)
     }
     try {
+      await Promise.all(ids.map(id => saveRequestsRef.current.get(id)))
       const res = await researchCall('plotfig', {
         action: 'deleteRecord',
-        canvasId: canvasData.id,
-        itemId: targetFigId,
+        canvasId: target.canvasId,
+        itemId: target.id,
         sessionId,
       })
-      dirtyFiguresRef.current.delete(targetFigId)
-      syncDirtyState()
-      historyByFigureRef.current.delete(targetFigId)
-      viewportByFigureRef.current.delete(targetFigId)
-      if (res?.canvas) {
-        applyRemoteCanvasPayload(res.canvas, null, {
-          preserveSelection: false,
-          focusItemId: null,
-          resetDirty: false,
-        })
+      if (res?.canvas && res.canvas.id === latestCanvasRef.current?.id) {
+        applyRemoteCanvasPayload(res.canvas)
       }
+      notifyPlotfigChanged(target.canvasId, { deletedFigureId: root })
       await loadMetaAndList()
-      notifyPlotfigChanged(canvasData.id)
-      showMsg('已删除该插图标签。')
+      showMsg(`已删除插图《${target.title || '未命名插图'}》。`)
     } catch (e) {
-      showMsg(e.message, true)
+      for (const id of pending) if (dirtyFiguresRef.current.has(id)) scheduleFigureAutoSave(id)
+      throw e
     }
   }
 
@@ -1724,6 +1863,7 @@ export function PlotfigWorkspace({
     <section
       ref={shellRef}
       className={`jds-pf-shell ${isMain ? 'is-main' : 'is-tab'}`}
+      onKeyDown={handleWorkspaceKeyDown}
       aria-label={ariaLabel || (isMain ? '科研绘图独立工作台' : '科研绘图侧边面板')}
       onDragOver={e => {
         if (e.dataTransfer?.types?.includes('Files')) e.preventDefault()
@@ -1838,7 +1978,7 @@ export function PlotfigWorkspace({
               }
               onClick={() => {
                 if (selectedItem && !isActiveFigureLocked) {
-                  void persistFigureNow(selectedItem.id, false).then(() => showMsg('当前插图修改已保存。'))
+                  void persistFigureNow(selectedItem.id, false).then(saved => { if (saved) showMsg('当前插图修改已保存。') })
                 }
               }}
             >
@@ -1924,10 +2064,10 @@ export function PlotfigWorkspace({
               const isTabActive = !activePendingLock && selectedItem?.id === fig.id
               const figLock = effectiveAiLocks.find(lk => matchLockToFigure(lk, fig)) || null
               const figDirty = dirtyFigureIds.includes(fig.id)
-              const layerTotal = Math.max(1, getEffectiveFigureLayers(fig, canvasData?.assets).length)
+              const layerTotal = getEffectiveFigureLayers(fig, canvasData?.assets).length
               return (
+                <div className="jds-pf-tab-group" key={fig.id} role="presentation">
                 <button
-                  key={fig.id}
                   type="button"
                   role="tab"
                   data-fig-tab={fig.id}
@@ -1961,6 +2101,10 @@ export function PlotfigWorkspace({
                     </span>
                   )}
                 </button>
+                <FigureActions title={fig.title || `插图 ${idx + 1}`}
+                  onDetach={isMain ? undefined : () => void handleDetachFigure(fig.id)}
+                  onDelete={() => setDeleteTarget({ ...fig, canvasId: canvasData.id })} />
+                </div>
               )
             })}
 
@@ -1988,6 +2132,18 @@ export function PlotfigWorkspace({
             })}
           </div>
 
+          {tabScroll.overflow && (
+            <div className="jds-pf-tab-scroll" ref={tabScrollControlsRef}>
+              {['left', 'right'].map(dir => {
+                const label = dir === 'left' ? '向左滚动插图标签' : '向右滚动插图标签'
+                return <button key={dir} type="button" title={label} aria-label={label} disabled={!tabScroll[dir]}
+                  onClick={() => {
+                    const list = tabListRef.current
+                    list.scrollBy({ left: (dir === 'left' ? -1 : 1) * list.clientWidth * 0.85 })
+                  }}><ChevronMiniIcon dir={dir} /></button>
+              })}
+            </div>
+          )}
           <div className="jds-pf-tabbar-end">
             <span className="jds-pf-tab-total jds-tabular">共 {visibleItems.length} 幅</span>
             <button
@@ -2128,20 +2284,28 @@ export function PlotfigWorkspace({
           <button
             type="button"
             className="jds-pf-tool-btn"
-            disabled={isActiveFigureLocked}
+            disabled={isActiveFigureLocked || !historyByFigureRef.current.get(selectedItem?.id)?.past.length}
             aria-label="撤销上一步 (Ctrl+Z)"
-            title={isActiveFigureLocked ? 'AI 操作期间已锁定当前图撤销' : '撤销当前插图上一步 (Ctrl+Z)'}
-            onClick={handleUndo}
+            aria-keyshortcuts="Control+Z Meta+Z"
+            title={isActiveFigureLocked ? 'AI 操作期间已锁定当前图撤销' : '撤销当前插图上一步 (Ctrl/⌘+Z)'}
+            onClick={() => {
+              handleUndo()
+              shellRef.current?.querySelector('.jds-pf-stage')?.focus({ preventScroll: true })
+            }}
           >
             <UndoSvgIcon />
           </button>
           <button
             type="button"
             className="jds-pf-tool-btn"
-            disabled={isActiveFigureLocked}
+            disabled={isActiveFigureLocked || !historyByFigureRef.current.get(selectedItem?.id)?.future.length}
             aria-label="重做下一步 (Ctrl+Shift+Z)"
-            title={isActiveFigureLocked ? 'AI 操作期间已锁定当前图重做' : '重做当前插图下一步 (Ctrl+Shift+Z)'}
-            onClick={handleRedo}
+            aria-keyshortcuts="Control+Shift+Z Meta+Shift+Z Control+Y"
+            title={isActiveFigureLocked ? 'AI 操作期间已锁定当前图重做' : '重做当前插图下一步 (Ctrl/⌘+Shift+Z 或 Ctrl+Y)'}
+            onClick={() => {
+              handleRedo()
+              shellRef.current?.querySelector('.jds-pf-stage')?.focus({ preventScroll: true })
+            }}
           >
             <RedoSvgIcon />
           </button>
@@ -2372,9 +2536,9 @@ export function PlotfigWorkspace({
                       <Button
                         size="sm"
                         title="从绘图库彻底删除该插图，并从所有关联对话中移除"
-                        onClick={() => void handleDeleteFigureTab(selectedItem.id)}
+                        onClick={() => setDeleteTarget({ ...selectedItem, canvasId: canvasData.id })}
                       >
-                        彻底删除
+                        删除插图
                       </Button>
                     </div>
                   </section>
@@ -2398,17 +2562,21 @@ export function PlotfigWorkspace({
                       </button>
                     </div>
 
-                    <div className="jds-pf-layer-list" role="listbox" aria-label="当前插图图层栈">
-                      {activeLayers
-                        .slice()
-                        .reverse()
-                        .map(lyr => {
+                    <PlotfigLayerList key={selectedItem.id} item={selectedItem} layers={activeLayers} selectedLayerId={selectedLayerId}
+                      renderLayer={lyr => {
                           const isSel = selectedLayerId === lyr.id
                           return (
                             <div
                               key={lyr.id}
                               role="option"
+                              tabIndex={0}
                               aria-selected={isSel}
+                              onKeyDown={event => {
+                                if (event.target === event.currentTarget && ['Enter', ' '].includes(event.key)) {
+                                  event.preventDefault()
+                                  event.currentTarget.click()
+                                }
+                              }}
                               className={isSel ? 'jds-pf-layer-row is-selected' : 'jds-pf-layer-row'}
                               onClick={() => {
                                 if (!isActiveFigureLocked) setSelectedLayerId(isSel ? null : lyr.id)
@@ -2479,8 +2647,7 @@ export function PlotfigWorkspace({
                               </div>
                             </div>
                           )
-                        })}
-                    </div>
+                        }} />
 
                     {selectedLayer && (
                       <div className="jds-actions">
@@ -2497,50 +2664,16 @@ export function PlotfigWorkspace({
                         <Button
                           size="sm"
                           variant="outline"
-                          onClick={() => {
-                            const dupId = `${selectedLayer.kind.slice(0, 3)}-${Math.random().toString(36).slice(2, 7)}`
-                            const dup = {
-                              ...JSON.parse(JSON.stringify(selectedLayer)),
-                              id: dupId,
-                              role: undefined,
-                              name: `${selectedLayer.name || '图层'} 副本`,
-                              x: (Number(selectedLayer.x) || 0) + 24,
-                              y: (Number(selectedLayer.y) || 0) + 24,
-                            }
-                            mutateActiveFigure(
-                              fig => ({
-                                ...fig,
-                                kind: 'artboard',
-                                background: fig.background || '#ffffff',
-                                paletteId: fig.paletteId || 'nature-jade',
-                                layers: [...getEffectiveFigureLayers(fig, canvasData?.assets), dup],
-                              }),
-                              { commit: true },
-                            )
-                            setSelectedLayerId(dupId)
-                          }}
+                          aria-keyshortcuts="Control+D Meta+D"
+                          title="复制选中图层 (Ctrl/⌘+D)"
+                          disabled={selectedLayer.locked}
+                          onClick={duplicateSelectedLayer}
                         >
                           复制层
                         </Button>
-                        {activeLayers.length > 1 && (
-                          <Button
-                            size="sm"
-                            onClick={() => {
-                              mutateActiveFigure(
-                                fig => ({
-                                  ...fig,
-                                  layers: getEffectiveFigureLayers(fig, canvasData?.assets).filter(
-                                    l => l.id !== selectedLayer.id,
-                                  ),
-                                }),
-                                { commit: true },
-                              )
-                              setSelectedLayerId(null)
-                            }}
-                          >
-                            删除层
-                          </Button>
-                        )}
+                        <Button size="sm" disabled={selectedLayer.locked} title="删除选中图层（Delete / Backspace）" onClick={deleteSelectedLayer}>
+                          删除层
+                        </Button>
                       </div>
                     )}
                   </section>
@@ -2564,7 +2697,7 @@ export function PlotfigWorkspace({
 
                       <div className="jds-pf-num-grid">
                         <label>
-                          <span>宽 W</span>
+                          <span>宽度（px）</span>
                           <GeometryNumberInput
                             aria-label="宽度像素"
                             min={isLayerGeometry ? 0 : 16}
@@ -2575,7 +2708,7 @@ export function PlotfigWorkspace({
                           />
                         </label>
                         <label>
-                          <span>高 H</span>
+                          <span>高度（px）</span>
                           <GeometryNumberInput
                             aria-label="高度像素"
                             min={isLayerGeometry ? 0 : 16}
@@ -2588,7 +2721,7 @@ export function PlotfigWorkspace({
                         {isLayerGeometry && (
                           <>
                             <label>
-                              <span>坐标 X</span>
+                              <span>X 坐标（px）</span>
                               <GeometryNumberInput
                                 aria-label="横坐标 X"
                                 value={activeTarget.x ?? 0}
@@ -2596,7 +2729,7 @@ export function PlotfigWorkspace({
                               />
                             </label>
                             <label>
-                              <span>坐标 Y</span>
+                              <span>Y 坐标（px）</span>
                               <GeometryNumberInput
                                 aria-label="纵坐标 Y"
                                 value={activeTarget.y ?? 0}
@@ -2610,7 +2743,7 @@ export function PlotfigWorkspace({
                       <div className="jds-pf-num-grid">
                         {activeTarget.kind !== 'artboard' && (
                           <label>
-                            <span>旋转°</span>
+                            <span>旋转（°）</span>
                             <GeometryNumberInput
                               aria-label="旋转角度"
                               min={-360}
@@ -2656,10 +2789,11 @@ export function PlotfigWorkspace({
                             ))}
                           </select>
                           <label className="jds-field">
-                            <span>成品宽度 mm</span>
+                            <span>论文排版宽度（mm）</span>
                             <GeometryNumberInput positive min={0} value={printWidthMm ?? ''} placeholder="未指定"
                               onValue={width => updateActiveTargetPatch({ printWidthMm: width })} />
                           </label>
+                          <small className="jds-muted">整幅图在论文中占用的宽度，用于换算印刷字号和设置 SVG 导出宽度。</small>
                         </div>
                       )}
 
@@ -2825,7 +2959,7 @@ export function PlotfigWorkspace({
                           </select>
                         </label>
                         <label>
-                          <span>{unitPt ? '成品字号 pt' : '字号 px'}</span>
+                          <span>{unitPt ? '印刷字号（pt）' : '画布字号（px）'}</span>
                           <GeometryNumberInput
                             min={0}
                             positive
@@ -2978,6 +3112,7 @@ export function PlotfigWorkspace({
       </div>
 
       {/* 快捷打开 BYOK 设置兜底弹窗 */}
+      {deleteTarget && <DeleteFigureDialog target={deleteTarget} onClose={() => setDeleteTarget(null)} onDelete={handleDeleteFigureTab} />}
       <PlotfigSampleDialog open={sampleDialogOpen} onClose={() => setSampleDialogOpen(false)} onUse={handleNewAction} />
       <Modal
         open={settingsModalOpen}

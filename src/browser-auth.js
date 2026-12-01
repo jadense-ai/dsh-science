@@ -5,9 +5,10 @@ import { spawn } from 'node:child_process'
 import { join } from 'node:path'
 
 export const SOURCE = 'jadense-in-dsh'
-export const READ_SCOPES = ['profile:read', 'points:read', 'models:read']
-export const EXECUTION_SCOPES = ['models:execute', 'skills:read', 'files:read', 'files:write', 'lab:read', 'lab:write']
-export const SCOPES = [...READ_SCOPES, ...EXECUTION_SCOPES, 'favorites:read', 'points:check-in', 'project-memory:read']
+export function validInstallSession(session) {
+  return typeof session?.accessToken === 'string' && session.accessToken.startsWith('jdx_ext_install_') &&
+    Date.parse(session.expiresAt) > Date.now()
+}
 const CALLBACK = '/jadense/oauth/callback'
 
 function spawnDetached(executable, args, failMessage) {
@@ -66,7 +67,7 @@ export class BrowserAuthorization {
     if (!this.attempt || this.attempt.status !== 'waiting') throw new Error('授权已结束，请重新发起登录。')
     await this.open(this.attempt.url)
   }
-  async start(origin, accept) {
+  async start(origin, installId, accept) {
     this.cancel()
     const verifier = randomBytes(32).toString('base64url')
     const state = randomBytes(32).toString('base64url')
@@ -84,7 +85,7 @@ export class BrowserAuthorization {
       }
       if (this.attempt !== attempt || attempt.status !== 'waiting') { reply(res, 409, '此授权请求已结束'); return }
       if (url.searchParams.has('error')) {
-        attempt.status = 'failed'; attempt.message = '已取消浏览器授权，可重新选择登录方式。'
+        attempt.status = 'failed'; attempt.message = '已取消浏览器授权，可重新登录。'
         reply(res, 400, '未完成授权'); this.stop(attempt); return
       }
       const code = url.searchParams.get('code')
@@ -97,8 +98,7 @@ export class BrowserAuthorization {
         })
         if (!response.ok) throw new Error('授权交换失败，请重新发起浏览器登录。')
         const token = await response.json()
-        if (typeof token.accessToken !== 'string' || !token.accessToken.startsWith('jdx_ext_') ||
-            !READ_SCOPES.every(scope => token.scopes?.includes(scope)) || !(Date.parse(token.expiresAt) > Date.now())) {
+        if (!validInstallSession(token)) {
           throw new Error('授权结果无效，请重新登录。')
         }
         if (this.attempt !== attempt || attempt.status !== 'exchanging') throw new Error('此授权请求已结束。')
@@ -121,7 +121,7 @@ export class BrowserAuthorization {
     attempt.redirectUri = 'http://127.0.0.1:' + server.address().port + CALLBACK
     const url = new URL('/account/link', origin)
     url.search = new URLSearchParams({ source: SOURCE, redirect_uri: attempt.redirectUri, state,
-      code_challenge: createHash('sha256').update(verifier).digest('base64url'), code_challenge_method: 'S256', scopes: SCOPES.join(' ') }).toString()
+      code_challenge: createHash('sha256').update(verifier).digest('base64url'), code_challenge_method: 'S256', install_id: installId }).toString()
     attempt.url = url.href
     this.attempt = attempt
     attempt.timer = setTimeout(() => {

@@ -133,9 +133,10 @@ export function soilComparison(d) {
     last = days.length - 1
   const wet = ramp(['#b68862', '#d6be96', '#e9dfbe', '#bfd5bf', '#75aca7', '#347c90', '#214d72'], 13)
   const effect = ramp(['#f4f0d7', '#c9deae', '#86bea0', '#408e8c', '#24576b'], 11)
-  d.panel('a', 9, 5)
-  d.panel('b', 264, 5)
-  d.panel('c', 837, 5)
+  d.panel('a', 9, 5, ['土柱装置', 'Soil columns'])
+  d.panel('b', 264, 5, ['含水率剖面', 'Moisture profiles'])
+  d.panel('c', 837, 5, ['配对差值', 'Paired differences'])
+  d.group('a')
   d.text('裸土', 29, 6, 80, 16, { align: 'center', color: orange, fontWeight: 650 })
   d.text('覆盖', 145, 6, 78, 16, { align: 'center', color: teal, fontWeight: 650 })
   // 土柱测点与水分截面共享一条深度方向，保持真实的截面宽深比。
@@ -148,9 +149,11 @@ export function soilComparison(d) {
     d.text(String(z), 236, yy - 10, 28, 13, { color: muted })
   }
   d.text('cm', 235, 38, 30, 13, { color: muted })
+  d.group('b')
   d.text('深度（cm）', 288, 5, 106, 14)
   d.text('裸土组', 406, 6, 110, 16, { color: orange, fontWeight: 650 })
   d.text('覆盖组', 666, 6, 125, 16, { color: teal, fontWeight: 650 })
+  d.group('c')
   d.text('Δθ (pp)', 865, 6, 168, 15)
   const y = 36,
     h = 198,
@@ -160,6 +163,7 @@ export function soilComparison(d) {
     [568, s.covered, '覆盖剖面', [16, 36], wet],
     [855, s.delta, '配对差剖面', [2, 10], effect],
   ]) {
+    d.group(name === '配对差剖面' ? 'c' : 'b')
     fieldMap(d, name, x, y, w, h, f, limits, colors)
     const iso = name === '配对差剖面' ? 6 : 24
     const contours = contourLoops(f, iso).flatMap((loop) => {
@@ -180,11 +184,14 @@ export function soilComparison(d) {
     if (x === 295) d.text('5 cm', scaleRight + 3, y + h - 24, 53, 13)
     d.line('水平 5 cm 比例尺', x + 9, y + h - 11, scaleRight, y + h - 11, ink, 1.8)
   }
+  d.group('b')
   scale(d, 296, 243, 194, wet, 16, 36, 'θ (%)')
+  d.group('c')
   scale(d, 856, 243, 182, effect, 2, 10)
-  d.panel('d', 9, 282)
-  d.panel('e', 485, 282)
-  d.panel('f', 833, 282)
+  d.panel('d', 9, 282, ['含水率变化', 'Water content over time'])
+  d.panel('e', 485, 282, ['分层效应', 'Effects by depth'])
+  d.panel('f', 833, 282, ['末次观测', 'Final observations'])
+  d.group('d')
   d.text('体积含水率（%）', 35, 282, 191, 15)
   key(d, '覆盖', 239, 282, teal)
   key(d, '裸土', 360, 282, orange, { dashed: true })
@@ -203,6 +210,7 @@ export function soilComparison(d) {
     )
   }
   d.text('停水时间（天）', 124, 468, 235, 16, { align: 'center' })
+  d.group('e')
   d.text('Δθ (pp)', 511, 282, 143, 15)
   const effectX = (v) => 569 + v * 23.5
   ;[0, 2, 4, 6, 8, 10].forEach((v) => {
@@ -231,6 +239,7 @@ export function soilComparison(d) {
       ink,
     )
   })
+  d.group('f')
   d.text('体积含水率（%）', 858, 282, 225, 15)
   const ax = axes(d, 874, 321, 217, 121, [0, 1], [18, 34], [], [18, 22, 26, 30, 34])
   s.totals.forEach((pair, i) => {

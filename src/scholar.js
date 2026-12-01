@@ -34,7 +34,7 @@ export async function queryScholar(input, credentials, signal, fetchImpl = fetch
   const controller = AbortSignal.timeout(45000)
   const combined = signal ? AbortSignal.any([signal, controller]) : controller
   const runtime = {
-    userAgent: 'jadense-dsh-science/1.0.0',
+    userAgent: 'jadense-dsh-science/1.0.1',
     credentials: keys,
     fetch: (url, init = {}) => {
       const endpoint = new URL(url)

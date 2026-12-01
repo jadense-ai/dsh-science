@@ -64,7 +64,7 @@ export function apply(ctx) {
   registerRpcGroup(
     ctx,
     '/api/jadenseAccount',
-    ['status', 'login', 'logout', 'startBrowser', 'openBrowser', 'cancelBrowser', 'checkInStatus', 'checkIn'],
+    ['status', 'logout', 'startBrowser', 'openBrowser', 'cancelBrowser', 'checkInStatus', 'checkIn'],
     async (method, input) => {
       const view = await account.run(method, input)
       if (method === 'checkInStatus' || method === 'checkIn' || view.browser?.status === 'superseded') return view

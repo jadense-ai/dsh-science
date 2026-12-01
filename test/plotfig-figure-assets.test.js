@@ -8,6 +8,8 @@ import { join } from 'node:path'
 import test from 'node:test'
 import { createSolidPng } from '../src/plotfig-pixels.js'
 import { assetUrl } from '../src/plotfig-export.js'
+import { resolveConnectorPoints } from '../src/plotfig-geometry.js'
+import { removeFigureLayers } from '../src/plotfig-layer-removal.js'
 import { PlotfigService } from '../src/plotfig-service.js'
 import { PlotfigStore } from '../src/plotfig-store.js'
 
@@ -29,6 +31,62 @@ function createMemoryCredentials() {
 function assetIdOf(bytes) {
   return createHash('sha256').update(bytes).digest('hex').slice(0, 16)
 }
+
+test('删除所选节点只解除对应连线端点绑定，保留位置、另一端与图层顺序', () => {
+  const node = { id: 'A', kind: 'shape', x: 80, y: 100, width: 50, height: 25 }
+  const other = { ...node, id: 'B', x: 280 }
+  const edge = { id: 'edge', kind: 'connector', fromLayerId: 'A', toLayerId: 'B', x1: 0, y1: 0, x2: 0, y2: 0 }
+  const figure = { kind: 'artboard', layers: [other, edge, node] }
+  const updated = removeFigureLayers(figure, new Set([node.id]))
+  assert.deepEqual(updated.layers.map(l => l.id), ['B', 'edge'])
+  assert.equal(updated.layers[1].fromLayerId, undefined)
+  assert.equal(updated.layers[1].toLayerId, 'B')
+  assert.deepEqual(resolveConnectorPoints(updated.layers[1], updated.layers), resolveConnectorPoints(edge, figure.layers))
+  assert.equal(figure.layers[1].fromLayerId, 'A')
+})
+
+test('单层位图可保存为空画板，跨会话读取、统计与恢复均沿用原尺寸与身份', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'jds-empty-artboard-'))
+  try {
+    const service = new PlotfigService({ ctx: { emit() {} }, dshHome: root, dataRoot: root })
+    const session = { id: 'layers', cwd: root }
+    const call = (action, input = {}) => service.handle({ action, ...input }, session)
+    const png = createSolidPng(124, 80, 60, 90, 160, 255)
+    const uploaded = await call('uploadAsset', { dataUrl: 'data:image/png;base64,' + png.toString('base64') })
+    const original = uploaded.canvas.items[0]
+    const otherCanvas = 'session-review'
+    await call('attachFigure', { canvasId: otherCanvas, figureId: original.id })
+    const empty = removeFigureLayers(original, new Set([original.layers[0].id]))
+    await call('saveFigure', { figureId: original.id, item: empty })
+    const result = (await call('getCanvas', { canvasId: otherCanvas })).canvas
+    const item = result.items[0]
+    assert.deepEqual([item.kind, item.id, item.width, item.height, item.layers], ['artboard', original.id, original.width, original.height, []])
+    assert.ok(!item.assetId && !item.originalAssetId)
+    assert.deepEqual(Object.keys(result.assets), [])
+    assert.equal((await call('listRecords')).records[0].layerBreakdown.total, 0)
+    assert.equal((await service.handle({ action: 'list' }, session, undefined, { callId: 'list' })).figures[0].layerCount, 0)
+    const restored = await call('saveFigure', { figureId: original.id, item: original })
+    assert.deepEqual(restored.item.layers, original.layers)
+    assert.ok(restored.canvas.assets[original.assetId])
+    const later = []
+    for (const title of ['第二幅', '第三幅']) {
+      const copy = await call('duplicateRecord', { canvasId: uploaded.canvas.id, itemId: original.id })
+      await call('updateRecord', { itemId: copy.item.id, title })
+      await call('attachFigure', { canvasId: otherCanvas, figureId: copy.item.id })
+      later.push(copy.item.id)
+    }
+    for (const canvasId of [uploaded.canvas.id, otherCanvas]) await call('setActiveFigure', { canvasId, figureId: original.id })
+    await call('deleteRecord', { canvasId: uploaded.canvas.id, itemId: original.id })
+    for (const canvasId of [uploaded.canvas.id, otherCanvas]) {
+      const afterDelete = (await call('getCanvas', { canvasId })).canvas
+      assert.deepEqual(afterDelete.items.map(it => it.id), later)
+      assert.equal(afterDelete.activeFigureId, later[0], '各画布重开时选择相邻页签')
+      assert.ok(afterDelete.assets[original.assetId], '副本共享的图片池文件继续可用')
+    }
+  } finally {
+    await rm(root, { recursive: true, force: true })
+  }
+})
 
 async function writeLegacyCanvas(dshHome, canvasId, manifest, assetFiles = []) {
   const dir = join(dshHome, 'jadense', 'plotfig', 'canvases', canvasId)
@@ -276,6 +334,10 @@ test('插图资产跨对话挂载：Agent 仅能操作已挂载插图，AI 独�
       err => err?.code === 'PLOTFIG_FIGURE_LOCKED',
       '本会话 AI 写入中的插图不能从本会话移除',
     )
+    await assert.rejects(
+      () => service.handle({ action: 'deleteRecord', figureId: G.figureId, itemId: G.figureId }, sessB),
+      err => err?.code === 'PLOTFIG_FIGURE_LOCKED' && /原对话 A/.test(err.message),
+    )
     const detachB = await service.handle({ action: 'detachFigure', canvasId: 'session-sess-B', figureId: G.figureId }, sessB)
     assert.equal(detachB.detached, true, '其他会话持锁不影响本会话解除挂载')
 
@@ -304,7 +366,7 @@ test('插图资产跨对话挂载：Agent 仅能操作已挂载插图，AI 独�
       undefined,
       agent('b-takeover'),
     )
-    assert.equal(takeover.artboard.layers.length, 1)
+    assert.equal(takeover.artboard.layerCount, 1)
     releaseGate()
     const fenced = await slowSub
     assert.equal(fenced.fenceLost, true)
@@ -351,6 +413,13 @@ test('插图资产跨对话挂载：Agent 仅能操作已挂载插图，AI 独�
     const viewB = (await service.handle({ action: 'getCanvas', canvasId: 'session-sess-B' }, sessB)).canvas
     assert.equal(viewA.items.some(it => it.id === F.figureId), false)
     assert.equal(viewB.items.some(it => it.id === F.figureId), false)
+    const shared = await service.handle({ action: 'attachFigure', figureId: G.figureId }, sessB)
+    assert.ok(shared.canvas.items.some(it => it.versionOf === G.figureId), '已有重绘版本')
+    await service.handle({ action: 'deleteRecord', canvasId: shared.canvas.id, itemId: redrawn.item.id }, sessB)
+    for (const sess of [sessA, sessB]) {
+      const after = (await service.handle({ action: 'getCanvas', canvasId: 'session-' + sess.id }, sess)).canvas
+      assert.ok(after.items.every(it => it.id !== G.figureId && it.versionOf !== G.figureId))
+    }
   } finally {
     await rm(root, { recursive: true, force: true })
   }

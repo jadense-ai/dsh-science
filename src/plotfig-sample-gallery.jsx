@@ -21,7 +21,8 @@ export function PlotfigSampleGallery({ onUse, inline = false }) {
   const title = language === 'zh' ? selected.title : copy.titleEn
   const preview = useMemo(() => {
     const item = buildTemplateArtboard(selectedId, 'nature-jade', 'sample-' + selectedId, undefined, edition)
-    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(serializeItemToEditableSvg(item))
+    // 图库的「原尺寸查看」使用画板像素。印刷毫米数仅用于下载的 SVG。
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(serializeItemToEditableSvg(item, {}, { widthMm: 0 }))
   }, [selectedId, edition])
 
   async function useSelected() {

@@ -34,7 +34,7 @@ export function replyToWorkspaceFigure(payload, res, typography = false) {
     ? ['write', { file_path: path, content }] : ['str_replace_editor', { command: 'create', path, file_text: content }]
   const shell = (command, description) => [registered('pwsh') ? 'pwsh' : 'bash', { command, description }]
   const steps = publication ? publicationSteps(result, shell, firstImport) : redraw ? [
-    () => [canvasTool, { action: 'inspect', figureId: firstImport.figureId }],
+    () => [canvasTool, { action: 'inspect', figureId: firstImport.figureId, layerIds: [firstImport.layerId] }],
     () => {
       const layer = result(0).figure.layers.find(l => l.id === firstImport.layerId)
       // CSSOM 对小数像素的字符串有限精度，Host 保留用户尺寸的完整浮点值。

@@ -2,15 +2,21 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { createHash } from 'node:crypto'
+import { mkdtemp, rm } from 'node:fs/promises'
+import { join } from 'node:path'
+import { tmpdir } from 'node:os'
 import { request as httpRequest } from 'node:http'
-import { BrowserAuthorization, SCOPES } from '../src/browser-auth.js'
+import { BrowserAuthorization } from '../src/browser-auth.js'
 import { Account } from '../src/account.js'
+import { AccountStorage } from '../src/storage.js'
 import { NativeModels } from '../src/native-models.js'
 
-function fixture(timeout = 300000, grantedScopes = () => SCOPES) {
-  let opened, saved, held, release
+function fixture(timeout = 300000, accessPrefix = 'jdx_ext_install_') {
+  let opened, saved = null, held, release
   let exchangeCount = 0
+  let owner = 'owner'
   const calls = []
+  const ownersByToken = new Map()
   const request = async (address, init = {}) => {
     const url = new URL(address)
     calls.push({ origin: url.origin, path: url.pathname, init })
@@ -21,9 +27,11 @@ function fixture(timeout = 300000, grantedScopes = () => SCOPES) {
       assert.equal(createHash('sha256').update(payload.codeVerifier).digest('base64url'), opened.searchParams.get('code_challenge'))
       assert.equal(payload.redirectUri, opened.searchParams.get('redirect_uri'))
       if (held) await held
-      return Response.json({ accessToken: 'jdx_ext_sample_' + exchangeCount, scopes: grantedScopes(exchangeCount), expiresAt: '2099-01-01T00:00:00Z' })
+      const accessToken = accessPrefix + exchangeCount
+      ownersByToken.set('Bearer ' + accessToken, owner)
+      return Response.json({ accessToken, linkId: 'fixture-' + owner, expiresAt: '2099-01-01T00:00:00Z' })
     }
-    if (url.pathname.endsWith('/account-summary')) return Response.json({ user: { id: 'owner', displayName: '科研读者' }, billing: { balancePoints: 0 } })
+    if (url.pathname.endsWith('/account-summary')) return Response.json({ user: { id: ownersByToken.get(init.headers.authorization), displayName: '科研读者' }, billing: { balancePoints: 0 } })
     if (url.pathname.endsWith('/model-connection') && init.method === 'POST') {
       return Response.json({ key: 'jdx_api_' + init.headers.authorization.slice(-1), models: [] })
     }
@@ -31,10 +39,12 @@ function fixture(timeout = 300000, grantedScopes = () => SCOPES) {
     return Response.json({})
   }
   const browser = new BrowserAuthorization(request, async url => { opened = new URL(url) }, timeout)
-  const storage = { read: async () => saved, save: async value => { saved = value; return true }, clear: async () => { saved = null } }
+  const storage = { installationId: async () => 'a13e92b5-fb67-4b95-8f7e-b45495a9fbce', read: async () => saved, save: async value => { saved = value; return true }, clear: async () => { saved = null } }
   const account = new Account(storage, request, browser)
   return { browser, account, storage, request, calls,
     count: () => exchangeCount,
+    switchOwner: next => { owner = next },
+    opened: () => opened,
     hold: () => { held = new Promise(resolve => { release = resolve }); return () => release() },
     callback: (state) => {
       const url = new URL(opened.searchParams.get('redirect_uri'))
@@ -49,6 +59,8 @@ test('浏览器授权回传、state/PKCE、无密钥投影、恢复和远端撤�
   t.after(() => f.account.dispose())
   const waiting = await f.account.run('startBrowser')
   assert.equal(waiting.browser.status, 'waiting')
+  assert.equal(f.opened().searchParams.get('install_id'), await f.storage.installationId())
+  assert.equal(f.opened().searchParams.has('scopes'), false)
   assert.equal((await fetch(f.callback('foreign-state'))).status, 400)
   assert.equal(f.count(), 0)
   assert.equal((await fetch(f.callback())).status, 200)
@@ -152,21 +164,30 @@ test('浏览器授权被撤销清除本机记录，积分服务故障不阻断�
   assert.equal(await f.storage.read(), null)
 })
 
-test('切换浏览器授权服务先清除旧凭据，等待期间不恢复旧账号', async t => {
+test('跨站重连取消时保留原会话，成功后只向旧来源撤销旧连接', async t => {
   const f = fixture()
   t.after(() => f.account.dispose())
   await f.account.run('startBrowser')
   await fetch(f.callback())
-  f.calls.length = 0
-  await f.account.run('startBrowser', { origin: 'https://other.example.test' })
-  assert.equal((await f.account.run('status')).user, null)
-  assert.equal(await f.storage.read(), null)
-  assert.ok(f.calls.every(call => !call.init.headers?.authorization ||
-    (call.path.endsWith('/model-connection') && call.origin !== 'https://other.example.test')))
+  const initial = await f.storage.read()
+  const nextOrigin = 'https://other.example.test'
+  await f.account.run('startBrowser', { origin: nextOrigin })
+  await f.account.run('cancelBrowser')
+  assert.deepEqual(await f.storage.read(), initial)
+  assert.equal((await f.account.run('status')).user, '科研读者')
+  await f.account.run('startBrowser', { origin: nextOrigin })
+  assert.equal((await fetch(f.callback())).status, 200)
+  await f.account.run('status')
+  const current = await f.storage.read()
+  assert.equal(current.origin, nextOrigin)
+  const revoked = f.calls.filter(call => call.init.method === 'DELETE')
+  assert.deepEqual(revoked.map(call => call.path), ['/api/extension/dsh/service/model-connection','/api/extension/link/token'])
+  assert.ok(revoked.every(call => call.origin === initial.origin && call.init.headers.authorization === 'Bearer ' + initial.accessToken))
+  assert.notEqual(current.accessToken, initial.accessToken)
 })
 
-test('同源补授权保留原模型与已授 scope，通过回调后才轮换连接和密钥', async t => {
-  const f = fixture(300000, n => n === 1 ? SCOPES.filter(s => s !== 'points:check-in') : SCOPES)
+test('同源重连成功后轮换连接和模型密钥，取消不会中断原会话', async t => {
+  const f = fixture()
   t.after(() => f.account.dispose())
   const keys = new Map()
   const models = new NativeModels({
@@ -185,7 +206,7 @@ test('同源补授权保留原模型与已授 scope，通过回调后才轮换�
     assert.equal(state.user, initial.user)
     assert.equal(state.connectionVersion, initial.connectionVersion)
     assert.deepEqual(await f.storage.read(), oldRecord)
-    await assert.rejects(f.account.ensureSession('points:check-in'), { code: 'insufficient_scope' })
+    assert.equal((await f.account.ensureSession()).user.id, 'owner')
     await f.account.ensureSession('files:read')
     await models.sync()
     assert.equal(keys.get('JADENSE_DSH_MODEL_KEY'), oldKey)
@@ -223,12 +244,13 @@ test('同源补授权保留原模型与已授 scope，通过回调后才轮换�
   const complete = await f.account.run('status')
   assert.equal(complete.browser.status, 'complete')
   assert.ok(complete.connectionVersion > initial.connectionVersion)
-  assert.ok(complete.scopes.includes('points:check-in'))
+  assert.equal(complete.scopes, undefined)
+  assert.equal(f.opened().searchParams.get('install_id'), await f.storage.installationId())
   assert.notEqual((await f.storage.read()).accessToken, oldRecord.accessToken)
   await models.sync()
   assert.notEqual(keys.get('JADENSE_DSH_MODEL_KEY'), oldKey)
-  assert.equal(revoked().length, 1)
-  assert.equal(revoked()[0].init.headers.authorization, 'Bearer ' + oldRecord.accessToken)
+  assert.equal(revoked().length, 0)
+  assert.ok(!f.calls.some(call => call.path === '/api/extension/link/token' && call.init.method === 'DELETE'))
 })
 
 test('超时后迟到的授权码交换不会保存账号', async t => {
@@ -243,4 +265,53 @@ test('超时后迟到的授权码交换不会保存账号', async t => {
   assert.equal((await callback).status, 400)
   assert.equal(await f.storage.read(), null)
   assert.equal((await f.account.run('status')).user, null)
+})
+
+test('旧版服务返回命名 Token 时拒绝保存，只能重新发起 OAuth', async t => {
+  const f = fixture(300000, 'jdx_ext_legacy_')
+  t.after(() => f.account.dispose())
+  await f.account.run('startBrowser')
+  assert.equal((await fetch(f.callback())).status, 400)
+  assert.equal((await f.account.run('status')).user, null)
+  assert.equal(await f.storage.read(), null)
+  assert.ok(!f.calls.some(call => call.path.endsWith('/account-summary')))
+})
+
+test('在同一来源切换账号后只撤销原账号的会话和模型连接', async t => {
+  const f = fixture()
+  t.after(() => f.account.dispose())
+  await f.account.run('startBrowser')
+  await fetch(f.callback())
+  await f.account.run('status')
+  const old = await f.storage.read()
+  f.switchOwner('second-owner')
+  await f.account.run('startBrowser')
+  assert.equal((await fetch(f.callback())).status, 200)
+  await f.account.run('status')
+  const current = await f.storage.read()
+  assert.equal(current.userId, 'second-owner')
+  const cleanup = f.calls.filter(call => call.init.method === 'DELETE')
+  assert.deepEqual(cleanup.map(call => call.path), ['/api/extension/dsh/service/model-connection', '/api/extension/link/token'])
+  assert.ok(cleanup.every(call => call.init.headers.authorization === 'Bearer ' + old.accessToken))
+})
+
+test('升级安装从旧密封凭据经浏览器迁移，再次启动直接恢复有效会话', {skip: process.platform !== 'win32'}, async t => {
+  const dir = await mkdtemp(join(tmpdir(), 'dsh-oauth-upgrade-'))
+  t.after(() => rm(dir, {recursive:true, force:true}))
+  const f = fixture()
+  const disk = new AccountStorage(dir, 'upgrade-test')
+  await disk.save({kind:'browser', origin:'https://jadense.cn', userId:'legacy',
+    accessToken:'jdx_ext_old_scoped_fixture', expiresAt:'2099-01-01T00:00:00Z', scopes:['profile:read']})
+  const client = new Account(disk, f.request, f.browser)
+  t.after(() => client.dispose())
+  assert.equal((await client.run('status')).user, null)
+  assert.equal(f.calls.length, 0)
+  await client.run('startBrowser')
+  assert.equal((await fetch(f.callback())).status, 200)
+  await client.run('status')
+  const newer = new Account(new AccountStorage(dir, 'upgrade-test'), f.request)
+  t.after(() => newer.dispose())
+  assert.equal((await newer.run('status')).user, '科研读者')
+  assert.equal(f.count(), 1)
+  assert.equal(f.opened().searchParams.get('install_id'), await disk.installationId())
 })

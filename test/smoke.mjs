@@ -2,7 +2,6 @@
 import assert from 'node:assert/strict'
 import { execFileSync, spawn } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { SCOPES } from '../src/browser-auth.js'
 import { once } from 'node:events'
 import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
@@ -12,8 +11,9 @@ import { fileURLToPath } from 'node:url'
 import { zipSync, strToU8 } from 'fflate'
 import { chromium } from 'playwright-core'
 import { createSampleAcademicPdf } from './pdf-fixture.js'
-import { encodePngRgba } from '../src/plotfig-pixels.js'
+import { decodePngRgba, encodePngRgba } from '../src/plotfig-pixels.js'
 import { replyToPreview, verifyPlotfigPreview } from './plotfig-preview-browser.mjs'
+import { replyToDeletion, verifyPlotfigDeletion, waitForDeletionImage } from './plotfig-deletion-browser.mjs'
 import { replyToWorkspaceFigure, verifyWorkspaceFigure } from './plotfig-workspace-asset-browser.mjs'
 const exe = process.env.DSH_DESKTOP_EXE
 if (!exe) throw new Error('请指定官方宿主 DSH_DESKTOP_EXE。')
@@ -37,15 +37,17 @@ if (!process.env.DSH_HOME) throw new Error('请指定 --package 本地安装包�
 const transfers = process.argv.includes('--transfers')
 const accountImagesOnly = process.argv.includes('--account-images-only')
 const previewOnly = accountImagesOnly || process.argv.includes('--plotfig-preview-only')
+const deletionOnly = process.argv.includes('--plotfig-deletion-only')
 let accountImageCalls = 0
 const typographyOnly = process.argv.includes('--plotfig-typography-only')
 const workspaceFigureOnly = typographyOnly || process.argv.includes('--plotfig-workspace-asset-only')
 const textOnlyPreview = process.argv.includes('--text-only-preview')
-const browserLogin = process.argv.includes('--browser')
+let deferBrowser = false
+const oauthOnly = process.argv.includes('--oauth-only')
 const failStatus = process.argv.includes('--checkin-status-error')
 const preload = []
 if (transfers) preload.push('--require', fileURLToPath(new URL('./search-fixture.cjs', import.meta.url)))
-if (browserLogin) preload.push('--require', fileURLToPath(new URL('./auth-fixture.cjs', import.meta.url)))
+preload.push('--require', fileURLToPath(new URL('./auth-fixture.cjs', import.meta.url)))
 const host = spawn(exe, ['--expose-internals', ...preload, cli, 'web', '--no-open', '--port', '0'], {
   env: {
     ...process.env,
@@ -148,12 +150,13 @@ async function handleRequest(req, res) {
   for await (const chunk of req) data += chunk
   const reqUrl = new URL(req.url, 'http://127.0.0.1')
   const pathname = reqUrl.pathname
-  if (pathname === '/open-test-browser' && browserLogin) {
+  if (pathname === '/open-test-browser') {
     const authUrl = new URL(data)
     assert.equal(authUrl.origin, 'http://127.0.0.1:' + fixture.address().port)
     assert.equal(authUrl.pathname, '/account/link')
     res.writeHead(202)
     res.end()
+    if (deferBrowser) return
     const proof = await browser.newPage()
     try {
       await proof.goto(authUrl.href)
@@ -186,6 +189,8 @@ async function handleRequest(req, res) {
   if (pathname === '/account/link') {
     const callback = new URL(reqUrl.searchParams.get('redirect_uri'))
     assert.equal(callback.hostname, '127.0.0.1')
+    assert.match(reqUrl.searchParams.get('install_id'), /^[0-9a-f-]{36}$/i)
+    assert.equal(reqUrl.searchParams.has('scopes'), false)
     challenge = reqUrl.searchParams.get('code_challenge')
     callback.searchParams.set('code', 'test-code')
     callback.searchParams.set('state', reqUrl.searchParams.get('state'))
@@ -204,44 +209,10 @@ async function handleRequest(req, res) {
     assert.equal(createHash('sha256').update(body.codeVerifier).digest('base64url'), challenge)
     return res.end(
       JSON.stringify({
-        accessToken: 'jdx_ext_fixture',
-        scopes: SCOPES,
+        accessToken: 'jdx_ext_install_fixture',
         expiresAt: new Date(Date.now() + 600000).toISOString(),
       }),
     )
-  }
-  if (pathname === '/api/desktop/v1/config') {
-    res.writeHead(200, { 'content-type': 'application/json' })
-    res.end(
-      JSON.stringify({ supabaseUrl: 'http://127.0.0.1:' + fixture.address().port, anonKey: 'test-public' }),
-    )
-    return
-  }
-  if (pathname === '/auth/v1/token') {
-    const body = JSON.parse(data || '{}')
-    if (
-      (body.email === authUser.email && body.password === 'sample-only') ||
-      body.refresh_token === 'test-refresh'
-    ) {
-      res.writeHead(200, { 'content-type': 'application/json' })
-      res.end(
-        JSON.stringify({
-          user: authUser,
-          access_token: 'test-access',
-          refresh_token: 'test-refresh',
-          expires_at: Math.floor(Date.now() / 1000) + 3600,
-        }),
-      )
-      return
-    }
-    res.writeHead(400, { 'content-type': 'application/json' })
-    res.end(JSON.stringify({ error: 'invalid_grant' }))
-    return
-  }
-  if (pathname === '/auth/v1/logout') {
-    res.writeHead(204)
-    res.end()
-    return
   }
   const origin = 'http://127.0.0.1:' + fixture.address().port
   if (pathname.endsWith('/service/skill-catalog')) {
@@ -257,7 +228,7 @@ async function handleRequest(req, res) {
     }
     if (failStatus && !statusRecovered) { res.writeHead(503); return res.end('{}') }
     const status = { signedToday: checkIns > 0, todayReward: { grantedPoints: 5 } }
-    return res.end(JSON.stringify(browserLogin ? { checkIn: status } : status))
+    return res.end(JSON.stringify({ checkIn: status }))
   }
   if (pathname.endsWith('/service/favorites')) {
     const action = reqUrl.searchParams.get('action')
@@ -272,7 +243,7 @@ async function handleRequest(req, res) {
   }
   if (pathname === '/favorite-pdf') return res.end('%PDF-1.4')
   if (pathname.endsWith('/service/projects')) {
-    assert.equal(req.headers.authorization, browserLogin ? 'Bearer jdx_ext_fixture' : 'Bearer test-access')
+    assert.equal(req.headers.authorization, 'Bearer jdx_ext_install_fixture')
     const action = reqUrl.searchParams.get('action')
     if (action === 'list') {
       return res.end(
@@ -371,7 +342,7 @@ async function handleRequest(req, res) {
   if (pathname === '/migration-dataset.csv') return res.end(migrationDatasetBuf)
   if (pathname.endsWith('/service/skill-install')) {
     if (reqUrl.searchParams.get('source') === 'cdn') {
-      assert.equal(req.headers.authorization, browserLogin ? 'Bearer jdx_ext_fixture' : 'Bearer test-access')
+      assert.equal(req.headers.authorization, 'Bearer jdx_ext_install_fixture')
       if (nextCdnDescriptorRelease) {
         const release = nextCdnDescriptorRelease
         nextCdnDescriptorRelease = undefined
@@ -441,17 +412,18 @@ async function handleRequest(req, res) {
   }
   if (pathname.startsWith('/cloud-object/')) return res.end(cloudEntries.get(pathname.split('/').pop()))
   if (accountImagesOnly && pathname === '/api/extension/dsh/service/image-models') {
-    assert.equal(req.headers.authorization, browserLogin ? 'Bearer jdx_ext_fixture' : 'Bearer test-access')
+    assert.equal(req.headers.authorization, 'Bearer jdx_ext_install_fixture')
     return res.end(JSON.stringify({ models: [{ id: 'online-image', name: '在线绘图测试' }] }))
   }
-  if (previewOnly && pathname === (accountImagesOnly ? '/api/extension/dsh/service/generate-image' : '/v1/images/generations')) {
+  if ((previewOnly || deletionOnly) && pathname === (accountImagesOnly ? '/api/extension/dsh/service/generate-image' : '/v1/images/generations')) {
+    if (deletionOnly) await waitForDeletionImage()
     const rgba = new Uint8Array(64 * 32 * 4)
     for (let i = 0; i < 64 * 32; i++) {
       if (i % 64 < 54) rgba.set([0, 150, 90, 255], 4 * i)
     }
     const png = encodePngRgba(64, 32, rgba)
     if (accountImagesOnly) {
-      assert.equal(req.headers.authorization, browserLogin ? 'Bearer jdx_ext_fixture' : 'Bearer test-access')
+      assert.equal(req.headers.authorization, 'Bearer jdx_ext_install_fixture')
       assert.equal(JSON.parse(data).modelId, 'online-image')
       accountImageCalls++
       res.setHeader('content-type', 'image/png')
@@ -467,7 +439,7 @@ async function handleRequest(req, res) {
     return
   }
   if (pathname === '/api/extension/dsh/service/model-connection') {
-    assert.equal(req.headers.authorization, browserLogin ? 'Bearer jdx_ext_fixture' : 'Bearer test-access')
+    assert.equal(req.headers.authorization, 'Bearer jdx_ext_install_fixture')
     if (req.method === 'DELETE') revoked = true
     else modelIssued = true
     return res.end(
@@ -819,12 +791,13 @@ function replyToSession(payload, res) {
     return
   }
   if (previewOnly && replyToPreview(payload, res, textOnlyPreview)) return
+  if (deletionOnly && replyToDeletion(payload, res)) return
   if (workspaceFigureOnly && replyToWorkspaceFigure(payload, res, typographyOnly)) return
   const steps = [
     ['DSH bootstrap', [], 'Ready.'],
     ['List my lab resources.', [['jadense_lab_resources', { action: 'list' }, 'items']], 'DSH native tool completed.'],
     [prompts.recommend, [['jadense_search_skills', { query: '光谱' }, 'latestVersionId']], '已找到光学实验数据分析。'],
-    [prompts.install, [['jadense_install_skill', { versionId: 'v1', source: browserLogin ? 'cdn' : 'github' }, skillName]], '已安装光学分析技能。'],
+    [prompts.install, [['jadense_install_skill', { versionId: 'v1', source: 'cdn' }, skillName]], '已安装光学分析技能。'],
     [prompts.replace, [['jadense_install_skill', { versionId: 'v1' }, '未获准替换']], '已保留原技能。'],
     [prompts.invoke, [], '已按光学技能读取光谱。'],
     ['Verify installed services', [
@@ -885,14 +858,6 @@ function replyToSession(payload, res) {
     choices: [{ index: 0, delta, finish_reason: next ? 'tool_calls' : 'stop' }],
   }) + '\n\ndata: [DONE]\n\n')
 }
-async function verifyLoginSites(dialog) {
-  await dialog.waitFor()
-  assert.equal(await dialog.getByRole('radio', { name: '中国', exact: true }).isChecked(), true)
-  assert.equal(await dialog.getByRole('radio', { name: /国际.*暂未开放/ }).isDisabled(), true)
-  assert.equal(await dialog.getByText('服务地址', { exact: true }).count(), 0)
-  assert.equal(await dialog.getByLabel('攻玉服务地址').count(), 0)
-}
-
 async function dropLibraryFiles(library, files) {
   await library.evaluate((region, files) => {
     const dataTransfer = new DataTransfer()
@@ -1021,25 +986,35 @@ async function verifyCloudLogin(page, panel) {
     await page.emulateMedia({ colorScheme: 'light' })
     const connect = panel.getByRole('button', { name: '连接攻玉', exact: true })
     const choices = page.getByRole('dialog', { name: '连接攻玉账号', exact: true })
+    deferBrowser = true
     await connect.click()
+    await choices.getByRole('button', { name: '重新打开浏览器' }).waitFor()
     await choices.getByRole('button', { name: '关闭登录弹窗', exact: true }).click()
     await connect.waitFor()
     assert.equal(await tab('实验资源').getAttribute('aria-selected'), 'true')
     assert.deepEqual(cloudReads, [], '尚未连接时不应请求私有云资源')
+    deferBrowser = false
     await connect.click()
-    if (browserLogin) {
-      await choices.getByRole('button', { name: '在浏览器中授权登录', exact: true }).click()
-    } else {
-      await choices.getByRole('button', { name: '使用账号密码登录', exact: true }).click()
-      const form = page.getByRole('dialog', { name: '账号密码登录', exact: true })
-      await form.getByLabel('邮箱或手机号').fill(authUser.email)
-      await form.getByLabel('密码', { exact: true }).fill('sample-only')
-      await form.getByRole('button', { name: '登录并连接' }).click()
-    }
     await panel.getByText('暂无实验资源', { exact: true }).waitFor()
     assert.equal(await tab('实验资源').getAttribute('aria-selected'), 'true')
   } finally {
     page.off('request', observe)
+  }
+}
+
+// 在宿主按钮内以同一尺寸对照完整笔画，确保品牌角标为主体留足空间。
+async function verifySidebarNavIcons(page) {
+  for (const name of ['文献库', '绘图库']) {
+    const icon = page.getByRole('button', { name, exact: true }).first().locator('svg.jds-icon-svg')
+    const painted = decodePngRgba(await icon.screenshot({ animations: 'disabled' }))
+    const reference = decodePngRgba(await icon.screenshot({
+      animations: 'disabled', style: '.jds-icon-svg * { clip-path: none !important; }',
+    }))
+    assert.deepEqual([painted.width, painted.height], [reference.width, reference.height])
+    const hasInk = reference.data.some((value, i) => Math.abs(value - reference.data[i % 4]) > 32)
+    assert.ok(hasInk, name + '图标应有可见笔画')
+    const mismatch = painted.data.findIndex((value, i) => Math.abs(value - reference.data[i]) > 12)
+    assert.equal(mismatch, -1, name + '主体轮廓被误裁')
   }
 }
 
@@ -1056,6 +1031,11 @@ async function checkPanelAndWorkbench(page) {
     await page.getByRole('button', { name: '稍后配置' }).click()
     await welcome.waitFor({ state: 'hidden' })
   }
+  await verifySidebarNavIcons(page)
+  if (process.argv.includes('--nav-icons-only')) {
+    console.log('文献库与绘图库的侧栏图标轮廓完整。')
+    return
+  }
   if (process.argv.includes('--library-drop-only')) {
     await verifyMixedLibraryDrop(page)
     return
@@ -1064,6 +1044,12 @@ async function checkPanelAndWorkbench(page) {
     const { verifyPlotfigSamples } = await import('./plotfig-samples-browser.mjs')
     await verifyPlotfigSamples(page, screenshots)
     console.log('八类中英文论文图例的预览、建图、窄屏浏览、文字与圆盘弧形标注编辑、矢量导出通过。')
+    return
+  }
+  if (process.argv.includes('--plotfig-interactions-only')) {
+    const { verifyPlotfigInteractions } = await import('./plotfig-interactions-browser.mjs')
+    await verifyPlotfigInteractions(page)
+    console.log('无限画布历史、快捷键与页签横滚宿主验收通过。')
     return
   }
   if (process.argv.includes('--pdf-selection-only')) {
@@ -1078,36 +1064,20 @@ async function checkPanelAndWorkbench(page) {
   const previous = page.getByRole('button', {name:'退出攻玉账号',exact:true})
   await page.getByRole('button',{name:'连接账号',exact:true}).or(previous).first().waitFor()
   if(await previous.isVisible()) await previous.click()
+  deferBrowser = true
   await page.getByRole('button', { name: '连接账号', exact: true }).click()
   const choices = page.getByRole('dialog', { name: '连接攻玉账号', exact: true })
-  await verifyLoginSites(choices)
+  const reopen = choices.getByRole('button', { name: '重新打开浏览器' })
+  await reopen.waitFor()
+  assert.equal(await choices.locator('input').count(), 0)
   await page.screenshot({ path: join(screenshots, 'login-choices-light.png'), animations: 'disabled' })
   await page.emulateMedia({ colorScheme: 'dark' })
   await page.setViewportSize({ width: 640, height: 800 })
   await choices.screenshot({ path: join(screenshots, 'login-choices-dark-narrow.png'), animations: 'disabled' })
   await page.emulateMedia({ colorScheme: 'light' })
   await page.setViewportSize({ width: 1280, height: 860 })
-  if (browserLogin) {
-    await page.getByRole('button', { name: '在浏览器中授权登录', exact: true }).click()
-  } else {
-    await page.getByRole('button', { name: '使用账号密码登录', exact: true }).click()
-    const passwordDialog = page.getByRole('dialog', { name: '账号密码登录', exact: true })
-    await verifyLoginSites(passwordDialog)
-    await page.getByLabel('邮箱或手机号').fill(authUser.email)
-    await page.getByLabel('密码', { exact: true }).fill('wrong-password')
-    await page.getByRole('button', { name: '登录并连接' }).click()
-    await page.getByRole('alert').filter({ hasText: '登录失败' }).waitFor()
-    assert.equal(await page.getByLabel('邮箱或手机号').inputValue(), authUser.email)
-    assert.equal(await page.getByLabel('密码', { exact: true }).inputValue(), '')
-    await page.screenshot({ path: join(screenshots, 'password-error-light.png') })
-    await page.emulateMedia({ colorScheme: 'dark' })
-    await page.setViewportSize({ width: 640, height: 800 })
-    await page.screenshot({ path: join(screenshots, 'password-dark-narrow.png') })
-    await page.getByLabel('密码', { exact: true }).fill('sample-only')
-    await page.getByRole('button', { name: '显示密码' }).click()
-    assert.equal(await page.getByLabel('密码', { exact: true }).getAttribute('type'), 'text')
-    await page.getByRole('button', { name: '登录并连接' }).click()
-  }
+  deferBrowser = false
+  await reopen.click()
   await page.getByRole('dialog', { name: '设置', exact: true }).getByText(/128/).first().waitFor({ timeout: 8000 })
   await page.getByText('在 DSH 对话输入框的模型菜单中可选择已同步的攻玉文本模型。', { exact: true }).waitFor()
   await page.locator('[data-jds-toast-id]').first().waitFor({ state: 'hidden' })
@@ -1115,6 +1085,19 @@ async function checkPanelAndWorkbench(page) {
     path: join(screenshots, 'science-settings-connected.png'), animations: 'disabled',
   })
   assert.equal(await page.getByText('科研会话与长期项目').count(), 0)
+  if (oauthOnly) {
+    await previous.click()
+    await page.getByRole('button', { name: '连接账号', exact: true }).click()
+    await previous.waitFor()
+    await page.reload()
+    await page.getByRole('button', { name: '账号菜单' }).click()
+    await page.getByRole('menuitem', { name: '设置' }).click()
+    const settings = page.getByRole('dialog', { name: '设置', exact: true })
+    await settings.getByText('连接攻玉', { exact: true }).first().click()
+    await settings.getByRole('button', { name: '退出攻玉账号' }).waitFor()
+    console.log('DSH 浏览器 OAuth 连接、退出后重连与刷新恢复通过。')
+    return
+  }
   await page.keyboard.press('Escape')
   await page.setViewportSize({ width: 1280, height: 860 })
   if (process.argv.includes('--upgrade')) {
@@ -1140,6 +1123,11 @@ async function checkPanelAndWorkbench(page) {
     await composer.fill('DSH bootstrap')
     await composer.press('Enter')
     await page.getByText('Ready.', { exact: true }).first().waitFor()
+  }
+  if (deletionOnly) {
+    await verifyPlotfigDeletion(page, composer, 'http://127.0.0.1:' + fixture.address().port)
+    console.log('无限画布整图和图层删除、跨会话多版本与 AI 持锁宿主验收通过。')
+    return
   }
   if (previewOnly) {
     await verifyPlotfigPreview(page, composer, accountImagesOnly ? null : 'http://127.0.0.1:' + fixture.address().port)
@@ -1865,7 +1853,7 @@ async function checkPanelAndWorkbench(page) {
   assert.equal(checkIns, 1)
   console.log('烟测截图目录：' + screenshots)
   console.log(
-    browserLogin ? '浏览器授权' : '账号密码',
+    '浏览器授权',
     '官方 DSH 原生模型、标准流式协议、工具回合、Plan 和三个侧栏页签通过。',
   )
 }
@@ -1874,7 +1862,7 @@ let timer
 const pageErrors = []
 try {
   await new Promise((resolve) => fixture.listen(0, '127.0.0.1', resolve))
-  if (transfers || browserLogin) await writeFile(join(process.env.DSH_HOME,'scholar-fixture-port'),String(fixture.address().port))
+  await writeFile(join(process.env.DSH_HOME,'scholar-fixture-port'),String(fixture.address().port))
   await mkdir(screenshots, { recursive: true })
   const address = await Promise.race([
     url,
@@ -1888,10 +1876,10 @@ try {
   const hostOrigin = new URL(address).origin
   const fixtureOrigin = 'http://127.0.0.1:' + fixture.address().port
   // 核对实际界面选择的站点，再只对烟测账号的登录请求使用本机合成服务。
-  await page.route(url => url.origin === hostOrigin && /^\/api\/jadenseAccount\/(login|startBrowser)$/.test(url.pathname), async (route) => {
+  await page.route(url => url.origin === hostOrigin && /^\/api\/jadenseAccount\/startBrowser$/.test(url.pathname), async (route) => {
     try {
       const message = route.request().postDataJSON()
-      assert.equal(message.payload?.origin, 'https://jadense.cn')
+      assert.equal(message.payload?.origin ?? 'https://jadense.cn', 'https://jadense.cn')
       await route.continue({ postData: { ...message, payload: { ...message.payload, origin: fixtureOrigin } } })
     } catch (error) {
       fixtureError(error)

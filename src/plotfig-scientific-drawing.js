@@ -40,6 +40,13 @@ export function random(seed) {
 /** 将绝对坐标控制点装入独立图层，原始命令留在单位包围盒中，供编辑器任意缩放。 */
 export function drawing(id, palette, { language = 'zh' } = {}) {
   const layers = []
+  const groupNames = new Map()
+  let groupId = ''
+  // 面板标号和内容可分开绘制，切换分组保留图层的原始叠放顺序。
+  function group(id, label) {
+    groupId = id
+    if (label) groupNames.set(id, journalLabel(label, language))
+  }
   let frame = { x: 0, y: 0, scale: 1 }
   // 轴测器件和扇区细图使用自己的局部坐标，按同一倍率把端点、轮廓、文字及比例尺落到画板中。
   function place(from, at, scale, paint) {
@@ -70,7 +77,8 @@ export function drawing(id, palette, { language = 'zh' } = {}) {
     }
     if (props.strokeWidth) props.strokeWidth *= frame.scale
     if (props.fontSize) props.fontSize *= frame.scale
-    layers.push({ id: key, kind, name, visible: true, locked: false, opacity: 1, ...props })
+    layers.push({ id: key, kind, name, visible: true, locked: false, opacity: 1,
+      ...(groupId && { groupId, groupName: groupNames.get(groupId) }), ...props })
     return key
   }
   function text(value, x, y, width, size = 16, props = {}) {
@@ -153,10 +161,11 @@ export function drawing(id, palette, { language = 'zh' } = {}) {
   function trace(name, points, stroke, sw = 2, opts = {}) {
     return path(name, pointCommands(points), '', stroke, sw, opts)
   }
-  function panel(letter, x, y) {
+  function panel(letter, x, y, label) {
+    group(letter, letter.toUpperCase() + ' · ' + journalLabel(label, language))
     text(letter, x - 3, y - 2, 28, 19, { fontWeight: 700, publicationRole: 'panel' })
   }
-  return { layers, palette, language, place, text, curvedText, rect, oval, line, path, poly, trace, panel }
+  return { layers, palette, language, group, place, text, curvedText, rect, oval, line, path, poly, trace, panel }
 }
 
 export const pointCommands = (points) => points.map(([x, y], i) => [i ? 'L' : 'M', x, y])

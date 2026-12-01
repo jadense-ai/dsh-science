@@ -225,9 +225,9 @@ function poreMouth(d, cx, y, r, index) {
 
 export function transportSection(d) {
   const teal = d.palette.primary
-  d.panel('a', 9, 5)
+  d.panel('a', 9, 5, ['陶板剖面', 'Ceramic cross-section'])
   d.place([51, 143], [29, 10], 1, () => ceramicCutaway(d))
-  d.panel('b', 651, 5)
+  d.panel('b', 651, 5, ['孔隙网络', 'Pore networks'])
   d.text('细孔网络', 678, 5, 178, 16, { fontWeight: 650 })
   d.text('粗孔网络', 896, 5, 180, 16, { fontWeight: 650 })
   morphology(d, 657, 34, 216, 144, false)
@@ -262,8 +262,9 @@ export function transportSection(d) {
     muted,
   )
   d.text('Δp = 2γ cos θ / r', 753, 278, 255, 15, { align: 'center' })
-  d.panel('c', 9, 308)
-  d.panel('d', 565, 308)
+  d.panel('c', 9, 308, ['浸润前沿', 'Wetting fronts'])
+  d.panel('d', 565, 308, ['前沿高度模型', 'Front-height model'])
+  d.group('c')
   const times = [0, 8, 24, 48],
     coeff = 0.36
   times.forEach((t, i) => {
@@ -293,6 +294,7 @@ export function transportSection(d) {
     d.line('前沿刻度', 30, y, 35, y, muted, 1)
     d.text(String(mm), 6, y - 10, 23, 13, { align: 'right', color: muted })
   }
+  d.group('d')
   d.text('前沿高度 h（mm）', 592, 308, 222, 16)
   key(d, 'K = 0.36', 866, 308, teal)
   key(d, 'K = 0.16', 991, 308, orange, { dashed: true })
@@ -489,9 +491,11 @@ export const roofTemperature = (t, s, sun = 1, wind = 1, water = 1) => {
   return base - [0, 8.8 * light * sun, 5.2 * late * wind, 7.0 * late * water][s]
 }
 export function strategyAtlas(d) {
-  d.panel('a', 9, 5)
-  d.panel('b', 584, 5)
+  d.panel('a', 9, 5, ['建筑剖面', 'Building section'])
+  d.panel('b', 584, 5, ['屋面构造', 'Roof assemblies'])
+  d.group('a')
   d.place([35, 134], [20, 8], 0.89, () => building(d))
+  d.group('b')
   const labels = ['外遮阳', '通风夹层', '湿表面蒸发'],
     colors = [orange, blue, d.palette.primary]
   labels.forEach((label, i) => {
@@ -566,8 +570,9 @@ export function strategyAtlas(d) {
       }
     })
   })
-  d.panel('c', 9, 348)
-  d.panel('d', 584, 348)
+  d.panel('c', 9, 348, ['屋面温度', 'Roof temperature'])
+  d.panel('d', 584, 348, ['降温效果', 'Cooling effects'])
+  d.group('c')
   d.text('表面温度（°C）', 32, 348, 140, 15)
   const legendX = [168, 261, 350, 454]
   ;['基准', ...labels].forEach((l, i) => key(d, l, legendX[i], 348, [ink, ...colors][i], { dashed: i === 0 }))
@@ -601,6 +606,7 @@ export function strategyAtlas(d) {
     for (const h of [3, 7, 11, 15, 19, 23]) mark(i, X(h), Y(roofTemperature(h, i)))
   }
   d.text('地方时（h）', 169, 519, 220, 16, { align: 'center' })
+  d.group('d')
   const conditions = [
     [1, 1, 1],
     [1, 0.3, 1],

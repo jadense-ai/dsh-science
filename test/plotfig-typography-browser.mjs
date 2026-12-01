@@ -41,7 +41,7 @@ export function publicationSteps(result, shell, imported) {
     () => call('import_asset', { layerId, filePath: 'band.svg' }),
     () => {
       assert.equal(result(6).layerId, layerId)
-      return call('inspect')
+      return call('inspect', { layerIds: publicationLayers.map(layer => layer.id) })
     },
     () => {
       const { printWidthMm, layers } = result(7).figure
@@ -124,7 +124,7 @@ export async function verifyPublication(page, editor, composer, screenshots, lay
   })
   assert.deepEqual(bundled, { fontLoaded: true, sourceIntact: true, embedsFaces: 2, text: 'Signal' })
   await editor.locator('[data-plotfig-layer="panel-b"]').click()
-  const size = editor.getByRole('spinbutton', { name: '成品字号 pt' })
+  const size = editor.getByRole('spinbutton', { name: '印刷字号（pt）' })
   if (!(await size.isVisible())) await editor.getByRole('button', { name: '图层与微调', exact: true }).click()
   assert.equal(await size.inputValue(), '8')
   assert.equal(await editor.getByRole('combobox', { name: '字体族' }).inputValue(), 'Arial')

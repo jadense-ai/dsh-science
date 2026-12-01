@@ -260,9 +260,11 @@ export function mirrorFeedback(d) {
   const heat = ramp(['#282545', '#41487e', '#2b7988', '#70ae92', '#eacb71', '#fff1af'], 12)
   const variance = ramp(['#f4f0e5', '#e3c2a0', '#cd866d', '#9c5065', '#4f3b66'], 10)
   const spots = ramp(['#161e30', '#213f5d', '#247c8a', '#88c9a2', '#fbdf82', '#fff4cb'], 13)
-  d.panel('a', 9, 5)
-  d.panel('b', 557, 5)
+  d.panel('a', 9, 5, ['光学平台', 'Optical bench'])
+  d.panel('b', 557, 5, ['探测面光强', 'Detector intensity'])
+  d.group('a')
   d.place([51, 167], [22, 9], 1, () => opticalBench(d))
+  d.group('b')
   const cutoffs = [1, 7, 14]
   cutoffs.forEach((n, k) => {
     const best = o.values.slice(0, n).indexOf(Math.max(...o.values.slice(0, n))),
@@ -293,7 +295,7 @@ export function mirrorFeedback(d) {
       y = 289,
       w = 209,
       h = w
-    d.panel(letter, x - 17, 261)
+    d.panel(letter, x - 17, 261, [label, { mu: 'Predictive mean', sigma: 'Predictive deviation', ucb: 'Acquisition score' }[prop]])
     if (!i) d.text('θ₂ (mrad)', x + 11, 261, 118, 14)
     if (!i) d.text('θ₁ (mrad)', x + 146, 521, 85, 13)
     fieldMap(
@@ -329,7 +331,7 @@ export function mirrorFeedback(d) {
     })
     scale(d, x, 524, 110, colors, limits[0], limits[1], ['μ', 'σ', 'UCB'][i])
   })
-  d.panel('f', 761, 261)
+  d.panel('f', 761, 261, ['最佳相对功率', 'Best relative power'])
   d.text('历次最佳相对功率', 789, 261, 266, 15)
   const a = axes(d, 803, 306, 292, 144, [1, 14], [0, 1], [1, 4, 7, 10, 14], [0, 0.5, 1])
   ;[

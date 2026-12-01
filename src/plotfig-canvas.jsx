@@ -16,6 +16,7 @@ import {
 
 const MIN_ZOOM = 0.15
 const MAX_ZOOM = 4.0
+export const plotfigInputSelector = 'input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="textbox"]'
 
 const RESIZE_HANDLES = [
   { id: 'nw', x: 0, y: 0, cursor: 'nwse-resize' },
@@ -37,7 +38,7 @@ export function getEffectiveFigureLayers(item, assets = {}) {
   if (Array.isArray(item.layers) && item.layers.length > 0) {
     return item.layers
   }
-  if (item.assetId) {
+  if (item.kind !== 'artboard' && item.assetId) {
     const meta = assets?.[item.assetId]
     const w = Math.max(24, Number(item.width) || meta?.width || 800)
     const h = Math.max(24, Number(item.height) || meta?.height || 600)
@@ -129,6 +130,7 @@ export function InfinitePlotfigStage({
   }, [interactionLocked])
 
   useEffect(() => {
+    interactionRef.current = null
     setEditingTextLayerId(null)
     setMarqueeRect(null)
     setLiveConnectorDraft(null)
@@ -155,23 +157,6 @@ export function InfinitePlotfigStage({
         : { x: 0, y: 0, width: natW, height: natH, natW, natH },
     )
   }, [croppingTarget, activeItem, layers, canvas?.assets, interactionLocked])
-
-  useEffect(() => {
-    const onKeyDown = e => {
-      if (e.code === 'Space' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) {
-        setSpacePressed(true)
-      }
-    }
-    const onKeyUp = e => {
-      if (e.code === 'Space') setSpacePressed(false)
-    }
-    window.addEventListener('keydown', onKeyDown)
-    window.addEventListener('keyup', onKeyUp)
-    return () => {
-      window.removeEventListener('keydown', onKeyDown)
-      window.removeEventListener('keyup', onKeyUp)
-    }
-  }, [])
 
   const screenToWorld = useCallback(
     (clientX, clientY) => {
@@ -483,11 +468,12 @@ export function InfinitePlotfigStage({
     const world = screenToWorld(e.clientX, e.clientY)
     interactionRef.current = {
       kind: 'move-layer',
+      before: activeItem,
       layerId: layer.id,
       startWorld: world,
       origX: Number(layer.x) || 0,
       origY: Number(layer.y) || 0,
-      origConnector: layer.kind === 'connector' ? { x1: layer.x1, y1: layer.y1, x2: layer.x2, y2: layer.y2 } : null,
+      origConnector: layer.kind === 'connector' ? resolveConnectorPoints(layer, layers) : null,
       moved: false,
     }
   }
@@ -501,6 +487,7 @@ export function InfinitePlotfigStage({
     const world = screenToWorld(e.clientX, e.clientY)
     interactionRef.current = {
       kind: 'resize',
+      before: activeItem,
       handleId,
       layerId: layer?.id || null,
       startWorld: world,
@@ -523,6 +510,7 @@ export function InfinitePlotfigStage({
     const cy = (Number(layer.y) || 0) + (Number(layer.height) || 100) / 2
     interactionRef.current = {
       kind: 'rotate',
+      before: activeItem,
       layerId: layer.id,
       cx,
       cy,
@@ -536,6 +524,7 @@ export function InfinitePlotfigStage({
     if (interactionLocked || connector.locked) return
     interactionRef.current = {
       kind: 'connector-end',
+      before: activeItem,
       layerId: connector.id,
       endKey,
       moved: false,
@@ -697,7 +686,7 @@ export function InfinitePlotfigStage({
       interactionRef.current = null
 
       if ((act.kind === 'move-layer' || act.kind === 'resize' || act.kind === 'rotate' || act.kind === 'connector-end') && act.moved) {
-        onCommitHistory?.()
+        onCommitHistory?.(act.before)
         return
       }
 
@@ -817,11 +806,21 @@ export function InfinitePlotfigStage({
       }
     }
 
+    const onPointerCancel = () => {
+      const act = interactionRef.current
+      interactionRef.current = null
+      if (act?.moved && act.before) onCommitHistory?.(act.before)
+      setMarqueeRect(null)
+      setLiveConnectorDraft(null)
+      setLiveBrushPoints(null)
+    }
+    window.addEventListener('pointercancel', onPointerCancel)
     window.addEventListener('pointermove', onPointerMove)
     window.addEventListener('pointerup', onPointerUp)
     return () => {
       window.removeEventListener('pointermove', onPointerMove)
       window.removeEventListener('pointerup', onPointerUp)
+      window.removeEventListener('pointercancel', onPointerCancel)
     }
   }, [
     interactionLocked,
@@ -913,7 +912,9 @@ export function InfinitePlotfigStage({
       ref={stageRef}
       className={interactionLocked ? 'jds-pf-stage is-locked' : 'jds-pf-stage'}
       role="application"
+      tabIndex={0}
       aria-label={`科研插图画布：${activeItem.title || '当前插图'}`}
+      aria-description="方向键移动所选图层 1 px，按住 Shift 移动 10 px。Ctrl 或 ⌘ 加 D 复制，Delete 删除，Esc 取消选择。"
       aria-busy={interactionLocked ? 'true' : undefined}
       style={{
         cursor: stageCursor,
@@ -921,6 +922,17 @@ export function InfinitePlotfigStage({
         backgroundPosition: `${viewport.x}px ${viewport.y}px`,
       }}
       onPointerDown={handleStagePointerDown}
+      onPointerDownCapture={e => {
+        if (!e.target.closest(`button, ${plotfigInputSelector}`)) e.currentTarget.focus({ preventScroll: true })
+      }}
+      onKeyDown={e => {
+        if (e.target === e.currentTarget && e.code === 'Space' && !e.nativeEvent.isComposing && !e.ctrlKey && !e.metaKey && !e.altKey) {
+          e.preventDefault()
+          setSpacePressed(true)
+        }
+      }}
+      onKeyUp={e => { if (e.code === 'Space') setSpacePressed(false) }}
+      onBlur={() => setSpacePressed(false)}
     >
       <div
         className="jds-pf-stage-plane"
@@ -981,7 +993,7 @@ export function InfinitePlotfigStage({
           >
             <span>{activeItem.title || '科研插图'}</span>
             <span className="jds-tabular">
-              {figWidth}×{figHeight} · {Math.max(1, layers.length)} 层
+              {figWidth}×{figHeight} · {layers.length} 层
             </span>
           </div>
 
@@ -1235,30 +1247,28 @@ export function InfinitePlotfigStage({
                       <textarea
                         autoFocus
                         className="jds-pf-inline-textarea"
-                        value={layer.text || ''}
+                        defaultValue={layer.text || ''}
                         style={{
                           ...textStyle,
                           color: layer.color || '#0f172a',
                           textAlign: layer.align || 'left',
                         }}
                         onPointerDown={e => e.stopPropagation()}
-                        onChange={e => {
+                        onBlur={e => {
                           const val = e.target.value
+                          setEditingTextLayerId(null)
+                          if (val === (layer.text || '')) return
                           onMutateActiveFigure?.(fig => ({
                             ...fig,
                             layers: getEffectiveFigureLayers(fig, canvas?.assets).map(l =>
                               l.id === layer.id ? { ...l, text: val } : l,
                             ),
-                          }))
-                        }}
-                        onBlur={() => {
-                          setEditingTextLayerId(null)
-                          onCommitHistory?.()
+                          }), { commit: true })
                         }}
                         onKeyDown={e => {
-                          if (e.key === 'Escape') {
-                            setEditingTextLayerId(null)
-                            onCommitHistory?.()
+                          if (e.key === 'Escape' && !e.nativeEvent.isComposing) {
+                            e.stopPropagation()
+                            stageRef.current?.focus({ preventScroll: true })
                           }
                         }}
                       />

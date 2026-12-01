@@ -1,7 +1,7 @@
 // Windows 使用当前用户的 DPAPI 密封刷新凭据，其他平台保持运行期会话；提供按 DSH profile 隔离的数据目录辅助函数。
 import { execFile } from 'node:child_process'
 import { randomUUID, createHash } from 'node:crypto'
-import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
+import { link, mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
 
@@ -32,8 +32,26 @@ export class AccountStorage {
     this.root = root
     this.profile = profile
     this.dataRoot = join(root, 'jadense-in-dsh', key)
-    // 保持与 0.2.1 相同的凭据文件路径，升级插件无需重新连接账号。
+    // 旧格式记录在恢复时清理。安装标识单独保存，重连和升级继续使用。
     this.file = join(root, 'jadense-in-dsh', key + '.json')
+  }
+  installationId() {
+    // 文件系统无法持久化时也允许完成本次 OAuth，会话仍按宿主现有的存储能力保存。
+    this.installId ??= this.loadInstallationId().catch(() => randomUUID())
+    return this.installId
+  }
+  async loadInstallationId() {
+    const file = join(this.dataRoot, 'oauth-install-id')
+    try { return await readFile(file, 'utf8') } catch (error) { if (error.code !== 'ENOENT') throw error }
+    await mkdir(this.dataRoot, { recursive: true })
+    const id = randomUUID()
+    const temporary = file + '.' + id
+    await writeFile(temporary, id, { flag: 'wx', mode: 0o600 })
+    try {
+      // 多个宿主共享 profile 时仅第一个进程发布标识，其他进程读取相同值。
+      try { await link(temporary, file) } catch (error) { if (error.code !== 'EEXIST') throw error }
+      return await readFile(file, 'utf8')
+    } finally { await rm(temporary, { force: true }) }
   }
   async read() {
     try {

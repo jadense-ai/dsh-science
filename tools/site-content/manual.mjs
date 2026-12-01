@@ -11,7 +11,7 @@ const screenshotSizes = {
   'host-download': [887, 914], 'general-settings': [1600, 1600], 'research-mode': [2720, 1760],
   'paper-library': [2720, 1760], 'pdf-reader': [1998, 1764], 'reading-mode': [1998, 1764],
   citations: [2720, 1760], 'figure-gallery': [1000, 671], 'figure-editor': [2720, 1760],
-  'image-settings': [1600, 1600], 'sign-in': [2720, 1760], connected: [640, 800],
+  'image-settings': [1600, 1600], 'sign-in': [1280, 860], connected: [640, 800],
   account: [719, 822], skills: [2720, 1760], 'search-settings': [1600, 1600], favorites: [719, 822],
 };
 const iconPaths = {
@@ -69,15 +69,17 @@ function installVariant(profile, platform, file, t) {
   if (profile === 'desktop' && platform === 'linux') {
     return `<section class="manual-variant" id="desktop-linux" ${variant}><h3 class="manual-variant-label">${label}</h3><p>${t.linuxDesktop}</p><a class="manual-inline-link" data-use-web href="#web-linux">${t.useWeb} ${icon('arrow')}</a></section>`;
   }
+  if (profile === 'desktop' && platform === 'windows') {
+    return `<section class="manual-variant" id="desktop-windows" ${variant}><h3 class="manual-variant-label">${label}</h3>
+      <ol class="manual-steps">${t.windowsDesktopSteps.map(([title, body]) => `<li><strong>${title}</strong><p>${body}</p></li>`).join('')}</ol></section>`;
+  }
   const isDesktop = profile === 'desktop';
   const isWindows = platform === 'windows';
   const archive = isWindows ? `(Resolve-Path .\\${file}).Path` : `"$PWD/${file}"`;
   const shell = isWindows ? 'Windows PowerShell' : t[platform] + ' · Shell';
-  const prep = isDesktop ? `${t.deskPrep} ${isWindows ? t.winExit : t.macExit}` : t.webPrep;
-  const troubleshooting = isWindows && isDesktop ? `<details class="manual-fold"><summary>${t.troubleshoot}</summary><p>${t.troubleshootBody}</p></details>` : '';
   return `<section class="manual-variant" id="${profile}-${platform}" ${variant}><h3 class="manual-variant-label">${label}</h3>
-    <ol class="manual-steps"><li><strong>${t.prep}</strong><p>${prep}</p></li>
-    <li><strong>${t.add}</strong><p>${t.addText}</p>${command(shell, `dsh plugin --profile ${profile} add ${archive}`, t)}${troubleshooting}</li>
+    <ol class="manual-steps"><li><strong>${t.prep}</strong><p>${isDesktop ? t.macPrep : t.webPrep}</p></li>
+    <li><strong>${t.add}</strong><p>${t.addText}</p>${command(shell, `dsh plugin --profile ${profile} add ${archive}`, t)}</li>
     <li><strong>${t.restart}</strong><p>${isDesktop ? t.deskRestart : t.webRestart}</p>${isDesktop ? '' : `<details class="manual-fold"><summary>npx · Web Host</summary><p>${t.npx}</p>${command('Web Host', 'npx @deepseek-ai/dsh@0.2.2-rc.5 web', t)}</details>`}</li></ol></section>`;
 }
 export function renderInstall({lang, root, version}) {
@@ -98,5 +100,5 @@ export function renderInstall({lang, root, version}) {
     <details class="manual-fold"><summary>${t.migrate}</summary><p>${t.migrateBody}</p>${profiles.map(profile => command(t[profile], `dsh plugin --profile ${profile} remove jadense-in-dsh`, t)).join('')}</details></section>
     <section><h2>${t.check}</h2><ul class="manual-checks">${t.checks.map(check => `<li>${icon('check')}<span>${check}</span></li>`).join('')}</ul>${shots(['host-download','general-settings'], root, t)}</section>
     <section><h2>${t.source}</h2><p>${t.sourceBody}</p>${command('npm', 'npm ci\nnpm test\nnpm pack', t)}</section>
-    <a class="manual-next" href="guide.html#quickstart"><span>${icon('book')} ${t.next}</span>${icon('arrow')}</a></div></div>`;
+    <a class="manual-next" href="guide.html#modes"><span>${icon('book')} ${t.next}</span>${icon('arrow')}</a></div></div>`;
 }
