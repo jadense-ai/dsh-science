@@ -1,0 +1,723 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Jadense Science · Installation and user guide for DeepSeek Harness</title>
+    <meta
+      name="description"
+      content="Install Jadense Science for DeepSeek Harness and explore the local paper library, annotations, source citations, editable scientific figures and optional cloud workflows."
+    />
+    <link rel="icon" href="../logo.svg" type="image/svg+xml" />
+    <link rel="alternate" hreflang="zh-CN" href="../index.html" />
+    <link rel="stylesheet" href="../guide.css" />
+    <script defer src="../guide.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#install">Skip to installation</a>
+    <header class="bar" id="top">
+      <div class="wrap">
+        <a class="wordmark" href="#top"
+          ><img src="../logo.svg" width="32" height="32" alt="" />Jadense Science</a
+        >
+        <nav class="toplinks" aria-label="Main navigation">
+          <a
+            class="top-release"
+            href="https://github.com/jadense-ai/dsh-science/releases/tag/v1.0.0"
+            >Release notes</a
+          ><a href="https://github.com/jadense-ai/dsh-science">GitHub</a
+          ><a class="language" hreflang="zh-CN" lang="zh-CN" href="../index.html">中文</a>
+        </nav>
+      </div>
+    </header>
+    <main>
+      <div class="hero">
+        <div class="wrap hero-inner">
+          <div>
+            <h1>Jadense Science</h1>
+            <p>
+              A local research workspace for DeepSeek Harness. Read papers, follow citations back to
+              a passage, and turn experimental data into figures you can keep editing.
+            </p>
+            <div class="actions">
+              <a
+                class="action primary"
+                href="https://github.com/jadense-ai/dsh-science/releases/download/v1.0.0/jadense-dsh-science-1.0.0.tgz"
+                >Download plugin package</a
+              ><a class="action" href="#install">Installation commands</a>
+            </div>
+            <p class="version">
+              v1.0.0 ·
+              <a href="https://www.npmjs.com/package/@jadense/dsh-science">@jadense/dsh-science</a>
+              ·
+              <a href="https://github.com/jadense-ai/dsh-science/releases/tag/v1.0.0"
+                >Release &amp; checksums</a
+              >
+            </p>
+          </div>
+          <figure class="hero-figure">
+            <a
+              href="../screenshots/figure-gallery.png"
+              aria-label="Enlarge the editable figure gallery screenshot"
+              ><img
+                src="../screenshots/figure-gallery.png"
+                width="1000"
+                height="671"
+                fetchpriority="high"
+                alt="Figure gallery showing a porous ceramic cross-section and infiltration curves"
+            /></a>
+            <figcaption>
+              An editable sample from the plugin: how water moves through porous ceramic.
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+      <div class="wrap frame">
+        <nav class="menu" aria-label="User guide">
+          <h2>User guide</h2>
+          <ul>
+            <li><a href="#install">Install the plugin</a></li>
+            <li><a href="#modes">Research mode and workspaces</a></li>
+            <li><a href="#library">Import and organise papers</a></li>
+            <li><a href="#reader">Read, annotate and trace citations</a></li>
+            <li><a href="#figures">Build editable figures</a></li>
+            <li><a href="#account">Connect a Jadense account</a></li>
+            <li><a href="#workshop">Skills, search and cloud resources</a></li>
+            <li><a href="#migration">Migrate a cloud project</a></li>
+            <li><a href="#faq">Questions and troubleshooting</a></li>
+          </ul>
+        </nav>
+        <details class="mobile-menu">
+          <summary>Browse guide chapters</summary>
+          <nav aria-label="User guide">
+            <ul>
+              <li><a href="#install">Install the plugin</a></li>
+              <li><a href="#modes">Research mode and workspaces</a></li>
+              <li><a href="#library">Import and organise papers</a></li>
+              <li><a href="#reader">Read, annotate and trace citations</a></li>
+              <li><a href="#figures">Build editable figures</a></li>
+              <li><a href="#account">Connect a Jadense account</a></li>
+              <li><a href="#workshop">Skills, search and cloud resources</a></li>
+              <li><a href="#migration">Migrate a cloud project</a></li>
+              <li><a href="#faq">Questions and troubleshooting</a></li>
+            </ul>
+          </nav>
+        </details>
+        <article>
+          <section class="chapter" id="install">
+            <h2>Install the plugin</h2>
+            <p>
+              Jadense Science installs as a DSH plugin. Version 1.0.0 is
+              <code>@jadense/dsh-science@1.0.0</code>. It was tested with DeepSeek Harness
+              0.2.2-rc.5. The package declares <code>^0.2.2-rc.3</code> as its host compatibility
+              range.
+            </p>
+            <p>
+              New to DSH? Get the Windows x64 or Apple silicon macOS desktop app from the
+              <a href="https://www.deepseek.com/harness/">DeepSeek Harness website</a>. On Linux, or
+              to use a browser, follow the
+              <a href="https://github.com/deepseek-ai/deepseek-harness#run"
+                >host’s instructions for running the Web UI</a
+              >
+              with Node.js.
+            </p>
+            <details class="os" open>
+              <summary>Install for Desktop</summary>
+              <p>
+                Before the first desktop installation, open DeepSeek Harness Desktop and complete
+                its initial setup. Quit the application completely. On Windows, quit from the system
+                tray. On macOS, choose Quit DeepSeek Harness. Closing the window may leave the host
+                running.
+              </p>
+              <p>To install this version from npm, run the following command.</p>
+              <div class="command">
+                <header><span>npm · Desktop</span></header>
+                <pre><code>dsh plugin --profile desktop add @jadense/dsh-science@1.0.0</code></pre>
+              </div>
+              <p>
+                You can also download
+                <a
+                  href="https://github.com/jadense-ai/dsh-science/releases/download/v1.0.0/jadense-dsh-science-1.0.0.tgz"
+                  >jadense-dsh-science-1.0.0.tgz</a
+                >. Open a terminal in its download directory and run the command for your shell.
+              </p>
+              <div class="command">
+                <header><span>Windows PowerShell</span></header>
+                <pre><code>dsh plugin --profile desktop add (Resolve-Path .\jadense-dsh-science-1.0.0.tgz).Path</code></pre>
+              </div>
+              <div class="command">
+                <header><span>macOS / Linux shell</span></header>
+                <pre><code>dsh plugin --profile desktop add &quot;$PWD/jadense-dsh-science-1.0.0.tgz&quot;</code></pre>
+              </div>
+              <p>
+                If Windows cannot find dsh, locate
+                <code>resources/runtime/cli/bin/dsh.cmd</code> inside your installation directory.
+                In PowerShell, replace the leading dsh with the call operator &amp; followed by the
+                full quoted path to that file.
+              </p>
+            </details>
+            <details class="os">
+              <summary>Install for the Web Host</summary>
+              <p>
+                Stop the running Web Host. Install under the user account that starts the service,
+                using the same DSH_HOME if you have configured one.
+              </p>
+              <p>To install this version from npm, run the following command.</p>
+              <div class="command">
+                <header><span>npm · Web Host</span></header>
+                <pre><code>dsh plugin --profile web add @jadense/dsh-science@1.0.0</code></pre>
+              </div>
+              <p>
+                You can also download
+                <a
+                  href="https://github.com/jadense-ai/dsh-science/releases/download/v1.0.0/jadense-dsh-science-1.0.0.tgz"
+                  >jadense-dsh-science-1.0.0.tgz</a
+                >. Open a terminal in its download directory and run the command for your shell.
+              </p>
+              <div class="command">
+                <header><span>Windows PowerShell</span></header>
+                <pre><code>dsh plugin --profile web add (Resolve-Path .\jadense-dsh-science-1.0.0.tgz).Path</code></pre>
+              </div>
+              <div class="command">
+                <header><span>macOS / Linux shell</span></header>
+                <pre><code>dsh plugin --profile web add &quot;$PWD/jadense-dsh-science-1.0.0.tgz&quot;</code></pre>
+              </div>
+              <p>
+                If you run the host with npx, replace the leading dsh above with
+                <code>npx @deepseek-ai/dsh@0.2.2-rc.5</code>. Restart this tested host version with
+                the following command.
+              </p>
+              <div class="command">
+                <header><span>Web Host</span></header>
+                <pre><code>npx @deepseek-ai/dsh@0.2.2-rc.5 web</code></pre>
+              </div>
+            </details>
+            <details>
+              <summary>Verify the downloaded archive</summary>
+              <p>
+                Download
+                <a
+                  href="https://github.com/jadense-ai/dsh-science/releases/download/v1.0.0/SHA256SUMS"
+                  >SHA256SUMS</a
+                >
+                from the same release. Compare the hash and filename with the output from your
+                download directory.
+              </p>
+              <div class="command">
+                <header><span>Windows PowerShell</span></header>
+                <pre><code>Get-FileHash .\jadense-dsh-science-1.0.0.tgz -Algorithm SHA256</code></pre>
+              </div>
+              <div class="command">
+                <header><span>macOS</span></header>
+                <pre><code>shasum -a 256 jadense-dsh-science-1.0.0.tgz</code></pre>
+              </div>
+              <div class="command">
+                <header><span>Linux</span></header>
+                <pre><code>sha256sum jadense-dsh-science-1.0.0.tgz</code></pre>
+              </div>
+            </details>
+            <details>
+              <summary>Upgrade from the internal preview</summary>
+              <p>
+                If the current profile contains the older <code>jadense-in-dsh</code> package,
+                remove it, then install the new package above. For the Web Host, replace desktop
+                below with web. Keep the same DSH_HOME, library and workspace directories to retain
+                your local content.
+              </p>
+              <div class="command">
+                <header><span>Preview upgrade · Desktop</span></header>
+                <pre><code>dsh plugin --profile desktop remove jadense-in-dsh</code></pre>
+              </div>
+            </details>
+            <h3>Confirm the installation</h3>
+            <p>
+              Restart the host and look for 文献库 (Paper library) and 绘图库 (Figure library) in
+              the left navigation. Settings should list 常规 (General), 连接攻玉 (Connect Jadense),
+              绘图配置 (Drawing) and 工具管理 (Tools). You can now use local papers, annotations and
+              artboards.
+            </p>
+            <div class="gallery">
+              <figure>
+                <a
+                  href="../screenshots/host-download.png"
+                  aria-label="Enlarge screenshot: The desktop host is distributed by DeepSeek."
+                  ><img
+                    loading="lazy"
+                    decoding="async"
+                    src="../screenshots/host-download.png"
+                    alt="The desktop host is distributed by DeepSeek."
+                /></a>
+                <figcaption>The desktop host is distributed by DeepSeek.</figcaption>
+              </figure>
+              <figure>
+                <a
+                  href="../screenshots/general-settings.png"
+                  aria-label="Enlarge screenshot: Plugin settings let you set a research mode and a personal library folder."
+                  ><img
+                    loading="lazy"
+                    decoding="async"
+                    src="../screenshots/general-settings.png"
+                    alt="Plugin settings let you set a research mode and a personal library folder."
+                /></a>
+                <figcaption>
+                  Plugin settings let you set a research mode and a personal library folder.
+                </figcaption>
+              </figure>
+            </div>
+          </section>
+          <section class="chapter" id="modes">
+            <h2>Research mode and workspaces</h2>
+            <p>
+              Use your existing DSH workspace. Open a conversation and use 科研 (Research) in the
+              composer to choose how the current session handles research. Set the default for new
+              sessions under Settings → 常规.
+            </p>
+            <ul>
+              <li>
+                Auto activates research guidance for a workspace with a paper library or a session
+                using the Jadense research agent preset. A regular programming workspace keeps the
+                host’s default prompt.
+              </li>
+              <li>
+                Choose On to enable research guidance for this session, or Off to use the host’s
+                default prompt.
+              </li>
+              <li>
+                The personal library is shared across projects. A workspace library stays with its
+                project. Switch between them at the top of the library before opening or importing a
+                paper.
+              </li>
+            </ul>
+            <div class="gallery single">
+              <figure>
+                <a
+                  href="../screenshots/research-mode.png"
+                  aria-label="Enlarge screenshot: The research-mode menu in the composer applies to the current session."
+                  ><img
+                    loading="lazy"
+                    decoding="async"
+                    src="../screenshots/research-mode.png"
+                    alt="The research-mode menu in the composer applies to the current session."
+                /></a>
+                <figcaption>
+                  The research-mode menu in the composer applies to the current session.
+                </figcaption>
+              </figure>
+            </div>
+          </section>
+          <section class="chapter" id="library">
+            <h2>Import and organise papers</h2>
+            <p>
+              Start with a PDF you already have. Choose the library where it belongs, then import
+              and read it. Local reading and cataloguing work before you connect a Jadense account.
+            </p>
+            <ol>
+              <li>
+                Open 文献库 from the left navigation for the full view, or open the paper tab from a
+                conversation’s top bar. Select the personal or workspace library.
+              </li>
+              <li>
+                Drop PDF, BibTeX, RIS or CSL-JSON files, including mixed batches. Use the DOI /
+                BibTeX entry to add references. An entry can be retained without a PDF.
+              </li>
+              <li>
+                Check the detected title, authors and attachment status. Use stars, groups and
+                search to find an item later. Export references as BibTeX, CSL-JSON or Markdown.
+              </li>
+            </ol>
+            <p>
+              PDF text is parsed locally. An internet connection allows public scholarly services to
+              enrich the metadata. Scanned pages without a text layer are flagged, and the original
+              PDF remains available.
+            </p>
+            <div class="gallery single">
+              <figure>
+                <a
+                  href="../screenshots/paper-library.png"
+                  aria-label="Enlarge screenshot: The paper library shows records, attachment status and the active item’s details."
+                  ><img
+                    loading="lazy"
+                    decoding="async"
+                    src="../screenshots/paper-library.png"
+                    alt="The paper library shows records, attachment status and the active item’s details."
+                /></a>
+                <figcaption>
+                  The paper library shows records, attachment status and the active item’s details.
+                </figcaption>
+              </figure>
+            </div>
+          </section>
+          <section class="chapter" id="reader">
+            <h2>Read, annotate and trace citations</h2>
+            <p>
+              Open an entry with a PDF. 原文 (Original) keeps the published layout, while 阅读模式
+              (Reading mode) reflows the text and lets you adjust type and spacing. Both views share
+              annotations.
+            </p>
+            <ul>
+              <li>
+                Select text to apply one of four highlight colours, or choose 引用问 AI to send a
+                quoted passage to the composer. Conversation replies require a model configured in
+                the host.
+              </li>
+              <li>
+                Navigate by annotations or chapter outline. Edit Markdown under 笔记 (Notes) and
+                return to reading to view formatted text, tasks and citations.
+              </li>
+              <li>
+                Hover over a paper citation in an answer or note to preview the source. Click it to
+                open the corresponding page or passage in the reader.
+              </li>
+            </ul>
+            <div class="gallery">
+              <figure>
+                <a
+                  href="../screenshots/pdf-reader.png"
+                  aria-label="Enlarge screenshot: Selecting and highlighting a passage in the original PDF."
+                  ><img
+                    loading="lazy"
+                    decoding="async"
+                    src="../screenshots/pdf-reader.png"
+                    alt="Selecting and highlighting a passage in the original PDF."
+                /></a>
+                <figcaption>Selecting and highlighting a passage in the original PDF.</figcaption>
+              </figure>
+              <figure>
+                <a
+                  href="../screenshots/reading-mode.png"
+                  aria-label="Enlarge screenshot: Reading mode reflows the article and keeps figures and notes in view."
+                  ><img
+                    loading="lazy"
+                    decoding="async"
+                    src="../screenshots/reading-mode.png"
+                    alt="Reading mode reflows the article and keeps figures and notes in view."
+                /></a>
+                <figcaption>
+                  Reading mode reflows the article and keeps figures and notes in view.
+                </figcaption>
+              </figure>
+            </div>
+            <div class="gallery single">
+              <figure>
+                <a
+                  href="../screenshots/citations.png"
+                  aria-label="Enlarge screenshot: A source citation in chat leads back to the passage. The paper and values shown here are demonstration data."
+                  ><img
+                    loading="lazy"
+                    decoding="async"
+                    src="../screenshots/citations.png"
+                    alt="A source citation in chat leads back to the passage. The paper and values shown here are demonstration data."
+                /></a>
+                <figcaption>
+                  A source citation in chat leads back to the passage. The paper and values shown
+                  here are demonstration data.
+                </figcaption>
+              </figure>
+            </div>
+          </section>
+          <section class="chapter" id="figures">
+            <h2>Build editable figures</h2>
+            <p>
+              Open 绘图库 (Figure library). An empty library displays the sample gallery. If you
+              already have figures, choose + 新建画板 → 浏览论文图例 (New artboard → Browse
+              samples). You can also start an artboard in the conversation’s 科研绘图 tab.
+            </p>
+            <h3>Start from a sample</h3>
+            <p>
+              Eight original examples cover mechanism cross-sections, classification, experimental
+              procedures, quantitative results, closed-loop optimisation, flowcharts, architectures
+              and review wheels. Switch between Chinese and English in the gallery. Expand a title
+              for the panel captions and simulated-data notes. Choose 使用此样例 (Use this sample)
+              to edit the layers.
+            </p>
+            <h3>Bring your own data</h3>
+            <p>
+              Place measurement data in your workspace and enable 科研绘图 from the composer. For
+              example, ask the model to plot a mean curve with an uncertainty band from
+              measurements.csv in panel B. The model can run a workspace script and insert its SVG
+              or transparent PNG. Reposition the layer, then ask for further changes to the same
+              panel.
+            </p>
+            <p>
+              Move, resize and rotate layers, or edit text, lines and arrows. Reopen a figure from
+              the library in another conversation. Local export supports PNG, layered SVG and raster
+              PDF with transparency. For print, specify a target width and type size, such as a 183
+              mm spread with 7 pt labels.
+            </p>
+            <div class="gallery single">
+              <figure>
+                <a
+                  href="../screenshots/figure-editor.png"
+                  aria-label="Enlarge screenshot: An artboard attached to a conversation stays available for layer editing."
+                  ><img
+                    loading="lazy"
+                    decoding="async"
+                    src="../screenshots/figure-editor.png"
+                    alt="An artboard attached to a conversation stays available for layer editing."
+                /></a>
+                <figcaption>
+                  An artboard attached to a conversation stays available for layer editing.
+                </figcaption>
+              </figure>
+            </div>
+            <h3>Choose an image model</h3>
+            <p>
+              For Jadense-hosted generation, connect your account, grant model access and select a
+              model marked 攻玉账号. Generation uses account credits, and available models depend on
+              the service. To use your own provider, open 绘图配置 in Settings and choose OpenAI
+              Images-compatible, Seedream or Gemini. The provider bills your own key for these
+              calls.
+            </p>
+            <div class="gallery single">
+              <figure>
+                <a
+                  href="../screenshots/image-settings.png"
+                  aria-label="Enlarge screenshot: Choose an account model or add a provider in Drawing settings."
+                  ><img
+                    loading="lazy"
+                    decoding="async"
+                    src="../screenshots/image-settings.png"
+                    alt="Choose an account model or add a provider in Drawing settings."
+                /></a>
+                <figcaption>
+                  Choose an account model or add a provider in Drawing settings.
+                </figcaption>
+              </figure>
+            </div>
+          </section>
+          <section class="chapter" id="account">
+            <h2>Connect a Jadense account</h2>
+            <p>
+              Connecting an account gives the host access to your available text models, Jadense
+              image generation and your cloud content. Open 连接攻玉 in Settings or 账号信息
+              (Account) in the research workshop.
+            </p>
+            <ol>
+              <li>
+                Choose the China service, then select browser authorisation or password sign-in.
+                Browser authorisation opens Jadense and returns through a local callback.
+              </li>
+              <li>
+                Review the requested permissions. Back in DSH, check the connected status and look
+                for 攻玉 · Jadense in the host’s model menu.
+              </li>
+              <li>
+                If a new feature asks for an additional permission, use 升级浏览器授权 (Upgrade
+                browser authorisation). The workshop’s Account tab shows available credits and daily
+                check-in.
+              </li>
+            </ol>
+            <div class="gallery">
+              <figure>
+                <a
+                  href="../screenshots/sign-in.png"
+                  aria-label="Enlarge screenshot: The connection dialog offers browser authorisation and password sign-in."
+                  ><img
+                    loading="lazy"
+                    decoding="async"
+                    src="../screenshots/sign-in.png"
+                    alt="The connection dialog offers browser authorisation and password sign-in."
+                /></a>
+                <figcaption>
+                  The connection dialog offers browser authorisation and password sign-in.
+                </figcaption>
+              </figure>
+              <figure>
+                <a
+                  href="../screenshots/connected.png"
+                  aria-label="Enlarge screenshot: Connected settings show account status and the migration entry. This is a test account."
+                  ><img
+                    loading="lazy"
+                    decoding="async"
+                    src="../screenshots/connected.png"
+                    alt="Connected settings show account status and the migration entry. This is a test account."
+                /></a>
+                <figcaption>
+                  Connected settings show account status and the migration entry. This is a test
+                  account.
+                </figcaption>
+              </figure>
+            </div>
+          </section>
+          <section class="chapter" id="workshop">
+            <h2>Skills, search and cloud resources</h2>
+            <h3>Install research skills</h3>
+            <p>
+              In 科研工坊 → 技能库 (Research workshop → Skills), browse or search, choose the
+              current workspace or the global DSH installation, then download directly or ask the
+              assistant to install it. Open-source skills are available from GitHub. Eligible
+              subscribers can select a marked CDN mirror. In a new session, invoke the skill by name
+              or describe the task.
+            </p>
+            <h3>Search scholarly sources</h3>
+            <p>
+              Ask the model to use <code>queryScholar</code> to search public sources such as arXiv,
+              OpenAlex, Crossref, PubMed and Semantic Scholar, then save selected records. Configure
+              personal provider keys under 工具管理 (Tools). Availability, quotas and access
+              conditions depend on each provider.
+            </p>
+            <div class="gallery">
+              <figure>
+                <a
+                  href="../screenshots/skills.png"
+                  aria-label="Enlarge screenshot: The skill catalogue offers an installation location and download sources."
+                  ><img
+                    loading="lazy"
+                    decoding="async"
+                    src="../screenshots/skills.png"
+                    alt="The skill catalogue offers an installation location and download sources."
+                /></a>
+                <figcaption>
+                  The skill catalogue offers an installation location and download sources.
+                </figcaption>
+              </figure>
+              <figure>
+                <a
+                  href="../screenshots/search-settings.png"
+                  aria-label="Enlarge screenshot: Search credentials are configured per source. The example field is empty."
+                  ><img
+                    loading="lazy"
+                    decoding="async"
+                    src="../screenshots/search-settings.png"
+                    alt="Search credentials are configured per source. The example field is empty."
+                /></a>
+                <figcaption>
+                  Search credentials are configured per source. The example field is empty.
+                </figcaption>
+              </figure>
+            </div>
+            <h3>Browse favourites and transfer files</h3>
+            <p>
+              After signing in, open 云存储 (Cloud storage) in the workshop. Switch between files,
+              paper favourites and lab resources. Open a favourites folder to download a paper into
+              the workspace or add it to the library. The file tab supports uploads and downloads.
+            </p>
+            <div class="gallery single">
+              <figure>
+                <a
+                  href="../screenshots/favorites.png"
+                  aria-label="Enlarge screenshot: Cloud favourites support folders and full-text downloads. The records shown are synthetic."
+                  ><img
+                    loading="lazy"
+                    decoding="async"
+                    src="../screenshots/favorites.png"
+                    alt="Cloud favourites support folders and full-text downloads. The records shown are synthetic."
+                /></a>
+                <figcaption>
+                  Cloud favourites support folders and full-text downloads. The records shown are
+                  synthetic.
+                </figcaption>
+              </figure>
+            </div>
+          </section>
+          <section class="chapter" id="migration">
+            <h2>Migrate a cloud project</h2>
+            <p>
+              Open 连接攻玉 in Settings or the workshop’s 账号信息 tab. Choose 打开迁移工作台 (Open
+              migration workbench) to start a transfer yourself.
+            </p>
+            <ol>
+              <li>
+                Choose a local parent folder and the projects to transfer. The workbench creates a
+                separate subfolder for each project.
+              </li>
+              <li>
+                Start the transfer and check progress per project and file. The cloud folder
+                structure is preserved, workspace papers can be registered in the local library, and
+                a project-memory backup is written under .jadense.
+              </li>
+              <li>
+                If the connection drops, keep the destination and checkpoint files. Reopen the
+                workbench and choose 继续断点续传 (Resume transfer) to finish the remaining files.
+                Open the completed project from the DSH workspace list.
+              </li>
+            </ol>
+            <div class="gallery single">
+              <figure>
+                <a
+                  href="../screenshots/account.png"
+                  aria-label="Enlarge screenshot: The migration workbench opens from the Account tab shown with a synthetic test account."
+                  ><img
+                    loading="lazy"
+                    decoding="async"
+                    src="../screenshots/account.png"
+                    alt="The migration workbench opens from the Account tab shown with a synthetic test account."
+                /></a>
+                <figcaption>
+                  The migration workbench opens from the Account tab shown with a synthetic test
+                  account.
+                </figcaption>
+              </figure>
+            </div>
+          </section>
+          <section class="chapter" id="faq">
+            <h2>Questions and troubleshooting</h2>
+            <details>
+              <summary>Why is the library missing after installation?</summary>
+              <p>
+                Check that the installed profile matches the running host: desktop for the desktop
+                application, web for the Web Host. If the desktop profile has not been initialised,
+                open the desktop application, complete its first setup, quit completely, then
+                install. Reopen the same host and check the left navigation.
+              </p>
+            </details>
+            <details>
+              <summary>Where is my local data stored?</summary>
+              <p>
+                The default personal library is <code>$DSH_HOME/jadense/library</code>. Workspace
+                PDFs live under <code>papers/</code> and structured records, text, annotations and
+                notes under <code>.jadense/papers/</code>. Project skills live in
+                <code>.dsh/skills/</code> and global skills in <code>$DSH_HOME/skills/</code>.
+              </p>
+            </details>
+            <details>
+              <summary>Can I edit the figure later?</summary>
+              <p>
+                Reopen the original artboard in the figure library to edit layers or select an
+                earlier version. Layered SVG retains native vector elements. Imported bitmap layers
+                stay raster. Keep the original script and data in the workspace when you want the
+                model to redraw a data panel.
+              </p>
+            </details>
+            <details>
+              <summary>Where do I find the source, releases and issue tracker?</summary>
+              <p>
+                Browse the
+                <a href="https://github.com/jadense-ai/dsh-science">source repository</a> and
+                <a href="https://github.com/jadense-ai/dsh-science/blob/main/LICENSE"
+                  >AGPL-3.0-only licence</a
+                >
+                or open the
+                <a href="https://github.com/jadense-ai/dsh-science/releases/tag/v1.0.0"
+                  >v1.0.0 release</a
+                >
+                for its artifacts. For
+                <a href="https://github.com/jadense-ai/dsh-science/issues">issue reports</a>,
+                include your host and plugin versions, profile and reproduction steps.
+              </p>
+            </details>
+          </section>
+        </article>
+      </div>
+    </main>
+    <footer class="footer">
+      <div class="wrap">
+        <strong>Jadense Science · v1.0.0</strong>
+        <nav class="foot-links" aria-label="Project resources">
+          <a href="https://github.com/jadense-ai/dsh-science">GitHub</a
+          ><a href="https://www.npmjs.com/package/@jadense/dsh-science">npm</a
+          ><a href="https://github.com/jadense-ai/dsh-science/releases/tag/v1.0.0">Release notes</a
+          ><a href="https://github.com/jadense-ai/dsh-science/issues">Issues</a
+          ><a href="https://github.com/jadense-ai/dsh-science/blob/main/BRAND.md">Brand policy</a>
+        </nav>
+      </div>
+    </footer>
+    <dialog aria-labelledby="viewer-caption">
+      <header>
+        <p id="viewer-caption"></p>
+        <button type="button" autofocus>Close</button>
+      </header>
+      <img alt="" />
+    </dialog>
+  </body>
+</html>

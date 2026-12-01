@@ -1,0 +1,646 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>攻玉科研 · DeepSeek Harness 插件安装与使用指南</title>
+    <meta
+      name="description"
+      content="为 DeepSeek Harness 安装攻玉科研。图解本地文献库、阅读批注、可追溯引用、可编辑论文插图与可选云端连接。"
+    />
+    <link rel="icon" href="./logo.svg" type="image/svg+xml" />
+    <link rel="alternate" hreflang="en" href="./en/index.html" />
+    <link rel="stylesheet" href="./guide.css" />
+    <script defer src="./guide.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#install">跳到安装说明</a>
+    <header class="bar" id="top">
+      <div class="wrap">
+        <a class="wordmark" href="#top"
+          ><img src="./logo.svg" width="32" height="32" alt="" />Jadense Science</a
+        >
+        <nav class="toplinks" aria-label="主要导航">
+          <a
+            class="top-release"
+            href="https://github.com/jadense-ai/dsh-science/releases/tag/v1.0.0"
+            >发行说明</a
+          ><a href="https://github.com/jadense-ai/dsh-science">GitHub</a
+          ><a class="language" hreflang="en" lang="en" href="./en/index.html">English</a>
+        </nav>
+      </div>
+    </header>
+    <main>
+      <div class="hero">
+        <div class="wrap hero-inner">
+          <div>
+            <h1>攻玉科研</h1>
+            <p>
+              DeepSeek Harness
+              的本地科研工作台。在同一个工作区里读论文、让对话引用原文，把实验数据画成可继续编辑的图。
+            </p>
+            <div class="actions">
+              <a
+                class="action primary"
+                href="https://github.com/jadense-ai/dsh-science/releases/download/v1.0.0/jadense-dsh-science-1.0.0.tgz"
+                >下载插件安装包</a
+              ><a class="action" href="#install">查看安装命令</a>
+            </div>
+            <p class="version">
+              v1.0.0 ·
+              <a href="https://www.npmjs.com/package/@jadense/dsh-science">@jadense/dsh-science</a>
+              ·
+              <a href="https://github.com/jadense-ai/dsh-science/releases/tag/v1.0.0"
+                >版本与校验和</a
+              >
+            </p>
+          </div>
+          <figure class="hero-figure">
+            <a href="./screenshots/figure-gallery.png" aria-label="放大可编辑图例截图"
+              ><img
+                src="./screenshots/figure-gallery.png"
+                width="1000"
+                height="671"
+                fetchpriority="high"
+                alt="绘图库中的科研图例预览，展示多孔陶板剖面和浸润曲线"
+            /></a>
+            <figcaption>插件中的原创图例：水如何穿过多孔陶板。</figcaption>
+          </figure>
+        </div>
+      </div>
+      <div class="wrap frame">
+        <nav class="menu" aria-label="使用指南">
+          <h2>使用指南</h2>
+          <ul>
+            <li><a href="#install">安装插件</a></li>
+            <li><a href="#modes">科研模式与工作区</a></li>
+            <li><a href="#library">导入与整理文献</a></li>
+            <li><a href="#reader">阅读、批注与追溯引用</a></li>
+            <li><a href="#figures">绘图库与可编辑科研插图</a></li>
+            <li><a href="#account">连接攻玉账号</a></li>
+            <li><a href="#workshop">技能、检索与云端资料</a></li>
+            <li><a href="#migration">迁移云端研究项目</a></li>
+            <li><a href="#faq">常见问题</a></li>
+          </ul>
+        </nav>
+        <details class="mobile-menu">
+          <summary>查看章节目录</summary>
+          <nav aria-label="使用指南">
+            <ul>
+              <li><a href="#install">安装插件</a></li>
+              <li><a href="#modes">科研模式与工作区</a></li>
+              <li><a href="#library">导入与整理文献</a></li>
+              <li><a href="#reader">阅读、批注与追溯引用</a></li>
+              <li><a href="#figures">绘图库与可编辑科研插图</a></li>
+              <li><a href="#account">连接攻玉账号</a></li>
+              <li><a href="#workshop">技能、检索与云端资料</a></li>
+              <li><a href="#migration">迁移云端研究项目</a></li>
+              <li><a href="#faq">常见问题</a></li>
+            </ul>
+          </nav>
+        </details>
+        <article>
+          <section class="chapter" id="install">
+            <h2>安装插件</h2>
+            <p>
+              攻玉科研以 DSH 插件包形式安装。v1.0.0 对应
+              <code>@jadense/dsh-science@1.0.0</code>，测试宿主为 DeepSeek Harness
+              0.2.2-rc.5，包声明的宿主范围为 <code>^0.2.2-rc.3</code>。
+            </p>
+            <p>
+              还没有 DSH？从
+              <a href="https://www.deepseek.com/harness/">DeepSeek Harness 官网</a> 下载 Windows x64
+              或 Apple 芯片 macOS 桌面端。Linux 或浏览器用户可按
+              <a href="https://github.com/deepseek-ai/deepseek-harness#run">宿主 Web 启动说明</a>
+              使用 Node.js 运行本地服务。
+            </p>
+            <details class="os" open>
+              <summary>桌面端安装</summary>
+              <p>
+                首次使用桌面端，请先打开 DeepSeek Harness
+                Desktop，完成首次初始化，再完全退出应用。Windows 用户请从系统托盘退出，macOS
+                用户请使用「退出 DeepSeek Harness」。关闭窗口可能仍让宿主在后台运行。
+              </p>
+              <p>从 npm 安装这个版本：</p>
+              <div class="command">
+                <header><span>npm · 桌面端</span></header>
+                <pre><code>dsh plugin --profile desktop add @jadense/dsh-science@1.0.0</code></pre>
+              </div>
+              <p>
+                也可以下载
+                <a
+                  href="https://github.com/jadense-ai/dsh-science/releases/download/v1.0.0/jadense-dsh-science-1.0.0.tgz"
+                  >jadense-dsh-science-1.0.0.tgz</a
+                >，在下载目录打开终端，选择当前系统对应的命令。
+              </p>
+              <div class="command">
+                <header><span>Windows PowerShell</span></header>
+                <pre><code>dsh plugin --profile desktop add (Resolve-Path .\jadense-dsh-science-1.0.0.tgz).Path</code></pre>
+              </div>
+              <div class="command">
+                <header><span>macOS / Linux shell</span></header>
+                <pre><code>dsh plugin --profile desktop add &quot;$PWD/jadense-dsh-science-1.0.0.tgz&quot;</code></pre>
+              </div>
+              <p>
+                若 Windows 提示找不到 dsh，在安装目录中找到
+                <code>resources/runtime/cli/bin/dsh.cmd</code>，在 PowerShell 中用调用运算符 &amp;
+                和这个文件的完整路径代替命令开头的 dsh。
+              </p>
+            </details>
+            <details class="os">
+              <summary>Web Host 安装</summary>
+              <p>
+                先停止正在运行的 Web Host。在启动服务的同一用户账户下执行安装。若使用自定义
+                DSH_HOME，保持与启动命令相同的值。
+              </p>
+              <p>从 npm 安装这个版本：</p>
+              <div class="command">
+                <header><span>npm · Web Host</span></header>
+                <pre><code>dsh plugin --profile web add @jadense/dsh-science@1.0.0</code></pre>
+              </div>
+              <p>
+                也可以下载
+                <a
+                  href="https://github.com/jadense-ai/dsh-science/releases/download/v1.0.0/jadense-dsh-science-1.0.0.tgz"
+                  >jadense-dsh-science-1.0.0.tgz</a
+                >，在下载目录打开终端，选择当前系统对应的命令。
+              </p>
+              <div class="command">
+                <header><span>Windows PowerShell</span></header>
+                <pre><code>dsh plugin --profile web add (Resolve-Path .\jadense-dsh-science-1.0.0.tgz).Path</code></pre>
+              </div>
+              <div class="command">
+                <header><span>macOS / Linux shell</span></header>
+                <pre><code>dsh plugin --profile web add &quot;$PWD/jadense-dsh-science-1.0.0.tgz&quot;</code></pre>
+              </div>
+              <p>
+                使用 npx 启动宿主时，可将以上命令开头的 dsh 换成
+                <code>npx @deepseek-ai/dsh@0.2.2-rc.5</code
+                >。安装后可用以下命令重新启动已验证版本的宿主。
+              </p>
+              <div class="command">
+                <header><span>Web Host</span></header>
+                <pre><code>npx @deepseek-ai/dsh@0.2.2-rc.5 web</code></pre>
+              </div>
+            </details>
+            <details>
+              <summary>核对下载包的 SHA-256</summary>
+              <p>
+                同一版本的
+                <a
+                  href="https://github.com/jadense-ai/dsh-science/releases/download/v1.0.0/SHA256SUMS"
+                  >SHA256SUMS</a
+                >
+                提供安装包摘要。在下载目录执行命令，核对摘要与文件名。
+              </p>
+              <div class="command">
+                <header><span>Windows PowerShell</span></header>
+                <pre><code>Get-FileHash .\jadense-dsh-science-1.0.0.tgz -Algorithm SHA256</code></pre>
+              </div>
+              <div class="command">
+                <header><span>macOS</span></header>
+                <pre><code>shasum -a 256 jadense-dsh-science-1.0.0.tgz</code></pre>
+              </div>
+              <div class="command">
+                <header><span>Linux</span></header>
+                <pre><code>sha256sum jadense-dsh-science-1.0.0.tgz</code></pre>
+              </div>
+            </details>
+            <details>
+              <summary>从内测旧包名升级</summary>
+              <p>
+                仅在当前 profile 已装过
+                <code>jadense-in-dsh</code> 时，先移除旧包，再按本节安装新包。Web Host 将下方的
+                desktop 替换为 web。保留现有 DSH_HOME、文献库与工作区目录，以继续使用本机内容。
+              </p>
+              <div class="command">
+                <header><span>旧包迁移 · 桌面端</span></header>
+                <pre><code>dsh plugin --profile desktop remove jadense-in-dsh</code></pre>
+              </div>
+            </details>
+            <h3>重启后确认安装</h3>
+            <p>
+              重开宿主后，在左侧导航找「文献库」和「绘图库」。打开设置，应可看到「常规」「连接攻玉」「绘图配置」「工具管理」。本地文献、批注和画板可以直接使用。
+            </p>
+            <div class="gallery">
+              <figure>
+                <a
+                  href="./screenshots/host-download.png"
+                  aria-label="放大截图：DeepSeek 官网提供桌面宿主安装程序。"
+                  ><img
+                    loading="lazy"
+                    decoding="async"
+                    src="./screenshots/host-download.png"
+                    alt="DeepSeek 官网提供桌面宿主安装程序。"
+                /></a>
+                <figcaption>DeepSeek 官网提供桌面宿主安装程序。</figcaption>
+              </figure>
+              <figure>
+                <a
+                  href="./screenshots/general-settings.png"
+                  aria-label="放大截图：插件常规设置可调整科研模式和个人文献库目录。"
+                  ><img
+                    loading="lazy"
+                    decoding="async"
+                    src="./screenshots/general-settings.png"
+                    alt="插件常规设置可调整科研模式和个人文献库目录。"
+                /></a>
+                <figcaption>插件常规设置可调整科研模式和个人文献库目录。</figcaption>
+              </figure>
+            </div>
+          </section>
+          <section class="chapter" id="modes">
+            <h2>科研模式与工作区</h2>
+            <p>
+              沿用 DSH
+              中的原生工作区。打开会话，在输入栏选择「科研」来设置当前会话的行为。新会话默认值可在「设置
+              → 常规」更改。
+            </p>
+            <ul>
+              <li>
+                自动感知会在已有工作区文献库或选择「攻玉科研」Agent
+                预设时启用科研指引。普通编程工作区继续沿用宿主默认提示。
+              </li>
+              <li>选择「开」可显式启用本次科研会话。选择「关」可回到宿主默认提示。</li>
+              <li>
+                个人库在多个项目间共享，工作区库随当前项目保存。查看或导入前可在文献库顶栏切换。
+              </li>
+            </ul>
+            <div class="gallery single">
+              <figure>
+                <a
+                  href="./screenshots/research-mode.png"
+                  aria-label="放大截图：输入栏的科研模式菜单控制当前会话。"
+                  ><img
+                    loading="lazy"
+                    decoding="async"
+                    src="./screenshots/research-mode.png"
+                    alt="输入栏的科研模式菜单控制当前会话。"
+                /></a>
+                <figcaption>输入栏的科研模式菜单控制当前会话。</figcaption>
+              </figure>
+            </div>
+          </section>
+          <section class="chapter" id="library">
+            <h2>导入与整理文献</h2>
+            <p>
+              第一次使用可以从手头的一篇 PDF
+              开始。选择存放范围后即可导入、批注并问答，整理文献与本地阅读无需连接攻玉。
+            </p>
+            <ol>
+              <li>
+                从左侧「文献库」打开完整视图，或在会话顶栏打开右侧的文献标签页。确认顶部选用了个人库或工作区库。
+              </li>
+              <li>
+                拖入 PDF、BibTeX、RIS 或 CSL-JSON。可同时拖入多个文件，也可使用 DOI / BibTeX
+                入口添加题录。仅有题录的文献也可保存。
+              </li>
+              <li>
+                查看识别出的标题、作者及原件状态。使用星标、分组与搜索找回条目。需要交换题录时，可从库中导出
+                BibTeX、CSL-JSON 或 Markdown 引用。
+              </li>
+            </ol>
+            <p>
+              PDF
+              文字层在本机解析。若可联网，公开学术源可补全题录。本地没有文字层的扫描页面会被标出，仍能查看
+              PDF 原件。
+            </p>
+            <div class="gallery single">
+              <figure>
+                <a
+                  href="./screenshots/paper-library.png"
+                  aria-label="放大截图：文献库展示题录、PDF 状态与当前条目的详情。"
+                  ><img
+                    loading="lazy"
+                    decoding="async"
+                    src="./screenshots/paper-library.png"
+                    alt="文献库展示题录、PDF 状态与当前条目的详情。"
+                /></a>
+                <figcaption>文献库展示题录、PDF 状态与当前条目的详情。</figcaption>
+              </figure>
+            </div>
+          </section>
+          <section class="chapter" id="reader">
+            <h2>阅读、批注与追溯引用</h2>
+            <p>
+              打开一篇带 PDF
+              的文献。切到「原文」保留论文版式，在「阅读模式」按正文顺序阅读，调整字号、字体和行距。两种视图共用批注。
+            </p>
+            <ul>
+              <li>
+                选择一段文字，添加四色高亮或从「引用问
+                AI」送进会话。对话回答需要宿主中已配置的模型。
+              </li>
+              <li>
+                用左侧「批注」「章节」定位内容。在右侧「笔记」编辑
+                Markdown，返回阅读时可查看排版、待办和引文。
+              </li>
+              <li>
+                将鼠标悬停在回答或笔记中的论文引用上可预览原文。点击可在阅读器中定位到相应页面或段落。
+              </li>
+            </ul>
+            <div class="gallery">
+              <figure>
+                <a
+                  href="./screenshots/pdf-reader.png"
+                  aria-label="放大截图：在原文视图选取引文并高亮。"
+                  ><img
+                    loading="lazy"
+                    decoding="async"
+                    src="./screenshots/pdf-reader.png"
+                    alt="在原文视图选取引文并高亮。"
+                /></a>
+                <figcaption>在原文视图选取引文并高亮。</figcaption>
+              </figure>
+              <figure>
+                <a
+                  href="./screenshots/reading-mode.png"
+                  aria-label="放大截图：阅读模式重排正文并保留图表和笔记。"
+                  ><img
+                    loading="lazy"
+                    decoding="async"
+                    src="./screenshots/reading-mode.png"
+                    alt="阅读模式重排正文并保留图表和笔记。"
+                /></a>
+                <figcaption>阅读模式重排正文并保留图表和笔记。</figcaption>
+              </figure>
+            </div>
+            <div class="gallery single">
+              <figure>
+                <a
+                  href="./screenshots/citations.png"
+                  aria-label="放大截图：对话中的来源引用可返回原文位置。图中论文与数值用于演示操作。"
+                  ><img
+                    loading="lazy"
+                    decoding="async"
+                    src="./screenshots/citations.png"
+                    alt="对话中的来源引用可返回原文位置。图中论文与数值用于演示操作。"
+                /></a>
+                <figcaption>
+                  对话中的来源引用可返回原文位置。图中论文与数值用于演示操作。
+                </figcaption>
+              </figure>
+            </div>
+          </section>
+          <section class="chapter" id="figures">
+            <h2>绘图库与可编辑科研插图</h2>
+            <p>
+              打开左侧「绘图库」。空库会展示论文图例；已有作品时，从「+ 新建画板 →
+              浏览论文图例」进入。也可以在当前会话的右侧「科研绘图」标签页创建画板。
+            </p>
+            <h3>从图例开始</h3>
+            <p>
+              内置八类原创样例涵盖机理剖面、分类对照、实验流程、定量结果、闭环优化、流程图、架构图和综述圆盘。可在图例内切换中文和
+              English。展开图题查看逐面板图注及模拟数据说明，点击「使用此样例」后编辑各图层。
+            </p>
+            <h3>将数据带入画板</h3>
+            <p>
+              在工作区放入测量数据，启用输入栏的「科研绘图」。例如让模型“用 measurements.csv
+              画出带误差带的均值曲线，放到 B 面板”。模型可在工作区运行脚本，将 SVG 或透明 PNG
+              插入到画板；改动图层位置后，继续让模型更新同一个面板。
+            </p>
+            <p>
+              同一画板支持移动、缩放、旋转图层以及编辑文字、线条和箭头。绘图库支持跨会话重新打开作品。本地导出可选择
+              PNG、分层 SVG 或保留透明度的栅格 PDF。若用于投稿，可给出最终栏宽和字号，例如 183 mm
+              双栏、7 pt 标注。
+            </p>
+            <div class="gallery single">
+              <figure>
+                <a
+                  href="./screenshots/figure-editor.png"
+                  aria-label="放大截图：在会话旁边打开已挂载的画板，继续编辑图层。"
+                  ><img
+                    loading="lazy"
+                    decoding="async"
+                    src="./screenshots/figure-editor.png"
+                    alt="在会话旁边打开已挂载的画板，继续编辑图层。"
+                /></a>
+                <figcaption>在会话旁边打开已挂载的画板，继续编辑图层。</figcaption>
+              </figure>
+            </div>
+            <h3>选用图像模型</h3>
+            <p>
+              使用账号生图时，先连接攻玉并授权模型调用，选择标有「攻玉账号」的模型。生成按账号积分结算，模型目录随服务配置变化。使用自己的供应商时，在「设置
+              → 绘图配置」选择 OpenAI Images 兼容、Seedream 或
+              Gemini，填写自己的密钥。账号生成与自有密钥服务分别计费。
+            </p>
+            <div class="gallery single">
+              <figure>
+                <a
+                  href="./screenshots/image-settings.png"
+                  aria-label="放大截图：在绘图配置中选择账号模型或添加自己的供应商。"
+                  ><img
+                    loading="lazy"
+                    decoding="async"
+                    src="./screenshots/image-settings.png"
+                    alt="在绘图配置中选择账号模型或添加自己的供应商。"
+                /></a>
+                <figcaption>在绘图配置中选择账号模型或添加自己的供应商。</figcaption>
+              </figure>
+            </div>
+          </section>
+          <section class="chapter" id="account">
+            <h2>连接攻玉账号</h2>
+            <p>
+              连接账号后可同步可用的文本模型、通过账号生成图片，并访问本人云端资料。「设置 →
+              连接攻玉」和「科研工坊 → 账号信息」都提供连接入口。
+            </p>
+            <ol>
+              <li>
+                选择中国站，然后选择浏览器授权或账号密码登录。浏览器方式会打开攻玉并通过本机回调完成连接。
+              </li>
+              <li>
+                按画面提示确认权限。返回 DSH
+                后，检查设置中是否显示已连接，以及原生模型菜单中是否出现「攻玉 · Jadense」。
+              </li>
+              <li>
+                如果某项新功能提示缺少权限，使用「升级浏览器授权」补充授权。积分余额与每日签到在「科研工坊
+                → 账号信息」查看。
+              </li>
+            </ol>
+            <div class="gallery">
+              <figure>
+                <a
+                  href="./screenshots/sign-in.png"
+                  aria-label="放大截图：连接窗口提供浏览器授权与账号密码两种方式。"
+                  ><img
+                    loading="lazy"
+                    decoding="async"
+                    src="./screenshots/sign-in.png"
+                    alt="连接窗口提供浏览器授权与账号密码两种方式。"
+                /></a>
+                <figcaption>连接窗口提供浏览器授权与账号密码两种方式。</figcaption>
+              </figure>
+              <figure>
+                <a
+                  href="./screenshots/connected.png"
+                  aria-label="放大截图：连接成功后，设置显示账号状态与迁移入口。画面使用测试账号。"
+                  ><img
+                    loading="lazy"
+                    decoding="async"
+                    src="./screenshots/connected.png"
+                    alt="连接成功后，设置显示账号状态与迁移入口。画面使用测试账号。"
+                /></a>
+                <figcaption>连接成功后，设置显示账号状态与迁移入口。画面使用测试账号。</figcaption>
+              </figure>
+            </div>
+          </section>
+          <section class="chapter" id="workshop">
+            <h2>技能、检索与云端资料</h2>
+            <h3>安装科研技能</h3>
+            <p>
+              在「科研工坊 → 技能库」浏览或搜索技能，选择当前工作区或 DSH
+              全局，再点「直接下载」或「让 AI 帮忙下载」。开源技能可从 GitHub
+              获取，有相应订阅时可选择带镜像标志的 CDN 来源。新建会话后可用技能名或任务描述调用。
+            </p>
+            <h3>从本机检索学术来源</h3>
+            <p>
+              可让模型使用 <code>queryScholar</code> 检索
+              arXiv、OpenAlex、Crossref、PubMed、Semantic Scholar
+              等公开来源，将选中的题录收入文献库。在「设置 → 工具管理」为所需来源配置个人 API
+              Key。公开源访问、配额和服务条款由相应提供方决定。
+            </p>
+            <div class="gallery">
+              <figure>
+                <a
+                  href="./screenshots/skills.png"
+                  aria-label="放大截图：技能库提供安装位置与下载来源选择。"
+                  ><img
+                    loading="lazy"
+                    decoding="async"
+                    src="./screenshots/skills.png"
+                    alt="技能库提供安装位置与下载来源选择。"
+                /></a>
+                <figcaption>技能库提供安装位置与下载来源选择。</figcaption>
+              </figure>
+              <figure>
+                <a
+                  href="./screenshots/search-settings.png"
+                  aria-label="放大截图：可按学术来源配置个人检索凭据。示例输入框为空。"
+                  ><img
+                    loading="lazy"
+                    decoding="async"
+                    src="./screenshots/search-settings.png"
+                    alt="可按学术来源配置个人检索凭据。示例输入框为空。"
+                /></a>
+                <figcaption>可按学术来源配置个人检索凭据。示例输入框为空。</figcaption>
+              </figure>
+            </div>
+            <h3>浏览收藏与下载云文件</h3>
+            <p>
+              登录后，在「科研工坊 →
+              云存储」切换文件、论文收藏或实验资源。在论文收藏中打开目录，选择下载原文到工作区或导入文献库。云盘支持上传和下载文件。
+            </p>
+            <div class="gallery single">
+              <figure>
+                <a
+                  href="./screenshots/favorites.png"
+                  aria-label="放大截图：云端收藏可切换目录并下载原文。图中为合成的文献资料。"
+                  ><img
+                    loading="lazy"
+                    decoding="async"
+                    src="./screenshots/favorites.png"
+                    alt="云端收藏可切换目录并下载原文。图中为合成的文献资料。"
+                /></a>
+                <figcaption>云端收藏可切换目录并下载原文。图中为合成的文献资料。</figcaption>
+              </figure>
+            </div>
+          </section>
+          <section class="chapter" id="migration">
+            <h2>迁移云端研究项目</h2>
+            <p>
+              打开「设置 → 连接攻玉」或「科研工坊 →
+              账号信息」，选择「打开迁移工作台」。这项操作由本人发起。
+            </p>
+            <ol>
+              <li>
+                选择用于保存项目的本地父目录，再选择需要迁移的云端项目。工作台会为每个项目建立单独子目录。
+              </li>
+              <li>
+                开始迁移后查看项目和文件进度。云端目录结构随文件一起保留，工作区论文可登记进本地库。项目记忆备份会写入项目的
+                .jadense 目录。
+              </li>
+              <li>
+                若连接中断，保留迁移目录与检查点。重新打开工作台，使用「继续断点续传」补齐剩余文件，完成后从
+                DSH 工作区列表打开项目。
+              </li>
+            </ol>
+            <div class="gallery single">
+              <figure>
+                <a
+                  href="./screenshots/account.png"
+                  aria-label="放大截图：合成测试账号的「账号信息」页提供迁移工作台入口。"
+                  ><img
+                    loading="lazy"
+                    decoding="async"
+                    src="./screenshots/account.png"
+                    alt="合成测试账号的「账号信息」页提供迁移工作台入口。"
+                /></a>
+                <figcaption>合成测试账号的「账号信息」页提供迁移工作台入口。</figcaption>
+              </figure>
+            </div>
+          </section>
+          <section class="chapter" id="faq">
+            <h2>常见问题</h2>
+            <details>
+              <summary>为什么安装后看不到文献库？</summary>
+              <p>
+                确认安装与启动使用同一个 profile。桌面端对应 desktop，Web Host 对应 web。若桌面
+                profile
+                尚未初始化，先启动桌面宿主并完成首次设置，完全退出后再运行安装命令。重新打开同一宿主查看左侧导航。
+              </p>
+            </details>
+            <details>
+              <summary>哪些数据在我自己的设备上？</summary>
+              <p>
+                默认个人文献库位于 <code>$DSH_HOME/jadense/library</code>。工作区 PDF 在
+                <code>papers/</code>，结构化正文、题录、批注与笔记在
+                <code>.jadense/papers/</code>。当前项目的技能保存在
+                <code>.dsh/skills/</code>，全局技能在 <code>$DSH_HOME/skills/</code>。
+              </p>
+            </details>
+            <details>
+              <summary>这张图能继续编辑吗？</summary>
+              <p>
+                从绘图库重新打开原画板，可继续编辑图层与切换已有版本。分层 SVG
+                保留原生矢量元素，导入的位图仍为位图。若要改动基于实验数据的子图，可在原工作区保留脚本与数据后让模型重绘。
+              </p>
+            </details>
+            <details>
+              <summary>到哪里查看源码、版本与反馈问题？</summary>
+              <p>
+                在 <a href="https://github.com/jadense-ai/dsh-science">项目仓库</a> 查看源码和
+                <a href="https://github.com/jadense-ai/dsh-science/blob/main/LICENSE"
+                  >AGPL-3.0-only 许可</a
+                >，在
+                <a href="https://github.com/jadense-ai/dsh-science/releases/tag/v1.0.0"
+                  >v1.0.0 发行说明</a
+                >
+                查看制品。反馈问题时附宿主版本、插件版本、profile 和可复现步骤。
+              </p>
+            </details>
+          </section>
+        </article>
+      </div>
+    </main>
+    <footer class="footer">
+      <div class="wrap">
+        <strong>Jadense Science · v1.0.0</strong>
+        <nav class="foot-links" aria-label="项目资源">
+          <a href="https://github.com/jadense-ai/dsh-science">GitHub</a
+          ><a href="https://www.npmjs.com/package/@jadense/dsh-science">npm</a
+          ><a href="https://github.com/jadense-ai/dsh-science/releases/tag/v1.0.0">发行说明</a
+          ><a href="https://github.com/jadense-ai/dsh-science/issues">问题反馈</a
+          ><a href="https://github.com/jadense-ai/dsh-science/blob/main/BRAND.md">品牌政策</a>
+        </nav>
+      </div>
+    </footer>
+    <dialog aria-labelledby="viewer-caption">
+      <header>
+        <p id="viewer-caption"></p>
+        <button type="button" autofocus>关闭</button>
+      </header>
+      <img alt="" />
+    </dialog>
+  </body>
+</html>

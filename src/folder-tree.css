@@ -1,0 +1,44 @@
+.jds-directory-layout { display: grid; flex: 1 0 auto; grid-template-columns: minmax(0, 1fr); align-items: start; min-width: 0; }
+.jds-directory-layout[data-sidebar="open"] { grid-template-columns: minmax(0, 1fr) clamp(168px, 29%, 236px); gap: 20px; }
+.jds-directory-main { display: flex; flex-direction: column; align-self: stretch; gap: 8px; min-width: 0; }
+.jds-directory-toolbar, .jds-directory-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.jds-directory-toolbar { min-width: 0; justify-content: space-between; flex-wrap: wrap; gap: 6px 12px; }
+.jds-directory-actions { margin-inline-start: auto; }
+.jds-directory-actions svg { width: 15px; height: 15px; flex: none; }
+.jds-directory-rail { position: sticky; top: 0; display: grid; align-content: start; gap: 8px; min-width: 0; padding-inline-start: 14px; border-inline-start: 1px solid var(--dsw-alias-border-l2); }
+.jds-directory-rail > h3 { display: flex; align-items: center; min-height: 28px; }
+.jds-directory-tree { min-width: 0; overflow: auto; overscroll-behavior: contain; padding: 2px; }
+.jds-directory-rail .jds-directory-tree { max-height: min(65vh, 34rem); }
+.jds-directory-sheet.jds-directory-sheet {
+  position: fixed;
+  inset: var(--jds-sheet-top, 0) var(--jds-sheet-right, 0) auto auto;
+  width: var(--jds-sheet-width, min(360px, 95vw));
+  height: var(--jds-sheet-height, 100dvh);
+  box-sizing: border-box;
+  max-width: none;
+  max-height: none;
+  min-width: 0;
+  margin: 0;
+  overflow: auto;
+  border-radius: 12px 0 0 12px;
+  --jds-jade: #3867f6;
+  --jds-jade-ink: color-mix(in srgb, var(--dsw-alias-label-primary) 76%, var(--jds-jade));
+  --jds-tint: color-mix(in srgb, var(--jds-jade) 9%, var(--dsw-alias-bg-module-platform));
+}
+.jds-directory-sheet-body { display: grid; gap: 8px; min-width: 0; color: var(--dsw-alias-label-primary); font-size: 13px; line-height: 20px; }
+.jds-directory-sheet .jds-directory-tree [role="treeitem"] { min-height: 40px; }
+.jds-directory-tree [role="treeitem"] { display: flex; align-items: center; width: 100%; box-sizing: border-box; padding: 2px 6px 2px min(calc(var(--jds-level) * 14px), 35%); min-height: 30px; border: 0; border-radius: 4px; background: transparent; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.jds-directory-tree [role="treeitem"] > span:last-child { min-width: 0; overflow-wrap: anywhere; }
+.jds-directory-tree [role="treeitem"]:focus-visible { outline: 2px solid var(--dsw-focus-ring-color, currentColor); outline-offset: -2px; }
+.jds-directory-tree [role="treeitem"]:hover { background: var(--dsw-alias-settings-card-fill, var(--dsw-alias-card-fill)); }
+.jds-directory-tree [role="treeitem"][aria-selected="true"] { background: var(--jds-tint); color: var(--jds-jade-ink); font-weight: 600; }
+.jds-directory-icon { display: inline-grid; flex: none; place-items: center; margin-inline-end: 7px; color: var(--dsw-alias-label-secondary); }
+.jds-directory-icon svg { width: 15px; height: 15px; }
+.jds-directory-tree [aria-selected="true"] .jds-directory-icon { color: var(--jds-jade-ink); }
+.jds-directory-toggle { display: grid; place-items: center; flex: 0 0 26px; align-self: stretch; color: var(--dsw-alias-label-secondary); }
+.jds-directory-toggle svg { width: 12px; height: 12px; }
+.jds-directory-tree [aria-expanded="false"] .jds-directory-toggle svg { transform: rotate(-90deg); }
+.jds-directory-path { display: flex; align-items: baseline; gap: 5px; flex: 1 1 100px; min-width: 0; flex-wrap: wrap; font-size: 12px; color: var(--dsw-alias-label-secondary); }
+.jds-directory-path [aria-current] { color: var(--dsw-alias-label-primary); font-weight: 600; }
+.jds-directory-divider { color: var(--dsw-alias-label-tertiary); }
+.jds-directory-path button { padding: 2px 0; border: 0; background: transparent; color: inherit; text-decoration: underline; text-underline-offset: 2px; font: inherit; cursor: pointer; }

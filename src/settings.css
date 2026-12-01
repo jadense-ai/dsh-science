@@ -1,0 +1,12 @@
+/* 四个原生设置页共享标题、分隔与间距，表单沿用宿主字号、颜色和焦点样式。 */
+.jds-science-settings { gap: 0; padding-block: 4px 16px; }
+.jds-settings-header { display: grid; gap: 14px; margin-block-end: 12px; }
+.jds-settings-header h2 { margin: 0; font-size: 16px; line-height: 24px; font-weight: 600; }
+.jds-settings-header h3 { margin: 0; font-size: 14px; line-height: 20px; font-weight: 600; }
+.jds-science-settings > .jds-panel { padding: 0; }
+.jds-settings-directory { margin-block-start: 8px; padding-block-start: 14px; border-top: .5px solid var(--dsw-alias-border-l2); }
+.jds-settings-directory label { font-weight: 500; }
+.jds-settings-directory-input,
+.jds-settings-directory-input > *,
+.jds-settings-directory-input input { box-sizing: border-box; width: 100%; min-width: 0; max-width: 100%; }
+.jds-settings-balance { margin-block-start: 6px; font-variant-numeric: tabular-nums; }

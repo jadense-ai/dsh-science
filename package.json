@@ -1,0 +1,78 @@
+{
+  "name": "@jadense/dsh-science",
+  "version": "1.0.0",
+  "icon": "./assets/logo.svg",
+  "description": "Jadense Science（攻玉科研）：面向 DeepSeek Harness 的开源科研工作台，提供双模科研模式、结构化文献库与保活学术阅读器、绘图库与可编辑科研插图、攻玉文本与生图模型算力接入",
+  "license": "AGPL-3.0-only",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jadense-ai/dsh-science.git"
+  },
+  "homepage": "https://jadense-ai.github.io/dsh-science/",
+  "bugs": {
+    "url": "https://github.com/jadense-ai/dsh-science/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "type": "module",
+  "exports": {
+    ".": "./src/host.js",
+    "./client": "./dist/client.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "assets/*.svg",
+    "src/*.js",
+    "dist",
+    "vendor/scholar/LICENSE",
+    "cordis.patch.yml",
+    "README.en.md",
+    "DESIGN.md",
+    "BRAND.md",
+    "THIRD_PARTY_NOTICES.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "dsh": "^0.2.2-rc.3"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-connection",
+        "@deepseek-ai/dsh-client-ui-settings",
+        "@deepseek-ai/dsh-client-ui-primitives",
+        "@deepseek-ai/dsh-client-ui-session",
+        "@deepseek-ai/dsh-api-session-controller",
+        "@deepseek-ai/dsh-client-ui-sidebar-right",
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-sidebar",
+        "@deepseek-ai/dsh-client-ui-workspace",
+        "@deepseek-ai/dsh-client-resources",
+        "@deepseek-ai/dsh-client-ui-sidebar-documentpreview",
+        "@deepseek-ai/dsh-client-ui-tool"
+      ]
+    }
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "prepack": "npm run build",
+    "test": "node --test test/*.test.js",
+    "pretest": "npm run build"
+  },
+  "devDependencies": {
+    "@embedpdf/fonts-sc": "1.0.0",
+    "@jsquash/webp": "1.5.0",
+    "@resvg/resvg-wasm": "2.6.2",
+    "@xmldom/xmldom": "^0.9.12",
+    "esbuild": "0.27.3",
+    "fflate": "^0.8.2",
+    "pdfjs-dist": "^4.10.38",
+    "playwright-core": "1.62.1"
+  }
+}
