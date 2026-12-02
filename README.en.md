@@ -7,10 +7,10 @@
 <p align="center"><strong>Read papers, verify sources, and edit publication figures locally in DeepSeek Harness</strong></p>
 
 <p align="center">
-  <a href="https://www.deepseek.com/harness/"><img src="https://img.shields.io/badge/DeepSeek_Harness-%5E0.2.2--rc.3-3867f6" alt="DeepSeek Harness ^0.2.2-rc.3"></a>
-  <a href="https://github.com/jadense-ai/dsh-science/releases/latest"><img src="https://img.shields.io/github/v/release/jadense-ai/dsh-science?color=3867f6" alt="GitHub Release"></a>
+  <a href="https://www.deepseek.com/harness/"><img src="https://img.shields.io/badge/DeepSeek_Harness-%5E0.2.2--rc.3-0fa76e" alt="DeepSeek Harness ^0.2.2-rc.3"></a>
+  <a href="https://github.com/jadense-ai/dsh-science/releases/latest"><img src="https://img.shields.io/github/v/release/jadense-ai/dsh-science?color=0fa76e" alt="GitHub Release"></a>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/License-AGPL--3.0--only-475569" alt="AGPL-3.0-only"></a>
-  <a href="#data-and-privacy"><img src="https://img.shields.io/badge/Local--First-No_Account_Required-3867f6" alt="Local-First &amp; No Account Required"></a>
+  <a href="#data-and-privacy"><img src="https://img.shields.io/badge/Local--First-No_Account_Required-0fa76e" alt="Local-First &amp; No Account Required"></a>
 </p>
 
 <p align="center">
@@ -113,8 +113,8 @@ dsh plugin --profile desktop add "$PWD/jadense-dsh-science-1.0.1.tgz"
 
 ### Step 3: Create Your First Editable Figure
 
-- **Start from a built-in journal template**: Open **Figure Library (`绘图库`) → New Artboard → Browse Paper Examples**, pick one of the 8 bilingual templates, click **Use this example**, drag or edit any text, arrow, or shape layer, and export PNG, layered SVG, or PDF locally.
-- **Plot your own experimental data**: Drop `measurements.csv` into your workspace, enable the **Scientific Drawing** icon next to the chat input, and ask: *“Plot the mean curve with an error band into panel B, formatted for a 183 mm double-column figure with 7 pt axis labels.”* Later, when you adjust axis ranges, ask the AI to rerun the script—it updates the curve in place without messing up the rest of your layout.
+- **Create a blank artboard**: In the Figure Library (`绘图库`), choose **New Artboard** to create a blank double-column figure. Examples in the empty library let you try layer editing and local export.
+- **Plot your own experimental data**: Drop `measurements.csv` into your workspace, enter **`/plotfig-sci`** (or type `/` and pick `plotfig-sci`) in the chat input, and ask: *“/plotfig-sci Plot the mean curve with an error band into panel B, formatted for a 183 mm double-column figure with 7 pt axis labels.”* Follow-up edits in the same chat do not need `/plotfig-sci` again—just ask the AI to rerun the script to update the curve in place without messing up the rest of your layout.
 
 ---
 
@@ -209,7 +209,7 @@ npm pack
 <details>
 <summary><strong>Architecture &amp; 9 controlled Agent tools for plugin developers (click to expand)</strong></summary>
 
-1. **On-Demand Prompt Assembly (`0 B` in Coding Chats)**: Activation resolves in order: `sessionOverride (on|off) → .jadense/papers in workspace → jadense-research preset → defaultMode (auto)`. When inactive, the `system-prompt/assemble` hook strips all research and plotting instructions. Dynamic blocks containing paper titles or paths set `interpolate: false` so LaTeX `{{...}}` macros never break host template rendering.
+1. **On-Demand Prompt Assembly (`0 B` in Coding Chats)**: Research Mode resolves in order: `sessionOverride (on|off) → .jadense/papers in workspace → jadense-research preset → defaultMode (auto)`. The Scientific Figure harness registers as a bundled `/plotfig-sci` DSH skill via `ctx.skills` (`userInvocable: true, modelInvocable: false`) paired with `agent/pre-step` and `system-prompt/assemble` hooks so typing `/plotfig-sci` (or continuing a figure from the Figure Library) activates live session canvas context for subsequent turns. When inactive, hooks strip all research and plotting instructions (`0 B` injected). Dynamic blocks containing paper titles or paths set `interpolate: false` so LaTeX `{{...}}` macros never break host template rendering.
 2. **Open Five-Layer Local Paper Format**: Each imported paper writes five plain text/JSON files under `.jadense/papers/<paperId>/`—`meta.json` (canonical metadata & dedup key), `outline.json` (section tree, normalized paragraph coordinates `blocks`, and 3-line table matrices), `fulltext.md` (page-anchored text), `annotations.jsonl` (4-color highlights), and `notes.md`—without creating hidden folders in non-paper projects.
 3. **Decoupled Figure Assets & Per-Figure Locks**: Figures persist under `plotfig/figures/<figureId>/` backed by a content-addressed asset pool. During AI layout edits or paid image generation, the host acquires an exclusive per-figure lock (`423 PLOTFIG_FIGURE_BUSY` on concurrent writes) and renders an offline PNG preview so vision models can verify layout and typography.
 

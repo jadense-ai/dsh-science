@@ -28,9 +28,8 @@ import {
   triggerLocalDownload,
 } from './plotfig-export.js'
 import { PlotfigLibrary, PlotfigLibraryNavIcon } from './plotfig-library.jsx'
+import { PlotfigModelSelect } from './plotfig-model-select.jsx'
 import { PLOTFIG_CONFIG_EVENT, PlotfigByokSettings } from './plotfig-settings.jsx'
-import { PlotfigSampleDialog } from './plotfig-sample-gallery.jsx'
-import { PLOTFIG_TEMPLATES } from './plotfig-templates.js'
 import { PlotfigTabIcon } from './tab-icons.jsx'
 import { createNavigateAction, dismissToast, focusComposerInput, showToast } from './toast.jsx'
 
@@ -307,7 +306,6 @@ export function PlotfigWorkspace({
   const [fillSourceOnExtract, setFillSourceOnExtract] = useState(true)
 
   const [canvasesList, setCanvasesList] = useState([])
-  const [templates, setTemplates] = useState([])
   const [configMeta, setConfigMeta] = useState(null)
   const [activeCanvasId, setActiveCanvasId] = useState(() => initialTarget?.canvasId || initialCanvas?.id || '')
   const [canvasData, setCanvasData] = useState(() => initialCanvas)
@@ -330,13 +328,11 @@ export function PlotfigWorkspace({
   const [genDrawerOpen, setGenDrawerOpen] = useState(false)
   const [genPrompt, setGenPrompt] = useState('')
   const [genModelKey, setGenModelKey] = useState('')
-  const [genStyle, setGenStyle] = useState('flat-2d')
+  const [genStyle, setGenStyle] = useState('')
   const [genRatio, setGenRatio] = useState('16:9')
   const [genTransparent, setGenTransparent] = useState(false)
   const [generating, setGenerating] = useState(false)
 
-  const [newMenuOpen, setNewMenuOpen] = useState(false)
-  const [sampleDialogOpen, setSampleDialogOpen] = useState(false)
   const [exportMenuOpen, setExportMenuOpen] = useState(false)
   const [settingsModalOpen, setSettingsModalOpen] = useState(false)
   const [attachMenuOpen, setAttachMenuOpen] = useState(false)
@@ -427,7 +423,6 @@ export function PlotfigWorkspace({
         researchCall('plotfig', { action: 'listCanvases', sessionId }),
       ])
       setConfigMeta(cfgRes)
-      setTemplates(listRes.templates || cfgRes.templates || [])
       setCanvasesList(listRes.canvases || [])
       setGenModelKey(prev => cfgRes.availableModels?.some(m => m.modelKey === prev) ? prev : cfgRes.defaultModelKey || '')
 
@@ -1151,48 +1146,42 @@ export function PlotfigWorkspace({
     else setNarrowInspectorOpen(false)
   }
 
-  async function handleNewAction(actionId, sampleEdition = 'zh') {
-    setNewMenuOpen(false)
-    if (actionId === 'browse-samples') {
-      setSampleDialogOpen(true)
-      return
-    }
+  async function handleNewBoard() {
     try {
-      if (actionId === 'new-board') {
-        const res = await researchCall('plotfig', {
-          action: 'createCanvas',
-          forSession: false,
-          title: `科研画布 ${canvasesList.length + 1}`,
-          templateId: 'pipeline-3stage',
-          sessionId,
-        })
-        await loadMetaAndList()
-        const firstId = res.canvas.items?.[0]?.id || null
-        setActiveCanvasId(res.canvas.id)
-        setCanvasData(res.canvas)
-        setSelectedPendingLockId(null)
-        setSelectedItemId(firstId)
-        setSelectedLayerId(null)
-        requestAutoFit(firstId)
-        notifyPlotfigChanged(res.canvas.id)
-        showMsg('已新建独立科研画布。')
-        return
-      }
-      if (actionId.startsWith('tpl:')) {
-        const tplId = actionId.slice(4)
-        const res = await researchCall('plotfig', {
-          action: 'addTemplate',
-          canvasId: canvasData?.id,
-          sessionId,
-          templateId: tplId,
-          sampleEdition,
-        })
-        const nextItemId = res.artboard?.id || null
-        await loadCanvasById(res.canvasId || canvasData?.id, true, nextItemId, false)
-        setSampleDialogOpen(false)
-        notifyPlotfigChanged(res.canvasId || canvasData?.id)
-        showMsg('已在当前画布新建可编辑插图标签。')
-      }
+      const res = await researchCall('plotfig', {
+        action: 'createCanvas',
+        forSession: false,
+        title: `科研画布 ${canvasesList.length + 1}`,
+        templateId: 'blank-double-col',
+        sessionId,
+      })
+      await loadMetaAndList()
+      const firstId = res.canvas.items?.[0]?.id || null
+      setActiveCanvasId(res.canvas.id)
+      setCanvasData(res.canvas)
+      setSelectedPendingLockId(null)
+      setSelectedItemId(firstId)
+      setSelectedLayerId(null)
+      requestAutoFit(firstId)
+      notifyPlotfigChanged(res.canvas.id)
+      showMsg('已新建独立科研画布。')
+    } catch (e) {
+      showMsg(e.message, true)
+    }
+  }
+
+  async function handleNewFigure() {
+    try {
+      const res = await researchCall('plotfig', {
+        action: 'addTemplate',
+        canvasId: canvasData?.id,
+        sessionId,
+        templateId: 'blank-double-col',
+      })
+      const canvasId = res.canvasId || canvasData?.id
+      await loadCanvasById(canvasId, true, res.artboard?.id || null, false)
+      notifyPlotfigChanged(canvasId)
+      showMsg('已在当前画布新建可编辑插图标签。')
     } catch (e) {
       showMsg(e.message, true)
     }
@@ -1812,15 +1801,6 @@ export function PlotfigWorkspace({
     return opts.length ? opts : [{ id: '__empty__', label: '新建科研画布' }]
   }, [canvasesList, canvasData])
 
-  const templateChoices = templates.length ? templates : PLOTFIG_TEMPLATES
-
-  const newMenuItems = [
-    { id: 'browse-samples', label: '浏览论文图例' },
-    ...templateChoices.map(t => ({ id: `tpl:${t.id}`, label: `插入模板：${t.label}` })),
-    // 对话侧编辑台只展示当前对话挂载的插图，不再切换到独立画布
-    ...(isMain ? [{ id: 'new-board', label: '新建独立空白科研画布' }] : []),
-  ]
-
   const attachMenuItems = [
     ...attachCandidates.map(r => ({
       id: `fig:${r.figureId}`,
@@ -1912,25 +1892,11 @@ export function PlotfigWorkspace({
               }
             />
           )}
-          <Menu
-            open={newMenuOpen}
-            onClose={() => setNewMenuOpen(false)}
-            portal
-            align="start"
-            items={newMenuItems}
-            onSelect={id => void handleNewAction(id)}
-            anchor={
-              <Button
-                size="sm"
-                variant="outline"
-                aria-haspopup="menu"
-                aria-expanded={newMenuOpen}
-                onClick={() => setNewMenuOpen(v => !v)}
-              >
-                + 模板 / 画布
-              </Button>
-            }
-          />
+          {isMain && (
+            <Button size="sm" variant="outline" onClick={() => void handleNewBoard()}>
+              + 新建画板
+            </Button>
+          )}
           <Button
             size="sm"
             variant={genDrawerOpen ? 'primary' : 'outline'}
@@ -2151,7 +2117,7 @@ export function PlotfigWorkspace({
               className="jds-pf-tab-add"
               aria-label="在当前画布新建插图标签"
               title="在当前画布新建一页空白双栏可编辑插图标签"
-              onClick={() => void handleNewAction('tpl:blank-double-col')}
+              onClick={() => void handleNewFigure()}
             >
               <PlusMiniIcon size={12} />
               <span className="jds-pf-label-collapse">新建图页</span>
@@ -2164,28 +2130,22 @@ export function PlotfigWorkspace({
       {genDrawerOpen && (
         <div className="jds-pf-gen-strip">
           <div className="jds-pf-gen-row">
-            <select
-              aria-label="画布生图模型"
-              className="jds-pf-select is-compact"
+            <PlotfigModelSelect
+              label="画布生图模型"
+              models={availableModels}
               value={genModelKey}
-              onChange={e => setGenModelKey(e.target.value)}
-            >
-              {availableModels.length === 0 ? (
-                <option value="">{configMeta?.accountModelNotice || '暂无可用绘图模型'}</option>
-              ) : (
-                availableModels.map(m => (
-                  <option key={m.modelKey} value={m.modelKey}>
-                    {m.label}
-                  </option>
-                ))
-              )}
-            </select>
+              emptyText={configMeta?.accountModelNotice || '暂无可用绘图模型'}
+              variant="outline"
+              compact
+              onChange={setGenModelKey}
+            />
             <select
               aria-label="画布生图风格"
               className="jds-pf-select is-compact"
               value={genStyle}
               onChange={e => setGenStyle(e.target.value)}
             >
+              <option value="">按提示词自动</option>
               {(configMeta?.stylePresets || []).map(s => (
                 <option key={s.id} value={s.id}>
                   {s.label}
@@ -2217,7 +2177,7 @@ export function PlotfigWorkspace({
                   if (!handled) setSettingsModalOpen(true)
                 }}
               >
-                绘图配置
+                图像模型
               </Button>
             )}
           </div>
@@ -2385,17 +2345,11 @@ export function PlotfigWorkspace({
               <div className="jds-pf-empty-inner">
                 <EmptyState
                   kind="files"
-                  title="无限科研画布已就绪"
-                  hint="可在 DeepSeek 对话框点亮科研绘图图标生成多幅独立插图标签（每幅图拥有隔离图层与单独导出），或点击上方插入学术架构模板、拖入图片开始微调。"
+                  title="当前画布暂无插图"
+                  hint="新建空白图页、导入图片，或在对话中输入 /plotfig-sci 生成插图。"
                 />
                 <div className="jds-actions jds-pf-empty-actions">
-                  <Button size="sm" variant="primary" onClick={() => setSampleDialogOpen(true)}>浏览论文图例</Button>
-                  <Button size="sm" variant="outline" onClick={() => void handleNewAction('tpl:pipeline-3stage')}>
-                    插入三阶段机理模板
-                  </Button>
-                  <Button size="sm" variant="outline" onClick={() => setGenDrawerOpen(true)}>
-                    使用 BYOK 模型生图
-                  </Button>
+                  <Button size="sm" variant="primary" onClick={() => void handleNewFigure()}>新建图页</Button>
                 </div>
               </div>
             </div>
@@ -3113,11 +3067,10 @@ export function PlotfigWorkspace({
 
       {/* 快捷打开 BYOK 设置兜底弹窗 */}
       {deleteTarget && <DeleteFigureDialog target={deleteTarget} onClose={() => setDeleteTarget(null)} onDelete={handleDeleteFigureTab} />}
-      <PlotfigSampleDialog open={sampleDialogOpen} onClose={() => setSampleDialogOpen(false)} onUse={handleNewAction} />
       <Modal
         open={settingsModalOpen}
         onClose={() => setSettingsModalOpen(false)}
-        title="绘图配置"
+        title="图像模型"
         closeLabel="关闭"
         className="jds-modal jds-modal-wide"
       >

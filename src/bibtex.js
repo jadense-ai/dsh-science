@@ -676,18 +676,211 @@ export function parseCslJson(text) {
   return out
 }
 
+const DELIMITED_HEADER_ALIASES = {
+  title: ['title', 'article title', 'document title', 'paper title', '题名', '标题', '篇名', '论文标题'],
+  authors: ['authors', 'author', 'author full names', 'creator', 'creators', '作者', '第一作者'],
+  year: ['year', 'publication year', 'pub year', 'date', '年份', '发表年', '出版年', '发表年份'],
+  venue: ['venue', 'journal', 'source', 'source title', 'publication title', 'booktitle', 'conference', 'publisher', '期刊', '来源', '出版物', '会议'],
+  doi: ['doi', 'digital object identifier'],
+  arxiv: ['arxiv', 'arxiv id', 'arxiv_id', 'eprint'],
+  abstract: ['abstract', 'abstract note', 'summary', '摘要'],
+  sourceUrl: ['url', 'link', 'sourceurl', 'source url', '链接', '网址'],
+  tags: ['tags', 'keywords', 'author keywords', 'manual tags', '标签', '关键词'],
+  collections: ['collections', 'collection', 'folder', 'folders', '收藏夹', '分类', '分组'],
+  notes: ['notes', 'note', 'comment', '笔记', '备注'],
+}
+
+function normalizeHeaderCell(raw) {
+  return String(raw || '').replace(/^\uFEFF/, '').trim().toLowerCase().replace(/[\s_-]+/g, ' ')
+}
+
+function resolveDelimitedColumnKey(header) {
+  const norm = normalizeHeaderCell(header)
+  if (!norm) return null
+  for (const [key, aliases] of Object.entries(DELIMITED_HEADER_ALIASES)) {
+    if (aliases.includes(norm)) return key
+  }
+  return null
+}
+
+function parseDelimitedRows(text, delimiter) {
+  const src = String(text || '').replace(/^\uFEFF/, '')
+  const rows = []
+  let row = []
+  let field = ''
+  let inQuotes = false
+  for (let i = 0; i < src.length; i++) {
+    const ch = src[i]
+    if (inQuotes) {
+      if (ch === '"') {
+        if (src[i + 1] === '"') {
+          field += '"'
+          i++
+        } else {
+          inQuotes = false
+        }
+      } else {
+        field += ch
+      }
+      continue
+    }
+    if (ch === '"' && field.length === 0) {
+      inQuotes = true
+    } else if (ch === delimiter) {
+      row.push(field)
+      field = ''
+    } else if (ch === '\r') {
+      if (src[i + 1] === '\n') i++
+      row.push(field)
+      if (row.some(cell => cell.trim() !== '')) rows.push(row)
+      row = []
+      field = ''
+    } else if (ch === '\n') {
+      row.push(field)
+      if (row.some(cell => cell.trim() !== '')) rows.push(row)
+      row = []
+      field = ''
+    } else {
+      field += ch
+    }
+  }
+  row.push(field)
+  if (row.some(cell => cell.trim() !== '')) rows.push(row)
+  return rows
+}
+
+function splitDelimitedAuthors(raw) {
+  const s = String(raw || '').trim()
+  if (!s) return []
+  if (/[;；、|\n]/.test(s) || /\s+and\s+/i.test(s)) {
+    return normalizeAuthorNames(s.split(/[;；、|\n]+|\s+and\s+/i).map(v => v.trim()).filter(Boolean))
+  }
+  if (/，/.test(s)) {
+    return normalizeAuthorNames(s.split('，').map(v => v.trim()).filter(Boolean))
+  }
+  return normalizeAuthorNames([s])
+}
+
 /**
- * 自动识别题录文本格式并解析为统一候选条目列表。
+ * 解析 Zotero / EndNote / Scopus / WoS / 知网导出的 CSV 或 TSV 文献数据表。
+ */
+export function parseDelimitedBibliography(text, delimiter = 'auto') {
+  const cleaned = String(text || '').replace(/^\uFEFF/, '').trim()
+  if (!cleaned) return []
+  const firstLine = cleaned.split(/\r?\n/, 1)[0] || ''
+  const effDelimiter = delimiter === 'auto'
+    ? ((firstLine.match(/\t/g) || []).length >= (firstLine.match(/,/g) || []).length && firstLine.includes('\t') ? '\t' : ',')
+    : delimiter
+  const rows = parseDelimitedRows(cleaned, effDelimiter)
+  if (rows.length < 2) return []
+  const headerKeys = rows[0].map(resolveDelimitedColumnKey)
+  if (!headerKeys.some(k => k === 'title' || k === 'doi' || k === 'arxiv')) return []
+
+  const out = []
+  for (let r = 1; r < rows.length; r++) {
+    const cells = rows[r]
+    const raw = {}
+    for (let c = 0; c < headerKeys.length; c++) {
+      const key = headerKeys[c]
+      if (!key) continue
+      const val = String(cells[c] ?? '').trim()
+      if (!val) continue
+      if (!raw[key]) raw[key] = val
+    }
+    const title = cleanScholarlyTitle(raw.title || '')
+    const doi = normalizeDoi(raw.doi || '')
+    const arxiv = normalizeArxivId(raw.arxiv || raw.sourceUrl || '')
+    const authors = splitDelimitedAuthors(raw.authors || '')
+    const yearMatch = String(raw.year || '').match(/\b(1[89]\d{2}|20\d{2}|2100)\b/)
+    const year = yearMatch ? Number(yearMatch[1]) : null
+    const venue = String(raw.venue || '').trim()
+    const abstract = cleanScholarlyAbstract(raw.abstract || '')
+    const sourceUrl = String(raw.sourceUrl || '').trim()
+    const tags = raw.tags ? raw.tags.split(/[;；,，|]+/).map(v => v.trim()).filter(Boolean) : []
+    const collections = raw.collections ? raw.collections.split(/[;；|]+/).map(v => v.trim()).filter(Boolean) : []
+    const notes = raw.notes ? String(raw.notes).trim() : ''
+
+    if (!title && !doi && !arxiv) continue
+    out.push({
+      ...(title ? { title } : {}),
+      authors,
+      year,
+      ...(venue ? { venue } : {}),
+      ...(abstract ? { abstract } : {}),
+      ...(sourceUrl ? { sourceUrl } : {}),
+      ...(tags.length ? { tags } : {}),
+      ...(collections.length ? { collections } : {}),
+      ...(notes ? { notes } : {}),
+      identifiers: {
+        ...(doi ? { doi } : {}),
+        ...(arxiv ? { arxiv } : {}),
+      },
+    })
+  }
+  return out
+}
+
+/**
+ * 从纯文本或 Markdown 列表提取 DOI 与 arXiv 标识符清单，生成待富化候选条目。
+ */
+export function parseIdentifierList(text) {
+  const src = String(text || '')
+  if (!src.trim()) return []
+  const items = []
+  const seenDoi = new Set()
+  const seenArxiv = new Set()
+
+  for (const doi of extractDoisFromText(src)) {
+    if (seenDoi.has(doi)) continue
+    seenDoi.add(doi)
+    items.push({ identifiers: { doi }, doi })
+  }
+
+  const arxivExplicitRe = /(?:arxiv[:\s]+|https?:\/\/(?:export\.)?arxiv\.org\/(?:abs|pdf)\/)(\d{4}\.\d{4,5}|[a-z-]+(?:\.[a-z-]+)?\/\d{7})(?:v\d+)?(?:\.pdf)?/gi
+  let m
+  while ((m = arxivExplicitRe.exec(src)) !== null) {
+    const arxiv = normalizeArxivId(m[1])
+    if (arxiv && !seenArxiv.has(arxiv)) {
+      seenArxiv.add(arxiv)
+      items.push({ identifiers: { arxiv }, arxiv })
+    }
+  }
+
+  for (const line of src.split(/\r?\n/)) {
+    const bare = line.trim().replace(/^[-*•\d.)\s]+/, '').trim()
+    const arxiv = normalizeArxivId(bare)
+    if (arxiv && !seenArxiv.has(arxiv)) {
+      seenArxiv.add(arxiv)
+      items.push({ identifiers: { arxiv }, arxiv })
+    }
+  }
+  return items
+}
+
+/**
+ * 自动识别题录文本格式并解析为统一候选条目列表（支持 BibTeX、RIS、CSL-JSON、CSV/TSV 及 DOI/arXiv 清单）。
  */
 export function parseBibliographyText(text, format = 'auto') {
-  const trimmed = String(text || '').trim()
+  const trimmed = String(text || '').replace(/^\uFEFF/, '').trim()
   if (!trimmed) return []
-  const fmt = format === 'auto'
-    ? (trimmed.startsWith('[') || trimmed.startsWith('{') ? 'csl-json'
-      : /^TY\s{2}-/m.test(trimmed) ? 'ris' : 'bibtex')
-    : format
-  if (fmt === 'csl-json') return parseCslJson(trimmed)
+  const fmt = String(format || 'auto').toLowerCase()
+  if (fmt === 'csl-json' || fmt === 'json') return parseCslJson(trimmed)
   if (fmt === 'ris') return parseRis(trimmed)
+  if (fmt === 'bibtex' || fmt === 'bib') return parseBibtex(trimmed)
+  if (fmt === 'csv') return parseDelimitedBibliography(trimmed, ',')
+  if (fmt === 'tsv') return parseDelimitedBibliography(trimmed, '\t')
+  if (fmt === 'identifiers' || fmt === 'dois') return parseIdentifierList(trimmed)
+
+  if (trimmed.startsWith('[') || trimmed.startsWith('{')) return parseCslJson(trimmed)
+  if (/^TY\s{2}-/m.test(trimmed)) return parseRis(trimmed)
+  if (/@[a-zA-Z]+\s*\{/.test(trimmed)) return parseBibtex(trimmed)
+
+  const delimited = parseDelimitedBibliography(trimmed, 'auto')
+  if (delimited.length > 0) return delimited
+
+  const identifiers = parseIdentifierList(trimmed)
+  if (identifiers.length > 0) return identifiers
+
   return parseBibtex(trimmed)
 }
 

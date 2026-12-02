@@ -1,16 +1,25 @@
 // Host 服务将侧栏、主视图与 Agent 的相同操作路由到同一个用户账号与本地科研工作区，模型输入不能指定账号或越界目录。
-import { join, relative, resolve, sep, isAbsolute } from 'node:path'
-import { mkdir, realpath } from 'node:fs/promises'
+import { basename, extname, isAbsolute, join, relative, resolve, sep } from 'node:path'
+import { mkdir, readFile, realpath, stat } from 'node:fs/promises'
 import { setTimeout as delay } from 'node:timers/promises'
 import { randomUUID } from 'node:crypto'
 import { homedir } from 'node:os'
 import { downloadSource, locations, installSkill, localFiles, paperDirectory, paperRoots, transfer } from './files.js'
-import { SEARCH_KEYS, queryScholar } from './scholar.js'
+import { LiteratureService } from './literature-service.js'
+import { SCHOLAR_ALL_SOURCE_IDS } from './scholar-catalog.js'
+import { queryScholar } from './scholar.js'
+import { ScholarService } from './scholar-service.js'
 import { getSvc, ResearchModeCoordinator, resolveSessionWorkspace } from './research-mode.js'
 import { PaperLibraryStore } from './paper-store.js'
+import { PaperAuditEngine } from './paper-audit.js'
+import { DOCX_TYPOGRAPHY_PRESETS, SUPPORTED_CITATION_STYLES } from './paper-docx-exporter.js'
+import { PaperHarnessService } from './paper-harness-service.js'
+import { PaperManuscriptStore, VALID_EXEMPLAR_DIMENSIONS } from './paper-manuscript-store.js'
 import { PlotfigService } from './plotfig-service.js'
 import { PLOTFIG_TEMPLATES } from './plotfig-templates.js'
 import { ProjectMigrationService } from './project-migration.js'
+import { SlidesService } from './slides-service.js'
+import { SLIDES_SCENARIOS, SLIDES_THEMES } from './slides-theme.js'
 import { pluginDataRoot } from './storage.js'
 
 export const sidebarMethods = [
@@ -24,9 +33,21 @@ export const sidebarMethods = [
   'lab',
   'searchKeys',
   'saveSearchKey',
+  'scholarConfig',
+  'saveScholarConfig',
+  'scholarBrowserEnv',
+  'literatureConfig',
+  'saveLiteratureConfig',
+  'paperHarnessConfig',
+  'savePaperHarnessConfig',
+  'slidesConfig',
+  'saveSlidesConfig',
   'mode',
   'papers',
+  'paperManuscript',
+  'paperAudit',
   'plotfig',
+  'slides',
   'projectMigration',
 ]
 
@@ -66,11 +87,21 @@ export class Services {
       resolvedHome,
       (session, workspace) => this.paperStore.summarizeForPrompt(session, workspace),
     )
+    this.scholar = new ScholarService({
+      ctx,
+      dataRoot: resolvedDataRoot,
+    })
     this.paperStore = new PaperLibraryStore({
       ctx,
       modeCoordinator: this.modeCoordinator,
       queryScholarFn: (qInput) => queryScholar(qInput, this.ctx?.credentials, undefined),
       doiFetchFn: (url, init) => (this.account?.request ? this.account.request(url, init) : fetch(url, init)),
+    })
+    this.literature = new LiteratureService({
+      ctx,
+      dataRoot: resolvedDataRoot,
+      paperStore: this.paperStore,
+      modeCoordinator: this.modeCoordinator,
     })
     this.plotfig = new PlotfigService({
       ctx,
@@ -80,6 +111,15 @@ export class Services {
       authorizeWorkspacePath: (rawPath, session) => this.authorizeWorkspacePath(rawPath, session),
       fetchFn: (url, init) => (this.account?.request ? this.account.request(url, init) : fetch(url, init)),
     })
+    this.slides = new SlidesService({
+      ctx,
+      account,
+      dshHome: resolvedHome,
+      dataRoot: resolvedDataRoot,
+      paperStore: this.paperStore,
+      plotfig: this.plotfig,
+      authorizeWorkspacePath: (rawPath, session) => this.authorizeWorkspacePath(rawPath, session),
+    })
     this.projectMigration = new ProjectMigrationService({
       ctx,
       account: this.account,
@@ -87,11 +127,40 @@ export class Services {
       dataRoot: resolvedDataRoot,
       paperStore: this.paperStore,
     })
+    this.paperManuscript = new PaperManuscriptStore({
+      ctx,
+      dshHome: resolvedHome,
+      paperStore: this.paperStore,
+      resolveAgentPath: (rawPath, session) => this.resolveAgentImportPath(rawPath, session),
+    })
+    this.paperHarness = new PaperHarnessService({
+      ctx,
+      dataRoot: resolvedDataRoot,
+      dshHome: resolvedHome,
+      manuscriptStore: this.paperManuscript,
+      authorizeWorkspacePath: (rawPath, session) => this.authorizeWorkspacePath(rawPath, session),
+    })
+    this.paperAudit = new PaperAuditEngine({
+      paperStore: this.paperStore,
+      manuscriptStore: this.paperManuscript,
+      resolveAgentPath: (rawPath, session) => this.resolveAgentImportPath(rawPath, session),
+      getEffectiveConfig: session => this.paperHarness.resolveEffectiveForSession(session),
+      fetchFn: (url, init) => (this.account?.request ? this.account.request(url, init) : fetch(url, init)),
+      queryScholarFn: (qInput, sig) => this.scholar.executeTool(qInput, sig),
+    })
+    this.paperHarness.attachStores({
+      manuscriptStore: this.paperManuscript,
+      auditEngine: this.paperAudit,
+    })
   }
 
   installHarness() {
     this.modeCoordinator.installPromptHooks()
     this.plotfig.installPromptHooks()
+    this.slides.installPromptHooks()
+    this.scholar.installPromptHooks()
+    this.literature.installPromptHooks()
+    this.paperHarness.installPromptHooks()
     void this.modeCoordinator.installResearchPreset()
   }
 
@@ -207,6 +276,92 @@ export class Services {
     throw new Error('所选文献库目录未在当前 DSH 工作区或会话中授权。')
   }
 
+  /**
+   * 校验 Agent 导入/补充文件时提供的本地路径必须位于当前工作区、会话目录或全局文献库目录内。
+   */
+  async resolveAgentImportPath(rawPath, session = null) {
+    if (!rawPath || typeof rawPath !== 'string' || !rawPath.trim()) {
+      throw new Error('请提供有效的本地文件路径。')
+    }
+    const allowedRoots = []
+    let baseDir = null
+    if (session) {
+      const roots = await locations(this.ctx, session).catch(() => null)
+      if (roots?.project) {
+        allowedRoots.push(roots.project)
+        baseDir = roots.project
+      }
+      if (roots?.cwd && !allowedRoots.includes(roots.cwd)) {
+        allowedRoots.push(roots.cwd)
+        if (!baseDir) baseDir = roots.cwd
+      }
+    }
+    const globalDir = await this.modeCoordinator.getGlobalLibraryRoot().catch(() => null)
+    const globalRoot = globalDir ? await realpath(globalDir).catch(() => null) : null
+    if (globalRoot && !allowedRoots.includes(globalRoot)) {
+      allowedRoots.push(globalRoot)
+      if (!baseDir) baseDir = globalRoot
+    }
+    if (!allowedRoots.length || !baseDir) {
+      throw new Error('请先在 DSH 会话中打开工作目录或配置全局文献库路径。')
+    }
+    const candidatePath = isAbsolute(rawPath) ? rawPath : resolve(baseDir, rawPath)
+    const realCandidate = await realpath(candidatePath)
+    const inAllowed = allowedRoots.some(root => {
+      const rel = relative(root, realCandidate)
+      return !isAbsolute(rel) && rel !== '..' && !rel.startsWith('..' + sep)
+    })
+    if (!inAllowed) {
+      throw new Error('Agent 只能导入当前工作区或全局文献库目录内的本地文件。')
+    }
+    const info = await stat(realCandidate)
+    if (!info.isFile()) {
+      throw new Error('指定路径不是普通文件。')
+    }
+    return realCandidate
+  }
+
+  /**
+   * 当「文献管理」关闭对 Agent 自动开放且当前会话未显式解锁时，拦截 Agent 对全局文献库的访问并返回明确引导。
+   */
+  async checkGlobalLiteratureGate(action, input, session, exec) {
+    if (!exec) return null
+    const scope = input.scope || 'auto'
+    const isCopyAction = [
+      'copyScope',
+      'copy_to_project',
+      'copyToProject',
+      'copy_to_global',
+      'copyToGlobal',
+    ].includes(action)
+
+    let touchesGlobal = scope === 'global'
+    if (isCopyAction) {
+      const defaultFrom = (action === 'copy_to_global' || action === 'copyToGlobal') ? 'project' : 'global'
+      const defaultTo = (action === 'copy_to_global' || action === 'copyToGlobal') ? 'global' : 'project'
+      const fromScope = input.fromScope || defaultFrom
+      const toScope = input.toScope || defaultTo
+      touchesGlobal = fromScope === 'global' || toScope === 'global'
+    } else if (scope === 'auto') {
+      const target = await this.paperStore.resolveLibraryTarget('auto', session, null)
+      if (target.scope === 'global') {
+        touchesGlobal = true
+      } else if ((action === 'read' || action === 'get') && input.id) {
+        // 项目库未命中时，read / get 在 auto 模式下会回退查询全局库；提前校验全局访问策略
+        const inProject = await this.paperStore.findPaper(target.root, input.id)
+        if (!inProject) {
+          const globalTarget = await this.paperStore.resolveLibraryTarget('global', session, null)
+          const inGlobal = await this.paperStore.findPaper(globalTarget.root, input.id)
+          if (inGlobal) touchesGlobal = true
+        }
+      }
+    }
+
+    if (!touchesGlobal) return null
+    const access = await this.literature.checkGlobalAccess(session)
+    return access.allowed ? null : access
+  }
+
   async handlePapers(input = {}, session, signal, exec) {
     const action = input.action || 'list'
     // 模型调用时不允许指定任意 projectPath 逃逸当前会话作用域；客户端传入时须通过 DSH 工作区边界核验
@@ -214,6 +369,9 @@ export class Services {
       ? null
       : await this.authorizeWorkspacePath(input.projectPath, session)
     const scope = input.scope || 'auto'
+
+    const blocked = await this.checkGlobalLiteratureGate(action, input, session, exec)
+    if (blocked) return blocked
 
     if (action === 'scopes') {
       return this.paperStore.listScopes(session)
@@ -239,11 +397,81 @@ export class Services {
         projectPath,
         query: input.query || '',
         collection: input.collection || '',
+        collectionId: input.collectionId || '',
+        includeSubcollections: input.includeSubcollections !== false,
+        unfiledOnly: Boolean(input.unfiledOnly),
         tag: input.tag || '',
         status: input.status || '',
         starredOnly: Boolean(input.starredOnly),
         onlyWithPdf: Boolean(input.onlyWithPdf),
+        onlyMissingPdf: Boolean(input.onlyMissingPdf),
+        offset: input.offset ?? 0,
+        limit: input.limit !== undefined ? input.limit : (exec ? 50 : null),
+        maxAbstractChars: exec && input.includeFullAbstract !== true ? 600 : null,
       })
+    }
+    if (action === 'listCollections' || action === 'list_collections') {
+      return this.paperStore.listCollections({ scope, session, projectPath })
+    }
+    if (action === 'createCollection' || action === 'create_collection') {
+      const out = await this.paperStore.createCollection({
+        scope,
+        session,
+        projectPath,
+        name: input.name,
+        parentId: input.parentId || null,
+      })
+      this.ctx?.emit?.('system-prompt/change')
+      return out
+    }
+    if (action === 'renameCollection' || action === 'rename_collection') {
+      const out = await this.paperStore.renameCollection({
+        scope,
+        session,
+        projectPath,
+        id: input.id,
+        name: input.name,
+      })
+      this.ctx?.emit?.('system-prompt/change')
+      return out
+    }
+    if (action === 'moveCollection' || action === 'move_collection') {
+      const out = await this.paperStore.moveCollection({
+        scope,
+        session,
+        projectPath,
+        id: input.id,
+        parentId: input.parentId || null,
+        order: input.order,
+      })
+      this.ctx?.emit?.('system-prompt/change')
+      return out
+    }
+    if (action === 'deleteCollection' || action === 'delete_collection') {
+      const out = await this.paperStore.deleteCollection({
+        scope,
+        session,
+        projectPath,
+        id: input.id,
+      })
+      this.ctx?.emit?.('system-prompt/change')
+      return {
+        ...out,
+        note: '已移除收藏夹目录结构并解绑归类，所有文献条目与本地 PDF 原件均完整保留。',
+      }
+    }
+    if (action === 'setPaperCollections' || action === 'set_paper_collections') {
+      const out = await this.paperStore.setPaperCollections({
+        scope,
+        session,
+        projectPath,
+        id: input.id || null,
+        paperIds: Array.isArray(input.paperIds) ? input.paperIds : null,
+        collectionIds: Array.isArray(input.collectionIds) ? input.collectionIds : [],
+        mode: input.mode || 'replace',
+      })
+      this.ctx?.emit?.('system-prompt/change')
+      return out
     }
     if (action === 'recognize') {
       const out = input.id
@@ -253,34 +481,44 @@ export class Services {
       return out
     }
     if (action === 'get') {
-      return this.paperStore.getReaderBundle({
+      const bundle = await this.paperStore.getReaderBundle({
         scope,
         session,
         projectPath,
         id: input.id,
-        includeFulltext: Boolean(input.includeFulltext),
+        includeFulltext: !exec && Boolean(input.includeFulltext),
       })
+      if (!exec) return bundle
+      return {
+        scope: bundle.scope,
+        root: bundle.root,
+        label: bundle.label,
+        paper: bundle.paper,
+        notes: bundle.notes,
+        annotationCount: Array.isArray(bundle.annotations) ? bundle.annotations.length : 0,
+        outlineSummary: bundle.outline
+          ? {
+              pageCount: bundle.outline.pageCount || bundle.paper?.file?.pageCount || 0,
+              missingTextPages: bundle.outline.missingTextPages || [],
+              sections: bundle.outline.sections || [],
+            }
+          : null,
+      }
     }
     if (action === 'import' || action === 'upsert') {
       let pdfSourcePath = null
       let pdfBytes = null
+      let pdfFilename = input.pdfFilename || null
       if (input.pdfBase64 && !exec) {
         pdfBytes = Buffer.from(String(input.pdfBase64), 'base64')
       } else if (input.pdfPath) {
-        if (exec) {
-          // Agent 传入路径必须位于当前会话工作目录或项目根目录内
-          const roots = await locations(this.ctx, session)
-          const allowedRoot = roots.project || roots.cwd
-          const candidatePath = resolve(allowedRoot, input.pdfPath)
-          const realCandidate = await realpath(candidatePath)
-          const rel = relative(allowedRoot, realCandidate)
-          if (isAbsolute(rel) || rel === '..' || rel.startsWith('..' + sep)) {
-            throw new Error('Agent 只能导入当前工作区内的本地 PDF 文件。')
-          }
-          pdfSourcePath = realCandidate
-        } else {
-          pdfSourcePath = await realpath(input.pdfPath)
-        }
+        pdfSourcePath = exec
+          ? await this.resolveAgentImportPath(input.pdfPath, session)
+          : await realpath(input.pdfPath)
+      } else if (input.pdfUrl) {
+        const downloaded = await this.literature.downloadPdfFromUrl(input.pdfUrl, signal)
+        pdfBytes = downloaded.bytes
+        if (!pdfFilename) pdfFilename = downloaded.filename
       }
       const out = await this.paperStore.upsertPaper({
         scope,
@@ -289,7 +527,241 @@ export class Services {
         candidate: input.candidate || input,
         pdfSourcePath,
         pdfBytes,
-        pdfFilename: input.pdfFilename || null,
+        pdfFilename,
+      })
+      this.ctx?.emit?.('system-prompt/change')
+      return out
+    }
+    if (action === 'importFile' || action === 'import_file') {
+      const rawPaths = [
+        ...(input.filePath ? [input.filePath] : []),
+        ...(Array.isArray(input.filePaths) ? input.filePaths : []),
+      ].map(p => String(p || '').trim()).filter(Boolean)
+      if (rawPaths.length === 0) {
+        throw new Error('请提供要导入的文件路径（filePath 或 filePaths）。')
+      }
+      const limitedPaths = rawPaths.slice(0, 50)
+      const target = await this.paperStore.resolveLibraryTarget(scope, session, projectPath)
+      const extraColIds = [
+        ...(Array.isArray(input.collectionIds) ? input.collectionIds : []),
+        ...(input.collectionId ? [input.collectionId] : []),
+      ].map(String).filter(Boolean)
+      const extraTags = Array.isArray(input.tags) ? input.tags.map(String).filter(Boolean) : []
+      const items = []
+      const fileResults = []
+      const errors = []
+      let deduplicatedCount = 0
+
+      for (const rawFile of limitedPaths) {
+        try {
+          const absFile = exec
+            ? await this.resolveAgentImportPath(rawFile, session)
+            : await realpath(rawFile)
+          const ext = extname(absFile).toLowerCase()
+          const fileName = basename(absFile)
+          if (ext === '.pdf') {
+            const res = await this.paperStore.upsertPaper({
+              scope: target.scope,
+              session,
+              projectPath: target.scope === 'project' ? target.root : null,
+              pdfSourcePath: absFile,
+              pdfFilename: fileName,
+              candidate: {
+                ...(extraColIds.length ? { collectionIds: extraColIds } : {}),
+                ...(input.collection ? { collection: input.collection } : {}),
+                ...(Array.isArray(input.collections) ? { collections: input.collections } : {}),
+                ...(extraTags.length ? { tags: extraTags } : {}),
+                ...(input.notes ? { notes: input.notes } : {}),
+              },
+            })
+            if (res.deduplicated) deduplicatedCount++
+            items.push(res.paper)
+            fileResults.push({ file: rawFile, format: 'pdf', importedCount: 1, deduplicated: Boolean(res.deduplicated) })
+          } else if (['.bib', '.bibtex', '.ris', '.json', '.csljson', '.csv', '.tsv', '.txt', '.md'].includes(ext)) {
+            const formatMap = {
+              '.bib': 'bibtex',
+              '.bibtex': 'bibtex',
+              '.ris': 'ris',
+              '.json': 'csl-json',
+              '.csljson': 'csl-json',
+              '.csv': 'csv',
+              '.tsv': 'tsv',
+              '.txt': 'auto',
+              '.md': 'auto',
+            }
+            const rawText = await readFile(absFile, 'utf8')
+            const bibRes = await this.paperStore.importBibliography({
+              scope: target.scope,
+              session,
+              projectPath: target.scope === 'project' ? target.root : null,
+              text: rawText,
+              format: input.format || formatMap[ext] || 'auto',
+              collection: input.collection || '',
+              collectionId: input.collectionId || '',
+              collectionIds: extraColIds,
+              tags: extraTags,
+              reportPartial: true,
+            })
+            deduplicatedCount += bibRes.deduplicatedCount || 0
+            items.push(...(bibRes.items || []))
+            fileResults.push({
+              file: rawFile,
+              format: formatMap[ext] || 'auto',
+              importedCount: bibRes.importedCount,
+              failedCount: bibRes.failedCount || 0,
+            })
+            if (bibRes.errors?.length) {
+              for (const errRow of bibRes.errors) errors.push({ file: rawFile, ...errRow })
+            }
+          } else {
+            errors.push({ file: rawFile, error: `暂不支持导入该文件格式（${ext || '无扩展名'}），支持 .pdf / .bib / .ris / .json / .csv / .tsv / .txt / .md。` })
+          }
+        } catch (err) {
+          errors.push({ file: rawFile, error: err?.message || String(err) })
+        }
+      }
+      this.ctx?.emit?.('system-prompt/change')
+      return {
+        scope: target.scope,
+        root: target.root,
+        fileCount: limitedPaths.length,
+        truncated: rawPaths.length > limitedPaths.length,
+        importedCount: items.length,
+        deduplicatedCount,
+        failedCount: errors.length,
+        fileResults,
+        items,
+        errors,
+      }
+    }
+    if (action === 'importData' || action === 'import_data' || action === 'import_bibliography') {
+      if (Array.isArray(input.entries) && input.entries.length > 0) {
+        const prepared = []
+        const preloadErrors = []
+        for (let i = 0; i < Math.min(input.entries.length, 200); i++) {
+          const entry = input.entries[i]
+          if (!entry || typeof entry !== 'object') {
+            preloadErrors.push({ index: i, error: '无效的条目对象。' })
+            continue
+          }
+          const clone = { ...entry }
+          try {
+            if (entry.pdfPath) {
+              clone._resolvedPdfPath = exec
+                ? await this.resolveAgentImportPath(entry.pdfPath, session)
+                : await realpath(entry.pdfPath)
+            } else if (entry.pdfUrl) {
+              const dl = await this.literature.downloadPdfFromUrl(entry.pdfUrl, signal)
+              clone._resolvedPdfBytes = dl.bytes
+              clone._resolvedPdfFilename = entry.pdfFilename || dl.filename
+            }
+            prepared.push(clone)
+          } catch (err) {
+            preloadErrors.push({ index: i, title: entry.title || entry.doi || '', error: err?.message || String(err) })
+          }
+        }
+        const out = prepared.length > 0
+          ? await this.paperStore.importStructuredEntries({
+              scope,
+              session,
+              projectPath,
+              entries: prepared,
+              collection: input.collection || '',
+              collectionId: input.collectionId || '',
+              collectionIds: Array.isArray(input.collectionIds) ? input.collectionIds : [],
+              tags: Array.isArray(input.tags) ? input.tags : [],
+            })
+          : {
+              scope,
+              root: null,
+              importedCount: 0,
+              deduplicatedCount: 0,
+              failedCount: 0,
+              truncated: false,
+              items: [],
+              errors: [],
+            }
+        this.ctx?.emit?.('system-prompt/change')
+        const mergedErrors = [...preloadErrors, ...(out.errors || [])]
+        return {
+          ...out,
+          failedCount: mergedErrors.length,
+          errors: mergedErrors,
+        }
+      }
+      if (typeof input.text === 'string' && input.text.trim()) {
+        const out = await this.paperStore.importBibliography({
+          scope,
+          session,
+          projectPath,
+          text: input.text,
+          format: input.format || 'auto',
+          collection: input.collection || '',
+          collectionId: input.collectionId || '',
+          collectionIds: Array.isArray(input.collectionIds) ? input.collectionIds : [],
+          tags: Array.isArray(input.tags) ? input.tags : [],
+          reportPartial: true,
+        })
+        this.ctx?.emit?.('system-prompt/change')
+        return out
+      }
+      throw new Error('请提供 text（BibTeX / RIS / CSL-JSON / CSV / DOI 清单）或 entries（结构化文献条目数组）。')
+    }
+    if (action === 'attachPdf' || action === 'attach_pdf') {
+      let pdfSourcePath = null
+      let pdfBytes = null
+      let pdfFilename = input.pdfFilename || null
+      if (input.pdfBase64 && !exec) {
+        pdfBytes = Buffer.from(String(input.pdfBase64), 'base64')
+      } else if (input.pdfPath) {
+        pdfSourcePath = exec
+          ? await this.resolveAgentImportPath(input.pdfPath, session)
+          : await realpath(input.pdfPath)
+      } else if (input.pdfUrl) {
+        const downloaded = await this.literature.downloadPdfFromUrl(input.pdfUrl, signal)
+        pdfBytes = downloaded.bytes
+        if (!pdfFilename) pdfFilename = downloaded.filename
+      } else {
+        throw new Error('请提供 pdfPath 或公开 pdfUrl 以为文献条目补充 PDF 原件。')
+      }
+      const out = await this.paperStore.attachPdfToPaper({
+        scope,
+        session,
+        projectPath,
+        id: input.id || input.paperId,
+        pdfSourcePath,
+        pdfBytes,
+        pdfFilename,
+        replaceExisting: Boolean(input.replaceExisting),
+      })
+      this.ctx?.emit?.('system-prompt/change')
+      return out
+    }
+    if (action === 'copyToProject' || action === 'copy_to_project' || action === 'copyToGlobal' || action === 'copy_to_global') {
+      const toGlobal = action === 'copyToGlobal' || action === 'copy_to_global'
+      const fromProjectPath = exec || !input.fromProjectPath
+        ? null
+        : await this.authorizeWorkspacePath(input.fromProjectPath, session)
+      const toProjectPath = exec || !input.toProjectPath
+        ? null
+        : await this.authorizeWorkspacePath(input.toProjectPath, session)
+      const out = await this.paperStore.copyResourcesToProject({
+        fromScope: input.fromScope || (toGlobal ? 'project' : 'global'),
+        toScope: input.toScope || (toGlobal ? 'global' : 'project'),
+        session,
+        projectPath,
+        fromProjectPath,
+        toProjectPath,
+        id: input.id || '',
+        paperIds: Array.isArray(input.paperIds) ? input.paperIds : null,
+        collectionId: input.collectionId || '',
+        collection: input.collection || '',
+        includeSubcollections: input.includeSubcollections !== false,
+        preserveCollections: input.preserveCollections,
+        targetCollectionIds: Array.isArray(input.targetCollectionIds) ? input.targetCollectionIds : [],
+        targetDir: input.targetDir || '',
+        exportBibFile: input.exportBibFile || '',
+        copyMode: input.copyMode || 'library',
       })
       this.ctx?.emit?.('system-prompt/change')
       return out
@@ -327,6 +799,7 @@ export class Services {
         text: input.text,
         format: input.format || 'auto',
         collection: input.collection || '',
+        collectionId: input.collectionId || '',
         reportPartial: input.reportPartial === true,
       })
       this.ctx?.emit?.('system-prompt/change')
@@ -361,11 +834,20 @@ export class Services {
       return out
     }
     if (action === 'copyScope') {
+      const fromProjectPath = exec || !input.fromProjectPath
+        ? null
+        : await this.authorizeWorkspacePath(input.fromProjectPath, session)
+      const toProjectPath = exec || !input.toProjectPath
+        ? null
+        : await this.authorizeWorkspacePath(input.toProjectPath, session)
       const out = await this.paperStore.copyPaperBetweenScopes({
         fromScope: input.fromScope || 'global',
         toScope: input.toScope || 'project',
         session,
         projectPath,
+        fromProjectPath,
+        toProjectPath,
+        targetCollectionIds: Array.isArray(input.targetCollectionIds) ? input.targetCollectionIds : [],
         id: input.id,
       })
       this.ctx?.emit?.('system-prompt/change')
@@ -377,6 +859,10 @@ export class Services {
         session,
         projectPath,
         ids: input.ids || null,
+        collectionId: input.collectionId || '',
+        collection: input.collection || '',
+        includeSubcollections: input.includeSubcollections !== false,
+        unfiledOnly: Boolean(input.unfiledOnly),
         format: input.format || 'bibtex',
       })
     }
@@ -430,25 +916,23 @@ export class Services {
     if (method === 'mode') return this.handleMode(input, session, signal)
     if (method === 'papers') return this.handlePapers(input, session, signal, exec)
     if (method === 'plotfig') return this.plotfig.handle(input, session, signal, exec)
+    if (method === 'slides') return this.slides.handle(input, session, signal, exec)
     if (method === 'projectMigration') return this.projectMigration.handle(input, session, signal, exec)
 
-    if (method === 'searchKeys') {
-      return Object.fromEntries(
-        await Promise.all(
-          Object.values(SEARCH_KEYS).map(async (ref) => [
-            ref,
-            !!(await this.ctx.credentials.resolve(ref))?.value,
-          ]),
-        ),
-      )
-    }
-    if (method === 'saveSearchKey') {
-      if (!Object.values(SEARCH_KEYS).includes(input.ref)) throw new Error('未知检索源。')
-      if (input.value?.trim()) await this.ctx.credentials.set(input.ref, input.value.trim())
-      else await this.ctx.credentials.unset(input.ref)
-      return this.run('searchKeys')
-    }
-    if (method === 'queryScholar') return queryScholar(input, this.ctx.credentials, signal)
+    if (method === 'scholarConfig') return this.scholar.getConfig()
+    if (method === 'saveScholarConfig') return this.scholar.saveConfig(input)
+    if (method === 'scholarBrowserEnv') return this.scholar.checkBrowserEnv()
+    if (method === 'literatureConfig') return this.literature.getConfig()
+    if (method === 'saveLiteratureConfig') return this.literature.saveConfig(input)
+    if (method === 'paperHarnessConfig') return this.paperHarness.getConfig(input, session)
+    if (method === 'savePaperHarnessConfig') return this.paperHarness.saveConfig(input, session)
+    if (method === 'slidesConfig') return this.slides.getConfig()
+    if (method === 'saveSlidesConfig') return this.slides.saveConfig(input)
+    if (method === 'paperManuscript') return this.paperManuscript.handle(input, session, signal, exec)
+    if (method === 'paperAudit') return this.paperAudit.handle(input, session, signal, exec)
+    if (method === 'searchKeys') return this.scholar.readConfiguredKeys()
+    if (method === 'saveSearchKey') return this.scholar.saveSearchKey(input.ref, input.value)
+    if (method === 'queryScholar') return this.scholar.executeTool(input, signal)
     if (method === 'paperDestinations') return this.paperDestinations(input, session, signal)
     if (method === 'skills') {
       const p = new URLSearchParams({
@@ -621,22 +1105,35 @@ export function registerTools(ctx, services) {
     ],
     [
       'queryScholar',
-      '使用当前 DSH Host 检索学术文献，返回文献元数据及各来源诊断。',
+      '使用当前 DSH Host 从用户本机直连多源学术数据库检索文献（支持 OpenAlex、arXiv、Crossref、PubMed、Semantic Scholar、Europe PMC、bioRxiv、medRxiv、DBLP、OpenReview、HAL、DataCite、DOAJ、OpenAIRE、INSPIRE-HEP、NASA NTRS、PLOS、ClinicalTrials.gov、Zenodo 及配置本机 Token 后的 Google Scholar、CORE、Springer Nature、Scopus），也支持查看已开启文献源（action="sources"）、规划中国知网/Web of Science 本机浏览器检索式（action="prepare_browser_query"）及检测本机 browser-use 浏览器环境（action="check_browser_env"）。',
       {
+        action: {
+          type: 'string',
+          enum: ['search', 'sources', 'check_browser_env', 'prepare_browser_query'],
+          description: '默认 search 执行本机多源 API 检索；sources 查看已开启来源与令牌状态；prepare_browser_query 构造 CNKI/WoS 规范检索式与入口；check_browser_env 检测本机 browser-use 浏览器环境。',
+        },
         query: s,
+        queries: { type: 'array', items: s, description: '最多 4 条互补检索词，自动并发检索并按 DOI/标题去重排序。' },
         providers: {
           type: 'array',
           items: {
             type: 'string',
-            enum: ['arxiv', 'openalex', 'crossref', 'pubmed', 'semantic_scholar', 'google_scholar'],
+            enum: SCHOLAR_ALL_SOURCE_IDS,
           },
         },
+        source: { type: 'string', enum: ['cnki', 'wos'], description: 'prepare_browser_query 专用：目标本机浏览器来源。' },
+        searchExpression: { type: 'string', description: 'prepare_browser_query 可选专业检索式（如 WoS 的 TS=(...)）。' },
+        searchField: { type: 'string', description: 'prepare_browser_query 字段标签：CNKI 为 TKA/SU/TI/KY/AB/AU，WoS 为 TS/TI/AB/AK/AU/SO/DO/UT。' },
         limit: { type: 'integer' },
         yearFrom: { type: 'integer' },
         yearTo: { type: 'integer' },
+        dateRange: {
+          type: 'object',
+          properties: { from: s, to: s },
+        },
         enrich: { type: 'boolean' },
       },
-      ['query'],
+      [],
       'queryScholar',
     ],
     [
@@ -668,17 +1165,58 @@ export function registerTools(ctx, services) {
     ],
     [
       'jadense_paper_library',
-      '管理本地结构化文献库（当前工作区文献库或全局个人文献库）。支持列出/搜索题录（list/search）、导入新论文或工作区 PDF（import）、扫描 papers 目录纳管现有 PDF（scan）、重新识别补全题录（recognize）、更新星标/标签/精读笔记（update）以及导出标准 BibTeX/CSL-JSON/Markdown 引用（export_citations）。',
+      '管理本地结构化文献库（全局个人文献库 scope="global" 或当前工作区文献库 scope="project"）。支持：① 条目与树形收藏夹全组织（list/search/get/list_collections/create_collection/rename_collection/move_collection/delete_collection/set_paper_collections，删收藏夹仅解绑目录绝不删论文与 PDF，严禁删论文条目）；② 多格式导入生成文献（import 单篇/PDF/公开 pdfUrl、import_file 导入工作区或全局库 .pdf/.bib/.ris/.json/.csv/.tsv/.txt、import_data 导入题录文本或结构化 entries 数组、scan 扫描存量 PDF、recognize 重识别补全）；③ 为已有条目补充 PDF 原件（attach_pdf，支持本地 pdfPath 或公开 pdfUrl，默认不覆写已有原件）；④ 将全局文献或整棵收藏夹复制到当前项目（copy_to_project，含 papers/ 原件、笔记、批注、可选镜像收藏夹树及可选拷贝到 targetDir 并导出 .bib，亦支持 copy_to_global）与导出引用（export_citations）。注：若用户在「工具管理 → 文献管理」关闭了对 Agent 自动开放，访问全局库需先由用户输入 @文献管理 或 /literature-manage 解锁本会话。',
       {
-        action: { type: 'string', enum: ['list', 'search', 'import', 'scan', 'recognize', 'update', 'export_citations'] },
+        action: {
+          type: 'string',
+          enum: [
+            'list',
+            'search',
+            'get',
+            'list_collections',
+            'create_collection',
+            'rename_collection',
+            'move_collection',
+            'delete_collection',
+            'set_paper_collections',
+            'import',
+            'import_file',
+            'import_data',
+            'attach_pdf',
+            'copy_to_project',
+            'copy_to_global',
+            'scan',
+            'recognize',
+            'update',
+            'export_citations',
+          ],
+        },
         scope: { type: 'string', enum: ['auto', 'project', 'global'] },
         id: s,
+        paperIds: { type: 'array', items: s, description: '批量操作的论文 ID 列表（用于 set_paper_collections、copy_to_project、copy_to_global）。' },
+        name: s,
+        parentId: s,
+        order: { type: 'integer', description: 'move_collection 可选排序序号。' },
+        mode: { type: 'string', enum: ['replace', 'add', 'remove'], description: 'set_paper_collections 归类模式：replace 覆盖、add 追加、remove 移除。' },
         query: s,
         status: { type: 'string', enum: ['unread', 'reading', 'read', 'core'] },
         starredOnly: { type: 'boolean' },
         onlyWithPdf: { type: 'boolean' },
+        onlyMissingPdf: { type: 'boolean', description: '仅筛选缺少本地 PDF 原件的纯题录条目，便于批量补充 PDF。' },
+        unfiledOnly: { type: 'boolean' },
+        includeSubcollections: { type: 'boolean', description: '按收藏夹查询或复制时是否递归包含子收藏夹（默认 true）。' },
+        preserveCollections: { type: 'boolean', description: 'copy_to_project / copy_to_global 时是否在目标库幂等镜像源收藏夹结构。' },
+        offset: { type: 'integer', description: 'list/search 分页起点（默认 0）。' },
+        limit: { type: 'integer', description: 'list/search 每页条数（默认 50，上限 200）。' },
         tag: s,
         collection: s,
+        collectionId: s,
+        collections: { type: 'array', items: s },
+        collectionIds: { type: 'array', items: s },
+        targetCollectionIds: { type: 'array', items: s, description: '复制到目标库时指定归入的目标收藏夹 ID 列表。' },
+        targetDir: { type: 'string', description: 'copy_to_project 可选：额外将 PDF（及可选 .bib）拷贝至当前项目内的相对子目录（如 refs 或 docs/papers）。' },
+        exportBibFile: { type: 'string', description: 'copy_to_project 可选：同时在项目目录或 targetDir 下生成的 BibTeX 文件名（如 references.bib）。' },
+        copyMode: { type: 'string', enum: ['library', 'files_only'], description: 'copy_to_project 模式：library（默认，同步到项目文献库并可选拷贝到 targetDir）或 files_only（仅拷贝文件到 targetDir）。' },
         title: s,
         authors: { type: 'array', items: s },
         year: { type: 'integer' },
@@ -687,12 +1225,19 @@ export function registerTools(ctx, services) {
         arxiv: s,
         abstract: s,
         sourceUrl: s,
-        pdfPath: s,
+        pdfPath: { type: 'string', description: '当前工作区或全局文献库内的本地 PDF 路径（用于 import、attach_pdf）。' },
+        pdfUrl: { type: 'string', description: '公开可访问的 OA PDF 下载链接（仅公网 http/https，用于 import、attach_pdf）。' },
+        pdfFilename: s,
+        replaceExisting: { type: 'boolean', description: 'attach_pdf 专用：目标条目已有本地 PDF 时，仅显式传 true 才替换关联（原磁盘文件保留）。' },
+        filePath: { type: 'string', description: 'import_file 专用：待导入单个本地文件路径（.pdf/.bib/.ris/.json/.csv/.tsv/.txt/.md）。' },
+        filePaths: { type: 'array', items: s, description: 'import_file 专用：待批量导入的本地文件路径数组（最多 50 个）。' },
+        text: { type: 'string', description: 'import_data 专用：BibTeX / RIS / CSL-JSON / CSV / TSV / DOI 清单原始文本。' },
+        entries: { type: 'array', items: { type: 'object' }, description: 'import_data 专用：批量结构化文献对象数组（每项支持 title/authors/year/venue/doi/arxiv/abstract/pdfPath/pdfUrl/tags/notes/collectionIds）。' },
         starred: { type: 'boolean' },
         readingStatus: { type: 'string', enum: ['unread', 'reading', 'read', 'core'] },
         tags: { type: 'array', items: s },
         notes: s,
-        format: { type: 'string', enum: ['bibtex', 'csl-json', 'markdown'] },
+        format: { type: 'string', enum: ['auto', 'bibtex', 'ris', 'csl-json', 'csv', 'tsv', 'identifiers', 'markdown'] },
       },
       ['action'],
       'papers',
@@ -714,11 +1259,11 @@ export function registerTools(ctx, services) {
     ],
     [
       'jadense_plotfig_canvas',
-      '在当前对话中免费创建和编辑已挂载的科研插图。list 列出插图。inspect 按组、名称或图层类型查找并分页，传 layerIds 查看指定层的尺寸、成品 pt 和工作区来源。list_fonts 查询字体与字形，set_typography 对整图或指定层排版。compose_artboard 建画板，update_layers 通过 patch 改指定属性、append 追加或 replace 替换全部层。写操作返回版本、层数和变更回执。import_asset 插入工作区 SVG 或位图，传原 layerId 可原位重绘。preview 生成整图预览。',
+      '在当前对话中免费创建和编辑已挂载的科研插图。list 列出插图。list_models 查看当前可用图像生成模型列表与默认模型（用户显式指定某个模型时应先核验）。inspect 按组、名称或图层类型查找并分页，传 layerIds 查看指定层的尺寸、成品 pt 和工作区来源。list_fonts 查询字体与字形，set_typography 对整图或指定层排版。compose_artboard 建画板，update_layers 通过 patch 改指定属性、append 追加或 replace 替换全部层。写操作返回版本、层数和变更回执。import_asset 插入工作区 SVG 或位图，传原 layerId 可原位重绘。preview 生成整图预览。',
       {
         action: {
-          type: 'string', enum: ['list', 'inspect', 'list_fonts', 'set_typography', 'compose_artboard', 'update_layers', 'import_asset', 'preview'],
-          description: 'preview 按 figureId 合成已保存的最新整图，返回可交给 read_image 的 PNG file_path。',
+          type: 'string', enum: ['list', 'list_models', 'inspect', 'list_fonts', 'set_typography', 'compose_artboard', 'update_layers', 'import_asset', 'preview'],
+          description: 'list_models 返回当前默认模型与全部可用图像模型（零凭据）；preview 按 figureId 合成已保存的最新整图，返回可交给 read_image 的 PNG file_path。',
         },
         figureId: s,
         query: { type: 'string', description: 'inspect 按层 ID、名称、文字、面板角色或组名查找。list_fonts 按字族名搜索。' },
@@ -757,13 +1302,13 @@ export function registerTools(ctx, services) {
     ],
     [
       'jadense_plotfig_generate',
-      '调用当前选择的攻玉账号模型或 BYOK 绘图模型生成科研插图（自动挂载到当前对话）或透明背景配图子层。攻玉账号模型支持文生图，参考图需选择支持编辑的 BYOK 模型。严禁在报错后自动重试以防重复扣费；重绘已有插图时传入 versionOf="<figureId>" 原位生成多版本链，向已有插图补充局部素材时可设 transparentBg=true 并指定 figureId（或 artboardId）直接挂载为该图的子图层。versionOf / figureId 只能指向当前对话已挂载的插图；目标插图正被占用时会在任何付费请求之前返回 PLOTFIG_FIGURE_BUSY。',
+      '调用当前默认图像模型（或用户显式指定且经 list_models 核验可用的模型）生成科研插图（自动挂载到当前对话）或透明背景配图子层。攻玉账号模型支持文生图，参考图需选择支持编辑的 BYOK 模型。严禁在报错后自动重试以防重复扣费；重绘已有插图时传入 versionOf="<figureId>" 原位生成多版本链，向已有插图补充局部素材时可设 transparentBg=true 并指定 figureId（或 artboardId）直接挂载为该图的子图层。versionOf / figureId 只能指向当前对话已挂载的插图；目标插图正被占用时会在任何付费请求之前返回 PLOTFIG_FIGURE_BUSY。',
       {
         prompt: s,
         title: s,
-        modelKey: s,
-        stylePreset: { type: 'string', enum: ['flat-2d', 'soft-3d', 'line-art', 'render-3d', 'apparatus', 'watercolor'] },
-        aspectRatio: { type: 'string', enum: ['16:9', '4:3', '1:1', '3:4'] },
+        modelKey: { type: 'string', description: '可选；省略时自动使用「设置 → 工具管理 → 科研绘图」中的默认图像模型。用户显式指定模型时，请先用 jadense_plotfig_canvas(action="list_models") 确认可用后再传入。' },
+        stylePreset: { type: 'string', enum: ['flat-2d', 'soft-3d', 'line-art', 'render-3d', 'apparatus', 'watercolor'], description: '可选风格预设；通常无需指定，在 prompt 中结合学术语境精准描述风格并避免低质 AI 模板感即可。' },
+        aspectRatio: { type: 'string', enum: ['16:9', '4:3', '1:1', '3:4'], description: '画幅比例，由 AI 根据图件构图与期刊栏位自主决策或遵循用户显式要求（16:9 / 4:3 / 1:1 / 3:4）。' },
         transparentBg: { type: 'boolean' },
         referenceAssets: { type: 'array', items: s },
         referencePaths: { type: 'array', items: s },
@@ -777,6 +1322,145 @@ export function registerTools(ctx, services) {
       },
       ['prompt'],
       'plotfigGenerate',
+    ],
+    [
+      'jadense_slides_template',
+      '管理高校、重点实验室或赛事官方 .pptx/.potx 演示母版模板与内置原创主题。list_templates 列出已导入模板与 4 套内置主题；import_template 导入工作区内的 .pptx/.potx 母版并自动识别 layout-native/slide-clone 模式、配色字体与 Safe Content Rect 安全内容区；inspect_template 检视模板详情并返回可供 read_image 查看的安全区样张 PNG。',
+      {
+        action: { type: 'string', enum: ['list_templates', 'import_template', 'inspect_template', 'set_default_template'] },
+        filePath: { type: 'string', description: 'import_template 的工作区内 .pptx/.potx 相对或绝对路径。' },
+        name: { type: 'string', description: '模板展示名称（如「华中科技大学·武汉光电国家研究中心」）。' },
+        templateId: { type: 'string', description: '目标模板 ID。' },
+        setDefault: { type: 'boolean', description: '导入后是否设为默认演示模板。' },
+      },
+      ['action'],
+      'slidesTemplate',
+    ],
+    [
+      'jadense_slides_deck',
+      '100% 本地离线编排、质检、预览与导出科研/竞赛演示文稿。ingest_source 解析工作区 .docx/.tex/.bib；create_deck 按高校模板或内置主题创建演示工程并校验大纲；upsert_slide 逐页写入行动标题、要点、三线表、原生可编辑图表、离线 OMML 数学/化学公式、插图与演讲备注；attach_plotfig 无损挂入绘图库插图；bind_template 一键切换套用其他高校模板；preview 生成单页或 2×2 接触表 PNG 供 read_image 视觉复核；validate 运行确定性学术与版式 QA；export 导出原生可编辑 .pptx/.pdf/.html。',
+      {
+        action: {
+          type: 'string',
+          enum: ['list', 'inspect', 'ingest_source', 'create_deck', 'upsert_slide', 'reorder_slides', 'remove_slide', 'bind_template', 'attach_plotfig', 'import_image', 'preview', 'validate', 'export'],
+        },
+        deckId: s,
+        title: s,
+        scenario: { type: 'string', enum: Object.keys(SLIDES_SCENARIOS) },
+        durationMin: { type: 'number' },
+        templateId: s,
+        themeId: { type: 'string', enum: SLIDES_THEMES.map(t => t.id) },
+        brandHex: { type: 'string', description: '可选的学校/机构主色 hex（如 #004B8D），自动经 OKLCH/WCAG/APCA 安全衍生。' },
+        aspect: { type: 'string', enum: ['16:9', '4:3'] },
+        slides: { type: 'array', items: { type: 'object' } },
+        slide: { type: 'object' },
+        slideId: s,
+        slideIndex: { type: 'integer' },
+        insertAt: { type: 'integer' },
+        slideIds: { type: 'array', items: s },
+        expectedRevision: { type: 'integer' },
+        evidenceLedger: { type: 'array', items: { type: 'object' } },
+        openLedger: { type: 'array', items: { type: 'object' } },
+        filePath: s,
+        figureId: s,
+        caption: s,
+        contactSheet: { type: 'boolean' },
+        startIndex: { type: 'integer' },
+        slideIndices: { type: 'array', items: { type: 'integer' } },
+        showSafeRect: { type: 'boolean' },
+        sourceTexts: { type: 'array', items: s },
+        format: { type: 'string', enum: ['pptx', 'pdf', 'html'] },
+        filename: s,
+        saveToWorkspace: { type: 'boolean' },
+        outputPath: s,
+      },
+      ['action'],
+      'slidesDeck',
+    ],
+    [
+      'jadense_paper_manuscript',
+      '管理当前课题论文全流程台账、写作范式库与纯本地合规 Word（.docx）导出：get_state 读取课题术语账本、主张—证据表、返修台账与精读卡快照；upsert_terms 锁定术语账本；upsert_claims 维护主张—证据映射表；upsert_revisions 维护唯一审稿返修台账（缺新实验数据时自动锁定 AUTHOR_INPUT_NEEDED）；save_card 保存结构化精读卡并可选同步文献库笔记；save_exemplar / query_exemplars 登记或按写作维度检索项目及全局写作范式库（含 Do-Not-Copy 原句禁区）；ingest_manuscript 解析本地 .md/.tex/.docx/.bib 结构；export_docx 零 Python 将 Markdown+.bib 编译为含原生可双击编辑 OMML 公式、三线表、4 套引文样式（GB/T 7714 / Nature / IEEE / APA）及可选高校 .docx 母版注入的合规 Word 文档。',
+      {
+        action: {
+          type: 'string',
+          enum: [
+            'get_state',
+            'upsert_terms',
+            'upsert_claims',
+            'upsert_revisions',
+            'save_card',
+            'save_exemplar',
+            'query_exemplars',
+            'ingest_manuscript',
+            'export_docx',
+          ],
+        },
+        scope: { type: 'string', enum: ['project', 'global'], description: 'save_exemplar 目标库范围（默认 project 当前课题，global 为跨课题个人范式库）。' },
+        replaceAll: { type: 'boolean', description: '是否在更新台账时整表替换（默认 false 原地增量合并）。' },
+        terms: { type: 'array', items: { type: 'object' }, description: 'upsert_terms 条目数组：{ canonical, firstUse, variants, category, decision }。' },
+        claims: { type: 'array', items: { type: 'object' }, description: 'upsert_claims 条目数组：{ id, section, claim, evidenceTier, sourceAnchor, modalityBound }。' },
+        decisionType: { type: 'string', enum: ['major', 'minor', 'resubmit', 'conference-rebuttal', 'unknown'] },
+        items: { type: 'array', items: { type: 'object' }, description: 'upsert_revisions 条目数组：{ id, reviewer, severity, commentSummary, strategy, manuscriptLocation, quotedRevision, needsNewData, authorDataProvided, requiredDataSpec, status }。' },
+        cardId: s,
+        paperId: s,
+        title: s,
+        mode: { type: 'string', enum: ['card', 'bilingual', 'xray'] },
+        locatorState: { type: 'string', enum: ['page-grounded', 'structure-grounded', 'source-limited'] },
+        markdown: { type: 'string', description: 'save_card 的精读卡内容，或 export_docx 待编译的学术 Markdown 正文。' },
+        syncToLibraryNotes: { type: 'boolean' },
+        exemplar: { type: 'object', description: 'save_exemplar 范式对象：{ id, title, dimension, section, venue, sourceAnchor, patternSummary, sentenceSkeletons, doNotCopyPhrases, tags, setAsDefault }。' },
+        dimension: { type: 'string', enum: VALID_EXEMPLAR_DIMENSIONS },
+        section: s,
+        query: s,
+        limit: { type: 'integer' },
+        filePath: { type: 'string', description: 'ingest_manuscript 的本地文件路径（.md/.tex/.docx/.bib）。' },
+        manuscriptPath: { type: 'string', description: 'export_docx 的输入 Markdown 相对或绝对路径。' },
+        bibPath: { type: 'string', description: 'export_docx 的参考文献 .bib 文件路径。' },
+        bibText: { type: 'string', description: 'export_docx 可选直接传入的 BibTeX 文本。' },
+        outputPath: { type: 'string', description: 'export_docx 输出的 .docx 路径（必须位于当前工作区内且不可写入 papers/ 目录）。' },
+        preset: { type: 'string', enum: Object.keys(DOCX_TYPOGRAPHY_PRESETS) },
+        citationStyle: { type: 'string', enum: SUPPORTED_CITATION_STYLES },
+        baseTemplatePath: { type: 'string', description: '可选高校或机构 .docx 母版路径（无损保留封面与前置页并注入编译后正文）。' },
+        keepUntilText: { type: 'string', description: '使用 baseTemplatePath 时，保留母版前置内容直至包含该文字的节点为止。' },
+        dryRun: { type: 'boolean', description: '仅运行导出前 Blocker / Warning 门禁检查而不写磁盘文件。' },
+        forceDraft: { type: 'boolean' },
+      },
+      ['action'],
+      'paperManuscript',
+    ],
+    [
+      'jadense_paper_audit',
+      '100% 纯 Node 确定性论文核查与合规审计引擎：consistency_sweep 在掩码保护公式、代码块与引用键且保留精确 1-based 行号的前提下，执行 12 轴机械清扫（术语账本与自称词变体、缩略语未展开即用或重复定义、精确十进制小数位冲突、严格区分大小写的同量异单位混用如 35 mm vs 3.5 cm、伪重复与统计汇报风险、中英 7 类防御性句式与标点密度非破坏性定位）；verify_references 执行正文引用键与题录双向核对及多源 DOI 真伪/张冠李戴/漏作者/卷期页交叉验证并输出修正版 BibTeX（当工具管理关闭公网核验时自动纯本地运行）；check_submission 执行截稿前字数/图表上限、未决占位符、必需合规声明、双盲匿名泄漏及返修回复信与最新净稿三方同步预检。',
+      {
+        action: {
+          type: 'string',
+          enum: ['consistency_sweep', 'verify_references', 'check_submission'],
+        },
+        filePath: { type: 'string', description: '待检查的手稿文件路径（支持 .md / .tex / .docx / .txt）。' },
+        filePaths: { type: 'array', items: s, description: 'consistency_sweep 可选多文件扫描路径数组。' },
+        text: { type: 'string', description: 'consistency_sweep 可选直接传入的手稿正文。' },
+        manuscriptPath: s,
+        manuscriptText: s,
+        bibPath: { type: 'string', description: '参考文献 .bib / .ris 文件路径。' },
+        bibText: { type: 'string', description: '参考文献原始文本。' },
+        responseLetterPath: { type: 'string', description: 'check_submission 返修模式下回复信文件路径，用于核验引文摘录与净稿三方同步。' },
+        responseLetterText: s,
+        terminologyLedger: { type: 'array', items: { type: 'object' } },
+        includeDefaultTermGroups: { type: 'boolean' },
+        includeProseQuality: { type: 'boolean' },
+        offlineOnly: { type: 'boolean', description: '强制仅使用本地文献库核验而不发公网请求。' },
+        doubleBlind: { type: 'boolean', description: 'check_submission 是否启用双盲匿名泄漏检查（默认 true）。' },
+        authorHints: { type: 'array', items: s, description: '可选作者姓名或机构简称数组，用于强化双盲匿名残留排查。' },
+        limits: {
+          type: 'object',
+          properties: {
+            maxWords: { type: 'integer' },
+            maxFigures: { type: 'integer' },
+          },
+        },
+      },
+      ['action'],
+      'paperAudit',
     ],
   ]
   for (const [name, description, properties, required, method] of specs) {
@@ -801,6 +1485,9 @@ export function registerTools(ctx, services) {
         }
         if (method === 'plotfigGenerate') {
           return services.run('plotfig', { ...args, action: 'generate', requestId: exec?.callId }, exec?.agent?.session, exec?.signal, exec)
+        }
+        if (method === 'slidesTemplate' || method === 'slidesDeck') {
+          return services.run('slides', { ...args, requestId: exec?.callId }, exec?.agent?.session, exec?.signal, exec)
         }
         return services.run(method, input, exec?.agent?.session, exec?.signal, exec)
       },

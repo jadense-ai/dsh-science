@@ -216,10 +216,10 @@ function parseDataUrlBytes(dataUrl) {
   }
 }
 
-export function composeScientificPrompt(userPrompt, stylePresetId = 'flat-2d', transparentBg = false) {
+export function composeScientificPrompt(userPrompt, stylePresetId = '', transparentBg = false) {
   const base = String(userPrompt || '').trim()
   if (!base) throw new Error('请输入科研绘图描述。')
-  const style = PLOTFIG_STYLE_PRESETS.find(s => s.id === stylePresetId)
+  const style = stylePresetId ? PLOTFIG_STYLE_PRESETS.find(s => s.id === stylePresetId) : null
   const parts = [base]
   if (style?.promptSuffix) parts.push(style.promptSuffix)
   if (transparentBg) {
@@ -232,7 +232,12 @@ export function composeScientificPrompt(userPrompt, stylePresetId = 'flat-2d', t
  * 管理本地 BYOK 绘图供应商配置与宿主密封凭据映射。
  */
 export class PlotfigConfigStore {
-  constructor(dataRoot, credentials, fetchFn = fetch, accountCatalog = async () => ({ models: [], notice: '' })) {
+  constructor(
+    dataRoot,
+    credentials,
+    fetchFn = fetch,
+    accountCatalog = async () => ({ connected: false, user: null, currentPlan: null, models: [], lockedModels: [], error: false, notice: '' }),
+  ) {
     this.file = join(dataRoot, 'plotfig-config.json')
     this.credentials = credentials
     this.fetchFn = fetchFn
@@ -320,7 +325,7 @@ export class PlotfigConfigStore {
   /**
    * 返回脱敏后的前端可读配置与当前可用模型扁平目录（零明文密钥）。
    */
-  async getPublicConfig({ includeAccount = true } = {}) {
+  async getPublicConfig({ includeAccount = true, refreshAccount = false } = {}) {
     await this.ensureLoaded()
     const providers = await Promise.all(
       this.data.providers.map(async p => {
@@ -334,8 +339,12 @@ export class PlotfigConfigStore {
       }),
     )
 
-    const account = includeAccount ? await this.accountCatalog() : { models: [], notice: '' }
-    const availableModels = [...account.models]
+    const account = includeAccount
+      ? await this.accountCatalog({ forceRefresh: Boolean(refreshAccount) })
+      : { connected: false, user: null, currentPlan: null, models: [], lockedModels: [], error: false, notice: '' }
+    const accountAvailable = Array.isArray(account?.models) ? account.models : []
+    const accountLocked = Array.isArray(account?.lockedModels) ? account.lockedModels : []
+    const availableModels = [...accountAvailable]
     for (const p of providers) {
       if (!p.enabled || !p.hasKey) continue
       for (const m of p.models) {
@@ -347,7 +356,7 @@ export class PlotfigConfigStore {
           protocol: p.protocol,
           modelId: m.id,
           modelName: m.name || m.id,
-          label: `${m.name || m.id} · ${p.name}`,
+          label: m.name || m.id,
         })
       }
     }
@@ -359,11 +368,18 @@ export class PlotfigConfigStore {
 
     return {
       defaultModelKey: effectiveDefaultModelKey,
-      defaultStylePreset: this.data.defaultStylePreset || 'flat-2d',
-      defaultAspectRatio: this.data.defaultAspectRatio || '16:9',
       providers,
       availableModels,
-      accountModelNotice: account.notice,
+      account: {
+        connected: Boolean(account?.connected),
+        user: account?.user || null,
+        currentPlan: account?.currentPlan || null,
+        availableModels: accountAvailable,
+        lockedModels: accountLocked,
+        error: Boolean(account?.error),
+        notice: account?.notice || '',
+      },
+      accountModelNotice: account?.notice || '',
       protocols: Object.values(PLOTFIG_PROTOCOLS),
       stylePresets: PLOTFIG_STYLE_PRESETS,
       aspectRatios: Object.values(PLOTFIG_ASPECT_RATIOS),
@@ -478,7 +494,7 @@ export class PlotfigConfigStore {
     await this.ensureLoaded()
     const localProvider = this.data.providers.some(p => requestedModelKey.startsWith(p.id + '::'))
     const pub = await this.getPublicConfig({ includeAccount: !localProvider })
-    if (!pub.availableModels.length) throw new Error(pub.accountModelNotice || '请连接攻玉账号，或在「绘图配置」添加供应商和 API Key。')
+    if (!pub.availableModels.length) throw new Error(pub.accountModelNotice || '请连接攻玉账号，或在「图像模型」添加供应商和 API Key。')
     let chosen = null
     if (requestedModelKey) {
       chosen = pub.availableModels.find(m => m.modelKey === requestedModelKey)

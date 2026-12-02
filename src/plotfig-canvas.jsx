@@ -1304,7 +1304,7 @@ export function InfinitePlotfigStage({
                   y1={liveConnectorDraft.y1}
                   x2={liveConnectorDraft.x2}
                   y2={liveConnectorDraft.y2}
-                  stroke="#3867f6"
+                  stroke="#16cf8c"
                   strokeWidth="2.4"
                   strokeDasharray="6 4"
                 />

@@ -5,6 +5,23 @@ export const SEARCH_PROVIDER_IDS = [
   "pubmed",
   "semantic_scholar",
   "google_scholar",
+  "europepmc",
+  "biorxiv",
+  "medrxiv",
+  "hal",
+  "datacite",
+  "inspire",
+  "nasa_ntrs",
+  "plos",
+  "doaj",
+  "dblp",
+  "openreview",
+  "core",
+  "openaire",
+  "clinicaltrials",
+  "zenodo",
+  "springer",
+  "scopus",
 ] as const
 
 export type SearchProviderId = (typeof SEARCH_PROVIDER_IDS)[number]
@@ -72,10 +89,14 @@ export type PaperReference = {
 }
 
 export type ProviderCredentials = {
+  openalex?: string
   serpApiKey?: string
   semanticScholarApiKey?: string
   ncbiApiKey?: string
   ncbiTool?: string
+  coreApiKey?: string
+  springerApiKey?: string
+  elsevierApiKey?: string
 }
 
 export type SearchRuntimeConfig = {

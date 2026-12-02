@@ -195,8 +195,55 @@ export function ProjectMigrationEntryCard({ connected = false, sidebar = false }
   const isRunning = Boolean(liveSnap?.running)
   const speedText = isRunning ? formatSpeed(liveSnap?.speedBytesPerSec) : null
 
+  if (!sidebar) {
+    return (
+      <section className="jds-setting-row jds-setting-row-top">
+        <div className="jds-setting-row-text">
+          <div className="jds-mig-entry-head">
+            <h3 className="jds-setting-row-title">云端项目迁移</h3>
+            {isRunning && (
+              <span className="jds-mig-badge is-jade jds-tabular">
+                <span className="jds-mig-live-dot" aria-hidden="true" />
+                迁移中 {liveSnap.percent}%
+              </span>
+            )}
+            {!isRunning && liveSnap?.status === 'paused' && (
+              <span className="jds-mig-badge is-amber">已保存断点</span>
+            )}
+            {!isRunning && liveSnap?.status === 'partial_failed' && (
+              <span className="jds-mig-badge is-danger">含未完成项</span>
+            )}
+          </div>
+          {isRunning ? (
+            <div className="jds-mig-entry-live">
+              <div className="jds-mig-progress is-sm" aria-hidden="true">
+                <div className="jds-mig-progress-bar is-running" style={{ width: `${liveSnap.percent}%` }} />
+              </div>
+              <p className="jds-setting-row-desc jds-tabular">
+                后台执行中：项目 {liveSnap.completedProjects}/{liveSnap.totalProjects}
+                {liveSnap.activeProjectName ? ` · ${liveSnap.activeProjectName}` : ''}
+                {speedText ? ` · ${speedText}` : ''}
+              </p>
+            </div>
+          ) : (
+            <p className="jds-setting-row-desc">
+              将云端研究项目迁移到本地目录，支持断点续传。
+            </p>
+          )}
+        </div>
+        <button
+          type="button"
+          className="jds-setting-row-btn"
+          onClick={() => openProjectMigrationModal({ source: 'settings' })}
+        >
+          打开迁移工作台
+        </button>
+      </section>
+    )
+  }
+
   return (
-    <section className={sidebar ? 'jds-section jds-checkin' : 'jds-section'}>
+    <section className="jds-section jds-checkin">
       <div className="jds-option-row">
         <div className="jds-mig-entry-head">
           <h3 className="jds-heading">云端项目迁移</h3>
@@ -215,8 +262,8 @@ export function ProjectMigrationEntryCard({ connected = false, sidebar = false }
         </div>
         <Button
           size="sm"
-          variant={sidebar && (connected || isRunning) ? 'primary' : 'outline'}
-          onClick={() => openProjectMigrationModal({ source: sidebar ? 'research' : 'settings' })}
+          variant={connected || isRunning ? 'primary' : 'outline'}
+          onClick={() => openProjectMigrationModal({ source: 'research' })}
         >
           打开迁移工作台
         </Button>
@@ -234,9 +281,7 @@ export function ProjectMigrationEntryCard({ connected = false, sidebar = false }
         </div>
       ) : (
         <p className="jds-muted">
-          {sidebar
-            ? '选择本地总目录后按虚拟文件空间创建各项目目录，自动注册为 DSH 项目，并支持读取/保存状态与多次断点续传。'
-            : '将云端研究项目迁移到本地目录，支持断点续传。'}
+          选择本地总目录后按虚拟文件空间创建各项目目录，自动注册为 DSH 项目，并支持读取/保存状态与多次断点续传。
         </p>
       )}
     </section>

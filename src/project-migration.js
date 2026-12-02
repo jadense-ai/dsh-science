@@ -8,6 +8,7 @@ import { createReadStream, createWriteStream } from 'node:fs'
 import {
   lstat,
   mkdir,
+  open,
   readdir,
   readFile,
   realpath,
@@ -54,11 +55,162 @@ export function sanitizeMigrationSegment(raw, fallback = 'untitled') {
     .trim()
     .replace(/[. ]+$/g, '')
     .slice(0, 140)
+    .replace(/[. ]+$/g, '')
   if (!normalized || normalized === '.' || normalized === '..') return fallback
   if (/^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\.|$)/i.test(normalized)) {
     return `_${normalized}`
   }
   return normalized
+}
+
+const MAX_MIGRATION_SEGMENT_LEN = 140
+
+/**
+ * 清洗云端文件名为跨平台安全文件名：
+ * - 超长截断时优先保留扩展名（如 .pdf / .docx / .csv），避免 .slice(0, 140) 误切后缀导致文件无法打开；
+ * - 若调用方指定 requiredExt（如 '.pdf'），强制确保最终文件名以该后缀结尾。
+ */
+export function sanitizeMigrationFileName(raw, fallback = 'file', requiredExt = null) {
+  const cleaned = String(raw ?? '')
+    .normalize('NFC')
+    .replace(/[/\\:*?"<>|\x00-\x1f\x7f]/g, '_')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/[. ]+$/g, '')
+
+  const normalizedReqExt = requiredExt
+    ? (String(requiredExt).startsWith('.') ? String(requiredExt) : `.${requiredExt}`).toLowerCase()
+    : null
+
+  let ext = ''
+  let stem = cleaned
+  if (normalizedReqExt) {
+    if (cleaned.toLowerCase().endsWith(normalizedReqExt)) {
+      ext = cleaned.slice(-normalizedReqExt.length)
+      stem = cleaned.slice(0, -normalizedReqExt.length).replace(/[. ]+$/g, '')
+    } else {
+      ext = normalizedReqExt
+      stem = cleaned
+    }
+  } else if (cleaned) {
+    const rawExt = extname(cleaned)
+    if (
+      rawExt.length >= 2 &&
+      rawExt.length <= 16 &&
+      /^\.[a-z0-9][a-z0-9_-]*$/i.test(rawExt) &&
+      cleaned.length > rawExt.length
+    ) {
+      ext = rawExt
+      stem = cleaned.slice(0, -rawExt.length).replace(/[. ]+$/g, '')
+    }
+  }
+
+  const maxStemLen = Math.max(1, MAX_MIGRATION_SEGMENT_LEN - ext.length)
+  stem = stem.slice(0, maxStemLen).replace(/[. ]+$/g, '')
+  if (!stem || stem === '.' || stem === '..') {
+    const fallbackClean = sanitizeMigrationSegment(fallback, 'file')
+    stem = ext && fallbackClean.toLowerCase().endsWith(ext.toLowerCase())
+      ? fallbackClean.slice(0, -ext.length).replace(/[. ]+$/g, '') || 'file'
+      : fallbackClean
+    stem = stem.slice(0, maxStemLen).replace(/[. ]+$/g, '') || 'file'
+  }
+
+  let result = `${stem}${ext}`
+  if (/^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\.|$)/i.test(result)) {
+    const reservedStem = `_${stem}`.slice(0, maxStemLen).replace(/[. ]+$/g, '') || '_file'
+    result = `${reservedStem}${ext}`
+  }
+  return result
+}
+
+function isPdfMimeType(mimeType) {
+  if (typeof mimeType !== 'string') return false
+  const baseMime = mimeType.split(';')[0].trim().toLowerCase()
+  return baseMime === 'application/pdf' || baseMime === 'application/x-pdf'
+}
+
+function isGenericBinaryMime(mimeType) {
+  if (!mimeType || typeof mimeType !== 'string') return true
+  const baseMime = mimeType.split(';')[0].trim().toLowerCase()
+  return !baseMime || baseMime === 'application/octet-stream' || baseMime === 'binary/octet-stream'
+}
+
+function contentDispositionIndicatesPdf(headerValue) {
+  if (typeof headerValue !== 'string' || !headerValue) return false
+  const extMatch = /filename\*\s*=\s*(?:[^']*)'[^']*'([^;\r\n]+)/i.exec(headerValue)
+  if (extMatch) {
+    const rawToken = extMatch[1].trim()
+    try {
+      if (decodeURIComponent(rawToken).toLowerCase().endsWith('.pdf')) return true
+    } catch {
+      if (rawToken.toLowerCase().endsWith('.pdf')) return true
+    }
+  }
+  const plainMatch = /filename\s*=\s*(?:"([^"]+)"|([^;\r\n]+))/i.exec(headerValue)
+  const plainName = (plainMatch?.[1] || plainMatch?.[2] || '').trim()
+  return plainName.toLowerCase().endsWith('.pdf')
+}
+
+function bufferHasPdfMagicHeader(buf) {
+  if (!buf || buf.byteLength < 6) return false
+  let offset = 0
+  if (buf.byteLength >= 3 && buf[0] === 0xef && buf[1] === 0xbb && buf[2] === 0xbf) {
+    offset = 3
+  }
+  while (
+    offset < buf.byteLength &&
+    offset < 16 &&
+    (buf[offset] === 0x20 || buf[offset] === 0x09 || buf[offset] === 0x0a || buf[offset] === 0x0d)
+  ) {
+    offset++
+  }
+  if (buf.byteLength - offset < 6) return false
+  return (
+    buf[offset] === 0x25 && // %
+    buf[offset + 1] === 0x50 && // P
+    buf[offset + 2] === 0x44 && // D
+    buf[offset + 3] === 0x46 && // F
+    buf[offset + 4] === 0x2d && // -
+    buf[offset + 5] >= 0x30 &&
+    buf[offset + 5] <= 0x39
+  )
+}
+
+async function fileHasPdfMagicHeader(filePath) {
+  let fh = null
+  try {
+    fh = await open(filePath, 'r')
+    const buf = Buffer.alloc(32)
+    const { bytesRead } = await fh.read(buf, 0, 32, 0)
+    return bytesRead >= 6 && bufferHasPdfMagicHeader(buf.subarray(0, bytesRead))
+  } catch {
+    return false
+  } finally {
+    await fh?.close().catch(() => {})
+  }
+}
+
+function inferEntryRequiredExt(entry, paperInfo = null) {
+  if (!entry) return null
+  if (isPdfMimeType(entry.mimeType)) return '.pdf'
+  if (paperInfo?.hasPdf) return '.pdf'
+  const rawName = String(entry.path || entry.name || '').trim()
+  if (
+    entry.sourceKind === 'favorite_item' &&
+    entry.representation !== 'metadata' &&
+    isGenericBinaryMime(entry.mimeType) &&
+    !/\.(?:md|markdown|txt|json|bib|ris|csl|html|htm|xml)$/i.test(rawName)
+  ) {
+    return '.pdf'
+  }
+  if (
+    rawName.toLowerCase().endsWith('.pdf') ||
+    String(entry.name || '').trim().toLowerCase().endsWith('.pdf') ||
+    String(paperInfo?.originalFilename || '').trim().toLowerCase().endsWith('.pdf')
+  ) {
+    return '.pdf'
+  }
+  return null
 }
 
 async function atomicWriteText(filePath, text) {
@@ -79,12 +231,24 @@ async function atomicWriteJson(filePath, value) {
 async function streamSha256AndSize(filePath) {
   const hash = createHash('sha256')
   let size = 0
+  const headerChunks = []
+  let headerLen = 0
   const stream = createReadStream(filePath)
   for await (const chunk of stream) {
     size += chunk.byteLength
     hash.update(chunk)
+    if (headerLen < 32) {
+      const need = Math.min(chunk.byteLength, 32 - headerLen)
+      headerChunks.push(chunk.subarray(0, need))
+      headerLen += need
+    }
   }
-  return { size, sha256: hash.digest('hex') }
+  const headerBuf = headerLen > 0 ? Buffer.concat(headerChunks, headerLen) : Buffer.alloc(0)
+  return {
+    size,
+    sha256: hash.digest('hex'),
+    isPdfHeader: bufferHasPdfMagicHeader(headerBuf),
+  }
 }
 
 function parseContentRangeStart(headerValue) {
@@ -439,8 +603,114 @@ export class ProjectMigrationService {
   }
 
   /**
+   * 检测用户是否已为历史下载的无后缀 PDF 手动补齐了 .pdf 后缀（或已存在校验一致的同源 .pdf 文件）。
+   * 仅认领未被其他条目占用的项目内常规非符号链接文件，且校验字节数与 SHA-256（或 PDF 魔数头）。
+   */
+  async findMatchingLocalPdfCandidate(
+    projDir,
+    projState,
+    fileRec,
+    { requireSha256 = false, extraCandidates = [], expectedBytesOverride = undefined, expectedSha256Override = undefined } = {},
+  ) {
+    const baseRel = String(fileRec?.localRelPath || '').trim()
+    if (!projDir || !baseRel) return null
+
+    const rawCandidates = []
+    if (!baseRel.toLowerCase().endsWith('.pdf')) {
+      rawCandidates.push(`${baseRel}.pdf`, `${baseRel}.PDF`)
+    }
+    for (const extra of extraCandidates) {
+      if (typeof extra === 'string' && extra.trim()) rawCandidates.push(extra.trim())
+    }
+
+    const claimedLower = new Set(
+      Object.values(projState?.files || {})
+        .filter(f => f && f.entryId !== fileRec.entryId && f.localRelPath)
+        .map(f => String(f.localRelPath).toLowerCase()),
+    )
+
+    const expectedBytes = expectedBytesOverride !== undefined
+      ? (expectedBytesOverride != null && Number.isFinite(Number(expectedBytesOverride)) ? Number(expectedBytesOverride) : null)
+      : (fileRec.expectedBytes != null && Number.isFinite(Number(fileRec.expectedBytes)) ? Number(fileRec.expectedBytes) : null)
+    const rawSha = expectedSha256Override !== undefined ? expectedSha256Override : fileRec.expectedSha256
+    const expectedSha256 = typeof rawSha === 'string' && /^[a-f0-9]{64}$/i.test(rawSha)
+      ? rawSha.toLowerCase()
+      : null
+
+    if (requireSha256 && !expectedSha256) return null
+
+    const tried = new Set()
+    for (const candRel of rawCandidates) {
+      if (!candRel.toLowerCase().endsWith('.pdf')) continue
+      const candKey = candRel.toLowerCase()
+      if (tried.has(candKey) || claimedLower.has(candKey)) continue
+      tried.add(candKey)
+
+      let absCand
+      try {
+        absCand = inside(projDir, join(projDir, ...candRel.split('/')))
+      } catch {
+        continue
+      }
+      const candLstat = await lstat(absCand).catch(() => null)
+      if (!candLstat || candLstat.isSymbolicLink() || !candLstat.isFile()) continue
+      const candReal = await realpath(absCand).catch(() => null)
+      if (!candReal) continue
+      try {
+        inside(projDir, candReal)
+      } catch {
+        continue
+      }
+
+      if (expectedBytes != null) {
+        if (candLstat.size !== expectedBytes) continue
+      } else if (candLstat.size <= 0) {
+        continue
+      }
+
+      if (expectedSha256) {
+        const verified = await streamSha256AndSize(absCand).catch(() => null)
+        if (!verified || verified.sha256 !== expectedSha256) continue
+        return {
+          relPath: candRel,
+          size: verified.size,
+          sha256: verified.sha256,
+          isPdfHeader: verified.isPdfHeader,
+        }
+      }
+
+      const isPdfHeader = await fileHasPdfMagicHeader(absCand)
+      const likelyPdf =
+        isPdfHeader ||
+        isPdfMimeType(fileRec.mimeType) ||
+        (fileRec.sourceKind === 'favorite_item' && fileRec.representation !== 'metadata')
+      if (!likelyPdf) continue
+      return {
+        relPath: candRel,
+        size: candLstat.size,
+        sha256: null,
+        isPdfHeader,
+      }
+    }
+    return null
+  }
+
+  async relinkPaperInStore(projDir, oldRelPath, newRelPath) {
+    if (!this.paperStore?.relinkInPlacePdf || !projDir || !oldRelPath || !newRelPath || oldRelPath === newRelPath) {
+      return
+    }
+    const res = await this.paperStore
+      .relinkInPlacePdf({ projectPath: projDir, oldRelPath, newRelPath })
+      .catch(() => null)
+    if (res?.updated > 0) {
+      this.ctx?.emit?.('system-prompt/change')
+    }
+  }
+
+  /**
    * 结合本地磁盘真实文件状态对已读取的 state 进行自愈核对：
    * - 若某文件标记为 completed 但本地已丢失或大小不符，自动回退为 pending 以便断点续传补齐；
+   * - 若用户已为历史无后缀 PDF 手动补齐 .pdf 后缀，自动认领该 .pdf 文件并更新状态与文献库路径，避免续传重复下载；
    * - 若上次进程异常退出残留 downloading 状态，按 .part 实际大小恢复为 pending 待续传。
    */
   async reconcileStateWithDisk(realRootDir, state) {
@@ -497,16 +767,54 @@ export class ProjectMigrationService {
         const absFile = join(projDir, ...fileRec.localRelPath.split('/'))
         if (fileRec.status === 'completed') {
           const fStat = await stat(absFile).catch(() => null)
-          if (
-            !fStat?.isFile() ||
-            (fileRec.expectedBytes != null && fStat.size !== Number(fileRec.expectedBytes))
-          ) {
+          const origMatches =
+            Boolean(fStat?.isFile()) &&
+            (fileRec.expectedBytes == null || fStat.size === Number(fileRec.expectedBytes))
+
+          if (!fileRec.localRelPath.toLowerCase().endsWith('.pdf')) {
+            const matchedPdf = await this.findMatchingLocalPdfCandidate(projDir, proj, fileRec, {
+              requireSha256: origMatches,
+            })
+            if (matchedPdf) {
+              const prevRelPath = fileRec.localRelPath
+              fileRec.localRelPath = matchedPdf.relPath
+              fileRec.transferredBytes = matchedPdf.size
+              if (fileRec.expectedBytes == null) fileRec.expectedBytes = matchedPdf.size
+              if (matchedPdf.sha256 && !fileRec.expectedSha256) fileRec.expectedSha256 = matchedPdf.sha256
+              if (matchedPdf.isPdfHeader && isGenericBinaryMime(fileRec.mimeType)) {
+                fileRec.mimeType = 'application/pdf'
+              }
+              await this.relinkPaperInStore(projDir, prevRelPath, matchedPdf.relPath)
+              continue
+            }
+          }
+
+          if (!origMatches) {
             fileRec.status = 'pending'
             fileRec.transferredBytes = 0
           } else {
             fileRec.transferredBytes = fStat.size
           }
         } else if (fileRec.status === 'downloading' || fileRec.status === 'pending' || fileRec.status === 'failed') {
+          if (!fileRec.localRelPath.toLowerCase().endsWith('.pdf') && fileRec.expectedSha256) {
+            const matchedPdf = await this.findMatchingLocalPdfCandidate(projDir, proj, fileRec, {
+              requireSha256: true,
+            })
+            if (matchedPdf) {
+              const prevRelPath = fileRec.localRelPath
+              fileRec.localRelPath = matchedPdf.relPath
+              fileRec.status = 'completed'
+              fileRec.transferredBytes = matchedPdf.size
+              fileRec.lastError = null
+              if (fileRec.expectedBytes == null) fileRec.expectedBytes = matchedPdf.size
+              if (matchedPdf.isPdfHeader && isGenericBinaryMime(fileRec.mimeType)) {
+                fileRec.mimeType = 'application/pdf'
+              }
+              await this.relinkPaperInStore(projDir, prevRelPath, matchedPdf.relPath)
+              continue
+            }
+          }
+
           const partPath = join(projDir, PART_SUBDIR_REL, `${sanitizeMigrationSegment(fileRec.entryId, 'entry')}.part`)
           const pStat = await stat(partPath).catch(() => null)
           fileRec.transferredBytes = pStat?.isFile() ? pStat.size : 0
@@ -715,7 +1023,12 @@ export class ProjectMigrationService {
    */
   allocateEntryLocalRelPath(projState, entry, overrideExt = null) {
     const prev = projState.files?.[entry.id]
-    if (prev?.localRelPath && prev.cloudPath === entry.path && !overrideExt) {
+    const entryCloudPath = String(entry.path || '')
+    if (
+      prev?.localRelPath &&
+      prev.cloudPath === entryCloudPath &&
+      (!overrideExt || prev.localRelPath.toLowerCase().endsWith(overrideExt.toLowerCase()))
+    ) {
       return prev.localRelPath
     }
     const rawParts = String(entry.path || entry.name || 'file')
@@ -723,10 +1036,7 @@ export class ProjectMigrationService {
       .split('/')
       .filter(Boolean)
     const dirParts = rawParts.slice(0, -1).map(seg => sanitizeMigrationSegment(seg, 'folder'))
-    let fileBase = sanitizeMigrationSegment(rawParts.at(-1) || entry.name || 'file', 'file')
-    if (overrideExt && !fileBase.toLowerCase().endsWith(overrideExt.toLowerCase())) {
-      fileBase = `${fileBase}${overrideExt}`
-    }
+    const fileBase = sanitizeMigrationFileName(rawParts.at(-1) || entry.name || 'file', 'file', overrideExt)
 
     const takenLower = new Set(
       Object.values(projState.files || {})
@@ -870,6 +1180,7 @@ export class ProjectMigrationService {
     source,
     signal,
     onProgress,
+    resolveFinalRelPath = null,
   }) {
     const partDir = await this.ensureSafeDirectory(projectDir, '.jadense/migration-part')
     const safeKey = sanitizeMigrationSegment(entryId, 'entry')
@@ -882,6 +1193,9 @@ export class ProjectMigrationService {
     const expectedSha256 = typeof source.sha256 === 'string' && /^[a-f0-9]{64}$/i.test(source.sha256)
       ? source.sha256.toLowerCase()
       : null
+    const sourcePdfHint =
+      isPdfMimeType(source.mimeType) ||
+      String(source.filename || '').trim().toLowerCase().endsWith('.pdf')
 
     let offset = 0
     const existingPartStat = await stat(partFile).catch(() => null)
@@ -897,9 +1211,17 @@ export class ProjectMigrationService {
         // 分片在上一轮已完整落盘但尚未 rename：直接校验后发布，免重下
         const verified = await streamSha256AndSize(partFile)
         if (!expectedSha256 || verified.sha256 === expectedSha256) {
-          await this.promotePartToFinal(projectDir, partFile, partMetaFile, localRelPath)
+          const detectedPdf = Boolean(verified.isPdfHeader || sourcePdfHint)
+          const finalRelPath = resolveFinalRelPath ? resolveFinalRelPath({ detectedPdf }) : localRelPath
+          await this.promotePartToFinal(projectDir, partFile, partMetaFile, finalRelPath)
           onProgress?.(verified.size, { deltaBytes: 0, resumedFromOffset: existingPartStat.size })
-          return { bytes: verified.size, sha256: verified.sha256, resumedFromOffset: existingPartStat.size }
+          return {
+            bytes: verified.size,
+            sha256: verified.sha256,
+            resumedFromOffset: existingPartStat.size,
+            localRelPath: finalRelPath,
+            detectedPdf,
+          }
         }
       }
       if (existingPartStat.size > 0 && (expectedBytes == null || existingPartStat.size < expectedBytes)) {
@@ -960,6 +1282,10 @@ export class ProjectMigrationService {
       throw new Error(`文件下载失败（HTTP ${response.status}）。`)
     }
 
+    const responsePdfHint =
+      isPdfMimeType(response.headers?.get?.('content-type') || '') ||
+      contentDispositionIndicatesPdf(response.headers?.get?.('content-disposition') || '')
+
     const effectiveResumeOffset = appendMode ? resumedFromOffset : 0
     let currentBytes = offset
     let lastReportedBytes = offset
@@ -1017,11 +1343,15 @@ export class ProjectMigrationService {
       throw new Error('下载文件 SHA-256 完整性校验未通过，已清理损坏分片，可重试下载。')
     }
 
-    await this.promotePartToFinal(projectDir, partFile, partMetaFile, localRelPath)
+    const detectedPdf = Boolean(verified.isPdfHeader || sourcePdfHint || responsePdfHint)
+    const finalRelPath = resolveFinalRelPath ? resolveFinalRelPath({ detectedPdf }) : localRelPath
+    await this.promotePartToFinal(projectDir, partFile, partMetaFile, finalRelPath)
     return {
       bytes: verified.size,
       sha256: verified.sha256,
       resumedFromOffset: appendMode ? resumedFromOffset : 0,
+      localRelPath: finalRelPath,
+      detectedPdf,
     }
   }
 
@@ -1277,12 +1607,21 @@ export class ProjectMigrationService {
           }
 
           // 4. 合并文件状态表（保留已完成且版本一致的文件检查点，避免重复下载）
+          const paperBySourceEntryId = new Map()
+          for (const paper of manifestPapers) {
+            if (paper?.sourceEntryId) {
+              paperBySourceEntryId.set(paper.sourceEntryId, paper)
+            }
+          }
+
           const seenEntryIds = new Set()
           for (const entry of cloudFiles) {
             if (!entry?.id) continue
             seenEntryIds.add(entry.id)
             const prevFile = projState.files[entry.id]
-            const localRelPath = this.allocateEntryLocalRelPath(projState, entry)
+            const paperInfo = paperBySourceEntryId.get(entry.id) || null
+            const requiredExt = inferEntryRequiredExt(entry, paperInfo)
+            let localRelPath = this.allocateEntryLocalRelPath(projState, entry, requiredExt)
             const sameVersion = prevFile && prevFile.sourceVersion === (entry.sourceVersion ?? null)
 
             let nextStatus = 'pending'
@@ -1295,10 +1634,48 @@ export class ProjectMigrationService {
               if (st?.isFile() && (entry.sizeBytes == null || st.size === Number(entry.sizeBytes))) {
                 nextStatus = 'completed'
                 transferredBytes = st.size
+              } else if (prevFile.localRelPath && prevFile.localRelPath !== localRelPath) {
+                // 历史无后缀 PDF：优先认领用户已手动补齐 .pdf 后缀的文件；若仍为旧无后缀文件则原地补齐 .pdf 避免重下
+                const renamedMatch = await this.findMatchingLocalPdfCandidate(projectDir, projState, prevFile, {
+                  extraCandidates: [localRelPath],
+                  expectedBytesOverride: entry.sizeBytes != null ? Number(entry.sizeBytes) : prevFile.expectedBytes,
+                })
+                if (renamedMatch) {
+                  const prevRelPath = prevFile.localRelPath
+                  localRelPath = renamedMatch.relPath
+                  nextStatus = 'completed'
+                  transferredBytes = renamedMatch.size
+                  await this.relinkPaperInStore(projectDir, prevRelPath, localRelPath)
+                } else {
+                  const prevAbs = inside(projectDir, join(projectDir, ...prevFile.localRelPath.split('/')))
+                  const prevLstat = await lstat(prevAbs).catch(() => null)
+                  const targetExists = await lstat(absLocal).then(() => true, () => false)
+                  const expectedSize = entry.sizeBytes != null ? Number(entry.sizeBytes) : prevFile.expectedBytes
+                  if (
+                    !targetExists &&
+                    prevLstat?.isFile() &&
+                    !prevLstat.isSymbolicLink() &&
+                    (expectedSize == null || prevLstat.size === Number(expectedSize))
+                  ) {
+                    const targetParts = localRelPath.split('/').filter(Boolean)
+                    await this.ensureSafeDirectory(projectDir, targetParts.slice(0, -1).join('/'))
+                    await rename(prevAbs, absLocal)
+                    nextStatus = 'completed'
+                    transferredBytes = prevLstat.size
+                    await this.relinkPaperInStore(projectDir, prevFile.localRelPath, localRelPath)
+                  }
+                }
               }
             } else if (sameVersion && prevFile?.transferredBytes > 0) {
               transferredBytes = prevFile.transferredBytes
             }
+
+            const resolvedMimeType =
+              requiredExt === '.pdf' && isGenericBinaryMime(entry.mimeType)
+                ? 'application/pdf'
+                : isPdfMimeType(prevFile?.mimeType) && isGenericBinaryMime(entry.mimeType)
+                  ? prevFile.mimeType
+                  : (entry.mimeType || prevFile?.mimeType || 'application/octet-stream')
 
             projState.files[entry.id] = {
               entryId: entry.id,
@@ -1309,7 +1686,7 @@ export class ProjectMigrationService {
               representation: entry.representation || 'source',
               sourceId: entry.sourceId,
               sourceVersion: entry.sourceVersion ?? null,
-              mimeType: entry.mimeType || 'application/octet-stream',
+              mimeType: resolvedMimeType,
               expectedBytes: entry.sizeBytes != null ? Number(entry.sizeBytes) : (prevFile?.expectedBytes ?? null),
               expectedSha256: prevFile?.expectedSha256 ?? null,
               transferredBytes,
@@ -1385,6 +1762,19 @@ export class ProjectMigrationService {
                   fileRec.lastError = null
                   recordRunBytes(runRef, written.bytes)
                 } else if (source.kind === 'signed_url' && source.url) {
+                  const sourceIndicatesPdf =
+                    isPdfMimeType(source.mimeType) ||
+                    String(source.filename || '').trim().toLowerCase().endsWith('.pdf')
+                  if (sourceIndicatesPdf && !fileRec.localRelPath.toLowerCase().endsWith('.pdf')) {
+                    const nextRel = this.allocateEntryLocalRelPath(
+                      projState,
+                      { id: fileRec.entryId, path: fileRec.cloudPath, name: source.filename || basename(fileRec.cloudPath) },
+                      '.pdf',
+                    )
+                    fileRec.localRelPath = nextRel
+                    activeTrack.path = nextRel
+                    fileRec.mimeType = 'application/pdf'
+                  }
                   if (source.bytes != null) {
                     fileRec.expectedBytes = Number(source.bytes)
                     activeTrack.expectedBytes = Number(source.bytes)
@@ -1392,30 +1782,74 @@ export class ProjectMigrationService {
                   if (source.sha256) fileRec.expectedSha256 = source.sha256
                   fileRec.sourceVersion = source.sourceVersion ?? fileRec.sourceVersion
 
-                  const dl = await this.downloadBinaryWithRangeResume({
-                    projectDir,
-                    entryId: fileRec.entryId,
-                    localRelPath: fileRec.localRelPath,
-                    source,
-                    signal,
-                    onProgress: (bytesNow, meta) => {
-                      fileRec.transferredBytes = bytesNow
-                      activeTrack.transferredBytes = bytesNow
-                      if (meta?.resumedFromOffset > 0 && !activeTrack.countedResume) {
-                        activeTrack.resumedFromOffset = meta.resumedFromOffset
-                        activeTrack.countedResume = true
-                        runRef.resumedFilesCount = (runRef.resumedFilesCount || 0) + 1
-                      }
-                      if (meta?.deltaBytes > 0) {
-                        recordRunBytes(runRef, meta.deltaBytes)
-                      }
-                    },
-                  })
-                  fileRec.transferredBytes = dl.bytes
-                  fileRec.expectedBytes = dl.bytes
-                  fileRec.expectedSha256 = dl.sha256
-                  fileRec.status = 'completed'
-                  fileRec.lastError = null
+                  // 若本地已存在与云端 SHA-256 及字节数完全一致的 .pdf 文件（如旧状态回退为 pending 后用户已手动补后缀），直接认领免重下
+                  const existingVerifiedPdf = source.sha256
+                    ? await this.findMatchingLocalPdfCandidate(projectDir, projState, fileRec, {
+                        requireSha256: true,
+                        extraCandidates: fileRec.localRelPath.toLowerCase().endsWith('.pdf') ? [fileRec.localRelPath] : [],
+                        expectedBytesOverride: source.bytes ?? fileRec.expectedBytes,
+                        expectedSha256Override: source.sha256,
+                      })
+                    : null
+
+                  if (existingVerifiedPdf) {
+                    const prevRelPath = fileRec.localRelPath
+                    fileRec.localRelPath = existingVerifiedPdf.relPath
+                    activeTrack.path = existingVerifiedPdf.relPath
+                    fileRec.transferredBytes = existingVerifiedPdf.size
+                    fileRec.expectedBytes = existingVerifiedPdf.size
+                    fileRec.expectedSha256 = existingVerifiedPdf.sha256
+                    if (existingVerifiedPdf.isPdfHeader && isGenericBinaryMime(fileRec.mimeType)) {
+                      fileRec.mimeType = 'application/pdf'
+                    }
+                    fileRec.status = 'completed'
+                    fileRec.lastError = null
+                    const safePartKey = sanitizeMigrationSegment(fileRec.entryId, 'entry')
+                    await rm(join(projectDir, PART_SUBDIR_REL, `${safePartKey}.part`), { force: true }).catch(() => {})
+                    await rm(join(projectDir, PART_SUBDIR_REL, `${safePartKey}.part.json`), { force: true }).catch(() => {})
+                    await this.relinkPaperInStore(projectDir, prevRelPath, existingVerifiedPdf.relPath)
+                  } else {
+                    const dl = await this.downloadBinaryWithRangeResume({
+                      projectDir,
+                      entryId: fileRec.entryId,
+                      localRelPath: fileRec.localRelPath,
+                      source,
+                      signal,
+                      resolveFinalRelPath: ({ detectedPdf }) => {
+                        if (detectedPdf && !fileRec.localRelPath.toLowerCase().endsWith('.pdf')) {
+                          const nextRel = this.allocateEntryLocalRelPath(
+                            projState,
+                            { id: fileRec.entryId, path: fileRec.cloudPath, name: source.filename || basename(fileRec.cloudPath) },
+                            '.pdf',
+                          )
+                          fileRec.localRelPath = nextRel
+                          activeTrack.path = nextRel
+                          fileRec.mimeType = 'application/pdf'
+                        }
+                        return fileRec.localRelPath
+                      },
+                      onProgress: (bytesNow, meta) => {
+                        fileRec.transferredBytes = bytesNow
+                        activeTrack.transferredBytes = bytesNow
+                        if (meta?.resumedFromOffset > 0 && !activeTrack.countedResume) {
+                          activeTrack.resumedFromOffset = meta.resumedFromOffset
+                          activeTrack.countedResume = true
+                          runRef.resumedFilesCount = (runRef.resumedFilesCount || 0) + 1
+                        }
+                        if (meta?.deltaBytes > 0) {
+                          recordRunBytes(runRef, meta.deltaBytes)
+                        }
+                      },
+                    })
+                    fileRec.transferredBytes = dl.bytes
+                    fileRec.expectedBytes = dl.bytes
+                    fileRec.expectedSha256 = dl.sha256
+                    if (dl.detectedPdf && isGenericBinaryMime(fileRec.mimeType)) {
+                      fileRec.mimeType = 'application/pdf'
+                    }
+                    fileRec.status = 'completed'
+                    fileRec.lastError = null
+                  }
                 } else {
                   throw new Error('未知云端文件源响应格式。')
                 }

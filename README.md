@@ -7,10 +7,10 @@
 <p align="center"><strong>在 DeepSeek Harness 里读论文、查原文出处、做可编辑科研配图</strong></p>
 
 <p align="center">
-  <a href="https://www.deepseek.com/harness/"><img src="https://img.shields.io/badge/DeepSeek_Harness-%5E0.2.2--rc.3-3867f6" alt="DeepSeek Harness ^0.2.2-rc.3"></a>
-  <a href="https://github.com/jadense-ai/dsh-science/releases/latest"><img src="https://img.shields.io/github/v/release/jadense-ai/dsh-science?color=3867f6" alt="GitHub Release"></a>
+  <a href="https://www.deepseek.com/harness/"><img src="https://img.shields.io/badge/DeepSeek_Harness-%5E0.2.2--rc.3-0fa76e" alt="DeepSeek Harness ^0.2.2-rc.3"></a>
+  <a href="https://github.com/jadense-ai/dsh-science/releases/latest"><img src="https://img.shields.io/github/v/release/jadense-ai/dsh-science?color=0fa76e" alt="GitHub Release"></a>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/License-AGPL--3.0--only-475569" alt="AGPL-3.0-only"></a>
-  <a href="#data-and-privacy"><img src="https://img.shields.io/badge/本地优先-免账号可用-3867f6" alt="本地优先 · 免账号可用"></a>
+  <a href="#data-and-privacy"><img src="https://img.shields.io/badge/本地优先-免账号可用-0fa76e" alt="本地优先 · 免账号可用"></a>
 </p>
 
 <p align="center">
@@ -113,8 +113,8 @@ dsh plugin --profile desktop add "$PWD/jadense-dsh-science-1.0.1.tgz"
 
 ### 第三步：做第一幅可编辑论文配图
 
-- **从现成期刊图例开始改**：打开左侧栏 **「绘图库 → ＋新建画板 → 浏览论文图例」**，挑一幅符合你研究方向的样例点「使用此样例」，就可以直接拖动图层、改文字、调箭头，并在本地导出 PNG、分层 SVG 或 PDF。
-- **用自己的实验数据画图**：把实验数据 `measurements.csv` 放进当前工作区，点亮输入框左下角的 **「科研绘图」** 图标，对 AI 说：*“用这份数据画一条带误差带的均值曲线放到 B 面板，按 183 mm 双栏、7 pt 坐标字号排版。”* 之后需要改坐标范围时，让 AI 重跑脚本更新曲线即可，你手调好的其他面板和文字位置不会乱。
+- **新建空白画板**：在左侧「绘图库」点击「＋新建画板」，即可创建期刊双栏空白画板。空库中的论文图例可用于试用图层编辑与本地导出。
+- **用自己的实验数据画图**：把实验数据 `measurements.csv` 放进当前工作区，在输入框输入 **`/plotfig-sci`**（或键入 `/` 选择 `plotfig-sci`）并发送：*“/plotfig-sci 用这份数据画一条带误差带的均值曲线放到 B 面板，按 183 mm 双栏、7 pt 坐标字号排版。”* 后续在同一对话里微调坐标范围或字号时无需重复输入 `/plotfig-sci`，直接让 AI 重跑脚本更新曲线即可，你手调好的其他面板和文字位置不会乱。
 
 ---
 
@@ -209,7 +209,7 @@ npm pack
 <details>
 <summary><strong>面向插件开发者的架构设计与 9 项受控 Agent 工具边界（点击展开）</strong></summary>
 
-1. **按需激活与零提示词污染**：会话激活状态按 `会话手动开关 (on|off) → 工作区含 .jadense/papers → 选用 jadense-research 预设 → 默认自动模式 (auto)` 顺序判定。未激活时，前置钩子完全剥离科研与绘图提示词（普通代码会话 **`0 B` 注入**）；所有包含论文标题或文件路径的动态提示块均声明 `interpolate: false`，防止标题中的 LaTeX `{{...}}` 触发模板解析错误。
+1. **按需激活与零提示词污染**：科研模式按 `会话手动开关 (on|off) → 工作区含 .jadense/papers → 选用 jadense-research 预设 → 默认自动模式 (auto)` 顺序判定；科研绘图 Harness 通过 DSH 原生 `ctx.skills` 注册为内置 `/plotfig-sci` 技能（`userInvocable: true, modelInvocable: false`），并由 `agent/pre-step` 与 `system-prompt/assemble` 钩子在用户输入 `/plotfig-sci`（或从绘图库选择「继续编辑」）后自动激活当前会话的动态画布上下文。未激活时，前置钩子完全剥离科研与绘图提示词（普通代码会话 **`0 B` 注入**）；所有包含论文标题或文件路径的动态提示块均声明 `interpolate: false`，防止标题中的 LaTeX `{{...}}` 触发模板解析错误。
 2. **开放五层本地论文存储**：每篇入库文献在 `.jadense/papers/<paperId>/` 下保存为人类与程序均可直接读取的文件：`meta.json`（标准题录与去重键）、`outline.json`（章节树、带归一化页内坐标的段落块 `blocks` 与三线表矩阵）、`fulltext.md`（按页锚定正文）、`annotations.jsonl`（四色批注）与 `notes.md`。未导入论文的普通文件夹不会生成隐藏目录。
 3. **插图资产隔离与单图并发锁**：每幅插图独立存储于 `plotfig/figures/<figureId>/`，共享内容寻址图像池；AI 编排或付费生图期间登记单图独占锁（并发写入返回 `423 PLOTFIG_FIGURE_BUSY`），并可通过离线 `preview` 合成整图 PNG 供多模态模型自检排版。
 

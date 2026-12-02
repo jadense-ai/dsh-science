@@ -2,22 +2,29 @@
 import React, { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { Button, Input } from '@deepseek-ai/dsh-client-ui-primitives'
 import { AccountLoginDialog } from './account-login.jsx'
-import { ResearchPanel, SearchKeys } from './sidebar.jsx'
+import { ResearchPanel } from './sidebar.jsx'
+import { ToolsSettings } from './tools-settings.jsx'
 import { HelpPanel } from './help-panel.jsx'
 import {
   HelpCircleIcon,
   HelpGuideIcon,
   HelpTabIcon,
-  JadenseLogoIcon,
   LibraryGuideIcon,
   LibraryNavIcon,
   PlotfigGuideIcon,
   ResearchWorkshopGuideIcon,
   ResearchWorkshopIcon,
+  SettingsConnectionIcon,
+  SettingsDrawingIcon,
+  SettingsGeneralIcon,
+  SettingsToolsIcon,
+  SlidesGuideIcon,
+  SlidesNavIcon,
 } from './tab-icons.jsx'
-import { ChoiceMenu, Feedback, useLoad } from './panel-controls.jsx'
-import { MODE_EVENT, ResearchModeToggle } from './mode-toggle.jsx'
+import { Feedback, useLoad } from './panel-controls.jsx'
+import { MODE_EVENT, ResearchModeSelect, ResearchModeToggle, SettingSpinnerIcon } from './mode-toggle.jsx'
 import { LIBRARY_TARGET_EVENT, LibraryMainPage } from './library-main.jsx'
+import { notifyLibraryChanged } from './paper-detail.jsx'
 import { LIBRARY_TAB_ID, LIBRARY_TAB_KIND, LibrarySidebarTab, LibraryTabTitle } from './library-sidebar.jsx'
 import {
   buildPaperAddress,
@@ -30,12 +37,10 @@ import {
   publishPaperJump,
 } from './paper-reader.jsx'
 import { installCitationInteractions } from './citation-ui.jsx'
-import { ScholarToolView } from './tool-views.jsx'
+import { LiteratureToolView, ScholarToolView } from './tool-views.jsx'
 import { notifyPlotfigConfigChanged, PlotfigByokSettings } from './plotfig-settings.jsx'
 import {
   PLOTFIG_CANVAS_UPDATED_EVENT,
-  PLOTFIG_STATE_EVENT,
-  PlotfigComposerTrigger,
   PlotfigNavIcon,
   PlotfigToolView,
   publishPlotfigFocus,
@@ -50,6 +55,13 @@ import {
   PlotfigSidebarTab,
   PlotfigTabTitle,
 } from './plotfig-workspace.jsx'
+import { publishSlidesFocus, SlidesToolView } from './slides-composer.jsx'
+import {
+  SLIDES_TAB_ID,
+  SLIDES_TAB_KIND,
+  SlidesSidebarTab,
+  SlidesTabTitle,
+} from './slides-workspace.jsx'
 import { createNavigateAction, showToast, ToastViewport } from './toast.jsx'
 import {
   ProjectMigrationEntryCard,
@@ -67,54 +79,66 @@ const HELP_KIND = 'jadense-help'
 const LIBRARY_PANEL_ID = 'jadense-library'
 const ACCOUNT_EVENT = 'jadense-research-account'
 const NAVIGATE_EVENT = 'jadense-research-navigate'
+const HELP_NAVIGATE_EVENT = 'jadense-help-navigate'
 const DRAWING_SETTINGS_ID = 'jadense-in-dsh:drawing'
 
 const SETTINGS_PAGES = [
-  { id: 'jadense-in-dsh', label: '常规', component: LocalWorkbenchSettings },
-  { id: 'jadense-in-dsh:connection', label: '连接攻玉', component: AccountSection },
-  { id: DRAWING_SETTINGS_ID, label: '绘图配置', component: PlotfigByokSettings },
-  { id: 'jadense-in-dsh:tools', label: '工具管理', component: SearchKeys },
+  { id: 'jadense-in-dsh', label: '常规', subtitle: '配置科研模式开关与全局个人文献库路径', component: LocalWorkbenchSettings, icon: SettingsGeneralIcon },
+  { id: 'jadense-in-dsh:connection', label: '连接攻玉', subtitle: '管理攻玉账号、模型同步与云端研究项目迁移', component: AccountSection, icon: SettingsConnectionIcon },
+  { id: DRAWING_SETTINGS_ID, label: '图像模型', subtitle: '填入各提供商的 API 密钥即可使用其图像生成模型。', component: PlotfigByokSettings, icon: SettingsDrawingIcon },
+  { id: 'jadense-in-dsh:tools', label: '工具管理', subtitle: '查看并管理插件内置的科研工具、数据源与 Agent 开放策略', component: ToolsSettings, icon: SettingsToolsIcon },
 ]
 
-/** 共享品牌标题；宿主只挂载所选分区的表单与对应数据读取。 */
+/** 宿主只挂载所选设置分区的表单与对应数据读取，直接以当前配置页名称作为顶部主标题。 */
 function ScienceSettingsPage({ page, ...pageProps }) {
   const Content = page.component
   return <section className="jds-panel jds-science-settings" aria-label={page.label}>
     <header className="jds-settings-header">
-      <h2>攻玉科研（Jadense Science）</h2>
-      <h3>{page.label}</h3>
+      <h2>{page.label}</h2>
+      {page.subtitle && <p className="jds-settings-subtitle">{page.subtitle}</p>}
     </header>
     <Content {...pageProps} />
   </section>
 }
 
 // 本地科研工作台全局偏好（无需登录攻玉云账号即可随时配置）。
-function LocalWorkbenchSettings({ call }) {
+function LocalWorkbenchSettings({ call, initialModeOpen = false }) {
   const modeState = useLoad(useCallback(() => call('mode', { action: 'get' }), [call]))
   const libState = useLoad(useCallback(() => call('papers', { action: 'settings' }), [call]))
   const directoryId = useId()
   const [draftDir, setCustomDir] = useState(null)
+  const [savingMode, setSavingMode] = useState(false)
+  const [savingDir, setSavingDir] = useState(false)
   const customDir = draftDir ?? libState.data?.libraryDir ?? ''
+  const modeBusy = savingMode || (modeState.busy && !modeState.data)
+  const dirBusy = savingDir || (libState.busy && !libState.data)
 
   async function updateDefaultMode(nextMode) {
+    setSavingMode(true)
     try {
       await call('mode', { action: 'setDefault', defaultMode: nextMode })
       window.dispatchEvent(new CustomEvent(MODE_EVENT))
       modeState.refresh()
-      showToast({ id: 'settings-default-mode', tone: 'success', text: '默认科研模式已更新' })
+      showToast({ id: 'settings-default-mode', tone: 'success', text: '科研模式开关已更新' })
     } catch (e) {
       showToast({ id: 'settings-default-mode-err', tone: 'error', text: e.message })
+    } finally {
+      setSavingMode(false)
     }
   }
 
   async function saveLibraryDir(nextDir) {
+    setSavingDir(true)
     try {
       const res = await call('papers', { action: 'setLibraryDir', libraryDir: nextDir })
       setCustomDir(res.libraryDir || '')
       libState.refresh()
+      notifyLibraryChanged()
       showToast({ id: 'settings-lib-dir', tone: 'success', text: '全局个人文献库路径已生效' })
     } catch (e) {
       showToast({ id: 'settings-lib-dir-err', tone: 'error', text: e.message })
+    } finally {
+      setSavingDir(false)
     }
   }
 
@@ -131,42 +155,45 @@ function LocalWorkbenchSettings({ call }) {
   }
 
   return (
-    <div className="jds-section">
-      <div className="jds-option-row">
-        <span>新会话默认科研模式</span>
-        <ChoiceMenu
-          label="默认科研模式"
+    <div className="jds-settings-list">
+      <div className="jds-setting-row jds-setting-row-top" role="group" aria-label="科研模式开关">
+        <div className="jds-setting-row-text">
+          <div className="jds-setting-row-title">科研模式开关</div>
+          <p className="jds-setting-row-desc">
+            含本地文献库（<code>.jadense/papers</code>）的工作区或使用科研预设的会话会自动启用科研模式。
+          </p>
+          <Feedback state={modeState} showLoading={false} />
+        </div>
+        <ResearchModeSelect
+          label="科研模式开关"
           value={modeState.data?.defaultMode || 'auto'}
-          change={updateDefaultMode}
-          options={[
-            { id: 'auto', label: '自动感知（推荐）' },
-            { id: 'on', label: '默认开启' },
-            { id: 'off', label: '默认关闭（纯原生 DSH）' },
-          ]}
+          busy={modeBusy}
+          onChange={updateDefaultMode}
+          initialOpen={initialModeOpen}
         />
       </div>
-      <p className="jds-muted">
-        含本地文献库（<code>.jadense/papers</code>）的工作区或使用科研预设的会话会自动启用科研模式。
-      </p>
-      <Feedback state={modeState} />
 
       <div className="jds-field jds-settings-directory">
         <label htmlFor={directoryId}>全局个人文献库本地目录</label>
+        <p className="jds-setting-row-desc">
+          在文献库执行「扫描本地目录」时将递归原位纳管该目录及子目录中的 PDF；题录索引与笔记保存在 <code>.jadense/papers/</code>，通过界面新导入的 PDF 原件保存在 <code>papers/</code>。
+        </p>
         <div className="jds-settings-directory-input">
           <Input
             id={directoryId}
             value={customDir}
+            aria-busy={dirBusy || undefined}
             onChange={e => setCustomDir(e.target.value)}
             placeholder="默认位于 $DSH_HOME/jadense/library"
           />
         </div>
         <div className="jds-actions">
-          {modeState.data?.canPickDirectory && <Button size="sm" variant="outline" onClick={browseLibraryDir}>选择目录</Button>}
-          <Button size="sm" disabled={draftDir === null} onClick={() => saveLibraryDir(customDir)}>保存路径</Button>
-          <Button size="sm" variant="outline" onClick={() => saveLibraryDir('')}>恢复默认目录</Button>
+          {modeState.data?.canPickDirectory && <Button size="sm" variant="outline" disabled={savingDir} onClick={browseLibraryDir}>选择目录</Button>}
+          <Button size="sm" disabled={draftDir === null || savingDir} onClick={() => saveLibraryDir(customDir)}>保存路径</Button>
+          <Button size="sm" variant="outline" disabled={dirBusy} onClick={() => saveLibraryDir('')}>恢复默认目录</Button>
         </div>
+        <Feedback state={libState} showLoading={false} />
       </div>
-      <Feedback state={libState} />
     </div>
   )
 }
@@ -205,10 +232,10 @@ function DailyCheckIn({ accountCall, refreshBalance, revision }) {
   </section>
 }
 
-function AccountSection({ accountCall, researchCall, onOpenWorkspace, onOpenLibraryMain, sidebar = false }) {
-  const [state, setState] = useState(null)
+function AccountSection({ accountCall, researchCall, onOpenWorkspace, onOpenLibraryMain, sidebar = false, initialState = null, initialBusy }) {
+  const [state, setState] = useState(initialState)
   const [error, setError] = useState('')
-  const [busy, setBusy] = useState(true)
+  const [busy, setBusy] = useState(initialBusy !== undefined ? Boolean(initialBusy) : !initialState)
   const [login, setLogin] = useState(null)
   const [revision, bump] = useState(0)
   const mounted = useRef(false)
@@ -278,24 +305,65 @@ function AccountSection({ accountCall, researchCall, onOpenWorkspace, onOpenLibr
 
   return <section aria-label={sidebar ? '账号概览' : '账号连接'} className="jds-panel">
     <div className="jds-section">
-      <h3 className="jds-heading">攻玉账号</h3>
-      <div className="jds-card">
-        <div className="jds-account-row">
-          <div className="jds-grow">
-            <div className="jds-name">{state?.user || '连接攻玉账号'}</div>
-            {!state?.user && <p className="jds-muted">按需使用攻玉文本模型与个人云服务。生图 API 可在「绘图配置」中单独添加。</p>}
+      {sidebar && <h3 className="jds-heading">攻玉账号</h3>}
+      {busy && !state ? (
+        <div className="jds-card jds-account-skeleton" aria-busy="true" aria-label="加载账号信息">
+          <div className="jds-account-row">
+            <div className="jds-account-identity">
+              <span className="jds-skeleton-line is-title" />
+              {!sidebar && <span className="jds-skeleton-line is-sub" />}
+            </div>
+            <span className="jds-skeleton-line is-pill" />
           </div>
-          {state?.user ? <span className="jds-muted">已连接</span> :
-            <Button variant="primary" disabled={busy} onClick={openLogin}>连接账号</Button>}
         </div>
-        {!sidebar && state?.user && <p className="jds-muted jds-settings-balance">可用积分 · {state.points == null ? '暂不可用' : formatPointBalance(state.points)}</p>}
-        {!sidebar && state?.user && <p className="jds-muted">在 DSH 对话输入框的模型菜单中可选择已同步的攻玉文本模型。</p>}
-        {state?.user && <div className="jds-actions jds-divider">
-          <Button variant="outline" size="sm" disabled={busy} onClick={() => act('status')}>刷新</Button>
-          <Button size="sm" disabled={busy} onClick={openLogin}>重新连接</Button>
-          <Button size="sm" disabled={busy} onClick={() => act('logout')}>退出攻玉账号</Button>
-        </div>}
-      </div>
+      ) : !state && error ? (
+        <div className="jds-card jds-account-error">
+          <p role="alert">{error}</p>
+          <Button size="sm" variant="outline" onClick={() => act('status')}>重试</Button>
+        </div>
+      ) : (
+        <div className="jds-card">
+          <div className="jds-account-row">
+            <div className="jds-grow jds-account-identity">
+              <div className="jds-name">{state?.user || '连接攻玉账号'}</div>
+              {!sidebar && state?.user && (
+                <p className="jds-muted jds-settings-balance">
+                  可用积分 · {state.points == null ? '暂不可用' : formatPointBalance(state.points)}
+                </p>
+              )}
+              {!state?.user && <p className="jds-muted">按需使用攻玉文本模型、图像模型与个人云服务。自定义生图供应商可在「图像模型」中单独添加。</p>}
+            </div>
+            {state?.user ? (
+              <span className="jds-account-status">
+                <span className="jds-account-status-dot" aria-hidden="true" />
+                已连接
+              </span>
+            ) : (
+              <Button variant="primary" disabled={busy} onClick={openLogin}>连接账号</Button>
+            )}
+          </div>
+          {state?.user && <div className="jds-account-footer">
+            <button
+              type="button"
+              className="jds-account-action-btn"
+              disabled={busy}
+              aria-busy={busy || undefined}
+              onClick={() => act('status')}
+            >
+              {busy && <SettingSpinnerIcon size={13} />}
+              <span>刷新</span>
+            </button>
+            <button
+              type="button"
+              className="jds-account-logout-btn"
+              disabled={busy}
+              onClick={() => act('logout')}
+            >
+              退出攻玉账号
+            </button>
+          </div>}
+        </div>
+      )}
     </div>
     {sidebar && state?.user && <>
       <div className="jds-section">
@@ -320,18 +388,13 @@ function AccountSection({ accountCall, researchCall, onOpenWorkspace, onOpenLibr
         onJumpToAccount={openLogin}
       />
     )}
-    {busy && !state && <p className="jds-muted" role="status">正在读取账号…</p>}
-    {!state && !busy && error && <>
-      <p role="alert">{error}</p>
-      <Button variant="outline" onClick={() => act('status')}>重试</Button>
-    </>}
 
     {login && <AccountLoginDialog accountCall={accountCall} onClose={closeLogin} {...login} />}
 
   </section>
 }
 
-function SessionHeaderUtility({ openResearchTab, openLibraryTab, openPlotfigTab, openHelpTab }) {
+function SessionHeaderUtility({ openResearchTab, openLibraryTab, openPlotfigTab, openSlidesTab, openHelpTab }) {
   return (
     <div className="jds-header-utilities">
       <Button
@@ -360,6 +423,15 @@ function SessionHeaderUtility({ openResearchTab, openLibraryTab, openPlotfigTab,
         onClick={e => openPlotfigTab(e.currentTarget)}
       >
         <PlotfigNavIcon branded />
+      </Button>
+      <Button
+        size="sm"
+        className="jds-header-icon-btn"
+        aria-label="科研PPT侧栏"
+        title="科研PPT"
+        onClick={e => openSlidesTab(e.currentTarget)}
+      >
+        <SlidesNavIcon branded />
       </Button>
       <Button
         size="sm"
@@ -438,6 +510,13 @@ export function apply(ctx) {
   const consumeNavigation = () => {
     const next = pendingNavigation
     pendingNavigation = null
+    return next
+  }
+
+  let pendingHelpSection = null
+  const consumeHelpNavigation = () => {
+    const next = pendingHelpSection
+    pendingHelpSection = null
     return next
   }
 
@@ -609,7 +688,6 @@ export function apply(ctx) {
         focus: true,
       })
       await researchCall('plotfig', { action: 'setSessionState', sessionId: resolvedSessionId, enabled: true })
-        .then(next => window.dispatchEvent(new CustomEvent(PLOTFIG_STATE_EVENT, { detail: next })))
         .catch(() => {})
       publishPlotfigFocus({ canvasId: attached.canvasId, itemId: attached.focusItemId || itemId || figureId, autoFit: true })
       window.dispatchEvent(new CustomEvent(PLOTFIG_CANVAS_UPDATED_EVENT, { detail: { canvasId: attached.canvasId } }))
@@ -635,6 +713,39 @@ export function apply(ctx) {
       }
     } catch {
       // 精简宿主沿用当前绘图入口的同款配置表单。
+    }
+    return false
+  }
+
+  const openAccountSettings = async () => {
+    try {
+      if (typeof uiSettingsRef?.open === 'function') {
+        return (await uiSettingsRef.open('jadense-in-dsh:connection')) !== false
+      }
+    } catch {
+      // 精简宿主安全忽略。
+    }
+    return false
+  }
+
+  const openGeneralSettings = async () => {
+    try {
+      if (typeof uiSettingsRef?.open === 'function') {
+        return (await uiSettingsRef.open('jadense-in-dsh')) !== false
+      }
+    } catch {
+      // 精简宿主安全忽略。
+    }
+    return false
+  }
+
+  const openToolsSettings = async () => {
+    try {
+      if (typeof uiSettingsRef?.open === 'function') {
+        return (await uiSettingsRef.open('jadense-in-dsh:tools')) !== false
+      }
+    } catch {
+      // 精简宿主安全忽略。
     }
     return false
   }
@@ -711,7 +822,11 @@ export function apply(ctx) {
     openSidebarTab(sidebarRight, RESEARCH_KIND, element)
   }
 
-  const openHelpTab = (sidebarRight, element) => {
+  const openHelpTab = (sidebarRight, element, sectionId = null) => {
+    if (sectionId) {
+      pendingHelpSection = sectionId
+      window.dispatchEvent(new CustomEvent(HELP_NAVIGATE_EVENT, { detail: sectionId }))
+    }
     openSidebarTab(sidebarRight, HELP_KIND, element)
   }
 
@@ -722,6 +837,11 @@ export function apply(ctx) {
   const openPlotfigTab = (sidebarRight, element, target = null) => {
     if (target) publishPlotfigFocus(target)
     openSidebarTab(sidebarRight, PLOTFIG_TAB_KIND, element)
+  }
+
+  const openSlidesTab = (sidebarRight, element, target = null) => {
+    if (target) publishSlidesFocus(target)
+    openSidebarTab(sidebarRight, SLIDES_TAB_KIND, element)
   }
 
   const openMigratedWorkspace = workspaceId => {
@@ -748,11 +868,21 @@ export function apply(ctx) {
       label: () => page.label,
       inject: () => page.component === AccountSection
         ? { page, accountCall, researchCall, onOpenWorkspace: openMigratedWorkspace, onOpenLibraryMain: openLibraryMain }
-        : { page, call: researchCall },
+        : page.component === ToolsSettings
+          ? {
+              page,
+              call: researchCall,
+              onOpenDrawingSettings: openByokSettings,
+              onOpenLibraryMain: openLibraryMain,
+              onOpenGeneralSettings: openGeneralSettings,
+            }
+          : page.component === PlotfigByokSettings
+            ? { page, call: researchCall, onOpenAccountSettings: openAccountSettings }
+            : { page, call: researchCall },
     }, ScienceSettingsPage))
     ctx.slots.inject('settings.section.icon', () => ctx.slots.register({
       name: 'settings.section.icon', id: page.id,
-    }, JadenseLogoIcon))
+    }, page.icon))
   })
 
   // 注册左侧导航栏与中央全屏主视图：文献库
@@ -805,6 +935,16 @@ export function apply(ctx) {
     }),
   }, ScholarToolView))
 
+  ctx.slots.inject('tool.call.toolview', () => ctx.slots.register({
+    name: 'tool.call.toolview',
+    key: 'jadense_paper_library',
+    inject: () => ({
+      onOpenLibraryMain: openLibraryMain,
+      onOpenPaperReader: (scope, id, projPath, title, pg, extra) => { void openPaperReader(scope, id, projPath, title, pg, extra) },
+      onOpenToolsSettings: openToolsSettings,
+    }),
+  }, LiteratureToolView))
+
   for (const plotToolName of ['jadense_plotfig_generate', 'jadense_plotfig_canvas']) {
     ctx.slots.inject('tool.call.toolview', () => ctx.slots.register({
       name: 'tool.call.toolview',
@@ -816,6 +956,18 @@ export function apply(ctx) {
         onOpenPlotfigMain: target => openPlotfigMain(target),
       }),
     }, PlotfigToolView))
+  }
+
+  for (const slidesToolName of ['jadense_slides_template', 'jadense_slides_deck']) {
+    ctx.slots.inject('tool.call.toolview', () => ctx.slots.register({
+      name: 'tool.call.toolview',
+      key: slidesToolName,
+      inject: sessionId => ({
+        sessionId,
+        toolName: slidesToolName,
+        onOpenSlidesSidebar: (el, target) => openSlidesTab(sidebarRightRef, el, target),
+      }),
+    }, SlidesToolView))
   }
 
   // 注册原生文档预览器顶栏「学术阅读」一键升维按钮（仅对 .pdf 生效）
@@ -912,6 +1064,20 @@ export function apply(ctx) {
         }],
       }))
       sub.effect(() => sidebarRightTabs.register({
+        id: SLIDES_TAB_ID,
+        kind: SLIDES_TAB_KIND,
+        priority: 'extension',
+        keepMounted: true,
+        title: () => '科研PPT',
+        guide: [{
+          id: 'jadense-slides',
+          order: 59.7,
+          title: () => '科研PPT',
+          description: () => '上传高校/机构 PPTX 母版、预览学术与竞赛幻灯片并导出可编辑 PPTX',
+          icon: SlidesGuideIcon,
+        }],
+      }))
+      sub.effect(() => sidebarRightTabs.register({
         id: RESEARCH_ID,
         kind: RESEARCH_KIND,
         priority: 'extension',
@@ -981,6 +1147,21 @@ export function apply(ctx) {
 
     sub.effect(() => sub.slots.inject('sidebar.right.pane.tab', () => sub.slots.register({
       name: 'sidebar.right.pane.tab',
+      key: SLIDES_TAB_ID,
+      inject: sessionId => ({
+        sessionId,
+        researchCall,
+        onOpenPaperReader: (scope, id, projPath, title, pg, extra) => { void openPaperReader(scope, id, projPath, title, pg, extra) },
+      }),
+    }, SlidesSidebarTab)))
+
+    sub.effect(() => sub.slots.inject('sidebar.right.pane.tab.title', () => sub.slots.register({
+      name: 'sidebar.right.pane.tab.title',
+      key: SLIDES_TAB_ID,
+    }, SlidesTabTitle)))
+
+    sub.effect(() => sub.slots.inject('sidebar.right.pane.tab', () => sub.slots.register({
+      name: 'sidebar.right.pane.tab',
       key: RESEARCH_ID,
       inject: sessionId => ({
         researchCall,
@@ -1008,6 +1189,8 @@ export function apply(ctx) {
       key: HELP_ID,
       inject: () => ({
         openResearchTab: (element, targetSection) => openResearchTab(sidebarRight, element, targetSection),
+        helpNavigationEvent: HELP_NAVIGATE_EVENT,
+        consumeHelpNavigation,
       }),
     }, HelpPanel)))
 
@@ -1038,6 +1221,7 @@ export function apply(ctx) {
         openResearchTab: element => openResearchTab(sidebarRight, element),
         openLibraryTab: element => openLibraryTab(sidebarRight, element),
         openPlotfigTab: element => openPlotfigTab(sidebarRight, element),
+        openSlidesTab: element => openSlidesTab(sidebarRight, element),
         openHelpTab: element => openHelpTab(sidebarRight, element),
       }),
     }, SessionHeaderUtility)))
@@ -1049,23 +1233,9 @@ export function apply(ctx) {
       inject: sessionId => ({
         sessionId,
         researchCall,
-        onOpenLibrarySidebar: element => openLibraryTab(sidebarRight, element),
-        onOpenLibraryMain: projPath => openLibraryMain(projPath),
+        onOpenHelp: element => openHelpTab(sidebarRight, element, 'plugin-features'),
       }),
     }, ResearchModeToggle)))
-
-    sub.effect(() => sub.slots.inject('conversation.input.left', () => sub.slots.register({
-      name: 'conversation.input.left',
-      id: 'jadense-in-dsh:plotfig-trigger',
-      order: 46,
-      inject: sessionId => ({
-        sessionId,
-        researchCall,
-        onOpenPlotfigSidebar: (element, target) => openPlotfigTab(sidebarRight, element, target),
-        onOpenPlotfigMain: target => openPlotfigMain(target),
-        onOpenSettings: openByokSettings,
-      }),
-    }, PlotfigComposerTrigger)))
   }
 
   if (typeof ctx.inject === 'function') {

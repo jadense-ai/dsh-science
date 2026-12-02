@@ -112,7 +112,7 @@ function paperPane(t) {
 function plotPane(t, root, lang, figure) {
   const tools = ['pointer','hand','text','square','connect','cut','erase','undo','redo'].map(icon).join('')
   return `<div class="h-pane" data-hero-pane="plot" id="hero-plot" hidden>${paneHead(t,'plot',t('科研绘图','Figure editor'))}
-    <div class="h-pane-tools">${[t('添加','Add'),t('+ 模板 / 画布','+ Template'),t('AI 生图','AI image'),t('导入','Import')].map(text=>`<span>${text}</span>`).join('')}<i></i>${t('已保存','Saved')}　@　<b>${t('导出此图','Export')}</b></div>
+    <div class="h-pane-tools">${[t('添加','Add'),t('AI 生图','AI image'),t('导入','Import')].map(text=>`<span>${text}</span>`).join('')}<i></i>${t('已保存','Saved')}　@　<b>${t('导出此图','Export')}</b></div>
     <div class="h-figure-tab">1　 ${figure[lang].title} <span>${figure.layers} ${t('层','layers')}</span></div>
     <div class="h-canvas"><div class="h-edit-tools">${tools}</div><div class="h-artboard"><img src="${root}${figure[lang].svg}" width="${figure.width}" height="${figure.height}" alt="${t('多孔陶板合成数据双栏图例','Double-column figure with simulated porous ceramic data')}"><i></i><i></i><i></i><i></i><span class="h-layer-focus"></span></div>
       <span class="h-zoom">−　44%　＋　|　${t('适配','Fit')}</span><button type="button" class="h-layer" aria-pressed="false" data-hero-layer>${icon('layers')}${t('图层 b','Layer b')}</button>

@@ -21,7 +21,7 @@
   margin: 0;
   overflow: auto;
   border-radius: 12px 0 0 12px;
-  --jds-jade: #3867f6;
+  --jds-jade: #16cf8c;
   --jds-jade-ink: color-mix(in srgb, var(--dsw-alias-label-primary) 76%, var(--jds-jade));
   --jds-tint: color-mix(in srgb, var(--jds-jade) 9%, var(--dsw-alias-bg-module-platform));
 }

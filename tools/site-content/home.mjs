@@ -65,7 +65,7 @@ function renderStart({lang, version, root, copy: c}) {
     <ol class="home-steps">${c.steps.map(([title, desc], i) => `<li data-reveal><span class="step-index" aria-hidden="true">${i + 1}</span><div><h3>${title}</h3><p>${desc}</p></div></li>`).join('')}</ol>
     <p class="storage-note" data-reveal>${c.storage} <code>$DSH_HOME/jadense/</code>${lang === 'zh' ? '。' : '. '}${c.storageNote} <a href="guide.html#faq">${c.storageLink}</a></p>
     <div class="home-actions" data-reveal><a class="site-primary" href="${releasePackage(version)}">${c.download} v${version} ${icon('external')}</a>
-      <a class="site-secondary" href="install.html">${c.installPlugin}</a><a class="inline-action" href="guide.html#modes">${c.researchGuide} ${icon('arrow')}</a></div>
+      <a class="site-secondary" href="install.html">${c.installPlugin}</a></div>
   </div></section>`
 }
 

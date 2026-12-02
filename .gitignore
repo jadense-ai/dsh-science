@@ -1,3 +1,75 @@
 node_modules/
 dist/
+
+# Local npm and DSH plugin archives
 *.tgz
+*.tar.gz
+
+# AI Agent / Coding Harness directories, skills, hooks & local instructions
+.agent/
+.agents/
+_agent/
+_agents/
+.claude/
+.codex/
+.cursor/
+.dsh/
+.gemini/
+.opencode/
+.qoder/
+.trae/
+.trae-cn/
+.windsurf/
+.kiro/
+.roo/
+.cline/
+.pi/
+.hermes/
+.grok/
+.rovodev/
+.vibe/
+.devin/
+.continue/
+.aider*
+.mcp.json
+.cursorrules
+.cursorignore
+.windsurfrules
+.clinerules
+.roorules
+AGENTS.md
+CLAUDE.md
+CLAUDE.local.md
+GEMINI.md
+.github/hooks/impeccable.json
+.github/skills/
+
+# Impeccable local config, product context & runtime caches
+**/.impeccable/
+/PRODUCT.md
+impeccable.sarif
+
+# Local Jadense workspace runtime data & manual export outputs
+.jadense/
+journal-samples/
+
+# Local PPT & Paper skill research workspace (repos, scripts & analysis reports)
+/dev/ppt/
+/dev/paper/
+
+# Local caches, logs, test outputs & OS clutter
+.cache/
+.tmp/
+.temp/
+tmp/
+.eslintcache
+.playwright/
+test-results/
+playwright-report/
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+.DS_Store
+Thumbs.db
+Desktop.ini

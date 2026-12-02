@@ -20,11 +20,134 @@ import {
   parseCslJson,
 } from './bibtex.js'
 import { buildCitationUrl, mergeNormalizedRects } from './citation-protocol.js'
+import { paperDirectory } from './files.js'
+import {
+  buildCollectionTree,
+  buildProjectDisplayMeta,
+  canMoveCollection,
+  collectDescendantIds,
+  getNodeDepth,
+  hasSiblingDuplicate,
+  MAX_COLLECTION_DEPTH,
+  normalizeCollectionNodes,
+  reconcileLegacyCollections,
+  UNFILED_COLLECTION_ID,
+  validateCollectionName,
+} from './paper-collections.js'
 import { extractPdfStructure } from './pdf-parser.js'
 import { countWorkspacePapers, getSvc, resolveSessionWorkspace } from './research-mode.js'
 
 const READING_STATUSES = new Set(['unread', 'reading', 'read', 'core'])
 const ANNOTATION_COLORS = new Set(['jade', 'amber', 'blue', 'rose'])
+const DEFAULT_SCAN_MAX_DEPTH = 8
+const DEFAULT_SCAN_MAX_IMPORTS = 200
+const SCAN_IGNORED_DIRS = new Set([
+  'node_modules',
+  '__pycache__',
+  '$recycle.bin',
+  'system volume information',
+])
+
+function isIgnoredScanDirName(name) {
+  if (!name || name.startsWith('.')) return true
+  return SCAN_IGNORED_DIRS.has(name.toLowerCase())
+}
+
+function normalizeRelKey(relPath) {
+  return toPosix(relPath).replace(/\\/g, '/').replace(/^\/+/, '').toLowerCase()
+}
+
+/**
+ * 递归收集指定扫描目录内的 PDF 文件（原位、只读），自动跳过隐藏目录、常见系统/依赖目录及越界或循环符号链接。
+ */
+async function collectPdfFiles(root, scanRoot, { maxDepth = DEFAULT_SCAN_MAX_DEPTH } = {}) {
+  const realScanRoot = await realpath(scanRoot).catch(() => null)
+  if (!realScanRoot) return { folderExists: false, files: [] }
+  let checkedScanRoot
+  try {
+    checkedScanRoot = inside(root, realScanRoot)
+  } catch {
+    return { folderExists: false, files: [] }
+  }
+  const rootStat = await stat(checkedScanRoot).catch(() => null)
+  if (!rootStat?.isDirectory()) return { folderExists: false, files: [] }
+
+  const visitedDirs = new Set([resolve(checkedScanRoot).toLowerCase()])
+  const files = []
+  // 广度优先 + 同层确定性排序：优先纳管浅层 PDF，且超过单次上限再次点击时按稳定顺序续扫
+  const queue = [{ dirPath: checkedScanRoot, depth: 0 }]
+
+  while (queue.length > 0) {
+    const { dirPath, depth } = queue.shift()
+    const entries = await readdir(dirPath, { withFileTypes: true }).catch(() => [])
+    entries.sort((a, b) => a.name.localeCompare(b.name))
+    const nextDirs = []
+    for (const entry of entries) {
+      if (!entry.name || entry.name.startsWith('.')) continue
+      const entryPath = join(dirPath, entry.name)
+      if (entry.isDirectory()) {
+        if (depth >= maxDepth || isIgnoredScanDirName(entry.name)) continue
+        const realSub = await realpath(entryPath).catch(() => null)
+        if (!realSub) continue
+        try {
+          inside(root, realSub)
+        } catch {
+          continue
+        }
+        const dirKey = resolve(realSub).toLowerCase()
+        if (visitedDirs.has(dirKey)) continue
+        visitedDirs.add(dirKey)
+        nextDirs.push({ dirPath: entryPath, depth: depth + 1 })
+        continue
+      }
+      if (entry.isFile()) {
+        if (!entry.name.toLowerCase().endsWith('.pdf')) continue
+        const realFile = await realpath(entryPath).catch(() => null)
+        if (!realFile) continue
+        try {
+          inside(root, realFile)
+        } catch {
+          continue
+        }
+        const safePath = inside(root, entryPath)
+        files.push({
+          fullPath: safePath,
+          relPath: toPosix(relative(root, safePath)),
+          filename: entry.name,
+        })
+        continue
+      }
+      if (entry.isSymbolicLink()) {
+        const realTarget = await realpath(entryPath).catch(() => null)
+        if (!realTarget) continue
+        try {
+          inside(root, realTarget)
+        } catch {
+          continue
+        }
+        const targetStat = await stat(realTarget).catch(() => null)
+        if (!targetStat) continue
+        if (targetStat.isDirectory()) {
+          if (depth >= maxDepth || isIgnoredScanDirName(entry.name)) continue
+          const dirKey = resolve(realTarget).toLowerCase()
+          if (visitedDirs.has(dirKey)) continue
+          visitedDirs.add(dirKey)
+          nextDirs.push({ dirPath: entryPath, depth: depth + 1 })
+        } else if (targetStat.isFile() && entry.name.toLowerCase().endsWith('.pdf')) {
+          const safePath = inside(root, entryPath)
+          files.push({
+            fullPath: safePath,
+            relPath: toPosix(relative(root, safePath)),
+            filename: entry.name,
+          })
+        }
+      }
+    }
+    for (const sub of nextDirs) queue.push(sub)
+  }
+
+  return { folderExists: true, files }
+}
 
 function inside(root, target) {
   const rel = relative(root, target)
@@ -38,14 +161,18 @@ function toPosix(relPath) {
   return String(relPath || '').split(sep).join('/')
 }
 
-function sanitizeFilename(raw, fallback = 'paper.pdf') {
+function sanitizeFilenameWithExt(raw, ext = '.pdf', fallback = `paper${ext}`) {
   const cleaned = String(raw || '')
     .trim()
     .replace(/[\\/:*?"<>|\x00-\x1f]/g, '_')
     .replace(/[. ]+$/, '')
     .slice(0, 140)
   if (!cleaned || /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\.|$)/i.test(cleaned)) return fallback
-  return cleaned.toLowerCase().endsWith('.pdf') ? cleaned : `${cleaned}.pdf`
+  return cleaned.toLowerCase().endsWith(ext.toLowerCase()) ? cleaned : `${cleaned}${ext}`
+}
+
+function sanitizeFilename(raw, fallback = 'paper.pdf') {
+  return sanitizeFilenameWithExt(raw, '.pdf', fallback)
 }
 
 async function atomicWriteText(filePath, content) {
@@ -218,25 +345,209 @@ export class PaperLibraryStore {
     this.modeCoordinator = modeCoordinator
     this.queryScholarFn = queryScholarFn
     this.doiFetchFn = doiFetchFn || null
+    this.rootLocks = new Map()
   }
 
   /**
-   * 列出当前宿主可用的全部文献库范围：全局个人文献库 + 所有已打开的原生 DSH 工作区。
+   * 按文献库根目录串行化写操作，防止快速连续建夹、重命名或拖拽归类并发覆写 collections.json。
+   */
+  withRootLock(root, fn) {
+    const key = resolve(root).toLowerCase()
+    const prev = this.rootLocks.get(key) || Promise.resolve()
+    const run = prev.then(fn, fn)
+    const settled = run.then(
+      () => {
+        if (this.rootLocks.get(key) === settled) this.rootLocks.delete(key)
+      },
+      () => {
+        if (this.rootLocks.get(key) === settled) this.rootLocks.delete(key)
+      },
+    )
+    this.rootLocks.set(key, settled)
+    return run
+  }
+
+  collectionsFilePath(root) {
+    return inside(root, join(root, '.jadense', 'collections.json'))
+  }
+
+  async readRawCollections(root) {
+    try {
+      const raw = JSON.parse(await readFile(this.collectionsFilePath(root), 'utf8'))
+      const items = Array.isArray(raw?.items) ? raw.items : (Array.isArray(raw) ? raw : [])
+      return normalizeCollectionNodes(items)
+    } catch {
+      return []
+    }
+  }
+
+  async writeRawCollections(root, nodes) {
+    const clean = normalizeCollectionNodes(nodes).map(({ legacy, ...rest }) => rest)
+    await atomicWriteJson(this.collectionsFilePath(root), {
+      version: 1,
+      items: clean,
+    })
+    return clean
+  }
+
+  async readRawMetaRecords(root) {
+    const base = join(root, '.jadense', 'papers')
+    const dirs = await readdir(base, { withFileTypes: true }).catch(() => [])
+    const rawItems = []
+    for (const d of dirs) {
+      if (!d.isDirectory()) continue
+      try {
+        const metaPath = join(base, d.name, 'meta.json')
+        const raw = JSON.parse(await readFile(metaPath, 'utf8'))
+        if (raw && typeof raw === 'object' && raw.id) {
+          rawItems.push(raw)
+        }
+      } catch {
+        // 忽略单个损坏目录，不阻断整个文献库读取
+      }
+    }
+    return rawItems
+  }
+
+  /**
+   * 写操作前将存量 meta.json 中的旧扁平分组自动落盘至 collections.json，保证重命名/移动/删除旧分组无损衔接。
+   */
+  async ensurePersistedCollections(root, rawPapers = null) {
+    const stored = await this.readRawCollections(root)
+    const papers = rawPapers ?? await this.readRawMetaRecords(root)
+    const reconciled = reconcileLegacyCollections(stored, papers)
+    if (reconciled.synthesized.length > 0) {
+      const persisted = await this.writeRawCollections(root, reconciled.nodes)
+      return { nodes: persisted, papers, paperCollectionMap: reconciled.paperCollectionMap }
+    }
+    return { nodes: reconciled.nodes, papers, paperCollectionMap: reconciled.paperCollectionMap }
+  }
+
+  /**
+   * 将传入的 collectionIds 与/或收藏夹名称解析为规范 ID；若传入新名称则自动创建顶层收藏夹并落盘。
+   */
+  async resolveOrCreateCollectionIds(root, { collectionIds = null, collections = null, collection = '' } = {}, preloadedNodes = null) {
+    const stored = preloadedNodes ? normalizeCollectionNodes(preloadedNodes) : await this.readRawCollections(root)
+    const nodes = [...stored]
+    const byId = new Map(nodes.map(n => [n.id, n]))
+    const { flatNodes } = buildCollectionTree(nodes, [])
+    const byFullPath = new Map(flatNodes.map(n => [n.fullPath.toLowerCase(), n]))
+    const rootByName = new Map()
+    const anyByName = new Map()
+    for (const node of nodes) {
+      const key = node.name.toLowerCase()
+      if (!node.parentId && !rootByName.has(key)) rootByName.set(key, node)
+      if (!anyByName.has(key)) anyByName.set(key, node)
+    }
+
+    const outIds = []
+    const seen = new Set()
+    let changed = false
+    const now = new Date().toISOString()
+
+    const pushId = id => {
+      if (id && byId.has(id) && !seen.has(id)) {
+        seen.add(id)
+        outIds.push(id)
+      }
+    }
+
+    if (Array.isArray(collectionIds)) {
+      for (const rawId of collectionIds) {
+        const cid = String(rawId || '').trim()
+        pushId(cid)
+      }
+    }
+
+    const nameList = [
+      ...(Array.isArray(collections) ? collections : []),
+      ...(collection ? [collection] : []),
+    ]
+    for (const rawName of nameList) {
+      const str = String(rawName || '').trim()
+      if (!str) continue
+      if (byId.has(str)) {
+        pushId(str)
+        continue
+      }
+      const lower = str.toLowerCase()
+      const matched = byFullPath.get(lower) || rootByName.get(lower) || anyByName.get(lower) || null
+      if (matched) {
+        pushId(matched.id)
+        continue
+      }
+      const cleanName = validateCollectionName(str)
+      const rootSiblings = nodes.filter(n => !n.parentId)
+      const nextOrder = rootSiblings.length ? Math.max(...rootSiblings.map(n => Number(n.order) || 0)) + 1 : 0
+      const created = {
+        id: `col_${randomUUID().replace(/-/g, '').slice(0, 12)}`,
+        name: cleanName,
+        parentId: null,
+        order: nextOrder,
+        createdAt: now,
+        updatedAt: now,
+      }
+      nodes.push(created)
+      byId.set(created.id, created)
+      rootByName.set(cleanName.toLowerCase(), created)
+      anyByName.set(cleanName.toLowerCase(), created)
+      pushId(created.id)
+      changed = true
+    }
+
+    const finalNodes = changed ? await this.writeRawCollections(root, nodes) : nodes
+    const finalById = new Map(finalNodes.map(n => [n.id, n]))
+    return {
+      ids: outIds,
+      names: outIds.map(cid => finalById.get(cid)?.name).filter(Boolean),
+      nodes: finalNodes,
+      changed,
+    }
+  }
+
+  async readWorkspaceActivityTime(dirPath) {
+    for (const rel of [join('.jadense', 'INDEX.md'), join('.jadense', 'collections.json'), join('.jadense', 'papers')]) {
+      const info = await stat(join(dirPath, rel)).catch(() => null)
+      if (info?.mtimeMs) return new Date(info.mtimeMs).toISOString()
+    }
+    return null
+  }
+
+  /**
+   * 列出当前宿主可用的全部文献库范围：全局个人文献库 + 所有已打开的原生 DSH 工作区（支持 20+ 项目并发统计与智能排序）。
    */
   async listScopes(session = null) {
     const globalDir = await this.modeCoordinator.getGlobalLibraryRoot()
     await mkdir(globalDir, { recursive: true })
     const globalRoot = await realpath(globalDir)
-    const scopes = [{ id: 'global', scope: 'global', label: '全局个人文献库', path: globalRoot }]
-    const seenPaths = new Set([resolve(globalRoot).toLowerCase()])
+    const [globalPaperCount, globalCollections] = await Promise.all([
+      countWorkspacePapers(globalRoot),
+      this.readRawCollections(globalRoot),
+    ])
+    const globalScope = {
+      id: 'global',
+      scope: 'global',
+      label: '全局个人文献库',
+      title: '全局个人文献库',
+      path: globalRoot,
+      paperCount: globalPaperCount,
+      collectionCount: globalCollections.length,
+    }
 
+    const seenPaths = new Set([resolve(globalRoot).toLowerCase()])
     const currentWs = session ? await resolveSessionWorkspace(this.ctx, session) : null
+    const currentWsReal = currentWs?.path && isAbsolute(currentWs.path)
+      ? await realpath(currentWs.path).catch(() => null)
+      : null
+    const currentWsNorm = currentWsReal ? resolve(currentWsReal).toLowerCase() : null
+
     const rawWorkspaces = getSvc(this.ctx, 'workspaceRegistry')?.list?.() ?? []
     const candidates = [
       ...(currentWs ? [currentWs] : []),
       ...rawWorkspaces,
     ]
 
+    const uniqueWorkspaces = []
     for (const ws of candidates) {
       if (!ws?.path || !isAbsolute(ws.path)) continue
       const wsReal = await realpath(ws.path).catch(() => null)
@@ -244,22 +555,66 @@ export class PaperLibraryStore {
       const norm = resolve(wsReal).toLowerCase()
       if (seenPaths.has(norm)) continue
       seenPaths.add(norm)
-      const title = ws.title || basename(wsReal)
-      const paperCount = await countWorkspacePapers(wsReal)
-      scopes.push({
-        id: `project:${wsReal}`,
-        scope: 'project',
-        label: `工作区：${title}`,
-        title,
-        path: wsReal,
-        paperCount,
-      })
+      uniqueWorkspaces.push({ ws, wsReal, norm })
     }
+
+    // 分批并发统计工作区篇数、收藏夹数与最近活跃时间，支撑 20–100+ 工作区流畅加载
+    const rawProjects = []
+    const BATCH_SIZE = 8
+    for (let i = 0; i < uniqueWorkspaces.length; i += BATCH_SIZE) {
+      const slice = uniqueWorkspaces.slice(i, i + BATCH_SIZE)
+      const evaluated = await Promise.all(slice.map(async ({ ws, wsReal, norm }) => {
+        const [paperCount, cols, activityAt] = await Promise.all([
+          countWorkspacePapers(wsReal),
+          this.readRawCollections(wsReal),
+          this.readWorkspaceActivityTime(wsReal),
+        ])
+        const title = ws.title || basename(wsReal)
+        const isCurrentSessionWorkspace = Boolean(currentWsNorm && norm === currentWsNorm)
+        const lastActivityAt = activityAt || ws.updatedAt || null
+        return {
+          id: `project:${wsReal}`,
+          scope: 'project',
+          label: `工作区：${title}`,
+          title,
+          path: wsReal,
+          paperCount,
+          collectionCount: cols.length,
+          isCurrentSessionWorkspace,
+          lastActivityAt,
+        }
+      }))
+      rawProjects.push(...evaluated)
+    }
+
+    rawProjects.sort((a, b) => {
+      if (a.isCurrentSessionWorkspace !== b.isCurrentSessionWorkspace) {
+        return a.isCurrentSessionWorkspace ? -1 : 1
+      }
+      const aHas = a.paperCount > 0 ? 1 : 0
+      const bHas = b.paperCount > 0 ? 1 : 0
+      if (aHas !== bHas) return bHas - aHas
+      if (aHas && bHas) {
+        const byTime = String(b.lastActivityAt || '').localeCompare(String(a.lastActivityAt || ''))
+        if (byTime !== 0) return byTime
+        if (a.paperCount !== b.paperCount) return b.paperCount - a.paperCount
+      }
+      return String(a.title || '').localeCompare(String(b.title || ''), 'zh-Hans-CN', { sensitivity: 'base' })
+    })
+
+    const projects = buildProjectDisplayMeta(rawProjects)
+    const scopes = [globalScope, ...projects]
+    const currentProjectEntry = currentWsNorm
+      ? projects.find(p => resolve(p.path).toLowerCase() === currentWsNorm) || null
+      : null
 
     return {
       scopes,
-      currentWorkspacePath: currentWs?.path || (scopes[1]?.path ?? null),
-      currentWorkspaceHasLibrary: currentWs ? (await countWorkspacePapers(currentWs.path)) > 0 : false,
+      globalScope,
+      projects,
+      sessionWorkspacePath: currentWsReal || null,
+      currentWorkspacePath: currentWsReal || (projects[0]?.path ?? null),
+      currentWorkspaceHasLibrary: currentProjectEntry ? currentProjectEntry.paperCount > 0 : false,
     }
   }
 
@@ -323,23 +678,29 @@ export class PaperLibraryStore {
     return inside(root, join(root, '.jadense', 'papers', paperId))
   }
 
-  async readAllMetas(root) {
-    const base = join(root, '.jadense', 'papers')
-    const dirs = await readdir(base, { withFileTypes: true }).catch(() => [])
+  async readLibrarySnapshot(root) {
+    const [rawItems, storedCollections] = await Promise.all([
+      this.readRawMetaRecords(root),
+      this.readRawCollections(root),
+    ])
+    const { tree, flatNodes, unfiledCount, paperCollectionMap } = buildCollectionTree(storedCollections, rawItems)
     const items = []
-    for (const d of dirs) {
-      if (!d.isDirectory()) continue
-      try {
-        const metaPath = join(base, d.name, 'meta.json')
-        const raw = JSON.parse(await readFile(metaPath, 'utf8'))
-        if (raw && typeof raw === 'object' && raw.id) {
-          items.push(await this.hydrateFileState(root, raw))
-        }
-      } catch {
-        // 忽略单个损坏目录，不阻断整个文献库读取
-      }
+    for (const raw of rawItems) {
+      const hydrated = await this.hydrateFileState(root, raw)
+      const mapped = paperCollectionMap.get(raw.id)
+      items.push({
+        ...hydrated,
+        collectionIds: mapped?.collectionIds || [],
+        collections: mapped?.collections || [],
+        collectionPaths: mapped?.collectionPaths || [],
+      })
     }
     items.sort((a, b) => String(b.updatedAt || b.createdAt || '').localeCompare(String(a.updatedAt || a.createdAt || '')))
+    return { items, tree, flatNodes, unfiledCount }
+  }
+
+  async readAllMetas(root) {
+    const { items } = await this.readLibrarySnapshot(root)
     return items
   }
 
@@ -512,7 +873,7 @@ export class PaperLibraryStore {
   }
 
   /**
-   * 列表与多条件检索论文条目。
+   * 列表与多条件检索论文条目，同时返回嵌套收藏夹树、子树去重计数与未分类计数。
    */
   async listPapers({
     scope = 'auto',
@@ -520,23 +881,69 @@ export class PaperLibraryStore {
     projectPath = null,
     query = '',
     collection = '',
+    collectionId = '',
+    includeSubcollections = true,
+    unfiledOnly = false,
     tag = '',
     status = '',
     starredOnly = false,
     onlyWithPdf = false,
+    onlyMissingPdf = false,
+    offset = 0,
+    limit = null,
+    maxAbstractChars = null,
   } = {}) {
     const target = await this.resolveLibraryTarget(scope, session, projectPath)
-    const all = await this.readAllMetas(target.root)
+    const { items: all, tree, flatNodes, unfiledCount } = await this.readLibrarySnapshot(target.root)
+
     const collectionsSet = new Set()
     const tagsSet = new Set()
+    for (const node of flatNodes) if (node.name) collectionsSet.add(node.name)
     for (const item of all) {
       for (const c of item.collections || []) if (c) collectionsSet.add(c)
       for (const t of item.tags || []) if (t) tagsSet.add(t)
     }
 
+    const effectiveUnfiled = Boolean(unfiledOnly || collectionId === UNFILED_COLLECTION_ID)
+    let matchedCollectionIds = null
+    const legacyCollectionName = !effectiveUnfiled && !collectionId ? String(collection || '').trim() : ''
+
+    if (!effectiveUnfiled && collectionId) {
+      matchedCollectionIds = includeSubcollections
+        ? collectDescendantIds(flatNodes, collectionId)
+        : new Set([collectionId])
+    } else if (legacyCollectionName) {
+      const lower = legacyCollectionName.toLowerCase()
+      const matchedNodes = flatNodes.filter(n => (
+        n.id === legacyCollectionName
+        || n.name.toLowerCase() === lower
+        || n.fullPath.toLowerCase() === lower
+      ))
+      if (matchedNodes.length > 0) {
+        matchedCollectionIds = new Set()
+        for (const n of matchedNodes) {
+          if (includeSubcollections) {
+            for (const cid of collectDescendantIds(flatNodes, n.id)) matchedCollectionIds.add(cid)
+          } else {
+            matchedCollectionIds.add(n.id)
+          }
+        }
+      }
+    }
+
+    const inCollectionScope = all.filter(item => {
+      if (effectiveUnfiled) return (item.collectionIds || []).length === 0
+      if (matchedCollectionIds) {
+        return (item.collectionIds || []).some(cid => matchedCollectionIds.has(cid))
+      }
+      if (legacyCollectionName) {
+        return (item.collections || []).includes(legacyCollectionName)
+      }
+      return true
+    })
+
     const q = String(query || '').trim().toLowerCase()
-    const filtered = all.filter(item => {
-      if (collection && !(item.collections || []).includes(collection)) return false
+    const filtered = inCollectionScope.filter(item => {
       if (tag && !(item.tags || []).includes(tag)) return false
       if (starredOnly && !item.starred) return false
       if (status) {
@@ -547,6 +954,7 @@ export class PaperLibraryStore {
         }
       }
       if (onlyWithPdf && !item.canReadPdf) return false
+      if (onlyMissingPdf && item.canReadPdf) return false
       if (!q) return true
       const hay = [
         item.citeKey,
@@ -556,6 +964,8 @@ export class PaperLibraryStore {
         item.abstract,
         item.identifiers?.doi,
         item.identifiers?.arxiv,
+        ...(item.collections || []),
+        ...(item.collectionPaths || []),
         ...(item.tags || []),
       ]
         .filter(Boolean)
@@ -564,17 +974,322 @@ export class PaperLibraryStore {
       return hay.includes(q)
     })
 
+    const filteredTotal = filtered.length
+    const safeOffset = Math.max(0, Number.isFinite(Number(offset)) ? Math.floor(Number(offset)) : 0)
+    const hasLimit = Number.isFinite(Number(limit)) && Number(limit) > 0
+    const safeLimit = hasLimit ? Math.min(200, Math.floor(Number(limit))) : null
+    const sliced = hasLimit
+      ? filtered.slice(safeOffset, safeOffset + safeLimit)
+      : (safeOffset > 0 ? filtered.slice(safeOffset) : filtered)
+    const maxAbs = Number.isFinite(Number(maxAbstractChars)) && Number(maxAbstractChars) > 0
+      ? Math.floor(Number(maxAbstractChars))
+      : null
+    const finalItems = maxAbs
+      ? sliced.map(item => (
+          typeof item.abstract === 'string' && item.abstract.length > maxAbs
+            ? { ...item, abstract: `${item.abstract.slice(0, maxAbs).trimEnd()}…` }
+            : item
+        ))
+      : sliced
+    const hasMore = hasLimit ? safeOffset + sliced.length < filteredTotal : false
+
     return {
       scope: target.scope,
       root: target.root,
       label: target.label,
       total: all.length,
+      filteredTotal,
+      offset: safeOffset,
+      hasMore,
+      nextOffset: hasMore ? safeOffset + sliced.length : null,
       starredCount: all.filter(i => i.starred).length,
       pdfCount: all.filter(i => i.canReadPdf).length,
-      items: filtered,
+      viewTotal: inCollectionScope.length,
+      viewStarredCount: inCollectionScope.filter(i => i.starred).length,
+      viewPdfCount: inCollectionScope.filter(i => i.canReadPdf).length,
+      unfiledCount,
+      items: finalItems,
       collections: [...collectionsSet].sort(),
+      collectionNodes: flatNodes,
+      collectionTree: tree,
       tags: [...tagsSet].sort(),
     }
+  }
+
+  /**
+   * 列出当前文献库的完整收藏夹树与统计计数。
+   */
+  async listCollections({ scope = 'auto', session = null, projectPath = null } = {}) {
+    const target = await this.resolveLibraryTarget(scope, session, projectPath)
+    const { items: all, tree, flatNodes, unfiledCount } = await this.readLibrarySnapshot(target.root)
+    return {
+      scope: target.scope,
+      root: target.root,
+      label: target.label,
+      total: all.length,
+      unfiledCount,
+      collectionNodes: flatNodes,
+      collectionTree: tree,
+    }
+  }
+
+  /**
+   * 在全局文献库或项目文献库内新建顶层或嵌套子收藏夹。
+   */
+  async createCollection({ scope = 'auto', session = null, projectPath = null, name, parentId = null } = {}) {
+    const target = await this.resolveLibraryTarget(scope, session, projectPath)
+    return this.withRootLock(target.root, async () => {
+      const cleanName = validateCollectionName(name)
+      const { nodes, papers } = await this.ensurePersistedCollections(target.root)
+      const cleanParent = parentId ? String(parentId).trim() : null
+      if (cleanParent) {
+        const parentExists = nodes.some(n => n.id === cleanParent)
+        if (!parentExists) throw new Error('父收藏夹不存在，可能已被删除。')
+        if (getNodeDepth(nodes, cleanParent) >= MAX_COLLECTION_DEPTH) {
+          throw new Error(`收藏夹最多支持 ${MAX_COLLECTION_DEPTH} 级嵌套。`)
+        }
+      }
+      if (hasSiblingDuplicate(nodes, cleanParent, cleanName)) {
+        throw new Error(`同级目录下已存在名为「${cleanName}」的收藏夹。`)
+      }
+      const siblings = nodes.filter(n => (n.parentId || null) === cleanParent)
+      const nextOrder = siblings.length ? Math.max(...siblings.map(n => Number(n.order) || 0)) + 1 : 0
+      const now = new Date().toISOString()
+      const created = {
+        id: `col_${randomUUID().replace(/-/g, '').slice(0, 12)}`,
+        name: cleanName,
+        parentId: cleanParent,
+        order: nextOrder,
+        createdAt: now,
+        updatedAt: now,
+      }
+      const saved = await this.writeRawCollections(target.root, [...nodes, created])
+      const { tree, flatNodes, unfiledCount } = buildCollectionTree(saved, papers)
+      const enriched = flatNodes.find(n => n.id === created.id) || created
+      return {
+        scope: target.scope,
+        root: target.root,
+        collection: enriched,
+        collectionNodes: flatNodes,
+        collectionTree: tree,
+        unfiledCount,
+      }
+    })
+  }
+
+  /**
+   * 重命名收藏夹，并同步刷新关联文献的缓存展示名称与 INDEX.md。
+   */
+  async renameCollection({ scope = 'auto', session = null, projectPath = null, id, name } = {}) {
+    const target = await this.resolveLibraryTarget(scope, session, projectPath)
+    return this.withRootLock(target.root, async () => {
+      const cleanName = validateCollectionName(name)
+      const { nodes, papers, paperCollectionMap } = await this.ensurePersistedCollections(target.root)
+      const existing = nodes.find(n => n.id === id)
+      if (!existing) throw new Error('未找到要重命名的收藏夹。')
+      if (existing.name === cleanName) {
+        const { tree, flatNodes, unfiledCount } = buildCollectionTree(nodes, papers)
+        return {
+          scope: target.scope,
+          root: target.root,
+          collection: flatNodes.find(n => n.id === id) || existing,
+          collectionNodes: flatNodes,
+          collectionTree: tree,
+          unfiledCount,
+        }
+      }
+      if (hasSiblingDuplicate(nodes, existing.parentId, cleanName, id)) {
+        throw new Error(`同级目录下已存在名为「${cleanName}」的收藏夹。`)
+      }
+      const now = new Date().toISOString()
+      const nextNodes = nodes.map(n => (n.id === id ? { ...n, name: cleanName, updatedAt: now } : n))
+      const saved = await this.writeRawCollections(target.root, nextNodes)
+      const byId = new Map(saved.map(n => [n.id, n]))
+
+      // 同步刷新引用该收藏夹的论文 meta.json（保留稳定 collectionIds，刷新可读 collections）
+      for (const raw of papers) {
+        const mapped = paperCollectionMap.get(raw.id)
+        const cids = mapped?.collectionIds || []
+        if (!cids.includes(id)) continue
+        const nextMeta = {
+          ...raw,
+          collectionIds: cids,
+          collections: cids.map(cid => byId.get(cid)?.name).filter(Boolean),
+          updatedAt: now,
+        }
+        await atomicWriteJson(join(this.paperMetaDir(target.root, raw.id), 'meta.json'), nextMeta)
+      }
+
+      await this.refreshIndexMarkdown(target.root, target.label)
+      const refreshedPapers = await this.readRawMetaRecords(target.root)
+      const { tree, flatNodes, unfiledCount } = buildCollectionTree(saved, refreshedPapers)
+      return {
+        scope: target.scope,
+        root: target.root,
+        collection: flatNodes.find(n => n.id === id) || existing,
+        collectionNodes: flatNodes,
+        collectionTree: tree,
+        unfiledCount,
+      }
+    })
+  }
+
+  /**
+   * 移动收藏夹至新的父收藏夹（或顶层 parentId=null），严格拦截循环嵌套、超深与重名。
+   */
+  async moveCollection({ scope = 'auto', session = null, projectPath = null, id, parentId = null, order = null } = {}) {
+    const target = await this.resolveLibraryTarget(scope, session, projectPath)
+    return this.withRootLock(target.root, async () => {
+      const { nodes, papers } = await this.ensurePersistedCollections(target.root)
+      const cleanParent = parentId ? String(parentId).trim() : null
+      const check = canMoveCollection(nodes, id, cleanParent, MAX_COLLECTION_DEPTH)
+      if (!check.ok) throw new Error(check.reason)
+      const siblings = nodes.filter(n => n.id !== id && (n.parentId || null) === cleanParent)
+      const nextOrder = Number.isFinite(Number(order))
+        ? Number(order)
+        : (siblings.length ? Math.max(...siblings.map(n => Number(n.order) || 0)) + 1 : 0)
+      const now = new Date().toISOString()
+      const nextNodes = nodes.map(n => (
+        n.id === id ? { ...n, parentId: cleanParent, order: nextOrder, updatedAt: now } : n
+      ))
+      const saved = await this.writeRawCollections(target.root, nextNodes)
+      const { tree, flatNodes, unfiledCount } = buildCollectionTree(saved, papers)
+      return {
+        scope: target.scope,
+        root: target.root,
+        collection: flatNodes.find(n => n.id === id) || null,
+        collectionNodes: flatNodes,
+        collectionTree: tree,
+        unfiledCount,
+      }
+    })
+  }
+
+  /**
+   * 删除收藏夹及其子收藏夹目录结构；仅解绑论文归类，绝不删除任何论文记录或本地 PDF 原件。
+   */
+  async deleteCollection({ scope = 'auto', session = null, projectPath = null, id } = {}) {
+    const target = await this.resolveLibraryTarget(scope, session, projectPath)
+    return this.withRootLock(target.root, async () => {
+      const { nodes, papers, paperCollectionMap } = await this.ensurePersistedCollections(target.root)
+      const removedSet = collectDescendantIds(nodes, id)
+      if (removedSet.size === 0) throw new Error('未找到要删除的收藏夹。')
+
+      const remaining = nodes.filter(n => !removedSet.has(n.id))
+      const saved = await this.writeRawCollections(target.root, remaining)
+      const byId = new Map(saved.map(n => [n.id, n]))
+      const now = new Date().toISOString()
+      let affectedPaperCount = 0
+
+      for (const raw of papers) {
+        const mapped = paperCollectionMap.get(raw.id)
+        const prevIds = mapped?.collectionIds || []
+        const touched = prevIds.some(cid => removedSet.has(cid))
+        if (!touched) continue
+        affectedPaperCount++
+        const nextIds = prevIds.filter(cid => !removedSet.has(cid))
+        const nextMeta = {
+          ...raw,
+          collectionIds: nextIds,
+          collections: nextIds.map(cid => byId.get(cid)?.name).filter(Boolean),
+          updatedAt: now,
+        }
+        await atomicWriteJson(join(this.paperMetaDir(target.root, raw.id), 'meta.json'), nextMeta)
+      }
+
+      if (affectedPaperCount > 0) {
+        await this.refreshIndexMarkdown(target.root, target.label)
+      }
+      const refreshedPapers = await this.readRawMetaRecords(target.root)
+      const { tree, flatNodes, unfiledCount } = buildCollectionTree(saved, refreshedPapers)
+      return {
+        scope: target.scope,
+        root: target.root,
+        removedIds: [...removedSet],
+        affectedPaperCount,
+        collectionNodes: flatNodes,
+        collectionTree: tree,
+        unfiledCount,
+      }
+    })
+  }
+
+  /**
+   * 批量或单篇调整论文所属收藏夹（mode: 'replace' | 'add' | 'remove'），支持一篇论文同时归属多个收藏夹。
+   */
+  async setPaperCollections({
+    scope = 'auto',
+    session = null,
+    projectPath = null,
+    id = null,
+    paperIds = null,
+    collectionIds = [],
+    mode = 'replace',
+  } = {}) {
+    const target = await this.resolveLibraryTarget(scope, session, projectPath)
+    return this.withRootLock(target.root, async () => {
+      const { nodes, papers, paperCollectionMap } = await this.ensurePersistedCollections(target.root)
+      const byId = new Map(nodes.map(n => [n.id, n]))
+      const validIds = [...new Set((Array.isArray(collectionIds) ? collectionIds : []).map(String).filter(cid => byId.has(cid)))]
+      const targetPaperIds = [...new Set([
+        ...(Array.isArray(paperIds) ? paperIds : []),
+        ...(id ? [id] : []),
+      ].map(String).filter(Boolean))]
+      if (targetPaperIds.length === 0) throw new Error('请先指定需要归类的文献。')
+
+      const rawById = new Map(papers.map(p => [p.id, p]))
+      const now = new Date().toISOString()
+      const updatedHydrated = []
+
+      for (const pid of targetPaperIds) {
+        const raw = rawById.get(pid)
+        if (!raw) continue
+        const currentIds = paperCollectionMap.get(pid)?.collectionIds || []
+        let nextIds = currentIds
+        if (mode === 'add') {
+          nextIds = [...new Set([...currentIds, ...validIds])]
+        } else if (mode === 'remove') {
+          const drop = new Set(validIds)
+          nextIds = currentIds.filter(cid => !drop.has(cid))
+        } else {
+          nextIds = validIds
+        }
+        const nextMeta = {
+          ...raw,
+          collectionIds: nextIds,
+          collections: nextIds.map(cid => byId.get(cid)?.name).filter(Boolean),
+          updatedAt: now,
+        }
+        await atomicWriteJson(join(this.paperMetaDir(target.root, raw.id), 'meta.json'), nextMeta)
+        const hydrated = await this.hydrateFileState(target.root, nextMeta)
+        updatedHydrated.push(hydrated)
+      }
+
+      if (updatedHydrated.length > 0) {
+        await this.refreshIndexMarkdown(target.root, target.label)
+      }
+      const refreshedPapers = await this.readRawMetaRecords(target.root)
+      const { tree, flatNodes, unfiledCount, paperCollectionMap: nextMap } = buildCollectionTree(nodes, refreshedPapers)
+      const enrichedUpdated = updatedHydrated.map(item => {
+        const mapped = nextMap.get(item.id)
+        return {
+          ...item,
+          collectionIds: mapped?.collectionIds || [],
+          collections: mapped?.collections || [],
+          collectionPaths: mapped?.collectionPaths || [],
+        }
+      })
+      return {
+        scope: target.scope,
+        root: target.root,
+        updatedCount: enrichedUpdated.length,
+        paper: enrichedUpdated[0] || null,
+        papers: enrichedUpdated,
+        collectionNodes: flatNodes,
+        collectionTree: tree,
+        unfiledCount,
+      }
+    })
   }
 
   async findPaper(root, idOrCiteKey) {
@@ -695,6 +1410,16 @@ export class PaperLibraryStore {
       || (existingKeyReusable ? existing.citeKey : null)
       || generateCiteKey({ authors: mergedAuthors, year: mergedYear, title: mergedTitle }, takenCiteKeys)
 
+    if (
+      fileDigest
+      && !savedRelPath
+      && existing?.canReadPdf
+      && existing.file?.relPath
+      && existing.file?.sha256 === fileDigest.sha256
+    ) {
+      savedRelPath = existing.file.relPath
+    }
+
     if (fileDigest && !savedRelPath) {
       const papersFolder = inside(root, join(root, target.papersDir))
       await mkdir(papersFolder, { recursive: true })
@@ -735,7 +1460,22 @@ export class PaperLibraryStore {
       savedRelPath = toPosix(relative(root, finalDest))
     }
 
-    const mergedCollections = [...new Set([...(existing?.collections || []), ...(candidate.collections || [])].map(String).filter(Boolean))]
+    const existingCollectionIds = existing?.collectionIds || []
+    const hasIncomingCollections = Array.isArray(candidate.collectionIds)
+      || (Array.isArray(candidate.collections) && candidate.collections.length > 0)
+      || Boolean(candidate.collection)
+    let mergedCollectionIds = [...existingCollectionIds]
+    let mergedCollections = [...(existing?.collections || [])]
+    if (hasIncomingCollections || existingCollectionIds.length > 0) {
+      const storedNodes = await this.readRawCollections(root)
+      const resolvedCols = await this.resolveOrCreateCollectionIds(root, {
+        collectionIds: [...existingCollectionIds, ...(Array.isArray(candidate.collectionIds) ? candidate.collectionIds : [])],
+        collections: candidate.collections,
+        collection: candidate.collection,
+      }, storedNodes)
+      mergedCollectionIds = resolvedCols.ids
+      mergedCollections = resolvedCols.names
+    }
     const mergedTags = [...new Set([...(existing?.tags || []), ...(candidate.tags || [])].map(String).filter(Boolean))]
     const readingStatus = READING_STATUSES.has(candidate.readingStatus)
       ? candidate.readingStatus
@@ -766,7 +1506,7 @@ export class PaperLibraryStore {
     const existingSourceUrl = existing?.sourceUrl === doiUrl ? '' : existing?.sourceUrl
 
     const meta = {
-      ...(existing ? Object.fromEntries(Object.entries(existing).filter(([k]) => !['canReadPdf', 'fileState'].includes(k))) : {}),
+      ...(existing ? Object.fromEntries(Object.entries(existing).filter(([k]) => !['canReadPdf', 'fileState', 'collectionPaths'].includes(k))) : {}),
       ...(candidate.extraFields ? { extraFields: { ...(existing?.extraFields || {}), ...candidate.extraFields } } : {}),
       version: 1,
       id: paperId,
@@ -782,6 +1522,7 @@ export class PaperLibraryStore {
         ...identifiers,
       },
       identityKey: computeIdentityKey(identifiers, fileDigest?.sha256 || existing?.file?.sha256) || existing?.identityKey || null,
+      collectionIds: mergedCollectionIds,
       collections: mergedCollections,
       tags: mergedTags,
       readingStatus,
@@ -999,8 +1740,21 @@ export class PaperLibraryStore {
       ? Boolean(patch.starred)
       : (patch.readingStatus === 'core' ? true : Boolean(existing.starred))
 
+    let patchedCollectionFields = {}
+    if (Array.isArray(patch.collectionIds) || Array.isArray(patch.collections)) {
+      const { nodes } = await this.ensurePersistedCollections(target.root)
+      const resolvedCols = await this.resolveOrCreateCollectionIds(target.root, {
+        collectionIds: Array.isArray(patch.collectionIds) ? patch.collectionIds : [],
+        collections: Array.isArray(patch.collectionIds) ? null : patch.collections,
+      }, nodes)
+      patchedCollectionFields = {
+        collectionIds: resolvedCols.ids,
+        collections: resolvedCols.names,
+      }
+    }
+
     const nextMeta = {
-      ...Object.fromEntries(Object.entries(existing).filter(([k]) => !['canReadPdf', 'fileState'].includes(k))),
+      ...Object.fromEntries(Object.entries(existing).filter(([k]) => !['canReadPdf', 'fileState', 'collectionPaths'].includes(k))),
       ...(patch.citeKey ? { citeKey: String(patch.citeKey).trim() } : {}),
       ...(patch.title !== undefined ? { title: cleanScholarlyTitle(String(patch.title)) || existing.title } : {}),
       ...(patch.authors !== undefined ? { authors: normalizeAuthorNames(patch.authors) } : {}),
@@ -1008,7 +1762,7 @@ export class PaperLibraryStore {
       ...(patch.venue !== undefined ? { venue: String(patch.venue).trim() } : {}),
       ...(patch.abstract !== undefined ? { abstract: cleanScholarlyAbstract(String(patch.abstract)) } : {}),
       ...(patch.sourceUrl !== undefined ? { sourceUrl: String(patch.sourceUrl).trim() } : {}),
-      ...(Array.isArray(patch.collections) ? { collections: [...new Set(patch.collections.map(String).filter(Boolean))] } : {}),
+      ...patchedCollectionFields,
       ...(Array.isArray(patch.tags) ? { tags: [...new Set(patch.tags.map(String).filter(Boolean))] } : {}),
       ...(nextReadingStatus ? { readingStatus: nextReadingStatus } : {}),
       starred: nextStarred,
@@ -1044,64 +1798,477 @@ export class PaperLibraryStore {
   }
 
   /**
-   * 无损扫描目录中的现有 PDF 文件并纳管为结构化论文条目（不移动、不重命名原文件）。
+   * 当工作区中原位纳管的 PDF 文件被重命名（例如补齐 .pdf 后缀）时，同步更新对应论文索引的相对路径与文件名。
    */
-  async scanExistingPdfs({ scope = 'auto', session = null, projectPath = null } = {}) {
+  async relinkInPlacePdf({ scope = 'project', session = null, projectPath = null, oldRelPath, newRelPath } = {}) {
+    const oldPosix = toPosix(oldRelPath)
+    const newPosix = toPosix(newRelPath)
+    if (!oldPosix || !newPosix || oldPosix === newPosix) return { updated: 0 }
     const target = await this.resolveLibraryTarget(scope, session, projectPath)
-    const folder = inside(target.root, join(target.root, target.papersDir))
-    const entries = await readdir(folder, { withFileTypes: true }).catch(() => [])
-    const existing = await this.readAllMetas(target.root)
-    const knownPaths = new Set(existing.map(p => p.file?.relPath).filter(Boolean))
-    const imported = []
+    const root = target.root
+    const absNew = inside(root, resolve(root, newPosix))
+    const resolvedReal = await realpath(absNew).catch(() => null)
+    if (!resolvedReal) return { updated: 0 }
+    const realNew = inside(root, resolvedReal)
+    const newStat = await stat(realNew).catch(() => null)
+    if (!newStat?.isFile()) return { updated: 0 }
 
-    for (const entry of entries) {
-      if (!entry.isFile() || !entry.name.toLowerCase().endsWith('.pdf')) continue
-      const fullPath = inside(target.root, join(folder, entry.name))
-      const relPath = toPosix(relative(target.root, fullPath))
-      if (knownPaths.has(relPath)) continue
-      const res = await this.upsertPaper({
-        scope: target.scope,
-        session,
-        projectPath: target.scope === 'project' ? target.root : null,
-        pdfSourcePath: fullPath,
-        pdfFilename: entry.name,
-        inPlaceRelPath: relPath,
-      })
-      imported.push(res.paper)
+    const all = await this.readAllMetas(root)
+    let updated = 0
+    const now = new Date().toISOString()
+    for (const meta of all) {
+      const curRel = meta.file?.relPath ? toPosix(meta.file.relPath) : ''
+      if (!curRel || curRel.toLowerCase() !== oldPosix.toLowerCase()) continue
+      const nextMeta = {
+        ...Object.fromEntries(Object.entries(meta).filter(([k]) => !['canReadPdf', 'fileState'].includes(k))),
+        file: {
+          ...meta.file,
+          relPath: newPosix,
+          filename: basename(newPosix),
+        },
+        updatedAt: now,
+      }
+      const paperDir = this.paperMetaDir(root, meta.id)
+      await atomicWriteJson(join(paperDir, 'meta.json'), nextMeta)
+      updated++
     }
-    return { scanned: entries.filter(e => e.isFile() && e.name.toLowerCase().endsWith('.pdf')).length, importedCount: imported.length, items: imported }
+    if (updated > 0) {
+      await this.refreshIndexMarkdown(root, target.label)
+    }
+    return { updated }
   }
 
   /**
-   * 批量导入 BibTeX / RIS / CSL-JSON 文本。文件导入可按条报告写入结果，粘贴导入沿用直接报错。
+   * 无损扫描目录中的现有 PDF 文件并原位纳管为结构化论文条目（不移动、不重命名原文件，不自动创建分组）。
+   * - 全局个人文献库：递归扫描用户所选根目录（自动跳过隐藏与系统目录，同时覆盖根目录、子目录与 papers/）。
+   * - 工作区项目库：限定递归扫描 <project>/papers/，避免误扫工作区内的编译稿或图表 PDF。
    */
-  async importBibliography({ scope = 'auto', session = null, projectPath = null, text, format = 'auto', collection = '', reportPartial = false } = {}) {
-    const parsed = parseBibliographyText(text, format)
-    const results = []
+  async scanExistingPdfs({
+    scope = 'auto',
+    session = null,
+    projectPath = null,
+    maxDepth = DEFAULT_SCAN_MAX_DEPTH,
+    maxImports = DEFAULT_SCAN_MAX_IMPORTS,
+  } = {}) {
+    const target = await this.resolveLibraryTarget(scope, session, projectPath)
+    const scanRoot = target.scope === 'global'
+      ? target.root
+      : inside(target.root, join(target.root, target.papersDir))
+    const { folderExists, files } = await collectPdfFiles(target.root, scanRoot, { maxDepth })
+    if (!folderExists) {
+      return {
+        scope: target.scope,
+        scannedDir: scanRoot,
+        folderExists: false,
+        scanned: 0,
+        importedCount: 0,
+        alreadyManagedCount: 0,
+        deduplicatedCount: 0,
+        failedCount: 0,
+        remainingCount: 0,
+        truncated: false,
+        items: [],
+      }
+    }
+
+    const existing = await this.readAllMetas(target.root)
+    const knownPaths = new Set(existing.map(p => p.file?.relPath).filter(Boolean).map(normalizeRelKey))
+    const knownReadableShas = new Set(
+      existing
+        .filter(p => p.canReadPdf && p.file?.sha256)
+        .map(p => String(p.file.sha256).toLowerCase()),
+    )
+
+    const limit = Number.isInteger(maxImports) && maxImports > 0 ? maxImports : DEFAULT_SCAN_MAX_IMPORTS
+    const imported = []
+    let attempted = 0
+    let alreadyManagedCount = 0
+    let deduplicatedCount = 0
     let failedCount = 0
     let firstError = ''
-    for (const item of parsed) {
-      const candidate = collection
-        ? { ...item, collections: [...(item.collections || []), collection] }
-        : item
+    let remainingCount = 0
+
+    for (const file of files) {
+      const relKey = normalizeRelKey(file.relPath)
+      if (knownPaths.has(relKey)) {
+        alreadyManagedCount++
+        continue
+      }
+      if (attempted >= limit) {
+        remainingCount++
+        continue
+      }
       try {
-        const res = await this.upsertPaper({ scope, session, projectPath, candidate })
-        results.push(res.paper)
+        const realSrc = inside(target.root, await realpath(file.fullPath))
+        const digest = await computeFileDigest(realSrc)
+        if (knownReadableShas.has(digest.sha256.toLowerCase())) {
+          deduplicatedCount++
+          continue
+        }
+        attempted++
+        const res = await this.upsertPaper({
+          scope: target.scope,
+          session,
+          projectPath: target.scope === 'project' ? target.root : null,
+          pdfSourcePath: realSrc,
+          pdfFilename: file.filename,
+          inPlaceRelPath: file.relPath,
+        })
+        if (res.deduplicated) {
+          deduplicatedCount++
+        } else {
+          imported.push(res.paper)
+        }
+        knownPaths.add(relKey)
+        if (res.paper?.file?.relPath) knownPaths.add(normalizeRelKey(res.paper.file.relPath))
+        if (res.paper?.file?.sha256) knownReadableShas.add(String(res.paper.file.sha256).toLowerCase())
       } catch (error) {
-        if (!reportPartial) throw error
+        attempted++
         failedCount++
         if (!firstError) firstError = error?.message || String(error)
       }
     }
-    return { importedCount: results.length, items: results, ...(reportPartial ? { failedCount, firstError } : {}) }
+
+    return {
+      scope: target.scope,
+      scannedDir: scanRoot,
+      folderExists: true,
+      scanned: files.length,
+      importedCount: imported.length,
+      alreadyManagedCount,
+      deduplicatedCount,
+      failedCount,
+      remainingCount,
+      truncated: remainingCount > 0,
+      items: imported,
+      ...(firstError ? { firstError } : {}),
+    }
   }
 
   /**
-   * 将全局文献库中的论文引入指定科研项目（同盘硬链接原件，跨盘复制原件，同步题录与精读笔记）。
+   * 为已有文献库条目精准补充本地或远端已下载的 PDF 原件：
+   * - 目标条目必须已存在（绝不误建重复条目）；
+   * - 默认保护已有 PDF 原件不静默覆盖（仅 replaceExisting=true 时更新关联，且磁盘旧原件不删除）；
+   * - 完成后提取结构化全文并仅无损补全条目原本缺失的题录字段，完整保留收藏夹、标签、笔记与批注。
    */
-  async copyPaperBetweenScopes({ fromScope = 'global', toScope = 'project', session = null, projectPath = null, id } = {}) {
-    const srcTarget = await this.resolveLibraryTarget(fromScope, session, projectPath)
-    const dstTarget = await this.resolveLibraryTarget(toScope, session, projectPath)
+  async attachPdfToPaper({
+    scope = 'auto',
+    session = null,
+    projectPath = null,
+    id,
+    pdfSourcePath = null,
+    pdfBytes = null,
+    pdfFilename = null,
+    replaceExisting = false,
+  } = {}) {
+    if (!id) throw new Error('请指定要补充 PDF 的目标文献条目 ID。')
+    if (!pdfSourcePath && !pdfBytes) throw new Error('请提供本地 pdfPath 或公开 pdfUrl 以补充 PDF 原件。')
+
+    const target = await this.resolveLibraryTarget(scope, session, projectPath)
+    const root = target.root
+    const existing = await this.findPaper(root, id)
+    if (!existing) {
+      throw new Error(`未在${target.label}中找到目标文献条目「${id}」，无法补充 PDF；如需导入新文献请使用 import。`)
+    }
+
+    let fileDigest = null
+    let realSrcPath = null
+    const effectiveFilename = pdfFilename || (pdfSourcePath ? basename(pdfSourcePath) : `${existing.citeKey || existing.id}.pdf`)
+    if (pdfSourcePath) {
+      realSrcPath = await realpath(pdfSourcePath)
+      const srcStat = await stat(realSrcPath)
+      if (!srcStat.isFile()) throw new Error('指定的 PDF 路径不是有效文件。')
+      fileDigest = await computeFileDigest(realSrcPath)
+    } else {
+      const buf = Buffer.isBuffer(pdfBytes) ? pdfBytes : Buffer.from(pdfBytes)
+      fileDigest = {
+        bytes: buf,
+        size: buf.byteLength,
+        sha256: createHash('sha256').update(buf).digest('hex'),
+      }
+    }
+
+    const headText = fileDigest.bytes.subarray(0, Math.min(fileDigest.bytes.byteLength, 1024)).toString('latin1')
+    if (!headText.includes('%PDF-')) {
+      throw new Error('提供的文件不是有效的 PDF 文档（缺少 %PDF- 文件头）。')
+    }
+
+    if (existing.canReadPdf && existing.file?.sha256 && existing.file.sha256 === fileDigest.sha256) {
+      return {
+        scope: target.scope,
+        root,
+        attached: true,
+        alreadyAttached: true,
+        replaced: false,
+        pageCount: existing.file.pageCount || null,
+        missingTextPages: existing.file.missingTextPages || [],
+        paper: existing,
+      }
+    }
+
+    if (existing.canReadPdf && !replaceExisting) {
+      return {
+        scope: target.scope,
+        root,
+        attached: false,
+        alreadyAttached: true,
+        replaced: false,
+        code: 'PDF_ALREADY_EXISTS',
+        existingFile: existing.file,
+        paper: existing,
+        message: '该文献条目已关联本地 PDF 原件，为防止误覆盖未执行替换；如需替换请显式传入 replaceExisting=true。',
+      }
+    }
+
+    const extracted = await extractPdfStructure(fileDigest.bytes, { filename: effectiveFilename }).catch(() => null)
+
+    const papersFolder = inside(root, join(root, target.papersDir))
+    await mkdir(papersFolder, { recursive: true })
+    const realPapersFolder = inside(root, await realpath(papersFolder))
+    const preferredName = sanitizeFilename(effectiveFilename, `${existing.citeKey || existing.id}.pdf`)
+    const stem = basename(preferredName, '.pdf')
+
+    let finalDest = null
+    for (let n = 0; ; n++) {
+      const tryName = n === 0 ? `${stem}.pdf` : `${stem} (${n}).pdf`
+      const dest = inside(root, join(realPapersFolder, tryName))
+      const destExists = await lstat(dest).then(() => true, () => false)
+      if (!destExists) {
+        if (realSrcPath) {
+          await link(realSrcPath, dest).catch(async () => {
+            const tmpDest = `${dest}.tmp-${randomUUID()}`
+            await copyFile(realSrcPath, tmpDest)
+            await rename(tmpDest, dest)
+          })
+        } else {
+          const tmpDest = `${dest}.tmp-${randomUUID()}`
+          await writeFile(tmpDest, fileDigest.bytes)
+          await rename(tmpDest, dest)
+        }
+        finalDest = dest
+        break
+      }
+      const existingBytes = await computeFileDigest(dest).catch(() => null)
+      if (existingBytes?.sha256 === fileDigest.sha256) {
+        finalDest = dest
+        break
+      }
+    }
+
+    const savedRelPath = toPosix(relative(root, finalDest))
+    const now = new Date().toISOString()
+    const extractedDoi = normalizeDoi(extracted?.detectedDoi)
+    const extractedArxiv = normalizeArxivId(extracted?.detectedArxiv)
+    const nextIdentifiers = {
+      ...(existing.identifiers || {}),
+      ...(!existing.identifiers?.doi && extractedDoi ? { doi: extractedDoi } : {}),
+      ...(!existing.identifiers?.arxiv && extractedArxiv ? { arxiv: extractedArxiv } : {}),
+      pdfSha256: fileDigest.sha256,
+    }
+    const existingAuthors = normalizeAuthorNames(existing.authors)
+    const nextAuthors = existingAuthors.length > 0
+      ? existingAuthors
+      : normalizeAuthorNames(extracted?.detectedAuthors)
+    const nextTitle = !hasPlaceholderTitle(existing)
+      ? existing.title
+      : (cleanScholarlyTitle(extracted?.detectedTitle || '') || existing.title)
+    const nextYear = existing.year ?? (extracted?.detectedYear || null)
+    const nextVenue = existing.venue || String(extracted?.detectedVenue || '').trim()
+    const nextAbstract = existing.abstract || cleanScholarlyAbstract(extracted?.detectedAbstract || '')
+
+    const nextFile = {
+      relPath: savedRelPath,
+      filename: basename(savedRelPath),
+      sha256: fileDigest.sha256,
+      bytes: fileDigest.size,
+      pageCount: extracted?.pageCount || null,
+      parseStatus: extracted ? (extracted.missingTextPages.length > 0 ? 'partial_ocr_needed' : 'parsed') : 'none',
+      missingTextPages: extracted?.missingTextPages || [],
+    }
+
+    const nextMeta = {
+      ...Object.fromEntries(Object.entries(existing).filter(([k]) => !['canReadPdf', 'fileState', 'collectionPaths'].includes(k))),
+      title: nextTitle,
+      authors: nextAuthors,
+      year: nextYear,
+      venue: nextVenue,
+      abstract: nextAbstract,
+      identifiers: nextIdentifiers,
+      identityKey: computeIdentityKey(nextIdentifiers, fileDigest.sha256) || existing.identityKey || null,
+      file: nextFile,
+      updatedAt: now,
+    }
+
+    const paperDir = this.paperMetaDir(root, existing.id)
+    await mkdir(paperDir, { recursive: true })
+    await atomicWriteJson(join(paperDir, 'meta.json'), nextMeta)
+    if (extracted) {
+      await this.persistExtractedStructure(paperDir, fileDigest.sha256, extracted)
+    }
+    await this.refreshIndexMarkdown(root, target.label)
+    const hydrated = await this.hydrateFileState(root, nextMeta)
+    return {
+      scope: target.scope,
+      root,
+      attached: true,
+      alreadyAttached: false,
+      replaced: Boolean(existing.canReadPdf),
+      pageCount: nextFile.pageCount,
+      missingTextPages: nextFile.missingTextPages,
+      paper: hydrated,
+    }
+  }
+
+  /**
+   * 批量导入 BibTeX / RIS / CSL-JSON / CSV / TSV / DOI 清单文本。文件导入可按条报告写入结果，粘贴导入沿用直接报错。
+   */
+  async importBibliography({ scope = 'auto', session = null, projectPath = null, text, format = 'auto', collection = '', collectionId = '', collectionIds = [], tags = [], reportPartial = false } = {}) {
+    const parsed = parseBibliographyText(text, format)
+    const results = []
+    let deduplicatedCount = 0
+    let failedCount = 0
+    let firstError = ''
+    const errors = []
+    const extraColIds = [
+      ...(Array.isArray(collectionIds) ? collectionIds : []),
+      ...(collectionId ? [collectionId] : []),
+    ].map(String).filter(Boolean)
+    const extraTags = Array.isArray(tags) ? tags.map(String).filter(Boolean) : []
+
+    for (const item of parsed) {
+      const candidate = {
+        ...item,
+        ...(extraColIds.length ? { collectionIds: [...new Set([...(item.collectionIds || []), ...extraColIds])] } : {}),
+        ...(collection ? { collections: [...new Set([...(item.collections || []), collection])] } : {}),
+        ...(extraTags.length ? { tags: [...new Set([...(item.tags || []), ...extraTags])] } : {}),
+      }
+      try {
+        const res = await this.upsertPaper({ scope, session, projectPath, candidate })
+        if (res.deduplicated) deduplicatedCount++
+        results.push(res.paper)
+      } catch (error) {
+        if (!reportPartial) throw error
+        failedCount++
+        const msg = error?.message || String(error)
+        if (!firstError) firstError = msg
+        errors.push({ title: item.title || item.identifiers?.doi || '', error: msg })
+      }
+    }
+    return {
+      importedCount: results.length,
+      deduplicatedCount,
+      items: results,
+      ...(reportPartial ? { failedCount, firstError, errors } : {}),
+    }
+  }
+
+  /**
+   * 批量导入结构化文献候选条目数组（支持来自检索结果、表格或 AI 整理后的对象列表，单次上限 200 条）。
+   */
+  async importStructuredEntries({
+    scope = 'auto',
+    session = null,
+    projectPath = null,
+    entries = [],
+    collection = '',
+    collectionId = '',
+    collectionIds = [],
+    tags = [],
+  } = {}) {
+    if (!Array.isArray(entries) || entries.length === 0) {
+      throw new Error('请提供非空的 entries 文献条目数组。')
+    }
+    const target = await this.resolveLibraryTarget(scope, session, projectPath)
+    const limited = entries.slice(0, 200)
+    const extraColIds = [
+      ...(Array.isArray(collectionIds) ? collectionIds : []),
+      ...(collectionId ? [collectionId] : []),
+    ].map(String).filter(Boolean)
+    const extraTags = Array.isArray(tags) ? tags.map(String).filter(Boolean) : []
+
+    const items = []
+    const errors = []
+    let deduplicatedCount = 0
+    for (let i = 0; i < limited.length; i++) {
+      const entry = limited[i]
+      if (!entry || typeof entry !== 'object') {
+        errors.push({ index: i, error: '无效的条目对象。' })
+        continue
+      }
+      try {
+        const mergedColIds = [
+          ...new Set([
+            ...(Array.isArray(entry.collectionIds) ? entry.collectionIds : []),
+            ...(entry.collectionId ? [entry.collectionId] : []),
+            ...extraColIds,
+          ].map(String).filter(Boolean)),
+        ]
+        const mergedCols = [
+          ...new Set([
+            ...(Array.isArray(entry.collections) ? entry.collections : []),
+            ...(entry.collection ? [entry.collection] : []),
+            ...(collection ? [collection] : []),
+          ].map(String).filter(Boolean)),
+        ]
+        const mergedTags = [
+          ...new Set([
+            ...(Array.isArray(entry.tags) ? entry.tags : []),
+            ...extraTags,
+          ].map(String).filter(Boolean)),
+        ]
+        const res = await this.upsertPaper({
+          scope: target.scope,
+          session,
+          projectPath: target.scope === 'project' ? target.root : null,
+          candidate: {
+            ...entry,
+            ...(mergedColIds.length ? { collectionIds: mergedColIds } : {}),
+            ...(mergedCols.length ? { collections: mergedCols } : {}),
+            ...(mergedTags.length ? { tags: mergedTags } : {}),
+          },
+          pdfSourcePath: entry._resolvedPdfPath || null,
+          pdfBytes: entry._resolvedPdfBytes || null,
+          pdfFilename: entry.pdfFilename || entry._resolvedPdfFilename || null,
+        })
+        if (res.deduplicated) deduplicatedCount++
+        items.push(res.paper)
+      } catch (err) {
+        errors.push({
+          index: i,
+          title: entry.title || entry.doi || entry.arxiv || '',
+          error: err?.message || String(err),
+        })
+      }
+    }
+    return {
+      scope: target.scope,
+      root: target.root,
+      importedCount: items.length,
+      deduplicatedCount,
+      failedCount: errors.length,
+      truncated: entries.length > limited.length,
+      items,
+      errors,
+    }
+  }
+
+  /**
+   * 在全局文献库与指定科研项目文献库之间双向同步论文（同盘硬链接原件，跨盘复制原件，同步题录、笔记与批注），支持可选指定目标收藏夹。
+   */
+  async copyPaperBetweenScopes({
+    fromScope = 'global',
+    toScope = 'project',
+    session = null,
+    projectPath = null,
+    fromProjectPath = null,
+    toProjectPath = null,
+    targetCollectionIds = [],
+    id,
+  } = {}) {
+    const srcProj = fromScope === 'project' ? (fromProjectPath || projectPath) : null
+    const dstProj = toScope === 'project' ? (toProjectPath || projectPath) : null
+    const srcTarget = await this.resolveLibraryTarget(fromScope, session, srcProj)
+    const dstTarget = await this.resolveLibraryTarget(toScope, session, dstProj)
     if (resolve(srcTarget.root).toLowerCase() === resolve(dstTarget.root).toLowerCase()) {
       const same = await this.findPaper(srcTarget.root, id)
       return { paper: same, copied: false }
@@ -1114,13 +2281,36 @@ export class PaperLibraryStore {
       ? inside(srcTarget.root, resolve(srcTarget.root, srcPaper.file.relPath))
       : null
 
+    const cleanTargetIds = Array.isArray(targetCollectionIds)
+      ? targetCollectionIds.map(String).filter(Boolean)
+      : []
+
+    // 对于无 DOI / arXiv / PDF 的纯题录条目，补充跨库源 ID 与精确标题+年份幂等去重，防止重复同步生成重复条目
+    let matchedDstId
+    if (!srcPaper.identityKey) {
+      const dstAll = await this.readRawMetaRecords(dstTarget.root)
+      const normTitle = String(srcPaper.title || '').trim().toLowerCase()
+      const hit = dstAll.find(p => p?.extraFields?.copiedFromPaperId === srcPaper.id)
+        || (normTitle
+          ? dstAll.find(p => !p.identityKey && String(p.title || '').trim().toLowerCase() === normTitle && (p.year ?? null) === (srcPaper.year ?? null))
+          : null)
+      if (hit?.id) matchedDstId = hit.id
+    }
+
     const result = await this.upsertPaper({
       scope: dstTarget.scope,
       session,
       projectPath: dstTarget.scope === 'project' ? dstTarget.root : null,
       candidate: {
         ...srcPaper,
-        id: undefined,
+        id: matchedDstId,
+        extraFields: {
+          ...(srcPaper.extraFields && typeof srcPaper.extraFields === 'object' ? srcPaper.extraFields : {}),
+          copiedFromPaperId: srcPaper.id,
+        },
+        collectionIds: cleanTargetIds,
+        collections: [],
+        collectionPaths: undefined,
         notes,
       },
       pdfSourcePath: pdfPath,
@@ -1135,7 +2325,297 @@ export class PaperLibraryStore {
       const merged = [...dstAnn, ...srcAnn.filter(a => !seen.has(a.id))]
       await atomicWriteText(join(dstDir, 'annotations.jsonl'), merged.map(a => JSON.stringify(a)).join('\n') + '\n')
     }
-    return { paper: result.paper, copied: true, destination: dstTarget.label }
+    return {
+      paper: result.paper,
+      copied: true,
+      deduplicated: Boolean(result.deduplicated),
+      destination: dstTarget.label,
+      destinationScope: dstTarget.scope,
+      destinationRoot: dstTarget.root,
+    }
+  }
+
+  /**
+   * 将全局文献库（或源库）中的单篇、批量文献或整棵收藏夹（含可选子收藏夹结构镜像）复制到当前项目：
+   * 1. 默认同步至目标项目文献库（含 papers/ 原件、题录、笔记、批注与可选镜像收藏夹树）；
+   * 2. 传入 targetDir 时，额外（或 copyMode='files_only' 时仅）将对应 PDF 与可选 BibTeX 安全拷贝至项目指定子目录。
+   */
+  async copyResourcesToProject({
+    fromScope = 'global',
+    toScope = 'project',
+    session = null,
+    projectPath = null,
+    fromProjectPath = null,
+    toProjectPath = null,
+    id = '',
+    paperIds = null,
+    collectionId = '',
+    collection = '',
+    includeSubcollections = true,
+    preserveCollections = undefined,
+    targetCollectionIds = [],
+    targetDir = '',
+    exportBibFile = '',
+    copyMode = 'library',
+  } = {}) {
+    const srcProj = fromScope === 'project' ? (fromProjectPath || projectPath) : null
+    const dstProj = toScope === 'project' ? (toProjectPath || projectPath) : null
+    const srcTarget = await this.resolveLibraryTarget(fromScope, session, srcProj)
+    const dstTarget = await this.resolveLibraryTarget(toScope, session, dstProj)
+    if (toScope === 'project' && dstTarget.scope !== 'project') {
+      throw new Error('当前会话尚未关联本地项目目录，无法将文献复制到项目下；请先在 DSH 中打开一个项目工作区。')
+    }
+    if (copyMode !== 'files_only' && resolve(srcTarget.root).toLowerCase() === resolve(dstTarget.root).toLowerCase()) {
+      throw new Error('源文献库与目标文献库指向同一目录，无需重复复制。')
+    }
+
+    const srcSnapshot = await this.readLibrarySnapshot(srcTarget.root)
+    const srcPaperMap = new Map(srcSnapshot.items.map(p => [p.id, p]))
+    const selectedIds = []
+    const seenPaperIds = new Set()
+    const pushPaper = paper => {
+      if (!paper || seenPaperIds.has(paper.id)) return
+      seenPaperIds.add(paper.id)
+      selectedIds.push(paper.id)
+    }
+
+    const explicitKeys = [
+      ...(id ? [id] : []),
+      ...(Array.isArray(paperIds) ? paperIds : []),
+    ].map(v => String(v || '').trim()).filter(Boolean)
+
+    for (const key of explicitKeys) {
+      const hit = srcPaperMap.get(key) || await this.findPaper(srcTarget.root, key)
+      if (!hit) throw new Error(`源文献库中不存在指定论文：${key}`)
+      pushPaper(srcPaperMap.get(hit.id) || hit)
+    }
+
+    // 解析目标源收藏夹及其子收藏夹树
+    const mirrorSourceNodeIds = new Set()
+    let matchedCollectionRoots = []
+    const cleanColId = String(collectionId || '').trim()
+    const cleanColName = String(collection || '').trim()
+    if (cleanColId) {
+      const node = srcSnapshot.flatNodes.find(n => n.id === cleanColId)
+      if (!node) throw new Error(`源文献库中不存在指定收藏夹：${cleanColId}`)
+      matchedCollectionRoots = [node]
+    } else if (cleanColName) {
+      const lower = cleanColName.toLowerCase()
+      matchedCollectionRoots = srcSnapshot.flatNodes.filter(
+        n => n.id === cleanColName || n.name.toLowerCase() === lower || String(n.fullPath || '').toLowerCase() === lower,
+      )
+      if (matchedCollectionRoots.length === 0) {
+        throw new Error(`源文献库中未找到收藏夹：${cleanColName}`)
+      }
+    }
+
+    if (matchedCollectionRoots.length > 0) {
+      const colIdSet = new Set()
+      for (const rootNode of matchedCollectionRoots) {
+        const idsInScope = includeSubcollections !== false
+          ? collectDescendantIds(srcSnapshot.flatNodes, rootNode.id)
+          : new Set([rootNode.id])
+        for (const cid of idsInScope) {
+          colIdSet.add(cid)
+          mirrorSourceNodeIds.add(cid)
+        }
+      }
+      for (const item of srcSnapshot.items) {
+        if ((item.collectionIds || []).some(cid => colIdSet.has(cid))) {
+          pushPaper(item)
+        }
+      }
+    }
+
+    if (selectedIds.length === 0 && mirrorSourceNodeIds.size === 0) {
+      throw new Error('请指定要复制的论文（id / paperIds）或收藏夹（collectionId / collection）。')
+    }
+
+    const shouldPreserveCollections = preserveCollections !== undefined
+      ? Boolean(preserveCollections)
+      : matchedCollectionRoots.length > 0
+
+    // 若按单篇/批量复制且显式要求保留收藏夹，则纳入所选论文涉及的祖先链收藏夹节点
+    if (shouldPreserveCollections && mirrorSourceNodeIds.size === 0) {
+      const nodeById = new Map(srcSnapshot.flatNodes.map(n => [n.id, n]))
+      for (const pid of selectedIds) {
+        const paper = srcPaperMap.get(pid)
+        for (const cid of paper?.collectionIds || []) {
+          let cur = nodeById.get(cid)
+          while (cur) {
+            mirrorSourceNodeIds.add(cur.id)
+            cur = cur.parentId ? nodeById.get(cur.parentId) : null
+          }
+        }
+      }
+    }
+
+    const explicitTargetColIds = Array.isArray(targetCollectionIds)
+      ? targetCollectionIds.map(String).filter(Boolean)
+      : []
+
+    // 在目标库中幂等镜像收藏夹树结构
+    const colIdMap = new Map()
+    const createdCollections = []
+    if (copyMode !== 'files_only' && shouldPreserveCollections && mirrorSourceNodeIds.size > 0) {
+      const nodesToMirror = srcSnapshot.flatNodes
+        .filter(n => mirrorSourceNodeIds.has(n.id))
+        .sort((a, b) => (a.depth - b.depth) || (a.order - b.order))
+
+      let dstNodes = (await this.ensurePersistedCollections(dstTarget.root)).nodes
+      const defaultMountParentId = explicitTargetColIds.length === 1 ? explicitTargetColIds[0] : null
+
+      for (const srcNode of nodesToMirror) {
+        const mappedParentId = srcNode.parentId && colIdMap.has(srcNode.parentId)
+          ? colIdMap.get(srcNode.parentId)
+          : defaultMountParentId
+        const existingSibling = dstNodes.find(
+          n => (n.parentId || null) === (mappedParentId || null) && n.name.toLowerCase() === srcNode.name.toLowerCase(),
+        )
+        if (existingSibling) {
+          colIdMap.set(srcNode.id, existingSibling.id)
+          continue
+        }
+        try {
+          const created = await this.createCollection({
+            scope: dstTarget.scope,
+            session,
+            projectPath: dstTarget.scope === 'project' ? dstTarget.root : null,
+            name: srcNode.name,
+            parentId: mappedParentId,
+          })
+          colIdMap.set(srcNode.id, created.collection.id)
+          dstNodes = created.collectionNodes || dstNodes
+          createdCollections.push({
+            sourceId: srcNode.id,
+            targetId: created.collection.id,
+            name: created.collection.name,
+            fullPath: created.collection.fullPath || created.collection.name,
+          })
+        } catch {
+          // 超过嵌套上限或命名冲突时回退到顶层或父级，避免阻断文献复制
+          if (mappedParentId) colIdMap.set(srcNode.id, mappedParentId)
+        }
+      }
+    }
+
+    // 校验并准备可选项目子目录（targetDir）
+    let exportDirAbs = null
+    if (targetDir && String(targetDir).trim()) {
+      exportDirAbs = await paperDirectory(dstTarget.root, String(targetDir).trim(), true)
+    }
+
+    const items = []
+    const errors = []
+    const selectedPapers = selectedIds.map(pid => srcPaperMap.get(pid)).filter(Boolean)
+    let copiedCount = 0
+    let deduplicatedCount = 0
+    let exportedFileCount = 0
+
+    for (const srcPaper of selectedPapers) {
+      try {
+        const mappedCols = [...new Set([
+          ...explicitTargetColIds,
+          ...(srcPaper.collectionIds || []).map(cid => colIdMap.get(cid)).filter(Boolean),
+        ])]
+
+        let libResult = null
+        if (copyMode !== 'files_only') {
+          libResult = await this.copyPaperBetweenScopes({
+            fromScope: srcTarget.scope,
+            toScope: dstTarget.scope,
+            session,
+            projectPath: dstTarget.scope === 'project' ? dstTarget.root : null,
+            fromProjectPath: srcTarget.scope === 'project' ? srcTarget.root : null,
+            toProjectPath: dstTarget.scope === 'project' ? dstTarget.root : null,
+            targetCollectionIds: mappedCols,
+            id: srcPaper.id,
+          })
+          if (libResult.deduplicated) deduplicatedCount++
+          else if (libResult.copied) copiedCount++
+        }
+
+        let exportedFilePath = null
+        if (exportDirAbs && srcPaper.canReadPdf && srcPaper.file?.relPath) {
+          const srcPdfAbs = inside(srcTarget.root, await realpath(inside(srcTarget.root, resolve(srcTarget.root, srcPaper.file.relPath))))
+          const srcDigest = await computeFileDigest(srcPdfAbs)
+          const preferred = sanitizeFilename(srcPaper.file.filename || `${srcPaper.citeKey || srcPaper.id}.pdf`, `${srcPaper.id}.pdf`)
+          const stem = basename(preferred, '.pdf')
+          for (let n = 0; ; n++) {
+            const tryName = n === 0 ? `${stem}.pdf` : `${stem} (${n}).pdf`
+            const destAbs = inside(dstTarget.root, join(exportDirAbs, tryName))
+            const exists = await lstat(destAbs).then(() => true, () => false)
+            if (!exists) {
+              await link(srcPdfAbs, destAbs).catch(async () => {
+                const tmpDest = `${destAbs}.tmp-${randomUUID()}`
+                await copyFile(srcPdfAbs, tmpDest)
+                await rename(tmpDest, destAbs)
+              })
+              exportedFilePath = toPosix(relative(dstTarget.root, destAbs))
+              exportedFileCount++
+              break
+            }
+            const curDigest = await computeFileDigest(destAbs).catch(() => null)
+            if (curDigest?.sha256 === srcDigest.sha256) {
+              exportedFilePath = toPosix(relative(dstTarget.root, destAbs))
+              exportedFileCount++
+              break
+            }
+          }
+        }
+
+        items.push({
+          sourceId: srcPaper.id,
+          paperId: libResult?.paper?.id || srcPaper.id,
+          title: libResult?.paper?.title || srcPaper.title,
+          citeKey: libResult?.paper?.citeKey || srcPaper.citeKey,
+          canReadPdf: Boolean(libResult?.paper?.canReadPdf ?? srcPaper.canReadPdf),
+          pdfRelPath: libResult?.paper?.file?.relPath || null,
+          exportedFilePath,
+          deduplicated: Boolean(libResult?.deduplicated),
+          collectionIds: libResult?.paper?.collectionIds || mappedCols,
+        })
+      } catch (err) {
+        errors.push({
+          sourceId: srcPaper.id,
+          title: srcPaper.title,
+          error: err?.message || String(err),
+        })
+      }
+    }
+
+    let exportedBibPath = null
+    if (exportBibFile && selectedPapers.length > 0) {
+      const bibDir = exportDirAbs || dstTarget.root
+      const rawBibName = typeof exportBibFile === 'string' && exportBibFile.trim()
+        ? exportBibFile.trim()
+        : 'references.bib'
+      if (/[\\/]/.test(rawBibName) || rawBibName === '.' || rawBibName === '..') {
+        throw new Error('exportBibFile 必须是纯文件名，如需指定子目录请使用 targetDir。')
+      }
+      const cleanBibName = sanitizeFilenameWithExt(rawBibName, '.bib', 'references.bib')
+      const bibDest = inside(dstTarget.root, join(bibDir, cleanBibName))
+      await atomicWriteText(bibDest, exportBibliography(selectedPapers, 'bibtex'))
+      exportedBibPath = toPosix(relative(dstTarget.root, bibDest))
+    }
+
+    return {
+      fromScope: srcTarget.scope,
+      toScope: dstTarget.scope,
+      copyMode,
+      sourceRoot: srcTarget.root,
+      destinationRoot: dstTarget.root,
+      destination: dstTarget.label,
+      totalSelected: selectedPapers.length,
+      copiedCount,
+      deduplicatedCount,
+      exportedFileCount,
+      failedCount: errors.length,
+      createdCollections,
+      exportedBibPath,
+      items,
+      errors,
+    }
   }
 
   // ==================== 阅读批注（annotations.jsonl）与笔记 ====================
@@ -1659,14 +3139,38 @@ export class PaperLibraryStore {
   }
 
   /**
-   * 导出选定或全部文献的标准引用文本。
+   * 导出选定、指定收藏夹或全部文献的标准引用文本。
    */
-  async exportCitations({ scope = 'auto', session = null, projectPath = null, ids = null, format = 'bibtex' } = {}) {
+  async exportCitations({
+    scope = 'auto',
+    session = null,
+    projectPath = null,
+    ids = null,
+    collectionId = '',
+    collection = '',
+    includeSubcollections = true,
+    unfiledOnly = false,
+    format = 'bibtex',
+  } = {}) {
     const target = await this.resolveLibraryTarget(scope, session, projectPath)
-    const all = await this.readAllMetas(target.root)
+    let pool
+    if (unfiledOnly || collectionId || collection) {
+      const listed = await this.listPapers({
+        scope: target.scope,
+        session,
+        projectPath: target.scope === 'project' ? target.root : null,
+        collectionId,
+        collection,
+        includeSubcollections,
+        unfiledOnly,
+      })
+      pool = listed.items
+    } else {
+      pool = await this.readAllMetas(target.root)
+    }
     const selected = Array.isArray(ids) && ids.length
-      ? all.filter(p => ids.includes(p.id) || ids.includes(p.citeKey))
-      : all
+      ? pool.filter(p => ids.includes(p.id) || ids.includes(p.citeKey))
+      : pool
     return {
       format,
       count: selected.length,

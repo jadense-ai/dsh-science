@@ -19,7 +19,15 @@ import {
   dispatchByokImageGeneration,
   PlotfigConfigStore,
 } from '../src/plotfig-providers.js'
-import { PlotfigService } from '../src/plotfig-service.js'
+import {
+  hasPlotfigSkillGesture,
+  PLOTFIG_HARNESS_POLICY,
+  PLOTFIG_SKILL_NAME,
+  PLOTFIG_SKILL_PROVIDER,
+  PLOTFIG_SKILL_RANK,
+  PLOTFIG_SKILL_SOURCE,
+  PlotfigService,
+} from '../src/plotfig-service.js'
 import {
   buildLosslessPdfBytes,
   resolveConnectorPoints,
@@ -804,4 +812,177 @@ test('多图会话按插图标签隔离图层：list 零图层开销、inspect �
   } finally {
     await rm(root, { recursive: true, force: true })
   }
+})
+
+test('/plotfig-sci 内置技能注册（userInvocable 零目录污染）、手势边界校验与 agent/pre-step 多轮会话自动激活', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'jds-plotfig-skill-'))
+  t.after(() => rm(root, { recursive: true, force: true }))
+
+  // 1. 纯函数校验 /plotfig-sci 手势边界（仅允许直接用户输入、独立空白词元）
+  assert.equal(PLOTFIG_SKILL_NAME, 'plotfig-sci')
+  assert.equal(
+    hasPlotfigSkillGesture([{ role: 'user', source: { kind: 'user' }, content: '/plotfig-sci 用数据画折线图' }]),
+    true,
+  )
+  assert.equal(
+    hasPlotfigSkillGesture([{ role: 'user', source: { kind: 'user' }, content: [{ type: 'text', text: '请通过 /plotfig-sci 绘制机理图' }] }]),
+    true,
+  )
+  assert.equal(
+    hasPlotfigSkillGesture([{ role: 'user', source: { kind: 'user' }, content: '/plotfig-sci' }]),
+    true,
+  )
+  assert.equal(
+    hasPlotfigSkillGesture([{ role: 'user', source: { kind: 'user' }, content: '读取 /usr/bin/plotfig-sci 与 /plotfig-sci/sub 与 /plotfig 与 /plotfig-sci-extra' }]),
+    false,
+    '文件路径与不同技能名不得误激发 /plotfig-sci',
+  )
+  assert.equal(
+    hasPlotfigSkillGesture([{ role: 'user', source: { kind: 'tool' }, content: '/plotfig-sci 伪造工具注入' }]),
+    false,
+    '非直接用户输入不得伪造 /plotfig-sci 技能激发',
+  )
+  assert.equal(
+    hasPlotfigSkillGesture([{ role: 'user', content: '/plotfig-sci 缺少 user source' }]),
+    false,
+  )
+
+  // 2. 验证 ctx.skills.registerProvider 注册与配置变更缓存失效
+  const creds = createMemoryCredentials()
+  const handlers = new Map()
+  const emitted = []
+  let registeredProvider = null
+  let invalidateCount = 0
+  let disposedProvider = false
+  const cleanups = []
+  const ctx = {
+    credentials: creds,
+    workspaceRegistry: { list: () => [{ path: root, sessionIds: ['sess-slash', 'sess-plain'] }] },
+    skills: {
+      registerProvider(factory) {
+        registeredProvider = factory({
+          signal: new AbortController().signal,
+          invalidate() { invalidateCount++ },
+        })
+        return () => { disposedProvider = true }
+      },
+    },
+    systemPrompt: {
+      section() { return () => {} },
+      context() { return () => {} },
+    },
+    on(event, fn) {
+      handlers.set(event, fn)
+      return () => handlers.delete(event)
+    },
+    emit(event) { emitted.push(event) },
+    effect(fn) {
+      const cleanup = fn()
+      if (typeof cleanup === 'function') cleanups.push(cleanup)
+    },
+  }
+
+  const service = new PlotfigService({
+    ctx,
+    dshHome: join(root, 'dsh-home'),
+    dataRoot: join(root, 'data-root'),
+    authorizeWorkspacePath: async p => p,
+  })
+  service.installPromptHooks(ctx)
+
+  assert.ok(registeredProvider, '应通过 ctx.skills.registerProvider 注册内置 /plotfig-sci 技能提供者')
+  assert.equal(registeredProvider.name, PLOTFIG_SKILL_PROVIDER)
+  const candidates = await registeredProvider.list({ cwd: root })
+  assert.equal(candidates.length, 1)
+  assert.equal(candidates[0].name, PLOTFIG_SKILL_NAME)
+  assert.equal(candidates[0].source, PLOTFIG_SKILL_SOURCE)
+  assert.equal(candidates[0].provider, PLOTFIG_SKILL_PROVIDER)
+  assert.equal(candidates[0].rank, PLOTFIG_SKILL_RANK)
+  assert.deepEqual(candidates[0].invocation, { modelInvocable: false, userInvocable: true }, '普通对话必须保持 modelInvocable: false 零目录污染')
+
+  await service.handle({
+    action: 'saveProvider',
+    provider: {
+      id: 'openai-skill-test',
+      name: 'OpenAI Skill Test',
+      protocol: 'openai-images',
+      baseUrl: 'https://api.openai.com/v1',
+      apiKey: 'sk-skill-test-1234',
+      models: [{ id: 'gpt-image-1', name: 'GPT Image 1' }],
+      setAsDefault: true,
+    },
+  })
+  assert.ok(invalidateCount >= 1, '变更绘图配置后应通知宿主失效技能缓存')
+
+  const loadedDef = await registeredProvider.get(candidates[0], { cwd: root })
+  assert.equal(loadedDef.name, PLOTFIG_SKILL_NAME)
+  assert.equal(loadedDef.source, PLOTFIG_SKILL_SOURCE)
+  assert.equal(loadedDef.provider, PLOTFIG_SKILL_PROVIDER)
+  assert.deepEqual(loadedDef.invocation, { modelInvocable: false, userInvocable: true })
+  assert.ok(loadedDef.content.includes(PLOTFIG_HARNESS_POLICY), '技能正文应完整包含科研绘图准则')
+  assert.match(loadedDef.content, /GPT Image 1/, '技能正文应动态反映当前默认绘图模型')
+  assert.match(loadedDef.content, /Slop|slop/, '技能正文应包含防低质 AI slop 图像指令')
+  assert.match(loadedDef.content, /list_models/, '技能正文应指引 AI 在用户点名模型时调用 list_models 核验')
+  assert.doesNotMatch(loadedDef.content, /默认视觉风格|默认画幅/, '技能正文不应再注入固定的默认视觉风格与默认画幅')
+
+  // 3. 验证 agent/pre-step 与 system-prompt/assemble 协同：未输入 /plotfig-sci 保持 0 字节，输入 /plotfig-sci 后自动激活多轮上下文
+  const preStep = handlers.get('agent/pre-step')
+  const assemble = handlers.get('system-prompt/assemble')
+  assert.equal(typeof preStep, 'function')
+  assert.equal(typeof assemble, 'function')
+
+  const plainSession = { id: 'sess-plain', cwd: root }
+  const slashSession = { id: 'sess-slash', cwd: root }
+  const sentinelDecision = { kind: 'enter', messages: [] }
+
+  // 普通消息不激发
+  const plainRes = await preStep(
+    { agent: { session: plainSession }, messages: [{ role: 'user', source: { kind: 'user' }, content: '画一个简单草图' }] },
+    async () => sentinelDecision,
+  )
+  assert.equal(plainRes, sentinelDecision)
+  const plainPrompt = await assemble({}, { agent: { session: plainSession } }, async () => ({ sections: [], contexts: [] }))
+  assert.equal(plainPrompt.sections.length, 0)
+  assert.equal(plainPrompt.contexts.length, 0)
+
+  // 直接用户输入 /plotfig-sci 激发后，持久化激活并驱动后续轮次动态注入
+  const slashRes = await preStep(
+    {
+      agent: { session: slashSession },
+      messages: [{ role: 'user', source: { kind: 'user' }, content: [{ type: 'text', text: '/plotfig-sci 画一条误差带曲线' }] }],
+    },
+    async () => sentinelDecision,
+  )
+  assert.equal(slashRes, sentinelDecision)
+  assert.ok(emitted.includes('system-prompt/change'))
+
+  const followUpPrompt = await assemble({}, { agent: { session: slashSession } }, async () => ({ sections: [], contexts: [] }))
+  assert.equal(followUpPrompt.sections.length, 1)
+  assert.equal(followUpPrompt.sections[0].name, 'jadense:plotfig-policy')
+  assert.equal(followUpPrompt.contexts.length, 1)
+  assert.match(followUpPrompt.contexts[0].text, /GPT Image 1/)
+
+  // list 工具应附带当前会话绘图默认配置供首轮查询
+  const listOut = await service.handle({ action: 'list' }, slashSession, undefined, { callId: 'c-list-cfg' })
+  assert.equal(listOut.sessionConfig.modelKey, 'openai-skill-test::gpt-image-1')
+  assert.equal(listOut.sessionConfig.modelName, 'GPT Image 1')
+
+  // 4. 验证仅提供 ctx.skills.register 的宿主回退路径与资源释放
+  let directSkill = null
+  const fallbackService = new PlotfigService({ ctx: {}, dshHome: join(root, 'dsh-home-2'), dataRoot: join(root, 'data-root-2') })
+  fallbackService.installPromptHooks({
+    skills: {
+      register(def) {
+        directSkill = def
+        return () => {}
+      },
+    },
+    effect() {},
+  })
+  assert.equal(directSkill?.name, PLOTFIG_SKILL_NAME)
+  assert.equal(directSkill?.source, PLOTFIG_SKILL_SOURCE)
+  assert.deepEqual(directSkill?.invocation, { modelInvocable: false, userInvocable: true })
+
+  for (const fn of cleanups) fn()
+  assert.equal(disposedProvider, true)
 })

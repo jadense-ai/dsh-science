@@ -67,3 +67,105 @@ test('账号目录隔离、不可用选择与 BYOK 离线派发', async t => {
   assert.equal(localCalls.length, 1)
   assert.deepEqual((await config()).availableModels.map(m => m.modelKey), ['own::online', 'own::jadense-account/online'])
 })
+
+test('攻玉账号图像目录区分可用模型与 requiredPlan 锁定模型，严格过滤 locked 模型并开放 list_models 核验', async t => {
+  const dir = await mkdtemp(join(tmpdir(), 'plotfig-account-plans-'))
+  t.after(() => rm(dir, { recursive: true, force: true }))
+  const account = new Account({ clear: async () => {} }, async url => {
+    if (url.endsWith('/image-models')) {
+      return Response.json({
+        currentPlan: 'GO',
+        models: [
+          { id: 'img-basic', name: 'Basic Draw' },
+          { id: 'img-go', name: 'Go Draw', requiredPlan: 'GO' },
+          { id: 'img-pro', name: 'Pro Draw', requiredPlan: 'PRO', available: false },
+          { id: 'img-max', name: 'Max Draw', requiredPlan: 'MAX' },
+          { id: 'img-admin-locked', name: 'Hidden Admin Model', locked: true },
+          { id: 'img-admin-plan-locked', name: 'Hidden Plan Model', requiredPlan: 'PRO', locked: true },
+          { id: 'img-disabled-no-plan', name: 'Unavailable Without Plan', available: false },
+        ],
+        lockedModels: [
+          { id: 'img-plus-bucket', name: 'Plus Bucket Draw', requiredPlan: 'PLUS' },
+          { id: 'img-bucket-hard-locked', name: 'Hard Locked Bucket', requiredPlan: 'MAX', locked: true },
+          { id: 'img-bucket-no-plan', name: 'No Plan Bucket' },
+        ],
+      })
+    }
+    throw new Error('Unexpected fetch: ' + url)
+  })
+  account.restore = false
+  account.connectionVersion++
+  account.session = {
+    kind: 'oauth',
+    user: { id: 'u-plan', displayName: '攻玉学者' },
+    access_token: 'plan-token-secret',
+    scopes: ['models:read'],
+    expires_at: Date.now() / 1000 + 3600,
+  }
+  const keys = new Map()
+  const service = new PlotfigService({
+    account,
+    ctx: {
+      credentials: {
+        set: async (k, v) => keys.set(k, v),
+        resolve: async k => (keys.has(k) ? { value: keys.get(k) } : null),
+      },
+    },
+    dshHome: dir,
+    dataRoot: dir,
+  })
+  await service.handle({
+    action: 'saveProvider',
+    provider: {
+      id: 'byok-one',
+      name: 'BYOK One',
+      protocol: 'openai-images',
+      baseUrl: 'https://byok.example/v1',
+      apiKey: 'sk-byok-secret',
+      models: [{ id: 'gpt-image-1', name: 'GPT Image 1' }],
+    },
+  })
+
+  const cfg = await service.handle({ action: 'getConfig' })
+  assert.equal(cfg.account.connected, true)
+  assert.equal(cfg.account.currentPlan, 'GO')
+  assert.deepEqual(cfg.account.availableModels.map(m => m.modelId), ['img-basic', 'img-go'])
+  assert.deepEqual(
+    cfg.account.lockedModels.map(m => ({ id: m.modelId, requiredPlan: m.requiredPlan })),
+    [
+      { id: 'img-pro', requiredPlan: 'PRO' },
+      { id: 'img-max', requiredPlan: 'MAX' },
+      { id: 'img-plus-bucket', requiredPlan: 'PLUS' },
+    ],
+  )
+  assert.deepEqual(
+    cfg.availableModels.map(m => m.modelKey),
+    ['jadense-account/img-basic', 'jadense-account/img-go', 'byok-one::gpt-image-1'],
+  )
+  assert.doesNotMatch(
+    JSON.stringify(cfg),
+    /img-admin-locked|img-admin-plan-locked|img-bucket-hard-locked|img-disabled-no-plan|img-bucket-no-plan|plan-token-secret|sk-byok-secret/,
+    '绝不可暴露 locked 模型、无 requiredPlan 的不可用模型或任何密钥',
+  )
+
+  await assert.rejects(
+    () => service.configStore.resolveTargetModel('jadense-account/img-pro'),
+    /已不可用/,
+    'requiredPlan 锁定的模型不可直接作为生图目标调用',
+  )
+
+  const listedByAi = await service.handle({ action: 'list_models' }, { id: 'sess-1' }, undefined, { callId: 'tool-1' })
+  assert.deepEqual(
+    listedByAi.availableModels.map(m => m.modelKey),
+    ['jadense-account/img-basic', 'jadense-account/img-go', 'byok-one::gpt-image-1'],
+  )
+  assert.deepEqual(
+    listedByAi.lockedAccountModels.map(m => ({ id: m.modelId, requiredPlan: m.requiredPlan })),
+    [
+      { id: 'img-pro', requiredPlan: 'PRO' },
+      { id: 'img-max', requiredPlan: 'MAX' },
+      { id: 'img-plus-bucket', requiredPlan: 'PLUS' },
+    ],
+  )
+  assert.doesNotMatch(JSON.stringify(listedByAi), /sk-byok-secret|byok\.example|plan-token-secret/)
+})

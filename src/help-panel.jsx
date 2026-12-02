@@ -1,5 +1,5 @@
 // 攻玉科研 DSH 独立「帮助文档」右侧边面板：面向 Agent 新手系统介绍 DSH 工作台与攻玉插件用法，支持章节速跳、复制示例与跨面板跳转。
-import React, { useId, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { Button } from '@deepseek-ai/dsh-client-ui-primitives'
 import { CopyExample, FoldSection } from './panel-controls.jsx'
 import { HelpGuideIcon } from './tab-icons.jsx'
@@ -12,7 +12,7 @@ import {
   HELP_SECTIONS,
 } from './help-content.js'
 
-const CODE_TOKEN_PATTERN = /(\/plan|\/model|\/技能名|(?<=输入\s)\/(?=\s)|(?<=键入\s)\/(?=\s)|\.dsh\/skills\/?|\$DSH_HOME\/skills\/?|\.jadense\/papers\/?|papers\/|queryScholar|jadense_paper_library|jadense_paper_read|jadense_search_skills|jadense_install_skill|jadense_lab_resources)/g
+const CODE_TOKEN_PATTERN = /(\/plan|\/plotfig-sci|\/scholar-search|\/literature-manage|\/slides-sci|@文献管理|\/model|\/技能名|(?<=输入\s)\/(?=\s)|(?<=键入\s)\/(?=\s)|\.dsh\/skills\/?|\$DSH_HOME\/skills\/?|\.jadense\/papers\/?|papers\/|queryScholar|jadense_paper_library|jadense_paper_read|jadense_search_skills|jadense_install_skill|jadense_lab_resources)/g
 
 /** 将说明文案中的路径、斜杠命令与工具名渲染为行内代码标签，保持源数据纯文本可测。 */
 function formatInlineCode(text) {
@@ -24,14 +24,15 @@ function formatInlineCode(text) {
   ))
 }
 
-export function HelpPanel({ openResearchTab }) {
+export function HelpPanel({ openResearchTab, helpNavigationEvent, consumeHelpNavigation }) {
   const baseId = useId()
   const panelRef = useRef(null)
   const sectionRefs = useRef({})
   const headingRefs = useRef({})
   const [activeId, setActiveId] = useState(HELP_SECTIONS[0].id)
 
-  function jumpTo(sectionId) {
+  const jumpTo = useCallback((sectionId) => {
+    if (!HELP_SECTIONS.some((s) => s.id === sectionId)) return
     setActiveId(sectionId)
     const target = sectionRefs.current[sectionId]
     const heading = headingRefs.current[sectionId]
@@ -40,7 +41,19 @@ export function HelpPanel({ openResearchTab }) {
       target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' })
     }
     heading?.focus?.({ preventScroll: true })
-  }
+  }, [])
+
+  useEffect(() => {
+    const initial = consumeHelpNavigation?.()
+    if (initial) jumpTo(initial)
+    if (!helpNavigationEvent) return undefined
+    const onNavigate = (event) => {
+      const target = consumeHelpNavigation?.() || event?.detail
+      if (target) jumpTo(target)
+    }
+    window.addEventListener(helpNavigationEvent, onNavigate)
+    return () => window.removeEventListener(helpNavigationEvent, onNavigate)
+  }, [consumeHelpNavigation, helpNavigationEvent, jumpTo])
 
   function handleScroll() {
     const container = panelRef.current

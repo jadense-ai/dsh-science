@@ -14,18 +14,9 @@ export async function verifyPlotfigPreview(page, composer, origin) {
     })
     if (!(await response.json()).result?.ok) throw new Error('本地绘图模型配置失败')
   }, origin)
-  await page.getByRole('button', { name: '科研绘图', exact: true }).last().click()
-  if (!origin) {
-    const models = page.getByLabel('选择当前会话绘图模型')
-    await models.waitFor()
-    assert.equal(await models.inputValue(), 'jadense-account/online-image')
-  }
-  const toggle = page.getByRole('switch', { name: '在当前对话启用科研绘图' })
-  await toggle.click()
-  await page.waitForFunction(() => document.querySelector('[aria-label="在当前对话启用科研绘图"]')?.getAttribute('aria-checked') === 'true')
-  await page.keyboard.press('Escape')
+  assert.equal(await page.locator('.jds-pf-composer-wrap').count(), 0, '会话输入框不应再常驻科研绘图按钮')
   assert.equal(await page.getByRole('region', { name: '科研绘图侧边面板' }).count(), 0)
-  await composer.fill(previewPrompt)
+  await composer.fill('/plotfig-sci ' + previewPrompt)
   await composer.press('Enter')
   await page.getByText('Preview fixture complete.', { exact: true }).first().waitFor({ timeout: 60000 })
 }
@@ -34,6 +25,7 @@ export async function verifyPlotfigPreview(page, composer, origin) {
 export function replyToPreview(payload, res, textOnly) {
   const start = payload.messages.findLastIndex(m => m.role === 'user' && JSON.stringify(m.content).includes(previewPrompt))
   if (start < 0) return false
+  assert.ok(JSON.stringify(payload.messages).includes('攻玉可编辑科研插图准则'), '/plotfig-sci 技能指令应向当前对话注入科研绘图准则')
   const turn = payload.messages.slice(start + 1)
   const results = turn.filter(m => m.role === 'tool')
   const result = i => {

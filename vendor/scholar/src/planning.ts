@@ -28,8 +28,16 @@ export function inferProviders(input: { queries: string[]; providers?: SearchPro
   const corpus = input.queries.join(" ").toLowerCase()
   const inferred: SearchProviderId[] = []
   if (/google scholar|谷歌学术|cited by|高被引/.test(corpus)) inferred.push("google_scholar")
-  if (/latest|recent|preprint|state[- ]of[- ]the[- ]art|sota|最新|近期|预印本|前沿/.test(corpus)) inferred.push("arxiv")
+  if (/clinical\s*trial|nct\d{6,}|临床试验|phase\s*(?:i|ii|iii|iv|1|2|3|4)/.test(corpus)) inferred.push("clinicaltrials")
+  if (/europe\s*pmc|europepmc/.test(corpus)) inferred.push("europepmc")
+  if (/biorxiv/.test(corpus)) inferred.push("biorxiv")
+  if (/medrxiv/.test(corpus)) inferred.push("medrxiv")
   if (/pubmed|biomedical|medicine|medical|clinical|biology|genomic|gene|drug|patient|trial|医学|生物|临床|药物|基因|患者/.test(corpus)) inferred.push("pubmed")
+  if (/dblp|acm|ieee|sigmod|siggraph|cvpr|iccv|eccv|acl|emnlp|计算机会议|顶会/.test(corpus)) inferred.push("dblp")
+  if (/openreview|iclr|neurips|icml|peer\s*review|同行评审/.test(corpus)) inferred.push("openreview")
+  if (/inspire|high[- ]energy physics|particle physics|lhc|hep-th|hep-ph|高能物理|粒子物理/.test(corpus)) inferred.push("inspire")
+  if (/nasa|ntrs|aerospace|spacecraft|propulsion|航空航天|空间科学/.test(corpus)) inferred.push("nasa_ntrs")
+  if (/latest|recent|preprint|state[- ]of[- ]the[- ]art|sota|最新|近期|预印本|前沿/.test(corpus)) inferred.push("arxiv")
   if (/crossref|doi|publisher|metadata|出版社|期刊元数据/.test(corpus)) inferred.push("crossref")
   if (/semantic scholar|semantic_scholar|paperid|citation graph|语义学者|引用图谱/.test(corpus)) inferred.push("semantic_scholar")
   if (/published|journal|citation|review|survey|formal|openalex|发表|期刊|引用|综述|正式论文/.test(corpus)) inferred.push("openalex")
@@ -53,7 +61,17 @@ export function candidateIdentity(candidate: PaperCandidate): string {
 
 export function isCandidateWithinDateRange(candidate: PaperCandidate, dateRange: DateRange): boolean {
   const date = candidate.publishedDate
-  return Boolean(date && /^\d{4}-\d{2}-\d{2}$/.test(date) && date >= dateRange.from && date <= dateRange.to)
+  if (date && /^\d{4}-\d{2}-\d{2}$/.test(date)) {
+    return date >= dateRange.from && date <= dateRange.to
+  }
+  if (date && /^\d{4}-\d{2}$/.test(date)) {
+    return `${date}-31` >= dateRange.from && `${date}-01` <= dateRange.to
+  }
+  const year = publicationYear(candidate)
+  if (year) {
+    return `${year}-12-31` >= dateRange.from && `${year}-01-01` <= dateRange.to
+  }
+  return false
 }
 
 function completeness(candidate: PaperCandidate): number { return [candidate.doi, candidate.externalId, candidate.abstract, candidate.publishedDate, candidate.venue, candidate.url, candidate.authors.length ? "authors" : null].filter(Boolean).length }

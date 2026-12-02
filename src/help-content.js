@@ -27,7 +27,7 @@ export const SKILL_TIPS = [
   {
     id: 'cdn-vs-github',
     title: 'CDN 与 GitHub 下载怎么选？',
-    body: '所有开源技能均支持免费的 GitHub 下载；右上角带鲸蓝云端闪电图标的技能已生成国内镜像，攻玉学术付费会员（GO / PLUS / PRO / MAX）可选 CDN 下载高速直连并自动校验文件完整性。',
+    body: '所有开源技能均支持免费的 GitHub 下载；右上角带玉绿云端闪电图标的技能已生成国内镜像，攻玉学术付费会员（GO / PLUS / PRO / MAX）可选 CDN 下载高速直连并自动校验文件完整性。',
   },
   {
     id: 'how-to-invoke',
@@ -59,7 +59,7 @@ export const HELP_ROLES = [
   {
     id: 'jadense-plugin',
     name: 'Jadense Science · 攻玉科研（@jadense/dsh-science）',
-    summary: '面向 DSH 的开源科研工作台（AGPL-3.0-only）：本地原生提供结构化文献库与保活学术阅读器、可编辑科研插图无限画布、开源科研技能库与本机多源学术检索，并可按需连接攻玉文本模型、云存储或技能镜像，也可在绘图配置中接入攻玉或第三方生图 API。',
+    summary: '面向 DSH 的开源科研工作台（AGPL-3.0-only）：本地原生提供结构化文献库与保活学术阅读器、可编辑科研插图无限画布、开源科研技能库与本机多源学术检索，并可按需连接攻玉文本模型、云存储或技能镜像，也可在「图像模型」中接入攻玉或第三方生图 API。',
   },
 ]
 
@@ -81,7 +81,7 @@ export const HELP_QUICKSTART_STEPS = [
   {
     step: 3,
     title: '按需连接攻玉服务',
-    body: '使用攻玉文本模型或云存储时，可在「设置 → 连接攻玉」或「科研工坊 → 账号信息」登录。使用攻玉或第三方生图 API，则在「设置 → 绘图配置」填写对应服务的密钥。',
+    body: '使用攻玉文本模型、图像模型或云存储时，可在「设置 → 连接攻玉」或「科研工坊 → 账号信息」登录。接入自定义第三方生图 API 请在「设置 → 图像模型」添加模型提供商，默认科研绘图模型在「设置 → 工具管理 → 科研绘图」中设定。',
     action: { label: '前往账号信息', target: { tab: '账号信息' } },
   },
 ]
@@ -97,8 +97,8 @@ export const HELP_DSH_HABITS = [
   },
   {
     id: 'slash-commands',
-    title: '善用斜杠命令：/plan · /model · /技能名',
-    body: '输入框开头键入 / 可唤出原生命令：/plan 开启「先规划再执行」模式，让 AI 先列出分步方案经你确认后再动手；/model 切换当前会话模型；/技能名 可点名调用已安装的科研技能。',
+    title: '善用斜杠命令与 @显式启用：/plan · /paper-* · /scholar-search · /literature-manage · /plotfig-sci · /slides-sci · /model',
+    body: '输入框开头键入 / 可唤出原生命令：/plan 开启「先规划再执行」模式，让 AI 先列出分步方案经你确认后再动手；/paper-xray、/paper-card、/paper-exemplar、/paper-ideate、/paper-proposal、/paper-write、/paper-polish、/paper-docx、/paper-refs、/paper-audit、/paper-review、/paper-check、/paper-rebuttal 覆盖从论文精读拆解、选题开题、正文写作润色、纯本地 Word 合规排版到引文核查、模拟审稿与返修回复的 13 项正交论文工作流（可在「设置 → 工具管理 → 科研模式偏好」一键切换轻盈/均衡/硬核全局预设）；/scholar-search 启动多源文献检索技能，本机直连 23 个学术库并支持通过本机浏览器访问知网与 Web of Science；@文献管理 或 /literature-manage 可显式启用全局文献管理工具（可在「设置 → 工具管理 → 文献管理」设置是否对 Agent 自动开放）；/plotfig-sci 启用当前会话科研绘图工作流并加载可编辑期刊插图准则；/slides-sci 启用科研与竞赛 PPT 演示工作流，支持套用高校母版离线导出原生可编辑 .pptx；/model 切换当前会话模型；/技能名 可点名调用已安装的科研技能。',
     example: '/plan 请先梳理阅读当前目录内光谱数据并提取特征峰的分析步骤，等我确认后再执行。',
     exampleButtonLabel: '复制 /plan 示例',
   },
@@ -110,7 +110,7 @@ export const HELP_DSH_HABITS = [
   {
     id: 'side-panels',
     title: '右侧边面板切换与宽度调节',
-    body: '点击会话顶栏的「科研工坊」（显微镜图标）、「文献库」（书本图标）、「科研绘图」（画板图标）或「帮助文档」（问号图标）可打开对应侧栏标签页，每个入口的右下角都有三鲸标记；拖拽面板左边缘可按需调整阅读、绘图与检索宽度。',
+    body: '点击会话顶栏的「科研工坊」（显微镜图标）、「文献库」（书本图标）、「科研绘图」（画板图标）、「科研PPT」（画屏图标）或「帮助文档」（问号图标）可打开对应侧栏标签页，每个入口的右下角都有三鲸标记；拖拽面板左边缘可按需调整阅读、绘图、PPT 与检索宽度。',
   },
 ]
 
@@ -121,20 +121,38 @@ export const HELP_PLUGIN_CAPABILITIES = [
   {
     id: 'research-mode',
     title: '双模兼容「科研模式」与原生工作区零污染',
-    body: '输入框左侧胶囊支持在「自动 / 开启 / 关闭」间随时切换科研模式：普通代码目录默认零提示词注入，保持纯净原生 DSH；当工作区已导入本地论文（.jadense/papers）或手动开启时，自动启用分层精读与精确页码证据溯源准则。',
+    body: '输入框左下角的三鲸图标支持在「自动感知 / 开启 / 关闭」间随时切换科研模式：自动感知在项目具有文献库与绘图库时自动启用科研 Harness，普通项目保持休眠与零提示词注入；也可在当前会话手动开启或关闭科研 Harness。',
     action: { label: '打开本地文献库', target: { mainPanel: 'jadense-library' } },
   },
   {
     id: 'paper-library-and-reader',
-    title: '双形态文献库、Zotero 10 级阅读模式与证据溯源引用',
-    body: '既可点会话顶栏书本图标在右侧栏随时检索当前工作区或全局文献库、查看干净摘要并点「引用」插入提问框，也可从左侧栏「文献库」进入全屏工作台重识别题录与导出 BibTeX。两处都可以将 PDF、BibTeX、RIS 和 CSL-JSON 文件一起拖入文献库。学术阅读器提供「原文 | 阅读模式」双视图：左上栏常驻「批注 / 章节」一键展开左侧边栏，右上栏提供「笔记 / 信息 / @引用本篇」切换轻量 Markdown 笔记或文献信息栏；阅读模式支持双栏重排、原页图表高清裁图与双向四色高亮批注；AI 与笔记中的原文引用胶囊均支持悬停预览并一键跳往精确段落。',
+    title: '双形态文献库、AI 文献管理、Zotero 10 级阅读模式与证据溯源引用',
+    body: '既可点会话顶栏书本图标在右侧栏随时检索当前工作区或全局文献库、查看干净摘要并点「引用」插入提问框，也可从左侧栏「文献库」进入全屏工作台重识别题录与导出 BibTeX；也可在对话中让 AI（或输入 @文献管理 / /literature-manage 显式启用）直接管理全局文献库条目与多级收藏夹、多格式导入 PDF/BibTeX/RIS/CSL-JSON/CSV、为已有条目补充 PDF 原件，并将全局文献或整棵收藏夹复制到当前项目。学术阅读器提供「原文 | 阅读模式」双视图：左上栏常驻「批注 / 章节」一键展开左侧边栏，右上栏提供「笔记 / 信息 / @引用本篇」切换轻量 Markdown 笔记或文献信息栏；阅读模式支持双栏重排、原页图表高清裁图与双向四色高亮批注；AI 与笔记中的原文引用胶囊均支持悬停预览并一键跳往精确段落。',
     action: { label: '打开文献库侧栏', target: { rightTab: 'jadense-library' } },
   },
   {
     id: 'editable-plotfig',
-    title: '对话融合「可编辑科研插图」、多图标签隔离画布与左侧「绘图库」（BYOK）',
-    body: '点击对话输入框左下侧的「科研绘图」纯图标按钮即可在当前会话开启绘图模式并选择生图模型、视觉风格与画幅比例。连接攻玉账号并授权模型调用后，可直接使用标有「攻玉账号」的模型，按账号积分计费。也可以在「设置 → 绘图配置」添加自己的 OpenAI、Seedream 或 Gemini 接口及密钥。会话右侧保活「科研绘图」标签页采用单画布多插图页签隔离设计：每幅插图独立拥有各自的图层栈、视口与撤销记录并支持单独导出，AI 正在操作某幅图时自动锁定该图交互防止冲突（可自由切换编辑其他图页）；左侧主导航栏「绘图库」则汇总全部插图资产，支持缩略图翻阅、文字检索与多版本切换。每幅插图都是独立资产，可在绘图库点「继续编辑」回到原对话，或从下拉菜单选择在当前对话、新对话中继续（同一插图可同时关联多个对话，另一对话的 AI 正在修改时会提示稍后再试）；编辑台「从本对话移除」只解除关联，插图仍保留在绘图库。',
+    title: '对话融合「可编辑科研插图」（/plotfig-sci）、多图标签隔离画布与左侧「绘图库」',
+    body: '在对话框输入 /plotfig-sci（或键入 / 从菜单选择 plotfig-sci）并描述绘图需求，即可通过原生技能在当前会话启用科研绘图 Harness，普通对话保持零提示词注入；启用后同一对话内的后续微调无需重复输入 /plotfig-sci。连接攻玉账号后可在「设置 → 图像模型」查看当前可用及订阅锁定的图像模型，也可按 DSH 原生风格添加自己的 OpenAI Images、Seedream 或 Gemini 提供商及密钥；在「设置 → 工具管理 → 科研绘图」选择默认图像模型，画幅比例与学术风格则由 AI 根据图件结构自主决定或按你的对话要求生成。会话右侧保活「科研绘图」标签页采用单画布多插图页签隔离设计：每幅插图独立拥有各自的图层栈、视口与撤销记录并支持单独导出，AI 正在操作某幅图时自动锁定该图交互防止冲突（可自由切换编辑其他图页）；左侧主导航栏「绘图库」则汇总全部插图资产，支持缩略图翻阅、文字检索与多版本切换。每幅插图都是独立资产，可在绘图库点「继续编辑」回到原对话，或从下拉菜单选择在当前对话、新对话中继续（同一插图可同时关联多个对话，另一对话的 AI 正在修改时会提示稍后再试）；编辑台「从本对话移除」只解除关联，插图仍保留在绘图库。',
+    example: '/plotfig-sci 请用当前工作区的 measurements.csv 画出带误差带的均值曲线放到 B 面板，按 183 mm 双栏、7 pt 字号排版。',
+    exampleButtonLabel: '复制 /plotfig-sci 示例',
     action: { label: '打开绘图库', target: { mainPanel: 'jadense-plotfig' } },
+  },
+  {
+    id: 'slides-sci',
+    title: '高校母版保真「科研PPT」（/slides-sci）与离线可编辑 PPTX',
+    body: '在对话输入 /slides-sci 或打开右侧保活「科研PPT」标签页，可直接拖入学校、重点实验室或赛事官方 .pptx / .potx 母版（自动识别标准母版与页面层外壳并计算安全内容区，保留校徽横幅与水印），也可从 4 套内置学术主题中任选并按校色衍生。全程本地离线运行，直连文献库引用与 plotfig 科研插图，内置 LaTeX/化学式转原生公式及版式检查，一键导出 PowerPoint/WPS 可双击编辑的 .pptx、离线 .pdf 与单文件 .html 演讲台。',
+    example: '/slides-sci 请基于当前工作区论文与 plotfig 插图，套用已上传的高校模板制作一份 12 页学位论文答辩 PPT 并完成学术质检。',
+    exampleButtonLabel: '复制 /slides-sci 示例',
+    action: { label: '打开科研PPT', target: { rightTab: 'jadense-slides' } },
+  },
+  {
+    id: 'paper-harness',
+    title: '论文全流程 13 项技能（/paper-*）与离线合规核查及 Word 排版',
+    body: '内置覆盖「论文推理拆解（/paper-xray）、精读卡片与双语导读（/paper-card）、写作范式提炼（/paper-exemplar）、选题构思与概念评审（/paper-ideate）、实验设计与开题（/paper-proposal）、论文分节起草（/paper-write）、学术润色与中译英（/paper-polish）、离线 Word 合规排版导出（/paper-docx）、引文真伪核查（/paper-refs）、统计与一致性核查（/paper-audit）、多视角模拟审稿（/paper-review）、双盲与投稿预检（/paper-check）、审稿回复与返修闭环（/paper-rebuttal）」13 项独立技能；在「设置 → 工具管理 → 科研模式偏好」可一键切换「轻盈 / 均衡 / 硬核」全局预设，并在「高级配置」中按需调整各检查项与「结果待填」开关。',
+    example: '/paper-polish 请将以下中文结果与讨论段落译为自然流畅的学术英文，保持全部数值、公式与结论分寸不变。',
+    exampleButtonLabel: '复制 /paper-polish 示例',
+    action: { label: '打开文献库侧栏', target: { rightTab: 'jadense-library' } },
   },
   {
     id: 'models-and-points',
@@ -152,9 +170,9 @@ export const HELP_PLUGIN_CAPABILITIES = [
   },
   {
     id: 'scholar-search',
-    title: '本机多源学术文献检索（queryScholar）',
-    body: '在对话中直接让 AI 检索文献，插件通过本机网络直连 ArXiv、OpenAlex、Crossref、PubMed、Semantic Scholar 与 Google Scholar 返回题录和摘要。可在「设置 → 工具管理」配置个人 API Key（Google Scholar 需配置 SerpApi Key）。',
-    example: '请使用 queryScholar 检索近三年关于二维层状材料时间分辨光谱的代表性论文，并整理研究方法与核心结论。',
+    title: '本机多源文献检索技能（/scholar-search · queryScholar）',
+    body: '在对话中输入 /scholar-search 或直接提出文献调研需求，插件全部通过本机网络直连 OpenAlex、arXiv、Crossref、PubMed、Semantic Scholar、Europe PMC、bioRxiv、medRxiv、DBLP、OpenReview、HAL、DataCite、DOAJ、OpenAIRE、INSPIRE-HEP、NASA NTRS、PLOS、ClinicalTrials.gov、Zenodo 等学术库，以及配置本机 Token 后的 Google Scholar、CORE、Springer Nature、Scopus；中国知网 (CNKI) 与 Web of Science 则通过本机浏览器（Agent 内置浏览器或环境核验后的 browser-use 用户浏览器）复用校园网或登录态检索。可在「设置 → 工具管理 → 文献检索」按源开启/关闭并加密填写 Access Token。',
+    example: '/scholar-search 请检索近三年关于二维层状材料时间分辨光谱的代表性论文，按研究方法分类整理核心结论。',
     exampleButtonLabel: '复制检索示例',
   },
   {

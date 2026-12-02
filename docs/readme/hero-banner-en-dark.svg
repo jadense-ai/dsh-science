@@ -9,16 +9,22 @@
 
   <!-- 左侧：克制排版区 -->
   <g transform="translate(56 50) scale(0.04688)">
-    <g transform="translate(-3.58 52.91)">
-      <path d="M 233.8 177.9 C 201.1 118.3, 213.3 35.4, 269.1 10.3 C 307 -5.8, 337.9 16.6, 338.1 56.1 C 336.6 91.8, 304.3 124.2, 272.5 153.6 C 264.6 160.9, 260.9 169.6, 258 177.1 C 277.6 179.1, 299 186.8, 311.1 199.1 C 319.6 207.9, 310.4 220.4, 294.5 215.9 C 278.6 211.3, 264.1 202.5, 250.9 196.5 C 237.4 206.7, 220.9 217.4, 205.6 216.8 C 192.3 215.9, 189.1 202.2, 201 194.2 C 212.1 187.4, 223.3 181.6, 233.8 177.9 Z" fill="#6A84FF"/>
-      <rect x="269.6" y="45.0" width="15.5" height="35.5" rx="7.8" fill="#FFFFFF" transform="rotate(-22.0 277.3 62.7)"/>
-      <rect x="297.6" y="33.3" width="14.0" height="32.0" rx="7.0" fill="#FFFFFF" transform="rotate(-22.0 304.6 49.3)"/>
-      <path d="M 329 282 C 363 255, 420 267, 455 308 C 482 339, 478 377, 448 396 C 422 411, 382 392, 349 355 C 332 337, 320 320, 312 307 C 298 314, 281 319, 270 313 C 259 307, 262 293, 275 292 C 285 291, 295 291, 303 292 C 301 274, 303 251, 311 238 C 319 228, 332 233, 332 250 C 331 262, 330 273, 329 282 Z" fill="#6A84FF"/>
-      <rect x="401.2" y="323.0" width="15.6" height="36.0" rx="7.8" fill="#FFFFFF" transform="rotate(-10.0 409.0 341.0)"/>
-      <rect x="431.0" y="319.8" width="14.0" height="32.5" rx="7.0" fill="#FFFFFF" transform="rotate(-10.0 438.0 336.0)"/>
-      <path d="M 189 282 C 157 252, 102 259, 66 298 C 38 328, 40 369, 69 393 C 95 412, 136 393, 169 356 C 185 338, 197 321, 204 309 C 216 316, 228 320, 236 314 C 245 308, 241 295, 229 294 C 221 293, 215 293, 210 294 C 213 276, 211 252, 201 239 C 193 229, 180 235, 182 252 C 183 264, 186 274, 189 282 Z" fill="#6A84FF"/>
-      <rect x="103.2" y="321.0" width="15.6" height="36.0" rx="7.8" fill="#FFFFFF" transform="rotate(12.0 111.0 339.0)"/>
-      <rect x="75.0" y="316.8" width="14.0" height="32.5" rx="7.0" fill="#FFFFFF" transform="rotate(12.0 82.0 333.0)"/>
+    <defs>
+      <linearGradient id="hb-en-d-jade" gradientUnits="userSpaceOnUse" x1="44" y1="360" x2="468" y2="152">
+        <stop stop-color="#2FCF9E"/>
+        <stop offset="1" stop-color="#6CF3B4"/>
+      </linearGradient>
+    </defs>
+    <g fill="url(#hb-en-d-jade)">
+      <path d="M 278.5 58.5 C 221.7 71.3 195 147.9 223.4 217 C 224.6 220 226.3 223.8 227.2 225.5 C 229.6 230.2 229.6 230.2 228.4 230.7 C 213.4 236.9 198.3 245.1 194.1 249.3 C 187 256.4 189.2 266.7 198.3 269.2 C 208.9 272.2 225.8 265.6 245.9 250.8 L 247.5 249.6 256.4 254 C 280.1 265.8 290.4 269.8 297.3 269.8 C 305.4 269.8 311 265.4 311 259 C 311 248.5 285 233.8 260.1 230.1 C 257.7 229.8 255.8 229.3 255.7 228.9 C 255.3 228 259.6 218.8 261.9 215.4 C 264.7 211.3 266.7 209 271.3 204.8 C 323.4 156.2 340.5 125.5 333.2 93.9 C 329.2 76.7 317.1 63.2 301.8 58.9 C 297.6 57.8 283 57.5 278.5 58.5 Z"/>
+      <rect x="266.0" y="97.7" width="15.3" height="35.0" rx="7.7" fill="#FFFFFF" transform="rotate(-22.1 273.6 115.2)"/>
+      <rect x="293.9" y="85.9" width="13.9" height="31.4" rx="7.0" fill="#FFFFFF" transform="rotate(-22.1 300.8 101.6)"/>
+      <path d="M 310 287.7 C 302.5 295.7 297 318.9 298.5 336.5 C 299 343.3 298.8 344.8 297.4 343.9 C 296.2 343.2 284.1 343.8 280.5 344.8 C 271.2 347.4 260 355 260 358.8 C 260 362.8 275 369.5 281.7 368.5 C 282.3 368.4 284.1 368.2 285.8 368 C 289.6 367.6 297.3 365.3 303.3 362.7 C 308.8 360.3 308.5 360.3 311.3 364.9 C 322.2 383 349.5 414.4 366.8 428.7 C 392.8 450.3 420.6 458.9 439.7 451.2 C 455.4 444.9 467.6 427.9 469.4 409.6 C 474 364.8 415.4 315.6 362.9 320.3 C 350.2 321.4 341.8 324.1 330.6 330.7 C 328.6 331.9 326.8 332.7 326.6 332.6 C 326.5 332.4 326.6 328.6 327 324 C 328.4 306.5 325.9 296.6 318.3 289 C 314.3 285 312.8 284.7 310 287.7 Z"/>
+      <rect x="397.3" y="375.7" width="15.6" height="35.4" rx="7.8" fill="#FFFFFF" transform="rotate(-9.9 405.1 393.4)"/>
+      <rect x="427.2" y="372.5" width="14.0" height="31.8" rx="7.0" fill="#FFFFFF" transform="rotate(-9.9 434.2 388.4)"/>
+      <path d="M 188.2 289.4 C 180.3 297.8 178.5 309.1 182.2 326 C 182.8 328.9 183.1 331.3 182.9 331.3 C 182.7 331.3 180.3 329.8 177.6 328 C 145.3 306.7 100.7 313.6 67.2 345.3 C 39.2 371.9 34.2 407.4 54.6 435 C 81.6 471.5 134.1 452.6 182.6 388.8 C 187.1 382.8 195.6 370.6 197.7 367 C 200.4 362.4 200.3 362.4 204.8 364.7 C 217.6 371 226.8 371.6 236.5 366.5 C 244.1 362.5 244.1 359.4 236.4 353.7 C 228.2 347.6 222.3 345.6 213.3 345.8 L 207.3 346 207.4 344.2 C 209 320.8 206.7 306.7 199.2 293.4 C 194.9 285.9 192.5 285 188.2 289.4 Z"/>
+      <rect x="71.2" y="369.6" width="13.8" height="31.8" rx="6.9" fill="#FFFFFF" transform="rotate(12.0 78.1 385.5)"/>
+      <rect x="99.5" y="373.9" width="15.3" height="35.1" rx="7.7" fill="#FFFFFF" transform="rotate(12.0 107.2 391.5)"/>
     </g>
   </g>
   <text x="88" y="67" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="13" font-weight="600" fill="#94A3B8">Jadense Science · For DeepSeek Harness</text>
@@ -35,7 +41,7 @@
   <g transform="translate(56 330)">
       <g transform="translate(0 2) scale(0.7500)"><path d="M6.5 3h7.8L19 7.7V19.5A1.5 1.5 0 0 1 17.5 21h-11A1.5 1.5 0 0 1 5 19.5v-15A1.5 1.5 0 0 1 6.5 3Z" fill="none" stroke="#F1F5F9" stroke-width="1.65" stroke-linejoin="round"/>
       <path d="M14 3v4.8h4.8" fill="none" stroke="#F1F5F9" stroke-width="1.65" stroke-linejoin="round"/>
-      <path d="M8.5 12.2h7" stroke="#6492FF" stroke-width="1.75" stroke-linecap="round"/>
+      <path d="M8.5 12.2h7" stroke="#36DDA0" stroke-width="1.75" stroke-linecap="round"/>
       <path d="M8.5 15.8h4.6" stroke="#F1F5F9" stroke-width="1.65" stroke-linecap="round"/></g>
       <text x="28" y="14" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="13.5" font-weight="600" fill="#F1F5F9">Every claim linked to its page</text>
       <text x="28" y="33" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="12.2" fill="#94A3B8">Click any citation to verify the exact PDF passage</text>
@@ -44,20 +50,20 @@
       <g transform="translate(0 2) scale(0.7500)"><rect x="3" y="3.5" width="18" height="17" rx="3" fill="none" stroke="#F1F5F9" stroke-width="1.65"/>
       <rect x="6.5" y="7" width="4.6" height="4.6" rx="1" fill="none" stroke="#F1F5F9" stroke-width="1.65"/>
       <path d="M6.8 15.2h4" stroke="#F1F5F9" stroke-width="1.65" stroke-linecap="round"/>
-      <path d="M11.1 9.3h2.7a2 2 0 0 1 2 2v1.3" fill="none" stroke="#6492FF" stroke-width="1.65" stroke-linecap="round"/>
-      <circle cx="15.8" cy="14.8" r="2.1" fill="none" stroke="#6492FF" stroke-width="1.65"/></g>
+      <path d="M11.1 9.3h2.7a2 2 0 0 1 2 2v1.3" fill="none" stroke="#36DDA0" stroke-width="1.65" stroke-linecap="round"/>
+      <circle cx="15.8" cy="14.8" r="2.1" fill="none" stroke="#36DDA0" stroke-width="1.65"/></g>
       <text x="28" y="14" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="13.5" font-weight="600" fill="#F1F5F9">Editable layered vector figures</text>
       <text x="28" y="33" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="12.2" fill="#94A3B8">Adjust labels, arrows, and curves; export SVG or PDF</text>
     </g>
   <g transform="translate(56 446)">
       <g transform="translate(0 2) scale(0.7500)"><rect x="3.5" y="4.5" width="17" height="12" rx="2" fill="none" stroke="#F1F5F9" stroke-width="1.65"/>
       <path d="M2 19.5h20" stroke="#F1F5F9" stroke-width="1.65" stroke-linecap="round"/>
-      <path d="m9.5 10.5 1.8 1.8 3.5-3.6" fill="none" stroke="#6492FF" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></g>
+      <path d="m9.5 10.5 1.8 1.8 3.5-3.6" fill="none" stroke="#36DDA0" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></g>
       <text x="28" y="14" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="13.5" font-weight="600" fill="#F1F5F9">No Python or account required</text>
       <text x="28" y="33" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="12.2" fill="#94A3B8">Runs locally out of the box; your files stay on disk</text>
     </g>
 
-  <circle cx="61" cy="541" r="3" fill="#6492FF"/>
+  <circle cx="61" cy="541" r="3" fill="#36DDA0"/>
   <text x="72" y="545" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="12" fill="#7C8BA1">Windows / macOS / Linux  ·  AGPL-3.0 Open Source</text>
 
   <!-- 右侧：单一整洁桌面工作台窗口（x=456..1236, y=36..564） -->
@@ -78,10 +84,10 @@
     <!-- 左侧极简窄图标栏（x=456..498） -->
     <path d="M456 72.5h41.5V564H468a12 12 0 0 1-12-12V72.5Z" fill="#0E121A"/>
     <line x1="498" y1="72" x2="498" y2="564" stroke="#1E2634"/>
-    <rect x="463" y="86" width="28" height="28" rx="6" fill="#17243D"/>
-    <g transform="translate(468 91) scale(0.7500)"><path d="M5 5.5A2.5 2.5 0 0 1 7.5 3H19v18H7a2 2 0 0 1-2-2V5.5Z" fill="none" stroke="#93B4FF" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M5 19a2 2 0 0 1 2-2h12" fill="none" stroke="#93B4FF" stroke-width="1.65" stroke-linecap="round"/>
-      <path d="M12.5 3v6.5l2.2-1.5 2.3 1.5V3" fill="none" stroke="#6492FF" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <rect x="463" y="86" width="28" height="28" rx="6" fill="#122D24"/>
+    <g transform="translate(468 91) scale(0.7500)"><path d="M5 5.5A2.5 2.5 0 0 1 7.5 3H19v18H7a2 2 0 0 1-2-2V5.5Z" fill="none" stroke="#6CE8BA" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M5 19a2 2 0 0 1 2-2h12" fill="none" stroke="#6CE8BA" stroke-width="1.65" stroke-linecap="round"/>
+      <path d="M12.5 3v6.5l2.2-1.5 2.3 1.5V3" fill="none" stroke="#36DDA0" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></g>
     <g transform="translate(468 127) scale(0.7500)"><rect x="3" y="3.5" width="18" height="17" rx="3" fill="none" stroke="#7C8BA1" stroke-width="1.65"/>
       <rect x="6.5" y="7" width="4.6" height="4.6" rx="1" fill="none" stroke="#7C8BA1" stroke-width="1.65"/>
       <path d="M6.8 15.2h4" stroke="#7C8BA1" stroke-width="1.65" stroke-linecap="round"/>
@@ -105,13 +111,13 @@
     <text x="518" y="220" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="11" fill="#94A3B8">Measured under equal 12 μJ/cm² fluence.</text>
 
     <!-- 行内出处胶囊 -->
-    <rect x="518" y="234" width="184" height="24" rx="6" fill="#17243D" stroke="#2A4575"/>
-    <g transform="translate(525 239) scale(0.5833)"><path d="M6.5 3h7.8L19 7.7V19.5A1.5 1.5 0 0 1 17.5 21h-11A1.5 1.5 0 0 1 5 19.5v-15A1.5 1.5 0 0 1 6.5 3Z" fill="none" stroke="#93B4FF" stroke-width="1.65" stroke-linejoin="round"/>
-      <path d="M14 3v4.8h4.8" fill="none" stroke="#93B4FF" stroke-width="1.65" stroke-linejoin="round"/>
-      <path d="M8.5 12.2h7" stroke="#6492FF" stroke-width="1.75" stroke-linecap="round"/>
-      <path d="M8.5 15.8h4.6" stroke="#93B4FF" stroke-width="1.65" stroke-linecap="round"/></g>
-    <text x="544" y="250" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="10.5" font-weight="600" fill="#93B4FF">Quantum Exciton · Page 1</text>
-    <g transform="translate(684 240) scale(0.5000)"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="#6492FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <rect x="518" y="234" width="184" height="24" rx="6" fill="#122D24" stroke="#1F5B46"/>
+    <g transform="translate(525 239) scale(0.5833)"><path d="M6.5 3h7.8L19 7.7V19.5A1.5 1.5 0 0 1 17.5 21h-11A1.5 1.5 0 0 1 5 19.5v-15A1.5 1.5 0 0 1 6.5 3Z" fill="none" stroke="#6CE8BA" stroke-width="1.65" stroke-linejoin="round"/>
+      <path d="M14 3v4.8h4.8" fill="none" stroke="#6CE8BA" stroke-width="1.65" stroke-linejoin="round"/>
+      <path d="M8.5 12.2h7" stroke="#36DDA0" stroke-width="1.75" stroke-linecap="round"/>
+      <path d="M8.5 15.8h4.6" stroke="#6CE8BA" stroke-width="1.65" stroke-linecap="round"/></g>
+    <text x="544" y="250" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="10.5" font-weight="600" fill="#6CE8BA">Quantum Exciton · Page 1</text>
+    <g transform="translate(684 240) scale(0.5000)"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="#36DDA0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>
 
     <line x1="516" y1="280" x2="794" y2="280" stroke="#1E2634"/>
 
@@ -128,13 +134,13 @@
     <g transform="translate(525 427) scale(0.5833)"><rect x="3" y="3.5" width="18" height="17" rx="3" fill="none" stroke="#94A3B8" stroke-width="1.65"/>
       <rect x="6.5" y="7" width="4.6" height="4.6" rx="1" fill="none" stroke="#94A3B8" stroke-width="1.65"/>
       <path d="M6.8 15.2h4" stroke="#94A3B8" stroke-width="1.65" stroke-linecap="round"/>
-      <path d="M11.1 9.3h2.7a2 2 0 0 1 2 2v1.3" fill="none" stroke="#6492FF" stroke-width="1.65" stroke-linecap="round"/>
-      <circle cx="15.8" cy="14.8" r="2.1" fill="none" stroke="#6492FF" stroke-width="1.65"/></g>
+      <path d="M11.1 9.3h2.7a2 2 0 0 1 2 2v1.3" fill="none" stroke="#36DDA0" stroke-width="1.65" stroke-linecap="round"/>
+      <circle cx="15.8" cy="14.8" r="2.1" fill="none" stroke="#36DDA0" stroke-width="1.65"/></g>
     <text x="544" y="438" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="10.5" font-weight="600" fill="#94A3B8">Roof Cooling · Editable SVG</text>
 
     <!-- 底部安静输入栏 -->
     <rect x="516" y="504" width="278" height="42" rx="8" fill="#0E121A" stroke="#1E2634"/>
-    <circle cx="530" cy="525" r="3" fill="#6492FF"/>
+    <circle cx="530" cy="525" r="3" fill="#36DDA0"/>
     <text x="539" y="529" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="10.5" font-weight="600" fill="#94A3B8">Research</text>
     <line x1="594" y1="516" x2="594" y2="534" stroke="#1E2634"/>
     <text x="604" y="529" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="10.5" fill="#7C8BA1">Ask a follow-up or edit…</text>
@@ -153,15 +159,15 @@
     <text x="842" y="146" font-family="Georgia, 'Times New Roman', 'Songti SC', serif" font-size="12.6" font-weight="700" fill="#E2E8F0">Quantum Exciton Dynamics in 2D Heterostructures</text>
 
     <!-- 高亮定位句 -->
-    <rect x="838" y="154" width="372" height="35" rx="4" fill="#1A2B49"/>
-    <rect x="838" y="154" width="2.5" height="35" rx="1.2" fill="#6492FF"/>
+    <rect x="838" y="154" width="372" height="35" rx="4" fill="#143328"/>
+    <rect x="838" y="154" width="2.5" height="35" rx="1.2" fill="#36DDA0"/>
     <text x="849" y="168.5" font-family="Georgia, 'Times New Roman', 'Songti SC', serif" font-size="10.2" fill="#E2E8F0">1. Introduction — Room-temperature exciton lifetime reaches</text>
-    <text x="849" y="182.5" font-family="Georgia, 'Times New Roman', 'Songti SC', serif" font-size="10.2" font-weight="700" fill="#93B4FF">420 ps under hBN encapsulation (vs. 48 ps in bare 1L MoS<tspan dy="2.6" font-size="76%">2</tspan><tspan dy="-2.6">)</tspan>.</text>
+    <text x="849" y="182.5" font-family="Georgia, 'Times New Roman', 'Songti SC', serif" font-size="10.2" font-weight="700" fill="#6CE8BA">420 ps under hBN encapsulation (vs. 48 ps in bare 1L MoS<tspan dy="2.6" font-size="76%">2</tspan><tspan dy="-2.6">)</tspan>.</text>
 
     <!-- 细线溯源连接线：置于纸面之上，精确落点于高亮段左侧强调条 -->
-    <path d="M 702 246 C 758 246, 766 171.5, 838 171.5" fill="none" stroke="#6492FF" stroke-width="1.25" stroke-opacity="0.7"/>
-    <circle cx="702" cy="246" r="2.2" fill="#6492FF"/>
-    <circle cx="838" cy="171.5" r="2.2" fill="#6492FF"/>
+    <path d="M 702 246 C 758 246, 766 171.5, 838 171.5" fill="none" stroke="#36DDA0" stroke-width="1.25" stroke-opacity="0.7"/>
+    <circle cx="702" cy="246" r="2.2" fill="#36DDA0"/>
+    <circle cx="838" cy="171.5" r="2.2" fill="#36DDA0"/>
 
     <!-- 简洁三线表 -->
     <line x1="842" y1="200" x2="1206" y2="200" stroke="#283447" stroke-width="1.1"/>
@@ -184,8 +190,8 @@
     <rect x="812.5" y="294.5" width="423" height="28" fill="#0E121A"/>
     <line x1="812" y1="323" x2="1236" y2="323" stroke="#1E2634"/>
     <text x="828" y="312.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="11" font-weight="600" fill="#F1F5F9">Figure Studio · 183 mm Artboard</text>
-    <rect x="1124" y="299.5" width="98" height="18" rx="4.5" fill="#17243D" stroke="#2A4575"/>
-    <text x="1173" y="311.5" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="9.5" font-weight="600" fill="#93B4FF">Export SVG / PDF</text>
+    <rect x="1124" y="299.5" width="98" height="18" rx="4.5" fill="#122D24" stroke="#1F5B46"/>
+    <text x="1173" y="311.5" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="9.5" font-weight="600" fill="#6CE8BA">Export SVG / PDF</text>
 
     <!-- 真实矢量论文图例画布 -->
     <rect x="826" y="332" width="396" height="192" rx="6" fill="#F6F8FB" stroke="#2B374B"/>
@@ -920,9 +926,9 @@
   </g>
 
     <!-- 选中图层框 -->
-    <rect x="868" y="466" width="134" height="30" rx="2" fill="#6492FF" fill-opacity="0.04" stroke="#6492FF" stroke-width="1.2" stroke-dasharray="3.5 2.5"/>
-    <rect x="865.5" y="463.5" width="5" height="5" rx="1" fill="#FFFFFF" stroke="#6492FF" stroke-width="1.3"/><rect x="999.5" y="463.5" width="5" height="5" rx="1" fill="#FFFFFF" stroke="#6492FF" stroke-width="1.3"/><rect x="865.5" y="493.5" width="5" height="5" rx="1" fill="#FFFFFF" stroke="#6492FF" stroke-width="1.3"/><rect x="999.5" y="493.5" width="5" height="5" rx="1" fill="#FFFFFF" stroke="#6492FF" stroke-width="1.3"/>
-    <rect x="872" y="469" width="78" height="13" rx="3" fill="#6492FF"/>
+    <rect x="868" y="466" width="134" height="30" rx="2" fill="#36DDA0" fill-opacity="0.04" stroke="#36DDA0" stroke-width="1.2" stroke-dasharray="3.5 2.5"/>
+    <rect x="865.5" y="463.5" width="5" height="5" rx="1" fill="#FFFFFF" stroke="#36DDA0" stroke-width="1.3"/><rect x="999.5" y="463.5" width="5" height="5" rx="1" fill="#FFFFFF" stroke="#36DDA0" stroke-width="1.3"/><rect x="865.5" y="493.5" width="5" height="5" rx="1" fill="#FFFFFF" stroke="#36DDA0" stroke-width="1.3"/><rect x="999.5" y="493.5" width="5" height="5" rx="1" fill="#FFFFFF" stroke="#36DDA0" stroke-width="1.3"/>
+    <rect x="872" y="469" width="78" height="13" rx="3" fill="#36DDA0"/>
     <text x="911" y="478" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="7.8" font-weight="600" fill="#FFFFFF">Curve · 7 pt</text>
 
     <text x="828" y="545" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="10.2" fill="#7C8BA1">183 mm print scale  ·  Select and edit any text, arrow, or curve layer</text>

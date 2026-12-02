@@ -33,13 +33,115 @@ export function openSystemBrowser(url) {
   return spawnDetached(executable, args, '未能打开浏览器，请重试。')
 }
 
+// 本机回调页独立于宿主界面，CSP 通过哈希仅允许此处的固定样式。
+const CALLBACK_STYLE = `
+  :root {
+    color-scheme: light dark;
+    background: #fff;
+    color: #202122;
+    font-family: system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
+    --hint-color: #555e6b;
+    --success-color: #0a8257;
+    --success-background: #e3fbf1;
+  }
+
+  body {
+    box-sizing: border-box;
+    display: grid;
+    min-height: 100vh;
+    min-height: 100dvh;
+    margin: 0;
+    padding: 1.5rem;
+    place-items: center;
+  }
+
+  main {
+    width: min(100%, 30rem);
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(1.5rem, 1.125rem + 1vw, 2rem);
+    font-weight: 650;
+    line-height: 1.35;
+    text-wrap: balance;
+  }
+
+  p {
+    margin: 0.5rem 0 0;
+    color: var(--hint-color);
+    line-height: 1.65;
+    text-wrap: balance;
+  }
+
+  .return-instruction {
+    display: inline-block;
+    max-width: 100%;
+  }
+
+  .success-mark {
+    display: grid;
+    width: 3.5rem;
+    height: 3.5rem;
+    margin: 0 auto 1.25rem;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--success-background);
+    color: var(--success-color);
+  }
+
+  .success-mark::before {
+    content: "";
+    width: 1.125rem;
+    height: 0.5625rem;
+    border: solid currentColor;
+    border-width: 0 0 3px 3px;
+    transform: translateY(-2px) rotate(-45deg);
+  }
+
+  ::selection {
+    background: #c5f7e2;
+    color: #0b3b29;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      background: #13151a;
+      color: #efefef;
+      --hint-color: #aeb7c5;
+      --success-color: #4ce2ad;
+      --success-background: #153328;
+    }
+  }
+`
+const CALLBACK_STYLE_HASH = createHash('sha256').update(CALLBACK_STYLE).digest('base64')
+
+/** 将本模块的固定提示文案渲染为回调结果页。 */
 function reply(res, status, message) {
   res.writeHead(status, {
     'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store',
-    'Referrer-Policy': 'no-referrer', 'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'",
+    'Referrer-Policy': 'no-referrer',
+    'Content-Security-Policy': `default-src 'none'; style-src 'sha256-${CALLBACK_STYLE_HASH}'; frame-ancestors 'none'`,
     'X-Content-Type-Options': 'nosniff', Connection: 'close',
   })
-  res.end('<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>攻玉科研授权</title><body><h1>' + message + '</h1><p>请返回 DeepSeek Harness，可关闭此页面。</p></body></html>')
+  res.end(`<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>攻玉科研授权</title>
+    <style>${CALLBACK_STYLE}</style>
+  </head>
+  <body>
+    <main>
+      ${status === 200 ? '<span class="success-mark" aria-hidden="true"></span>' : ''}
+      <h1>${message}</h1>
+      <p><span class="return-instruction">请返回 <span lang="en">DeepSeek Harness</span>，</span>可关闭此页面。</p>
+    </main>
+  </body>
+</html>`)
 }
 
 export class BrowserAuthorization {

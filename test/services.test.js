@@ -416,7 +416,7 @@ test('路径穿越与目录连接不能绕过保存根；网络等待期间替�
   assert.deepEqual(await readdir(elsewhere), [])
 })
 
-test('注册 9 项受控核心工具（含科研插图生成与画布编排），且文献库 RPC 严格校验原生 DSH 工作区边界并容忍未知附加字段', async (t) => {
+test('注册 13 项受控核心工具（含论文台账/审计、科研插图与科研演示），且文献库 RPC 严格校验原生 DSH 工作区边界并容忍未知附加字段', async (t) => {
   const tmp = await realpath(await mkdtemp(join(tmpdir(), 'dsh-slim-guard-')))
   t.after(() => rm(tmp, { recursive: true, force: true }))
   const authorizedWs = join(tmp, 'authorized-ws')
@@ -438,11 +438,15 @@ test('注册 9 项受控核心工具（含科研插图生成与画布编排）�
     'jadense_cloud_files',
     'jadense_install_skill',
     'jadense_lab_resources',
+    'jadense_paper_audit',
     'jadense_paper_library',
+    'jadense_paper_manuscript',
     'jadense_paper_read',
     'jadense_plotfig_canvas',
     'jadense_plotfig_generate',
     'jadense_search_skills',
+    'jadense_slides_deck',
+    'jadense_slides_template',
     'queryScholar',
   ])
 
@@ -457,6 +461,36 @@ test('注册 9 项受控核心工具（含科研插图生成与画布编排）�
 
   await assert.rejects(
     services.run('papers', { action: 'list', scope: 'project', projectPath: outsideDir }),
+    /未在当前 DSH 工作区或会话中授权/,
+  )
+
+  // 收藏夹 CRUD RPC 与路径越界/Agent 保护校验
+  const createdCol = await services.run('papers', {
+    action: 'createCollection',
+    scope: 'project',
+    projectPath: authorizedWs,
+    name: '实验对照',
+  })
+  assert.equal(createdCol.collection.name, '实验对照')
+  await assert.rejects(
+    services.run('papers', { action: 'createCollection', scope: 'project', projectPath: outsideDir, name: '越界' }),
+    /未在当前 DSH 工作区或会话中授权/,
+  )
+  // Agent 允许安全删除收藏夹（仅移除目录归类，绝不删论文与 PDF 原件），但严禁删除文献条目
+  const deletedCol = await services.run(
+    'papers',
+    { action: 'deleteCollection', scope: 'project', projectPath: authorizedWs, id: createdCol.collection.id },
+    { id: 's1', cwd: authorizedWs },
+    null,
+    { callId: 'agent-1' },
+  )
+  assert.deepEqual(deletedCol.removedIds, [createdCol.collection.id])
+  await assert.rejects(
+    services.run('papers', { action: 'remove', scope: 'project', projectPath: authorizedWs, id: 'p1' }, { id: 's1', cwd: authorizedWs }, null, { callId: 'agent-2' }),
+    /请由用户在文献库界面执行删除/,
+  )
+  await assert.rejects(
+    services.run('papers', { action: 'copyScope', fromScope: 'global', toScope: 'project', toProjectPath: outsideDir, id: 'p1' }),
     /未在当前 DSH 工作区或会话中授权/,
   )
 })

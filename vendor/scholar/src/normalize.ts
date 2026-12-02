@@ -15,13 +15,23 @@ export function normalizeDoi(value: unknown): string | null {
   return matched?.[0]?.replace(/[.)\],;]+$/, "").toLowerCase() ?? null
 }
 
+export function stripHtml(value: unknown): string {
+  return typeof value === "string"
+    ? value.replace(/<[^>]*>/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/\s+/g, " ").trim()
+    : ""
+}
+
 export function normalizeExternalId(provider: SearchProviderId, value: unknown): string | null {
-  const text = normalizeText(value)
+  const text = typeof value === "number" && Number.isFinite(value) ? String(value) : normalizeText(value)
   if (!text) return null
   if (provider === "arxiv") return text.replace(/^https?:\/\/arxiv\.org\/abs\//i, "").replace(/^arxiv:/i, "").replace(/v\d+$/i, "") || null
   if (provider === "openalex") return text.match(/W\d+$/i)?.[0].toUpperCase() ?? text
   if (provider === "pubmed") return text.match(/\d+/)?.[0] ?? null
   if (provider === "semantic_scholar") return text.replace(/^https?:\/\/www\.semanticscholar\.org\/paper\//i, "") || null
+  if (provider === "clinicaltrials") return text.match(/NCT\d+/i)?.[0].toUpperCase() ?? text
+  if (provider === "scopus") return text.replace(/^SCOPUS_ID:/i, "") || null
+  if (provider === "inspire" || provider === "nasa_ntrs" || provider === "core" || provider === "zenodo") return text.match(/\d+/)?.[0] ?? text
+  if (provider === "europepmc" || provider === "hal" || provider === "doaj" || provider === "dblp" || provider === "openreview" || provider === "openaire") return text
   return normalizeDoi(text) ?? text
 }
 

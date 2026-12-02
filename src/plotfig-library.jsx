@@ -24,7 +24,8 @@ import {
   triggerLocalDownload,
 } from './plotfig-export.js'
 import { PLOTFIG_CONFIG_EVENT, PlotfigByokSettings } from './plotfig-settings.jsx'
-import { PlotfigSampleDialog, PlotfigSampleGallery } from './plotfig-sample-gallery.jsx'
+import { sampleCaptions } from './plotfig-sample-captions.js'
+import { PlotfigSampleGallery } from './plotfig-sample-gallery.jsx'
 import { PLOTFIG_TEMPLATES } from './plotfig-templates.js'
 import { CurvedPlotfigLabel } from './plotfig-curved-label.jsx'
 import { plotfigTextStyle } from './plotfig-typography.js'
@@ -477,13 +478,11 @@ export function PlotfigLibrary({
 
   const [records, setRecords] = useState([])
   const [canvases, setCanvases] = useState([])
-  const [templates, setTemplates] = useState([])
   const [counts, setCounts] = useState({ total: 0, artboardCount: 0, imageCount: 0, sessionCount: 0, boardCount: 0, unattachedCount: 0 })
   const [loading, setLoading] = useState(true)
 
   const [continueMenuOpen, setContinueMenuOpen] = useState(false)
-  const [newMenuOpen, setNewMenuOpen] = useState(false)
-  const [sampleDialogOpen, setSampleDialogOpen] = useState(false)
+  const [creating, setCreating] = useState(false)
   const [exportMenuOpen, setExportMenuOpen] = useState(false)
   const [settingsModalOpen, setSettingsModalOpen] = useState(false)
   const [uploading, setUploading] = useState(false)
@@ -545,7 +544,6 @@ export function PlotfigLibrary({
       const res = await researchCall('plotfig', { action: 'listRecords' })
       setRecords(res.records || [])
       setCanvases(res.canvases || [])
-      setTemplates(res.templates || [])
       setCounts(res.counts || { total: 0, artboardCount: 0, imageCount: 0, sessionCount: 0, boardCount: 0, unattachedCount: 0 })
     } catch (e) {
       showNotice(e.message, true)
@@ -740,43 +738,36 @@ export function PlotfigLibrary({
     return actions
   }
 
-  async function handleCreateFromTemplate(actionId, sampleEdition = 'zh') {
-    setNewMenuOpen(false)
-    if (actionId === 'browse-samples') {
-      setSampleDialogOpen(true)
-      return
-    }
-    if (actionId === 'open-editor') {
-      openInEditor(resolvedRecord || null, null)
-      return
-    }
-    const tplId = actionId.startsWith('tpl:') ? actionId.slice(4) : 'pipeline-3stage'
-    const tplMeta = templates.find(t => t.id === tplId)
+  async function handleCreateFromTemplate(templateId, sampleEdition = 'zh') {
+    const template = PLOTFIG_TEMPLATES.find(t => t.id === templateId)
+    setCreating(true)
     try {
       const res = await researchCall('plotfig', {
         action: 'createCanvas',
         forSession: false,
-        title: (sampleEdition === 'en' && tplMeta?.titleEn) || tplMeta?.label || '新建科研画板',
-        templateId: tplId,
+        title: (sampleEdition === 'en' && sampleCaptions[templateId]?.titleEn) || template?.label || '新建科研画板',
+        templateId,
         sampleEdition,
       })
       const createdCanvas = res?.canvas
       const createdItem = createdCanvas?.items?.[0]
       await loadLibrary()
       if (createdCanvas && createdItem) {
-        setSampleDialogOpen(false)
         setSourceFilter('all')
         setKindFilter('all')
+        setQuery('')
         setSelectedRecordKey(keyForItem(createdItem.id))
         if (isWide) persistWideDetail(true)
         broadcastPlotfigUpdated({ canvasId: createdCanvas.id })
-        showNotice(`已新建《${createdItem.title || tplMeta?.label || '科研画板'}》`, false, {
+        showNotice(`已新建《${createdItem.title || template?.label || '科研画板'}》`, false, {
           id: 'pflib-created',
           actions: continueActionsFor(createdItem.id, createdItem.id, createdItem.title),
         })
       }
     } catch (e) {
       showNotice(e.message, true)
+    } finally {
+      setCreating(false)
     }
   }
 
@@ -938,12 +929,6 @@ export function PlotfigLibrary({
     }
   }
 
-  const newMenuItems = [
-    { id: 'browse-samples', label: '浏览论文图例' },
-    ...(templates.length ? templates : PLOTFIG_TEMPLATES).map(t => ({ id: `tpl:${t.id}`, label: `新建：${t.label}` })),
-    { id: 'open-editor', label: '继续编辑当前选中插图' },
-  ]
-
   const hasActiveFilter = Boolean(query.trim()) || kindFilter !== 'all' || effectiveSource !== 'all'
 
   return (
@@ -995,26 +980,15 @@ export function PlotfigLibrary({
               void handleImportFiles(files)
             }}
           />
-          <Menu
-            open={newMenuOpen}
-            onClose={() => setNewMenuOpen(false)}
-            portal
-            align="end"
-            items={newMenuItems}
-            onSelect={id => void handleCreateFromTemplate(id)}
-            anchor={
-              <Button
-                variant="primary"
-                size="sm"
-                aria-haspopup="menu"
-                aria-expanded={newMenuOpen}
-                onClick={() => setNewMenuOpen(v => !v)}
-              >
-                <PlotfigNavIcon size={14} />
-                <span>+ 新建画板</span>
-              </Button>
-            }
-          />
+          <Button
+            variant="primary"
+            size="sm"
+            disabled={creating}
+            onClick={() => void handleCreateFromTemplate('blank-double-col')}
+          >
+            <PlotfigNavIcon size={14} />
+            <span>+ 新建画板</span>
+          </Button>
           <Button
             variant="outline"
             size="sm"
@@ -1140,7 +1114,7 @@ export function PlotfigLibrary({
             {loading && records.length === 0 ? (
               <div className="jds-lib-loading" role="status">正在读取可编辑绘图记录…</div>
             ) : filteredRecords.length === 0 && !hasActiveFilter ? (
-              <PlotfigSampleGallery inline onUse={handleCreateFromTemplate} />
+              <PlotfigSampleGallery creating={creating} onUse={handleCreateFromTemplate} />
             ) : filteredRecords.length === 0 ? (
               <div className="jds-pflib-empty-wrap">
                 <div className="jds-pflib-empty-inner">
@@ -1553,11 +1527,10 @@ export function PlotfigLibrary({
       </div>
 
       {deleteTarget && <DeleteFigureDialog target={deleteTarget} onClose={() => setDeleteTarget(null)} onDelete={deleteRecordConfirmed} />}
-      <PlotfigSampleDialog open={sampleDialogOpen} onClose={() => setSampleDialogOpen(false)} onUse={handleCreateFromTemplate} />
       <Modal
         open={settingsModalOpen}
         onClose={() => setSettingsModalOpen(false)}
-        title="绘图配置"
+        title="图像模型"
         closeLabel="关闭"
         className="jds-modal jds-modal-wide"
       >

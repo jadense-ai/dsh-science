@@ -5,7 +5,7 @@
 // 4. PDF.js 逐页解析、章节推导与无文字层扫描页（missingTextPages）诚实披露；
 // 5. 高亮批注（annotations.jsonl）、精读笔记（notes.md）、跨库共享（全局库 -> 原生工作区）与 Agent 分层读取（overview / pages / section / search / annotations）。
 import assert from 'node:assert/strict'
-import { mkdtemp, mkdir, readFile, realpath, rm, writeFile } from 'node:fs/promises'
+import { lstat, mkdtemp, mkdir, readFile, realpath, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
@@ -829,4 +829,172 @@ test('笔记 Markdown 浏览规范化、待办切换与编辑器前缀/页码插
   assert.match(toggledFirst, /- \[x\] 第一项实验/)
   const toggledSecond = toggleNoteTaskCheckbox(toggledFirst, 1)
   assert.match(toggledSecond, /- \[ \] 第二项对比/)
+})
+
+test('全局个人文献库递归原位扫描、工作区 papers/ 隔离、上传去重复用原位路径与上限续扫/容错', async () => {
+  const sandbox = await realpath(await mkdtemp(join(tmpdir(), 'jadense-scan-test-')))
+  try {
+    const customGlobalDir = join(sandbox, 'my-custom-library')
+    const outsideDir = join(sandbox, 'outside-secret')
+    const wsDir = join(sandbox, 'project-workspace')
+    await mkdir(customGlobalDir, { recursive: true })
+    await mkdir(outsideDir, { recursive: true })
+    await mkdir(wsDir, { recursive: true })
+
+    const coordinator = new ResearchModeCoordinator(null, join(sandbox, 'data'), join(sandbox, 'dsh'))
+    await coordinator.setGlobalConfig({ libraryPath: customGlobalDir })
+    const store = new PaperLibraryStore({
+      modeCoordinator: coordinator,
+      queryScholarFn: async () => ({ items: [] }),
+      doiFetchFn: async () => ({ ok: false }),
+    })
+
+    // 1. 在自定义全局文献库目录布置：根目录直放、多级子目录、papers/、重复副本、忽略目录、超深度目录
+    const rootPdf = createSampleAcademicPdf({
+      title: 'Root Level Quantum Transport Paper',
+      doi: '10.1234/jadense.scan.root',
+    })
+    const nestedPdf = createSampleAcademicPdf({
+      title: 'Nested Subfolder Transformer Paper',
+      doi: '10.1234/jadense.scan.nested',
+    })
+    const papersDirPdf = createSampleAcademicPdf({
+      title: 'Existing Papers Subdir Study',
+      doi: '10.1234/jadense.scan.papers',
+    })
+    const ignoredPdf = createSampleAcademicPdf({
+      title: 'Hidden Or Node Modules Paper',
+      doi: '10.1234/jadense.scan.ignored',
+    })
+    const deepPdf = createSampleAcademicPdf({
+      title: 'Too Deep Nested Paper',
+      doi: '10.1234/jadense.scan.deep',
+    })
+
+    await writeFile(join(customGlobalDir, 'root-paper.pdf'), rootPdf)
+    await mkdir(join(customGlobalDir, '2025', 'NLP'), { recursive: true })
+    await writeFile(join(customGlobalDir, '2025', 'NLP', 'nested-paper.pdf'), nestedPdf)
+    await mkdir(join(customGlobalDir, 'papers'), { recursive: true })
+    await writeFile(join(customGlobalDir, 'papers', 'existing-in-papers.pdf'), papersDirPdf)
+    await mkdir(join(customGlobalDir, 'backup'), { recursive: true })
+    await writeFile(join(customGlobalDir, 'backup', 'root-paper-copy.pdf'), rootPdf)
+    await mkdir(join(customGlobalDir, '.hidden'), { recursive: true })
+    await writeFile(join(customGlobalDir, '.hidden', 'dot-hidden.pdf'), ignoredPdf)
+    await mkdir(join(customGlobalDir, 'node_modules', 'pkg'), { recursive: true })
+    await writeFile(join(customGlobalDir, 'node_modules', 'pkg', 'dep.pdf'), ignoredPdf)
+    await writeFile(join(customGlobalDir, '._appledouble.pdf'), ignoredPdf)
+    await mkdir(join(customGlobalDir, 'd1', 'd2', 'd3', 'd4'), { recursive: true })
+    await writeFile(join(customGlobalDir, 'd1', 'd2', 'd3', 'd4', 'too-deep.pdf'), deepPdf)
+
+    // 尝试构造越界符号链接（无权限的环境跳过）
+    await writeFile(join(outsideDir, 'escape.pdf'), ignoredPdf)
+    await symlink(join(outsideDir, 'escape.pdf'), join(customGlobalDir, 'escape-link.pdf')).catch(() => {})
+
+    const realCustomGlobal = await realpath(customGlobalDir)
+    const firstGlobalScan = await store.scanExistingPdfs({ scope: 'global', maxDepth: 3 })
+    assert.equal(firstGlobalScan.scope, 'global')
+    assert.equal(firstGlobalScan.folderExists, true)
+    assert.equal(firstGlobalScan.scannedDir, realCustomGlobal)
+    assert.equal(firstGlobalScan.scanned, 4)
+    assert.equal(firstGlobalScan.importedCount, 3)
+    assert.equal(firstGlobalScan.deduplicatedCount, 1)
+    assert.equal(firstGlobalScan.alreadyManagedCount, 0)
+    assert.equal(firstGlobalScan.failedCount, 0)
+    assert.equal(firstGlobalScan.truncated, false)
+
+    const listedGlobal = await store.listPapers({ scope: 'global' })
+    assert.equal(listedGlobal.total, 3)
+    const relPaths = listedGlobal.items.map(p => p.file?.relPath).sort()
+    assert.deepEqual(relPaths, ['2025/NLP/nested-paper.pdf', 'papers/existing-in-papers.pdf', 'root-paper.pdf'])
+    // 确认不会根据子目录名自动建分组，且全部可读
+    for (const item of listedGlobal.items) {
+      assert.equal(item.canReadPdf, true)
+      assert.deepEqual(item.collections, [])
+    }
+
+    // 再次扫描：已纳管 3 篇 + 重复副本 1 篇，新增 0 篇
+    const secondGlobalScan = await store.scanExistingPdfs({ scope: 'global', maxDepth: 3 })
+    assert.equal(secondGlobalScan.importedCount, 0)
+    assert.equal(secondGlobalScan.alreadyManagedCount, 3)
+    assert.equal(secondGlobalScan.deduplicatedCount, 1)
+
+    // 2. 通过界面上传与原位文件 SHA-256 相同的 PDF 时，复用原位路径，不在 papers/ 生成多余副本
+    const reuploaded = await store.upsertPaper({
+      scope: 'global',
+      pdfBytes: rootPdf,
+      pdfFilename: 'root-paper.pdf',
+    })
+    assert.equal(reuploaded.deduplicated, true)
+    assert.equal(reuploaded.paper.file?.relPath, 'root-paper.pdf')
+    const dupInPapers = await lstat(join(customGlobalDir, 'papers', 'root-paper.pdf')).then(() => true, () => false)
+    assert.equal(dupInPapers, false, '同 SHA-256 的原位 PDF 再次上传时不应在 papers/ 下复制冗余原件')
+
+    // 3. 工作区项目库限定扫描 <project>/papers/：papers/ 不存在时显式报告 folderExists=false 且忽略根目录草稿 PDF
+    await writeFile(join(wsDir, 'manuscript-draft.pdf'), rootPdf)
+    await mkdir(join(wsDir, 'figures'), { recursive: true })
+    await writeFile(join(wsDir, 'figures', 'fig1.pdf'), nestedPdf)
+
+    const missingWsScan = await store.scanExistingPdfs({ scope: 'project', projectPath: wsDir })
+    assert.equal(missingWsScan.scope, 'project')
+    assert.equal(missingWsScan.folderExists, false)
+    assert.equal(missingWsScan.scannedDir, join(await realpath(wsDir), 'papers'))
+    assert.equal(missingWsScan.scanned, 0)
+    assert.equal(missingWsScan.importedCount, 0)
+
+    await mkdir(join(wsDir, 'papers', 'baselines'), { recursive: true })
+    await writeFile(join(wsDir, 'papers', 'baselines', 'ws-nested.pdf'), papersDirPdf)
+    const wsScan = await store.scanExistingPdfs({ scope: 'project', projectPath: wsDir })
+    assert.equal(wsScan.folderExists, true)
+    assert.equal(wsScan.scanned, 1)
+    assert.equal(wsScan.importedCount, 1)
+    assert.equal(wsScan.items[0].file?.relPath, 'papers/baselines/ws-nested.pdf')
+    assert.deepEqual(wsScan.items[0].collections, [])
+
+    // 4. 单次上限续扫（maxImports）与单文件异常隔离容错
+    const pagedDir = join(sandbox, 'paged-global-lib')
+    await mkdir(pagedDir, { recursive: true })
+    await coordinator.setGlobalConfig({ libraryPath: pagedDir })
+    const p1 = createSampleAcademicPdf({ title: 'Batch Paper One', doi: '10.1234/jadense.batch.1' })
+    const p2 = createSampleAcademicPdf({ title: 'Batch Paper Two', doi: '10.1234/jadense.batch.2' })
+    const p3 = createSampleAcademicPdf({ title: 'Batch Paper Three', doi: '10.1234/jadense.batch.3' })
+    await writeFile(join(pagedDir, '01-one.pdf'), p1)
+    await writeFile(join(pagedDir, '02-two.pdf'), p2)
+    await writeFile(join(pagedDir, '03-three.pdf'), p3)
+
+    const page1 = await store.scanExistingPdfs({ scope: 'global', maxImports: 2 })
+    assert.equal(page1.scanned, 3)
+    assert.equal(page1.importedCount, 2)
+    assert.equal(page1.remainingCount, 1)
+    assert.equal(page1.truncated, true)
+
+    const page2 = await store.scanExistingPdfs({ scope: 'global', maxImports: 2 })
+    assert.equal(page2.scanned, 3)
+    assert.equal(page2.importedCount, 1)
+    assert.equal(page2.alreadyManagedCount, 2)
+    assert.equal(page2.remainingCount, 0)
+    assert.equal(page2.truncated, false)
+
+    // 单文件容错：其中一个文件入库抛错时，其余文件继续纳管并准确回报 failedCount
+    const faultDir = join(sandbox, 'fault-global-lib')
+    await mkdir(faultDir, { recursive: true })
+    await coordinator.setGlobalConfig({ libraryPath: faultDir })
+    await writeFile(join(faultDir, '01-bad.pdf'), p1)
+    await writeFile(join(faultDir, '02-good.pdf'), p2)
+    const origUpsert = store.upsertPaper.bind(store)
+    store.upsertPaper = async (opts) => {
+      if (opts.pdfFilename === '01-bad.pdf') throw new Error('模拟单文件读取异常')
+      return origUpsert(opts)
+    }
+    try {
+      const faultScan = await store.scanExistingPdfs({ scope: 'global' })
+      assert.equal(faultScan.scanned, 2)
+      assert.equal(faultScan.importedCount, 1)
+      assert.equal(faultScan.failedCount, 1)
+      assert.match(faultScan.firstError || '', /模拟单文件读取异常/)
+    } finally {
+      store.upsertPaper = origUpsert
+    }
+  } finally {
+    await rm(sandbox, { recursive: true, force: true })
+  }
 })

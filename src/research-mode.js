@@ -22,6 +22,7 @@ export const RESEARCH_HARNESS_POLICY = [
   '1. **论文结构化分层按需阅读**：处理本地文献或论文时，优先调用 `jadense_paper_library` 查看题录索引，再用 `jadense_paper_read` 先读 `overview`（元数据、章节页码大纲、阅读批注），随后按需调用 `pages`、`section` 或 `search` 精读关键段落。未实际读取正文前，严禁仅凭标题或摘要推断具体实验参数、公式细节或声称“已读全文”；若工具返回 `missingTextPages`（扫描页无文字层），须如实说明。',
   '2. **可点击证据溯源引用（`jadense-cite://`）**：在综述、对比分析或回答中引用本地文献库论文的具体论断、实验数据、方法或公式时，必须使用 `jadense_paper_read` 返回的真实 `citeUrl` 在句末紧跟输出可点击 Markdown 溯源链接，格式为 `[《论文简称》 p.页码](jadense-cite://<paperId>/<blockId>?p=<页码>)`（用户点击后即可在右侧学术阅读器直接打开对应文献并精确定位高亮该段原文）。严禁捏造未读取过的 `paperId`、`blockId` 或页码；除非用户明确要求导出 LaTeX/BibTeX，否则不要在可见文字中直接暴露内部 citeKey。',
   '3. **保护论文原件与可复现工作流**：请勿覆盖、改写或删除 `papers/` 下的论文 PDF 原件；处理实验数据与撰写文稿时保持原始输入、分析脚本与输出文稿清晰分离。',
+  '4. **直接科学表达与私密手稿保护**：撰写或评议学术内容时直接陈述研究对象、操作、观测证据与结论边界，避免对假想审稿人的空泛自辩；未经用户明确许可，请勿将未发表手稿原句直接拼入公网检索词。',
 ].join('\n')
 
 async function atomicWriteJson(filePath, data) {

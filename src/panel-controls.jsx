@@ -8,7 +8,7 @@ export function useLoad(load) {
   const [seq, refresh] = useState(0)
   useEffect(() => {
     let active = true
-    set({ load, busy: true })
+    set((prev) => (prev.load === load ? { ...prev, busy: true, error: undefined } : { load, busy: true }))
     load().then(
       (data) => active && set({ load, data }),
       (e) => active && set({ load, error: e.message }),
@@ -19,13 +19,15 @@ export function useLoad(load) {
   }, [load, seq])
   return { ...(state.load === load ? state : { busy: true }), refresh: () => refresh((n) => n + 1) }
 }
-export function Feedback({ state }) {
-  if (state.busy)
+export function Feedback({ state, showLoading = true }) {
+  if (state.busy) {
+    if (!showLoading) return null
     return (
       <p className="jds-muted" role="status">
         正在读取…
       </p>
     )
+  }
   if (state.error)
     return (
       <p role="alert">
@@ -37,7 +39,7 @@ export function Feedback({ state }) {
     )
   return null
 }
-export function ChoiceMenu({ label, value, options, change }) {
+export function ChoiceMenu({ label, value, options, change, variant, className, fullWidth = false }) {
   const [open, setOpen] = useState(false)
   return (
     <Menu
@@ -45,6 +47,7 @@ export function ChoiceMenu({ label, value, options, change }) {
       onClose={() => setOpen(false)}
       portal
       align="start"
+      minWidthFromAnchor={fullWidth}
       selectedId={value}
       items={options}
       onSelect={(id) => {
@@ -54,12 +57,14 @@ export function ChoiceMenu({ label, value, options, change }) {
       anchor={
         <Button
           size="sm"
+          variant={variant}
+          className={className}
           aria-label={label}
           aria-haspopup="menu"
           aria-expanded={open}
           onClick={() => setOpen(!open)}
         >
-          {options.find((item) => item.id === value)?.label}
+          <span className="jds-choice-label">{options.find((item) => item.id === value)?.label}</span>
           <IconChevronDownOutlineRegular aria-hidden="true" />
         </Button>
       }

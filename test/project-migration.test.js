@@ -2,11 +2,11 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { createHash } from 'node:crypto'
-import { mkdir, mkdtemp, readFile, realpath, rm, stat, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, realpath, rename, rm, stat, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, parse, resolve } from 'node:path'
 import { PaperLibraryStore } from '../src/paper-store.js'
-import { ProjectMigrationService, sanitizeMigrationSegment } from '../src/project-migration.js'
+import { ProjectMigrationService, sanitizeMigrationFileName, sanitizeMigrationSegment } from '../src/project-migration.js'
 import { createSampleAcademicPdf } from './pdf-fixture.js'
 
 function createMockWorkspaceRegistry() {
@@ -864,4 +864,569 @@ test('按需勾选子集项目迁移（projectIds）仅迁移指定项目且保�
   assert.equal(projB.status, 'completed')
   assert.equal(registry.items.length, 1)
   assert.equal(registry.items[0].title, '子集课题B')
+})
+
+test('PDF 后缀自动补齐（清单/响应/魔数头）与超长文件名截断保留扩展名', async t => {
+  const sandbox = await mkdtemp(join(tmpdir(), 'dsh-mig-pdf-ext-'))
+  t.after(() => rm(sandbox, { recursive: true, force: true }))
+
+  const dshHome = join(sandbox, 'dsh-home')
+  const dataRoot = join(dshHome, 'jadense-in-dsh', 'profile-pdf-ext')
+  const migRoot = join(sandbox, 'PdfExtRoot')
+  await mkdir(dataRoot, { recursive: true })
+
+  // 验证 sanitizeMigrationFileName 截断超长文件名时严格保留扩展名，且不残留尾部点/空格
+  const superLongStem = '2026_Quantum_Exciton_Dynamics_' + 'LongSegment_'.repeat(15)
+  const safeLongPdf = sanitizeMigrationFileName(`${superLongStem}.pdf`, 'file', '.pdf')
+  assert.ok(safeLongPdf.length <= 140, `期望长度 <= 140，实际 ${safeLongPdf.length}`)
+  assert.ok(safeLongPdf.endsWith('.pdf'), `期望保留 .pdf 后缀，实际 ${safeLongPdf}`)
+  const safeLongCsv = sanitizeMigrationFileName(`${superLongStem}.csv`, 'file')
+  assert.ok(safeLongCsv.length <= 140)
+  assert.ok(safeLongCsv.endsWith('.csv'))
+  assert.equal(sanitizeMigrationFileName('con', 'file', '.pdf'), '_con.pdf')
+  assert.equal(sanitizeMigrationFileName('.pdf', 'file', '.pdf'), 'file.pdf')
+
+  const pdfA = Buffer.from(createSampleAcademicPdf({ author: 'H. Li', doi: '10.1234/jadense.2026.a1' }))
+  const pdfB = Buffer.from(createSampleAcademicPdf({ author: 'M. Zhou', doi: '10.1234/jadense.2026.b2' }))
+  const pdfC = Buffer.from(createSampleAcademicPdf({ author: 'S. Park', doi: '10.1234/jadense.2026.c3' }))
+  const pdfD = Buffer.from(createSampleAcademicPdf({ author: 'K. Tanaka', doi: '10.1234/jadense.2026.d4' }))
+  const csvBytes = Buffer.from('a,b\n1,2\n', 'utf8')
+  const longPdfName = `${superLongStem}.pdf`
+  const longCsvName = `${superLongStem}.csv`
+
+  const base = 'https://storage.example.test'
+  const handler = async u => {
+    if (u.pathname === '/api/extension/dsh/service/projects') {
+      const action = u.searchParams.get('action')
+      if (action === 'list') {
+        return Response.json({ projects: [{ id: 'p-pdf', name: '文献后缀测试课题', status: 'active' }] })
+      }
+      if (action === 'memory-backup') return memoryResponse('p-pdf')
+      if (action === 'manifest') {
+        return Response.json({
+          project: { id: 'p-pdf', name: '文献后缀测试课题', status: 'active' },
+          directories: [
+            { path: 'paper/层状材料', zone: 'paper' },
+            { path: 'upload', zone: 'upload' },
+          ],
+          files: [
+            {
+              id: 'e-fav-noext',
+              path: 'paper/层状材料/Quantum Exciton Dynamics',
+              name: 'Quantum Exciton Dynamics',
+              zone: 'paper',
+              sourceKind: 'favorite_item',
+              representation: 'source',
+              sourceId: 'fav-noext',
+              sourceVersion: 'v1',
+              mimeType: 'application/pdf',
+              sizeBytes: pdfA.length,
+              available: true,
+            },
+            {
+              id: 'e-fav-dot-title',
+              path: 'paper/arXiv 2401.12345 Study of C. elegans',
+              name: 'arXiv 2401.12345 Study of C. elegans',
+              zone: 'paper',
+              sourceKind: 'favorite_item',
+              representation: 'source',
+              sourceId: 'fav-dot',
+              sourceVersion: 'v1',
+              mimeType: 'application/octet-stream',
+              sizeBytes: pdfB.length,
+              available: true,
+            },
+            {
+              id: 'e-fav-meta-md',
+              path: 'paper/综述笔记.md',
+              name: '综述笔记.md',
+              zone: 'paper',
+              sourceKind: 'favorite_item',
+              representation: 'metadata',
+              sourceId: 'fav-meta',
+              sourceVersion: 'v1',
+              mimeType: 'text/markdown',
+              sizeBytes: null,
+              available: true,
+            },
+            {
+              id: 'e-asset-magic-pdf',
+              path: 'upload/supplementary_material',
+              name: 'supplementary_material',
+              zone: 'upload',
+              sourceKind: 'asset',
+              representation: 'source',
+              sourceId: 'asset-magic',
+              sourceVersion: 'v1',
+              mimeType: 'application/octet-stream',
+              sizeBytes: pdfC.length,
+              available: true,
+            },
+            {
+              id: 'e-long-pdf',
+              path: `paper/${longPdfName}`,
+              name: longPdfName,
+              zone: 'paper',
+              sourceKind: 'favorite_item',
+              representation: 'source',
+              sourceId: 'fav-long',
+              sourceVersion: 'v1',
+              mimeType: 'application/pdf',
+              sizeBytes: pdfD.length,
+              available: true,
+            },
+            {
+              id: 'e-long-csv',
+              path: `upload/${longCsvName}`,
+              name: longCsvName,
+              zone: 'upload',
+              sourceKind: 'asset',
+              representation: 'source',
+              sourceId: 'asset-long-csv',
+              sourceVersion: 'v1',
+              mimeType: 'text/csv',
+              sizeBytes: csvBytes.length,
+              available: true,
+            },
+          ],
+          papers: [
+            {
+              favoriteItemId: 'fav-noext',
+              sourceEntryId: 'e-fav-noext',
+              hasPdf: true,
+              title: 'Quantum Exciton Dynamics',
+              authors: ['H. Li'],
+              year: 2026,
+            },
+            {
+              favoriteItemId: 'fav-dot',
+              sourceEntryId: 'e-fav-dot-title',
+              hasPdf: true,
+              title: 'arXiv 2401.12345 Study of C. elegans',
+              authors: ['M. Zhou'],
+              year: 2025,
+            },
+            {
+              favoriteItemId: 'fav-long',
+              sourceEntryId: 'e-long-pdf',
+              hasPdf: true,
+              title: 'Super Long Academic Title Paper',
+              authors: ['K. Tanaka'],
+              year: 2026,
+            },
+          ],
+        })
+      }
+      if (action === 'file-source') {
+        const eid = u.searchParams.get('entryId')
+        if (eid === 'e-fav-meta-md') {
+          return Response.json({ kind: 'inline', content: '# 综述笔记\n', mimeType: 'text/markdown', sourceVersion: 'v1' })
+        }
+        const map = {
+          'e-fav-noext': pdfA,
+          'e-fav-dot-title': pdfB,
+          'e-asset-magic-pdf': pdfC,
+          'e-long-pdf': pdfD,
+          'e-long-csv': csvBytes,
+        }
+        const buf = map[eid]
+        return Response.json({
+          kind: 'signed_url',
+          url: `${base}/blob/${eid}`,
+          bytes: buf.length,
+          sha256: createHash('sha256').update(buf).digest('hex'),
+          sourceVersion: 'v1',
+        })
+      }
+    }
+    if (u.pathname === '/blob/e-fav-noext') return new Response(pdfA)
+    if (u.pathname === '/blob/e-fav-dot-title') return new Response(pdfB)
+    if (u.pathname === '/blob/e-asset-magic-pdf') {
+      return new Response(pdfC, { headers: { 'Content-Type': 'application/octet-stream' } })
+    }
+    if (u.pathname === '/blob/e-long-pdf') return new Response(pdfD)
+    if (u.pathname === '/blob/e-long-csv') return new Response(csvBytes)
+    return new Response(null, { status: 404 })
+  }
+
+  const registry = createMockWorkspaceRegistry()
+  const paperStore = new PaperLibraryStore({ dataRoot, dshHome })
+  const service = new ProjectMigrationService({
+    ctx: { workspaceRegistry: registry },
+    account: createFakeAccount(handler),
+    dshHome,
+    dataRoot,
+    paperStore,
+  })
+
+  await service.handle({ action: 'setRoot', rootDir: migRoot })
+  const done = await service.handle({ action: 'start', wait: true })
+  assert.equal(done.status, 'completed')
+
+  const projDir = join(await realpath(migRoot), '文献后缀测试课题')
+  assert.equal(
+    Buffer.compare(await readFile(join(projDir, 'paper', '层状材料', 'Quantum Exciton Dynamics.pdf')), pdfA),
+    0,
+  )
+  assert.equal(
+    Buffer.compare(await readFile(join(projDir, 'paper', 'arXiv 2401.12345 Study of C. elegans.pdf')), pdfB),
+    0,
+  )
+  assert.equal(
+    Buffer.compare(await readFile(join(projDir, 'upload', 'supplementary_material.pdf')), pdfC),
+    0,
+  )
+  assert.equal(
+    await stat(join(projDir, 'upload', 'supplementary_material')).then(() => true, () => false),
+    false,
+    '通过 PDF 魔数头识别的文件应直接发布为 .pdf，不应遗留无后缀文件',
+  )
+  assert.equal(
+    Buffer.compare(await readFile(join(projDir, 'paper', safeLongPdf)), pdfD),
+    0,
+  )
+  assert.equal(
+    await readFile(join(projDir, 'upload', safeLongCsv), 'utf8'),
+    csvBytes.toString('utf8'),
+  )
+  assert.equal(await readFile(join(projDir, 'paper', '综述笔记.md'), 'utf8'), '# 综述笔记\n')
+  assert.equal(
+    await stat(join(projDir, 'paper', '综述笔记.md.pdf')).then(() => true, () => false),
+    false,
+    'metadata Markdown 条目绝不能误加 .pdf 后缀',
+  )
+
+  const listed = await paperStore.listPapers({ scope: 'project', projectPath: projDir })
+  assert.equal(listed.items.length, 3)
+  for (const item of listed.items) {
+    assert.equal(item.fileState, 'available')
+    assert.equal(item.canReadPdf, true)
+    assert.ok(item.file?.relPath?.endsWith('.pdf'), `文献库原位路径应以 .pdf 结尾，实际 ${item.file?.relPath}`)
+  }
+})
+
+test('历史无后缀 PDF 手动补齐 .pdf 后缀后，读取状态与断点续传零重下且同步更新文献库索引', async t => {
+  const sandbox = await mkdtemp(join(tmpdir(), 'dsh-mig-pdf-rename-resume-'))
+  t.after(() => rm(sandbox, { recursive: true, force: true }))
+
+  const dshHome = join(sandbox, 'dsh-home')
+  const dataRoot = join(dshHome, 'jadense-in-dsh', 'profile-rename')
+  const migRoot = join(sandbox, 'RenameRoot')
+  await mkdir(dataRoot, { recursive: true })
+  await mkdir(migRoot, { recursive: true })
+  const realMigRoot = await realpath(migRoot)
+  const projDir = join(realMigRoot, '手动补后缀课题')
+  await mkdir(join(projDir, 'paper'), { recursive: true })
+  await mkdir(join(projDir, 'upload'), { recursive: true })
+  await mkdir(join(projDir, '.jadense'), { recursive: true })
+  await mkdir(join(realMigRoot, '.jadense-migration'), { recursive: true })
+
+  const pdfShort = Buffer.from(createSampleAcademicPdf({ author: 'A. Alpha' }))
+  const pdfShortSha = createHash('sha256').update(pdfShort).digest('hex')
+  const pdfDowngraded = Buffer.from(createSampleAcademicPdf({ author: 'B. Beta' }))
+  const pdfDowngradedSha = createHash('sha256').update(pdfDowngraded).digest('hex')
+  const pdfLong = Buffer.from(createSampleAcademicPdf({ author: 'C. Gamma' }))
+  const pdfLongSha = createHash('sha256').update(pdfLong).digest('hex')
+  const pdfUnrenamed = Buffer.from(createSampleAcademicPdf({ author: 'D. Delta' }))
+  const pdfUnrenamedSha = createHash('sha256').update(pdfUnrenamed).digest('hex')
+  const extraTxt = Buffer.from('remaining-file-content', 'utf8')
+  const extraTxtSha = createHash('sha256').update(extraTxt).digest('hex')
+
+  const longCloudName = '2026_Legacy_Truncated_Paper_' + 'VeryLongWord_'.repeat(12) + '.pdf'
+  // 模拟旧版 sanitizeMigrationSegment 粗暴 .slice(0, 140) 产生的无后缀文件名（140 字符）
+  const legacyTruncatedBase = sanitizeMigrationSegment(longCloudName)
+  assert.equal(legacyTruncatedBase.endsWith('.pdf'), false, '测试前提：旧版截断产物不含 .pdf 后缀')
+
+  // 1. 先按旧版无后缀路径落盘并入库文献库，再模拟用户手动把其中 3 个 PDF 重命名加上 .pdf 后缀
+  const legacyShortPath = join(projDir, 'paper', 'Quantum Exciton')
+  await writeFile(legacyShortPath, pdfShort)
+  const paperStore = new PaperLibraryStore({ dataRoot, dshHome })
+  await paperStore.upsertPaper({
+    scope: 'project',
+    projectPath: projDir,
+    candidate: { title: 'Quantum Exciton', authors: ['A. Alpha'], year: 2026 },
+    pdfSourcePath: legacyShortPath,
+    pdfFilename: 'Quantum Exciton',
+    inPlaceRelPath: 'paper/Quantum Exciton',
+  })
+  // 用户手动添加 .pdf 后缀
+  await rename(legacyShortPath, `${legacyShortPath}.pdf`)
+  await writeFile(join(projDir, 'paper', 'Already Downgraded.pdf'), pdfDowngraded)
+  await writeFile(join(projDir, 'paper', `${legacyTruncatedBase}.pdf`), pdfLong)
+  // 第 4 个 PDF 仍保持旧版无后缀文件在磁盘上，验证续传时原地重命名补齐后缀而不重下
+  await writeFile(join(projDir, 'paper', 'Still Extensionless'), pdfUnrenamed)
+
+  const memContent = JSON.stringify({
+    schemaVersion: 1,
+    projectId: 'p-rename',
+    memoryReviewMode: 'manual_confirm',
+    memories: [],
+    candidates: [],
+  })
+  const memSha = createHash('sha256').update(memContent).digest('hex')
+  await writeFile(join(projDir, '.jadense', 'project-memory.json'), memContent, 'utf8')
+
+  const registry = createMockWorkspaceRegistry()
+  const ws = await registry.create(projDir, '手动补后缀课题')
+
+  // 写入旧版 state.json（包含无后缀 localRelPath；其中 e-downgraded 甚至已被旧版核对降级为 pending）
+  const legacyState = {
+    schemaVersion: 1,
+    rootDir: realMigRoot,
+    origin: 'https://jadense.example.test',
+    userId: 'user-mig-1',
+    includeArchived: false,
+    status: 'paused',
+    projectsOrder: ['p-rename'],
+    projects: {
+      'p-rename': {
+        projectId: 'p-rename',
+        name: '手动补后缀课题',
+        cloudStatus: 'active',
+        localFolderName: '手动补后缀课题',
+        dshWorkspaceId: ws.id,
+        dshWorkspaceTitle: ws.title,
+        status: 'paused',
+        directories: ['paper', 'upload'],
+        papersIndexed: true,
+        manifestLoaded: true,
+        memoryBackup: { fileName: 'project-memory.json', sha256: memSha },
+        files: {
+          'e-short': {
+            entryId: 'e-short',
+            cloudPath: 'paper/Quantum Exciton',
+            localRelPath: 'paper/Quantum Exciton',
+            zone: 'paper',
+            sourceKind: 'favorite_item',
+            representation: 'source',
+            sourceId: 'fav-short',
+            sourceVersion: 'v1',
+            mimeType: 'application/pdf',
+            expectedBytes: pdfShort.length,
+            expectedSha256: pdfShortSha,
+            transferredBytes: pdfShort.length,
+            status: 'completed',
+          },
+          'e-downgraded': {
+            entryId: 'e-downgraded',
+            cloudPath: 'paper/Already Downgraded',
+            localRelPath: 'paper/Already Downgraded',
+            zone: 'paper',
+            sourceKind: 'favorite_item',
+            representation: 'source',
+            sourceId: 'fav-down',
+            sourceVersion: 'v1',
+            mimeType: 'application/octet-stream',
+            expectedBytes: pdfDowngraded.length,
+            expectedSha256: pdfDowngradedSha,
+            transferredBytes: 0,
+            status: 'pending',
+          },
+          'e-long-trunc': {
+            entryId: 'e-long-trunc',
+            cloudPath: `paper/${longCloudName}`,
+            localRelPath: `paper/${legacyTruncatedBase}`,
+            zone: 'paper',
+            sourceKind: 'favorite_item',
+            representation: 'source',
+            sourceId: 'fav-long',
+            sourceVersion: 'v1',
+            mimeType: 'application/pdf',
+            expectedBytes: pdfLong.length,
+            expectedSha256: pdfLongSha,
+            transferredBytes: pdfLong.length,
+            status: 'completed',
+          },
+          'e-unrenamed': {
+            entryId: 'e-unrenamed',
+            cloudPath: 'paper/Still Extensionless',
+            localRelPath: 'paper/Still Extensionless',
+            zone: 'paper',
+            sourceKind: 'favorite_item',
+            representation: 'source',
+            sourceId: 'fav-unrenamed',
+            sourceVersion: 'v1',
+            mimeType: 'application/pdf',
+            expectedBytes: pdfUnrenamed.length,
+            expectedSha256: pdfUnrenamedSha,
+            transferredBytes: pdfUnrenamed.length,
+            status: 'completed',
+          },
+          'e-extra': {
+            entryId: 'e-extra',
+            cloudPath: 'upload/extra.txt',
+            localRelPath: 'upload/extra.txt',
+            zone: 'upload',
+            sourceKind: 'asset',
+            representation: 'source',
+            sourceId: 'asset-extra',
+            sourceVersion: 'v1',
+            mimeType: 'text/plain',
+            expectedBytes: extraTxt.length,
+            expectedSha256: null,
+            transferredBytes: 0,
+            status: 'pending',
+          },
+        },
+      },
+    },
+  }
+  await writeFile(join(realMigRoot, '.jadense-migration', 'state.json'), JSON.stringify(legacyState, null, 2), 'utf8')
+
+  const downloadedIds = []
+  const base = 'https://storage.example.test'
+  const handler = async u => {
+    if (u.pathname === '/api/extension/dsh/service/projects') {
+      const action = u.searchParams.get('action')
+      if (action === 'list') {
+        return Response.json({ projects: [{ id: 'p-rename', name: '手动补后缀课题', status: 'active' }] })
+      }
+      if (action === 'memory-backup') return Response.json({ content: memContent, sha256: memSha })
+      if (action === 'manifest') {
+        return Response.json({
+          project: { id: 'p-rename', name: '手动补后缀课题', status: 'active' },
+          directories: [{ path: 'paper', zone: 'paper' }, { path: 'upload', zone: 'upload' }],
+          files: [
+            {
+              id: 'e-short',
+              path: 'paper/Quantum Exciton',
+              name: 'Quantum Exciton',
+              zone: 'paper',
+              sourceKind: 'favorite_item',
+              representation: 'source',
+              sourceId: 'fav-short',
+              sourceVersion: 'v1',
+              mimeType: 'application/pdf',
+              sizeBytes: pdfShort.length,
+              available: true,
+            },
+            {
+              id: 'e-downgraded',
+              path: 'paper/Already Downgraded',
+              name: 'Already Downgraded',
+              zone: 'paper',
+              sourceKind: 'favorite_item',
+              representation: 'source',
+              sourceId: 'fav-down',
+              sourceVersion: 'v1',
+              mimeType: 'application/octet-stream',
+              sizeBytes: pdfDowngraded.length,
+              available: true,
+            },
+            {
+              id: 'e-long-trunc',
+              path: `paper/${longCloudName}`,
+              name: longCloudName,
+              zone: 'paper',
+              sourceKind: 'favorite_item',
+              representation: 'source',
+              sourceId: 'fav-long',
+              sourceVersion: 'v1',
+              mimeType: 'application/pdf',
+              sizeBytes: pdfLong.length,
+              available: true,
+            },
+            {
+              id: 'e-unrenamed',
+              path: 'paper/Still Extensionless',
+              name: 'Still Extensionless',
+              zone: 'paper',
+              sourceKind: 'favorite_item',
+              representation: 'source',
+              sourceId: 'fav-unrenamed',
+              sourceVersion: 'v1',
+              mimeType: 'application/pdf',
+              sizeBytes: pdfUnrenamed.length,
+              available: true,
+            },
+            {
+              id: 'e-extra',
+              path: 'upload/extra.txt',
+              name: 'extra.txt',
+              zone: 'upload',
+              sourceKind: 'asset',
+              representation: 'source',
+              sourceId: 'asset-extra',
+              sourceVersion: 'v1',
+              mimeType: 'text/plain',
+              sizeBytes: extraTxt.length,
+              available: true,
+            },
+          ],
+          papers: [
+            {
+              favoriteItemId: 'fav-short',
+              sourceEntryId: 'e-short',
+              hasPdf: true,
+              title: 'Quantum Exciton',
+              authors: ['A. Alpha'],
+              year: 2026,
+            },
+          ],
+        })
+      }
+      if (action === 'file-source') {
+        const eid = u.searchParams.get('entryId')
+        downloadedIds.push(eid)
+        if (eid === 'e-extra') {
+          return Response.json({
+            kind: 'signed_url',
+            url: `${base}/blob/extra`,
+            bytes: extraTxt.length,
+            sha256: extraTxtSha,
+            sourceVersion: 'v1',
+          })
+        }
+        throw new Error(`不应重新请求已存在 PDF 的下载源: ${eid}`)
+      }
+    }
+    if (u.pathname === '/blob/extra') return new Response(extraTxt)
+    return new Response(null, { status: 404 })
+  }
+
+  const service = new ProjectMigrationService({
+    ctx: { workspaceRegistry: registry },
+    account: createFakeAccount(handler),
+    dshHome,
+    dataRoot,
+    paperStore,
+  })
+
+  // 2. 读取状态核对：3 个已手动补后缀的 PDF 应立即被认领为 completed，文献库路径自动同步为 .pdf
+  const loaded = await service.handle({ action: 'loadState', rootDir: realMigRoot })
+  assert.equal(loaded.summary.completedFiles, 4, '3 个手动补后缀 PDF + 1 个未重命名 PDF 均应保持 completed')
+  assert.equal(loaded.summary.totalFiles, 5)
+  const papersAfterLoad = await paperStore.listPapers({ scope: 'project', projectPath: projDir })
+  assert.equal(papersAfterLoad.items[0].fileState, 'available')
+  assert.equal(papersAfterLoad.items[0].canReadPdf, true)
+  assert.equal(papersAfterLoad.items[0].file?.relPath, 'paper/Quantum Exciton.pdf')
+
+  // 3. 点击断点续传：仅下载缺失的 upload/extra.txt，绝不重下任何 PDF 或重新生成无后缀文件
+  const resumed = await service.handle({ action: 'resume', wait: true })
+  assert.equal(resumed.status, 'completed')
+  assert.deepEqual(downloadedIds, ['e-extra'])
+
+  // 校验所有 PDF 均以 .pdf 存在于磁盘，且磁盘上没有任何无后缀副本
+  assert.equal(await stat(join(projDir, 'paper', 'Quantum Exciton')).then(() => true, () => false), false)
+  assert.equal(await stat(join(projDir, 'paper', 'Already Downgraded')).then(() => true, () => false), false)
+  assert.equal(await stat(join(projDir, 'paper', legacyTruncatedBase)).then(() => true, () => false), false)
+  assert.equal(await stat(join(projDir, 'paper', 'Still Extensionless')).then(() => true, () => false), false)
+
+  assert.equal(Buffer.compare(await readFile(join(projDir, 'paper', 'Quantum Exciton.pdf')), pdfShort), 0)
+  assert.equal(Buffer.compare(await readFile(join(projDir, 'paper', 'Already Downgraded.pdf')), pdfDowngraded), 0)
+  assert.equal(Buffer.compare(await readFile(join(projDir, 'paper', `${legacyTruncatedBase}.pdf`)), pdfLong), 0)
+  assert.equal(Buffer.compare(await readFile(join(projDir, 'paper', 'Still Extensionless.pdf')), pdfUnrenamed), 0)
+  assert.equal(await readFile(join(projDir, 'upload', 'extra.txt'), 'utf8'), 'remaining-file-content')
+
+  // 校验状态文件已持久化为 .pdf 路径，且再次 start / resume 零重下
+  const savedState = JSON.parse(await readFile(join(realMigRoot, '.jadense-migration', 'state.json'), 'utf8'))
+  const savedFiles = savedState.projects['p-rename'].files
+  assert.equal(savedFiles['e-short'].localRelPath, 'paper/Quantum Exciton.pdf')
+  assert.equal(savedFiles['e-downgraded'].localRelPath, 'paper/Already Downgraded.pdf')
+  assert.equal(savedFiles['e-long-trunc'].localRelPath, `paper/${legacyTruncatedBase}.pdf`)
+  assert.equal(savedFiles['e-unrenamed'].localRelPath, 'paper/Still Extensionless.pdf')
+
+  const secondRun = await service.handle({ action: 'start', wait: true })
+  assert.equal(secondRun.status, 'completed')
+  assert.deepEqual(downloadedIds, ['e-extra'], '再次开始迁移不得重复下载已补齐后缀的 PDF')
 })

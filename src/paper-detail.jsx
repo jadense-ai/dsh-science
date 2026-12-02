@@ -4,6 +4,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { Button, Input, MarkdownText, Menu, Modal, SegmentedTabs } from '@deepseek-ai/dsh-client-ui-primitives'
 import { formatShortPaperTitle } from './bibtex.js'
+import { CollectionPickerPopover, FolderPlusIcon } from './library-nav.jsx'
 import { ScholarlyNoteWorkspace } from './scholarly-notes.jsx'
 import { createNavigateAction, showToast } from './toast.jsx'
 
@@ -69,22 +70,12 @@ export function PaperRowMeta({ paper, showInlinePdf = true }) {
     ? `${authors.slice(0, 3).join(', ')}${authors.length > 3 ? ' et al.' : ''}`
     : '未知作者'
   const venue = String(paper?.venue || '').trim()
+  const authorAndYear = paper?.year ? `${authorText} · ${paper.year}` : authorText
 
   return (
     <div className="jds-paper-row-meta">
-      <span className="jds-row-authors">{authorText}</span>
-      {paper?.year ? (
-        <>
-          <span className="jds-row-sep" aria-hidden="true">·</span>
-          <span className="jds-row-year">{paper.year}</span>
-        </>
-      ) : null}
-      {venue ? (
-        <>
-          <span className="jds-row-sep" aria-hidden="true">·</span>
-          <span className="jds-row-venue">{venue}</span>
-        </>
-      ) : null}
+      <span className="jds-row-authors">{authorAndYear}</span>
+      {venue ? <span className="jds-row-venue">{venue}</span> : null}
       {showInlinePdf ? (
         <span className={paper?.canReadPdf ? 'jds-pdf-pill has-pdf' : 'jds-pdf-pill'}>
           {formatPdfPageBadge(paper)}
@@ -225,7 +216,19 @@ export function CloseXIcon({ size = 13 }) {
 /**
  * 文献题录导入弹窗（支持 DOI / arXiv / 手工题录 与 BibTeX / RIS / CSL-JSON 批量导入）。
  */
-export function ImportPaperModal({ open, onClose, researchCall, scope, projectPath, sessionId, defaultCollection = '', onImported }) {
+export function ImportPaperModal({
+  open,
+  onClose,
+  researchCall,
+  scope,
+  projectPath,
+  sessionId,
+  defaultCollection = '',
+  defaultCollectionId = '',
+  collectionNodes = [],
+  onCreateCollection,
+  onImported,
+}) {
   const [tab, setTab] = useState('标识符 / 手工')
   const [doiOrArxiv, setDoiOrArxiv] = useState('')
   const [title, setTitle] = useState('')
@@ -234,15 +237,36 @@ export function ImportPaperModal({ open, onClose, researchCall, scope, projectPa
   const [venue, setVenue] = useState('')
   const [bibText, setBibText] = useState('')
   const [collection, setCollection] = useState(defaultCollection)
+  const [selectedCollectionIds, setSelectedCollectionIds] = useState(() => (defaultCollectionId ? [defaultCollectionId] : []))
+  const [colPickerOpen, setColPickerOpen] = useState(false)
+  const colPickerAnchorRef = useRef(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+
+  const useStructuredCollections = Array.isArray(collectionNodes) && (collectionNodes.length > 0 || typeof onCreateCollection === 'function')
+  const nodeById = new Map((collectionNodes || []).map(n => [n.id, n]))
 
   useEffect(() => {
     if (open) {
       setCollection(defaultCollection || '')
+      setSelectedCollectionIds(defaultCollectionId ? [defaultCollectionId] : [])
+      setColPickerOpen(false)
       setError('')
     }
-  }, [open, defaultCollection])
+  }, [open, defaultCollection, defaultCollectionId])
+
+  function toggleImportCollection(colId, checked) {
+    setSelectedCollectionIds(prev => (checked ? [...new Set([...prev, colId])] : prev.filter(id => id !== colId)))
+  }
+
+  async function handleQuickCreateImportCol(name) {
+    if (typeof onCreateCollection !== 'function') return
+    const res = await onCreateCollection(name, null)
+    const createdId = res?.collection?.id
+    if (createdId) {
+      setSelectedCollectionIds(prev => [...new Set([...prev, createdId])])
+    }
+  }
 
   async function submitIdentifier(e) {
     e.preventDefault()
@@ -263,7 +287,9 @@ export function ImportPaperModal({ open, onClose, researchCall, scope, projectPa
           venue: venue.trim() || undefined,
           doi: !isArxiv && idStr ? idStr : undefined,
           arxiv: isArxiv && idStr ? idStr : undefined,
-          collections: collection.trim() ? [collection.trim()] : [],
+          ...(useStructuredCollections
+            ? { collectionIds: selectedCollectionIds }
+            : { collections: collection.trim() ? [collection.trim()] : [] }),
         },
       })
       setDoiOrArxiv('')
@@ -291,12 +317,25 @@ export function ImportPaperModal({ open, onClose, researchCall, scope, projectPa
         projectPath,
         sessionId,
         text: bibText,
-        collection: collection.trim(),
+        ...(useStructuredCollections
+          ? { collectionId: selectedCollectionIds[0] || '' }
+          : { collection: collection.trim() }),
       })
       if (!res.importedCount) {
         setError('未解析到有效题录，请检查 BibTeX / RIS / CSL-JSON 内容。')
         setBusy(false)
         return
+      }
+      if (useStructuredCollections && selectedCollectionIds.length > 1 && res.items?.length) {
+        await researchCall('papers', {
+          action: 'setPaperCollections',
+          scope,
+          projectPath,
+          sessionId,
+          paperIds: res.items.map(p => p.id),
+          collectionIds: selectedCollectionIds,
+          mode: 'add',
+        }).catch(() => {})
       }
       setBibText('')
       notifyLibraryChanged()
@@ -306,6 +345,60 @@ export function ImportPaperModal({ open, onClose, researchCall, scope, projectPa
     } finally {
       setBusy(false)
     }
+  }
+
+  const renderCollectionSelectorField = labelText => {
+    if (!useStructuredCollections) {
+      return (
+        <label className="jds-field">
+          <span>{labelText}</span>
+          <Input value={collection} onChange={e => setCollection(e.target.value)} placeholder="例如 光谱机理" />
+        </label>
+      )
+    }
+    const chosenNodes = selectedCollectionIds.map(id => nodeById.get(id)).filter(Boolean)
+    return (
+      <div className="jds-field">
+        <span>{labelText}</span>
+        <div className="jds-col-chip-field">
+          {chosenNodes.map(node => (
+            <span key={node.id} className="jds-detail-pill is-collection is-removable" title={node.fullPath}>
+              <span>{node.name}</span>
+              <button
+                type="button"
+                className="jds-pill-remove-btn"
+                aria-label={`移出收藏夹 ${node.name}`}
+                onClick={() => toggleImportCollection(node.id, false)}
+              >
+                <CloseXIcon size={10} />
+              </button>
+            </span>
+          ))}
+          <Button
+            ref={colPickerAnchorRef}
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={() => setColPickerOpen(v => !v)}
+          >
+            <FolderPlusIcon size={13} />
+            <span>{chosenNodes.length > 0 ? '调整收藏夹' : '选择收藏夹'}</span>
+          </Button>
+          {colPickerOpen && (
+            <CollectionPickerPopover
+              open={colPickerOpen}
+              anchorRef={colPickerAnchorRef}
+              align="start"
+              flatNodes={collectionNodes}
+              selectedIds={selectedCollectionIds}
+              onToggleId={toggleImportCollection}
+              onCreateAndSelect={onCreateCollection ? handleQuickCreateImportCol : undefined}
+              onClose={() => setColPickerOpen(false)}
+            />
+          )}
+        </div>
+      </div>
+    )
   }
 
   return (
@@ -344,10 +437,7 @@ export function ImportPaperModal({ open, onClose, researchCall, scope, projectPa
                 <span>期刊 / 会议</span>
                 <Input value={venue} onChange={e => setVenue(e.target.value)} placeholder="Physical Review X" />
               </label>
-              <label className="jds-field">
-                <span>归入分组（可选）</span>
-                <Input value={collection} onChange={e => setCollection(e.target.value)} placeholder="例如 光谱机理" />
-              </label>
+              {renderCollectionSelectorField('归入收藏夹（可选）')}
             </div>
             {error && <p role="alert" className="jds-error-text">{error}</p>}
             <Button type="submit" variant="primary" disabled={busy || (!doiOrArxiv.trim() && !title.trim())}>
@@ -366,10 +456,7 @@ export function ImportPaperModal({ open, onClose, researchCall, scope, projectPa
                 placeholder="@article{lin2026exciton, title={...}, author={...}, year={2026}, doi={10.1234/...}}"
               />
             </label>
-            <label className="jds-field">
-              <span>统一归入分组（可选）</span>
-              <Input value={collection} onChange={e => setCollection(e.target.value)} placeholder="例如 综述初筛" />
-            </label>
+            {renderCollectionSelectorField('统一归入收藏夹（可选）')}
             {error && <p role="alert" className="jds-error-text">{error}</p>}
             <Button type="submit" variant="primary" disabled={busy || !bibText.trim()}>
               {busy ? '正在批量导入…' : '批量解析入库'}
@@ -402,13 +489,25 @@ export function PaperDetailView({
   onBack,
   onCloseDetail,
   targetWorkspacePath = null,
+  sessionWorkspacePath = null,
+  projects = [],
+  collectionNodes = null,
+  isMain = true,
+  onSelectCollection,
+  onSetPaperCollections,
+  onCreateCollection,
+  onOpenTransferModal,
   compact = false,
 }) {
   const detailRef = useRef(null)
+  const viewColBtnRef = useRef(null)
+  const editColBtnRef = useRef(null)
   const [editing, setEditing] = useState(false)
   const [authorsExpanded, setAuthorsExpanded] = useState(false)
   const [abstractExpanded, setAbstractExpanded] = useState(false)
   const [moreOpen, setMoreOpen] = useState(false)
+  const [viewColPickerOpen, setViewColPickerOpen] = useState(false)
+  const [editColPickerOpen, setEditColPickerOpen] = useState(false)
   const [busy, setBusy] = useState(false)
   const [formError, setFormError] = useState('')
   const [detailBundle, setDetailBundle] = useState(null)
@@ -437,7 +536,11 @@ export function PaperDetailView({
   const [arxiv, setArxiv] = useState(paper.identifiers?.arxiv || '')
   const [tags, setTags] = useState((paper.tags || []).join(', '))
   const [collections, setCollections] = useState((paper.collections || []).join(', '))
+  const [editCollectionIds, setEditCollectionIds] = useState(() => (Array.isArray(paper.collectionIds) ? [...paper.collectionIds] : []))
   const [abstractText, setAbstractText] = useState(paper.abstract || '')
+
+  const hasStructuredCollections = Array.isArray(collectionNodes)
+  const nodeById = new Map((collectionNodes || []).map(n => [n.id, n]))
 
   // 条目切换或后端刷新时同步表单初值并读取轻量批注/笔记概览
   useEffect(() => {
@@ -449,11 +552,14 @@ export function PaperDetailView({
     setArxiv(paper.identifiers?.arxiv || '')
     setTags((paper.tags || []).join(', '))
     setCollections((paper.collections || []).join(', '))
+    setEditCollectionIds(Array.isArray(paper.collectionIds) ? [...paper.collectionIds] : [])
     setAbstractText(paper.abstract || '')
   }, [paper.id, paper.updatedAt])
 
   useEffect(() => {
     setEditing(false)
+    setViewColPickerOpen(false)
+    setEditColPickerOpen(false)
     setAuthorsExpanded(false)
     setAbstractExpanded(false)
     setFormError('')
@@ -619,9 +725,52 @@ export function PaperDetailView({
     setArxiv(paper.identifiers?.arxiv || '')
     setTags((paper.tags || []).join(', '))
     setCollections((paper.collections || []).join(', '))
+    setEditCollectionIds(Array.isArray(paper.collectionIds) ? [...paper.collectionIds] : [])
+    setEditColPickerOpen(false)
     setAbstractText(paper.abstract || '')
     setFormError('')
     setEditing(false)
+  }
+
+  async function applyPaperCollections(nextIds) {
+    if (typeof onSetPaperCollections === 'function') {
+      await onSetPaperCollections(paper.id, nextIds)
+      return
+    }
+    await researchCall('papers', {
+      action: 'setPaperCollections',
+      scope,
+      projectPath,
+      sessionId,
+      id: paper.id,
+      collectionIds: nextIds,
+      mode: 'replace',
+    })
+    notifyLibraryChanged()
+    onSaved?.()
+  }
+
+  async function toggleViewCollection(colId, checked) {
+    const current = Array.isArray(paper.collectionIds) ? paper.collectionIds : []
+    const next = checked ? [...new Set([...current, colId])] : current.filter(cid => cid !== colId)
+    setBusy(true)
+    try {
+      await applyPaperCollections(next)
+    } catch (err) {
+      notify(err.message, true)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function createAndAssignViewCollection(name) {
+    if (typeof onCreateCollection !== 'function') return
+    const res = await onCreateCollection(name, null)
+    const createdId = res?.collection?.id
+    if (createdId) {
+      const current = Array.isArray(paper.collectionIds) ? paper.collectionIds : []
+      await applyPaperCollections([...new Set([...current, createdId])])
+    }
   }
 
   async function saveEdit(e) {
@@ -643,7 +792,9 @@ export function PaperDetailView({
           doi: doi.trim(),
           arxiv: arxiv.trim(),
           tags: tags.split(/[,;，；]/).map(s => s.trim()).filter(Boolean),
-          collections: collections.split(/[,;，；]/).map(s => s.trim()).filter(Boolean),
+          ...(hasStructuredCollections
+            ? { collectionIds: editCollectionIds }
+            : { collections: collections.split(/[,;，；]/).map(s => s.trim()).filter(Boolean) }),
           abstract: abstractText.trim(),
         },
       })
@@ -770,21 +921,31 @@ export function PaperDetailView({
       }
       return
     }
-    if (actionId === 'copyToWorkspace' && targetWorkspacePath) {
+    if (actionId === 'sendToProject' && typeof onOpenTransferModal === 'function') {
+      onOpenTransferModal('toProject', paper)
+      return
+    }
+    if (actionId === 'saveToGlobal' && typeof onOpenTransferModal === 'function') {
+      onOpenTransferModal('toGlobal', paper)
+      return
+    }
+    if (actionId === 'copyToWorkspace' && (sessionWorkspacePath || targetWorkspacePath)) {
+      const dstPath = sessionWorkspacePath || targetWorkspacePath
       setBusy(true)
       try {
         await researchCall('papers', {
           action: 'copyScope',
           fromScope: 'global',
           toScope: 'project',
-          projectPath: targetWorkspacePath,
+          toProjectPath: dstPath,
+          projectPath: dstPath,
           sessionId,
           id: paper.id,
         })
-        notify('已同步至当前会话工作区文献库', false, {
+        notify('已同步至当前会话项目文献库', false, {
           id: 'paper-copy-workspace',
           actions: typeof onSwitchScope === 'function'
-            ? [createNavigateAction('前往工作区库', () => onSwitchScope(`project:${targetWorkspacePath}`))]
+            ? [createNavigateAction('前往项目库', () => onSwitchScope(`project:${dstPath}`))]
             : [],
         })
         notifyLibraryChanged()
@@ -830,16 +991,32 @@ export function PaperDetailView({
     ? `${cleanAbstract.slice(0, 420).trimEnd()}…`
     : cleanAbstract
 
+  const allCollectionIds = Array.isArray(paper.collectionIds) ? paper.collectionIds.filter(Boolean) : []
   const allCollections = Array.isArray(paper.collections) ? paper.collections.filter(Boolean) : []
+  const resolvedCollectionChips = allCollectionIds.length > 0 && hasStructuredCollections
+    ? allCollectionIds
+        .map(cid => {
+          const node = nodeById.get(cid)
+          return node ? { id: cid, name: node.name, fullPath: node.fullPath } : null
+        })
+        .filter(Boolean)
+    : allCollections.map(name => ({ id: null, name, fullPath: name }))
   const allTags = Array.isArray(paper.tags) ? paper.tags.filter(Boolean) : []
   const annotations = detailBundle?.annotations || []
   const missingPages = paper.file?.missingTextPages || detailBundle?.outline?.missingTextPages || []
+
+  const canTransferToProject = typeof onOpenTransferModal === 'function' && Array.isArray(projects) && projects.length > 0
+  const quickWorkspacePath = sessionWorkspacePath || (!canTransferToProject ? targetWorkspacePath : null)
 
   const moreItems = [
     { id: 'recognize', label: '重新识别题录（PDF + 联网补全）' },
     { id: 'copyCitation', label: '复制标准参考文献格式' },
     ...(paper.canReadPdf ? [{ id: 'attachPdf', label: '替换本地 PDF 原件…' }] : []),
-    ...(scope === 'global' && targetWorkspacePath ? [{ id: 'copyToWorkspace', label: '加入当前工作区文献库' }] : []),
+    ...(scope === 'global' && !isMain && quickWorkspacePath ? [{ id: 'copyToWorkspace', label: '加入当前项目文献库' }] : []),
+    ...(scope === 'global' && canTransferToProject ? [{ id: 'sendToProject', label: '发送到项目文献库…' }] : []),
+    ...(scope === 'global' && isMain && !canTransferToProject && targetWorkspacePath ? [{ id: 'copyToWorkspace', label: '加入当前工作区文献库' }] : []),
+    ...(scope === 'project' && typeof onOpenTransferModal === 'function' ? [{ id: 'saveToGlobal', label: '保存到全局文献库…' }] : []),
+    ...(scope === 'project' && canTransferToProject && projects.length > 1 ? [{ id: 'sendToProject', label: '同步到其他项目文献库…' }] : []),
     { id: 'remove', label: '移除条目（保留本地 PDF）' },
   ]
 
@@ -938,10 +1115,63 @@ export function PaperDetailView({
           </div>
 
           <div className="jds-two-cols">
-            <label className="jds-field">
-              <span>分组（逗号分隔）</span>
-              <Input value={collections} onChange={e => setCollections(e.target.value)} placeholder="例如：综述主线" />
-            </label>
+            {hasStructuredCollections ? (
+              <div className="jds-field">
+                <span>所属收藏夹</span>
+                <div className="jds-col-chip-field">
+                  {editCollectionIds.map(cid => {
+                    const node = nodeById.get(cid)
+                    if (!node) return null
+                    return (
+                      <span key={cid} className="jds-detail-pill is-collection is-removable" title={node.fullPath}>
+                        <span>{node.name}</span>
+                        <button
+                          type="button"
+                          className="jds-pill-remove-btn"
+                          aria-label={`移出收藏夹 ${node.name}`}
+                          onClick={() => setEditCollectionIds(prev => prev.filter(x => x !== cid))}
+                        >
+                          <CloseXIcon size={10} />
+                        </button>
+                      </span>
+                    )
+                  })}
+                  <Button
+                    ref={editColBtnRef}
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() => setEditColPickerOpen(v => !v)}
+                  >
+                    <FolderPlusIcon size={13} />
+                    <span>选择收藏夹</span>
+                  </Button>
+                  {editColPickerOpen && (
+                    <CollectionPickerPopover
+                      open={editColPickerOpen}
+                      anchorRef={editColBtnRef}
+                      align="start"
+                      flatNodes={collectionNodes}
+                      selectedIds={editCollectionIds}
+                      onToggleId={(cid, checked) => {
+                        setEditCollectionIds(prev => (checked ? [...new Set([...prev, cid])] : prev.filter(x => x !== cid)))
+                      }}
+                      onCreateAndSelect={onCreateCollection ? async name => {
+                        const res = await onCreateCollection(name, null)
+                        const createdId = res?.collection?.id
+                        if (createdId) setEditCollectionIds(prev => [...new Set([...prev, createdId])])
+                      } : undefined}
+                      onClose={() => setEditColPickerOpen(false)}
+                    />
+                  )}
+                </div>
+              </div>
+            ) : (
+              <label className="jds-field">
+                <span>分组（逗号分隔）</span>
+                <Input value={collections} onChange={e => setCollections(e.target.value)} placeholder="例如：综述主线" />
+              </label>
+            )}
             <label className="jds-field">
               <span>标签（逗号分隔）</span>
               <Input value={tags} onChange={e => setTags(e.target.value)} placeholder="例如：激子动力学, 2D材料" />
@@ -1113,13 +1343,70 @@ export function PaperDetailView({
               )}
             </section>
 
-            {(allCollections.length > 0 || allTags.length > 0) && (
+            {(resolvedCollectionChips.length > 0 || allTags.length > 0 || hasStructuredCollections) && (
               <section className="jds-detail-section">
-                <h4 className="jds-detail-label">分组与标签</h4>
+                <h4 className="jds-detail-label">收藏夹与标签</h4>
                 <div className="jds-detail-tags">
-                  {allCollections.map(col => (
-                    <span key={`col:${col}`} className="jds-detail-pill is-collection">{col}</span>
+                  {resolvedCollectionChips.map(chip => (
+                    <span
+                      key={chip.id ? `col:${chip.id}` : `col:${chip.name}`}
+                      className={chip.id && hasStructuredCollections ? 'jds-detail-pill is-collection is-removable' : 'jds-detail-pill is-collection'}
+                      title={chip.fullPath}
+                    >
+                      {chip.id && typeof onSelectCollection === 'function' ? (
+                        <button
+                          type="button"
+                          className="jds-pill-jump-btn"
+                          onClick={() => onSelectCollection(chip.id)}
+                        >
+                          {chip.name}
+                        </button>
+                      ) : (
+                        <span>{chip.name}</span>
+                      )}
+                      {chip.id && hasStructuredCollections && (
+                        <button
+                          type="button"
+                          className="jds-pill-remove-btn"
+                          disabled={busy}
+                          aria-label={`从收藏夹「${chip.name}」移出`}
+                          title={`从「${chip.name}」移出（不删除文献）`}
+                          onClick={() => void toggleViewCollection(chip.id, false)}
+                        >
+                          <CloseXIcon size={10} />
+                        </button>
+                      )}
+                    </span>
                   ))}
+                  {hasStructuredCollections && (
+                    <>
+                      <button
+                        ref={viewColBtnRef}
+                        type="button"
+                        className="jds-detail-add-col-btn"
+                        disabled={busy}
+                        aria-haspopup="dialog"
+                        aria-expanded={viewColPickerOpen}
+                        onClick={() => setViewColPickerOpen(v => !v)}
+                      >
+                        <FolderPlusIcon size={12} />
+                        <span>归入收藏夹</span>
+                      </button>
+                      {viewColPickerOpen && (
+                        <CollectionPickerPopover
+                          open={viewColPickerOpen}
+                          anchorRef={viewColBtnRef}
+                          align="start"
+                          flatNodes={collectionNodes}
+                          selectedIds={allCollectionIds}
+                          busy={busy}
+                          onToggleId={(cid, checked) => void toggleViewCollection(cid, checked)}
+                          onCreateAndSelect={onCreateCollection ? createAndAssignViewCollection : undefined}
+                          onClose={() => setViewColPickerOpen(false)}
+                        />
+                      )}
+                    </>
+                  )}
                   {allTags.map(tag => (
                     <span key={`tag:${tag}`} className="jds-detail-pill">#{tag}</span>
                   ))}

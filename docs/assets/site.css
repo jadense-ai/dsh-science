@@ -15,8 +15,8 @@
   --jade-primary: #16cf8c;
   --jade-ink: #08774f;
   --jade-surface: #e3fbf1;
-  --whale-accent: #3867f6;
-  --whale-logo: #6a84ff;
+  --whale-accent: #08774f;
+  --whale-logo: #2fcf9e;
   --border-hairline: rgba(18,26,23,.09);
   --border-control: #cbd8d0;
   --action-fill: #181b1a;
@@ -49,7 +49,7 @@ html[data-theme="dark"] {
   --jade-primary: #64dcb0;
   --jade-ink: #82e3b9;
   --jade-surface: #203c35;
-  --whale-accent: #9bb3ff;
+  --whale-accent: #64dcb0;
   --border-hairline: #34424c;
   --border-control: #546773;
   --action-fill: #b6eed6;

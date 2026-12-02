@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { execFileSync } from 'node:child_process'
-import { readFile, readdir, mkdtemp, rm, stat } from 'node:fs/promises'
+import { copyFile, readFile, readdir, mkdir, mkdtemp, rm, stat, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -184,9 +184,11 @@ for (const prefix of editions) {
     assert.match(install.textContent, prefix ? /Add plugin.*Enable now/ : /添加插件.*立即启用/)
     assert.match(chat.textContent, prefix ? /Start a conversation.*research mode/i : /开启对话.*科研模式/)
     assert.doesNotMatch(start.textContent, /PowerShell|dsh plugin|终端/i)
-    assert.ok(hrefs(start).includes('guide.html#modes'), 'Link to research mode in a conversation')
+    const actions = hrefs(start.getElementsByClassName('home-actions')[0])
+    assert.equal(actions.length, 2)
+    assert.match(actions[0], /\/releases\/download\/.*\.tgz$/)
+    assert.equal(actions[1], 'install.html')
     assert.match(start.textContent, /\$DSH_HOME\/jadense\//)
-    assert.ok(hrefs(start).includes('install.html'), 'Link to the complete installation guide')
     assert.ok(hrefs(start).includes('guide.html#faq'), 'Link to local storage locations')
 
     const installPage = parse(await source(prefix + 'install.html'), 'text/html')
@@ -244,7 +246,7 @@ test('The committed pages, catalog and sixteen editable 183 mm SVG files reprodu
   }
 })
 
-test('npm packing excludes static pages and site generation tools', () => {
+function npmPackPaths(cwd) {
   const npmCli = process.env.npm_execpath
   // npm test 提供真实 npm CLI；单独 node --test 时使用 PATH 的 npm。
   const args = ['pack', '--dry-run', '--json', '--ignore-scripts']
@@ -257,8 +259,38 @@ test('npm packing excludes static pages and site generation tools', () => {
     command = 'cmd.exe'
     argv = ['/d', '/c', 'npm.cmd', ...args]
   }
-  const text = execFileSync(command, argv, {cwd: repo, encoding:'utf8'})
+  const text = execFileSync(command, argv, {cwd, encoding:'utf8'})
   const [{files}] = JSON.parse(text)
-  assert.ok(files.some(file => file.path === 'src/host.js'))
-  assert.ok(files.every(file => !/^(?:docs|tools|test)\//.test(file.path)))
+  return files.map(file => file.path)
+}
+
+test('npm packing includes the built plugin and excludes local archives and site sources', async t => {
+  const manifest = await readFile(join(repo, 'package.json'), 'utf8')
+  const runtimeFiles = JSON.parse(manifest).files.filter(file => file.startsWith('dist/'))
+  const packedPaths = npmPackPaths(repo)
+  assert.ok(packedPaths.includes('src/host.js'))
+  assert.ok(packedPaths.includes('dist/client.js'))
+  assert.deepEqual(packedPaths.filter(file => file.startsWith('dist/')).sort(), runtimeFiles.sort())
+  assert.ok(packedPaths.every(file => !/^(?:docs|tools|test|test-results|dev)\//.test(file)))
+
+  const scratch = await mkdtemp(join(tmpdir(), 'dsh-science-pack-'))
+  t.after(() => rm(scratch, {recursive: true, force: true}))
+  await Promise.all([
+    mkdir(join(scratch, 'dist')),
+    mkdir(join(scratch, 'test-results')),
+  ])
+  const localFiles = [
+    'dev-test.tgz',
+    'dist/dev-test.tgz',
+    'dist/dev-test.zip',
+    'dist/dev-test.js',
+    'test-results/dev-test.tgz',
+  ]
+  await Promise.all([
+    copyFile(join(repo, '.gitignore'), join(scratch, '.gitignore')),
+    writeFile(join(scratch, 'package.json'), manifest),
+    writeFile(join(scratch, 'dist/client.js'), ''),
+    ...localFiles.map(file => writeFile(join(scratch, file), 'local test fixture')),
+  ])
+  assert.deepEqual(npmPackPaths(scratch).sort(), ['dist/client.js', 'package.json'])
 })

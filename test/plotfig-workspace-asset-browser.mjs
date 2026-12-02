@@ -23,6 +23,8 @@ export function replyToWorkspaceFigure(payload, res, typography = false) {
   if (!prompt) return false
   const redraw = JSON.stringify(prompt.content).includes(redrawPrompt)
   const publication = JSON.stringify(prompt.content).includes(publicationPrompt)
+  assert.ok(JSON.stringify(payload.messages).includes('攻玉可编辑科研插图准则'),
+    redraw || publication ? '通过 /plotfig-sci 激活后的后续轮次应继续保持科研绘图上下文' : '/plotfig-sci 首轮应向模型注入科研绘图准则')
   const results = payload.messages.slice(payload.messages.indexOf(prompt) + 1).filter(m => m.role === 'tool')
   const tools = payload.tools.map(t => t.function)
   const registered = name => tools.some(t => t.name === name)
@@ -97,18 +99,11 @@ async function drag(page, handle, dx, dy) {
 
 /** 用户在画布上摆好 B 面板，第二轮对话后直接核对同一图层的形变和下载文件中的新数据。 */
 export async function verifyWorkspaceFigure(page, composer, screenshots, typography = false) {
-  const trigger = page.locator('.jds-pf-composer-wrap').last().getByRole('button', { name: '科研绘图' })
-  await trigger.click()
-  const popover = page.getByRole('dialog', { name: '科研绘图快捷配置' })
-  const toggle = popover.getByRole('switch', { name: '在当前对话启用科研绘图' })
-  await toggle.click()
-  await page.waitForFunction(() => document.querySelector('[aria-label="在当前对话启用科研绘图"]')?.getAttribute('aria-checked') === 'true')
-  await page.keyboard.press('Escape')
-  await composer.fill(firstPrompt)
+  assert.equal(await page.locator('.jds-pf-composer-wrap').count(), 0, '会话输入框不应再常驻科研绘图按钮')
+  await composer.fill('/plotfig-sci ' + firstPrompt)
   await composer.press('Enter')
   await page.getByText('Created panel B.', { exact: true }).first().waitFor({ timeout: 60000 })
-  await trigger.click()
-  await popover.getByRole('button', { name: /进入侧栏编辑台/ }).click()
+  await page.getByRole('button', { name: '科研绘图侧栏', exact: true }).last().click()
   const editor = page.getByRole('region', { name: '科研绘图侧边面板' }).first()
   const layer = editor.locator('[data-plotfig-layer="' + firstImport.layerId + '"]')
   await layer.waitFor()

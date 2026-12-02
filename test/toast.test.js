@@ -225,7 +225,7 @@ test('客户端构建产物中 ToastViewport 与可配置胶囊按钮组交互�
   assert.equal(findByClass(libMainDom, /jds-(lib-notice|detail-status|reader-toast)/).length, 0, '独立文献库不应存在常驻提示条')
 
   const settingsSlots = registeredSlots.filter(s => s.spec.name === 'settings.section')
-  assert.deepEqual(settingsSlots.map(slot => slot.spec.label()), ['常规', '连接攻玉', '绘图配置', '工具管理'])
+  assert.deepEqual(settingsSlots.map(slot => slot.spec.label()), ['常规', '连接攻玉', '图像模型', '工具管理'])
   assert.deepEqual(settingsSlots.map(slot => slot.spec.order), [80, 81, 82, 83])
   assert.equal(settingsSlots[0].spec.id, 'jadense-in-dsh')
   for (const slot of settingsSlots) {

@@ -897,8 +897,7 @@ async function verifyMixedLibraryDrop(page) {
   console.log('文献库同批拖入 4 个文件，已核对 1 篇 PDF 与 4 篇纯题录。')
 
   await pdfRow.getByRole('button', { name: '阅读', exact: true }).click()
-  await page.getByRole('button', { name: '切换攻玉科研模式', exact: true }).last().click()
-  await page.getByRole('menuitem', { name: '在右侧栏打开文献库', exact: true }).click()
+  await page.getByRole('button', { name: '文献库侧栏', exact: true }).last().click()
   const sidebar = page.getByRole('region', { name: '文献库侧边面板', exact: true })
   await sidebar.getByText(pdfTitle, { exact: true }).first().waitFor()
   const nextTitle = 'Sideband Optical Measurements'
@@ -917,13 +916,34 @@ async function verifyMixedLibraryDrop(page) {
 async function verifyScienceSettings(page) {
   const dialog = page.getByRole('dialog', { name: '设置', exact: true })
   const nav = dialog.getByRole('navigation')
-  const pages = ['常规', '连接攻玉', '绘图配置', '工具管理']
-  const branded = nav.getByRole('button').filter({ has: page.locator('svg.jds-brand-logo') })
+  const pages = ['常规', '连接攻玉', '图像模型', '工具管理']
+  const branded = nav.getByRole('button').filter({ has: page.locator('svg.jds-icon-svg:has(.jds-nav-brand-mark)') })
   assert.deepEqual((await branded.allTextContents()).map(name => name.trim()), pages)
+  assert.equal(await nav.locator('svg.jds-brand-logo').count(), 0, '设置入口不应再全部复用单一完整 Logo')
+  const settingsGlyphSigs = new Set()
+  for (const name of pages) {
+    const icon = nav.getByRole('button', { name, exact: true }).first().locator('svg.jds-icon-svg')
+    const painted = decodePngRgba(await icon.screenshot({ animations: 'disabled' }))
+    const reference = decodePngRgba(await icon.screenshot({
+      animations: 'disabled', style: '.jds-icon-svg * { clip-path: none !important; }',
+    }))
+    assert.deepEqual([painted.width, painted.height], [reference.width, reference.height])
+    const hasInk = reference.data.some((value, i) => Math.abs(value - reference.data[i % 4]) > 32)
+    assert.ok(hasInk, '设置入口「' + name + '」图标应有可见笔画')
+    const mismatch = painted.data.findIndex((value, i) => Math.abs(value - reference.data[i]) > 12)
+    assert.equal(mismatch, -1, '设置入口「' + name + '」主体轮廓被误裁')
+    const sig = await icon.evaluate(el => [...el.querySelectorAll('path,rect,circle')].map(n => n.outerHTML).join('|'))
+    settingsGlyphSigs.add(sig)
+  }
+  assert.equal(settingsGlyphSigs.size, pages.length, '四个设置入口图标几何应各自独立')
   const go = async name => {
     await nav.getByRole('button', { name, exact: true }).click()
-    await dialog.getByRole('heading', { name: '攻玉科研（Jadense Science）', exact: true }).waitFor()
     await dialog.getByRole('heading', { name, exact: true }).waitFor()
+    assert.equal(
+      await dialog.getByRole('heading', { name: '攻玉科研（Jadense Science）', exact: true }).count(),
+      0,
+      '插件配置页顶部不应再重复显示「攻玉科研（Jadense Science）」标题',
+    )
   }
   await go('常规')
   const directory = dialog.getByRole('textbox', { name: '全局个人文献库本地目录', exact: true })
@@ -932,17 +952,23 @@ async function verifyScienceSettings(page) {
   await dialog.getByRole('button', { name: '保存路径', exact: true }).click()
   await page.getByText('全局个人文献库路径已生效', { exact: true }).first().waitFor()
   await go('工具管理')
-  await dialog.getByText('个人 API Key', { exact: true }).waitFor()
-  await dialog.getByRole('button', { name: '检索源', exact: true }).click()
-  await page.getByRole('menuitem', { name: 'PubMed', exact: true }).click()
-  await dialog.getByLabel('个人 API Key').fill('isolated-fixture-pubmed')
-  await dialog.getByRole('button', { name: '保存', exact: true }).click()
-  await dialog.getByText('已配置', { exact: true }).waitFor()
-  assert.equal(await dialog.getByLabel('个人 API Key').inputValue(), '')
-  await dialog.getByRole('button', { name: '清除', exact: true }).click()
-  await dialog.getByText('未配置', { exact: true }).waitFor()
-  await go('绘图配置')
-  await dialog.getByRole('button', { name: '添加供应商', exact: true }).waitFor()
+  await dialog.locator('[data-tool-card="plotfig-sci"]').click()
+  const plotModal = page.getByRole('dialog', { name: '科研绘图', exact: true })
+  await plotModal.getByText('默认图像模型', { exact: true }).waitFor()
+  await plotModal.getByRole('button', { name: '关闭', exact: true }).click()
+  await dialog.locator('[data-tool-card="scholar-search"]').click()
+  const scholarModal = page.getByRole('dialog', { name: '文献检索', exact: true })
+  const pubmedRow = scholarModal.locator('[data-source-id="pubmed"]')
+  await pubmedRow.getByRole('button', { name: '填写 Token', exact: true }).click()
+  await pubmedRow.getByLabel('NCBI API Key').fill('isolated-fixture-pubmed')
+  await pubmedRow.getByRole('button', { name: '保存', exact: true }).click()
+  await pubmedRow.getByText('Token 已配置', { exact: true }).waitFor()
+  assert.equal(await pubmedRow.getByLabel('NCBI API Key').inputValue(), '')
+  await pubmedRow.getByRole('button', { name: '清除', exact: true }).click()
+  await pubmedRow.getByText('可选 Token', { exact: true }).waitFor()
+  await scholarModal.getByRole('button', { name: '关闭文献检索管理', exact: true }).click()
+  await go('图像模型')
+  await dialog.getByRole('button', { name: '添加模型提供商', exact: true }).waitFor()
   await go('常规')
   await page.waitForFunction(value => [...document.querySelectorAll('input')].some(input => input.value === value), custom)
   await dialog.getByRole('button', { name: /恢复默认/ }).click()
@@ -1048,7 +1074,7 @@ async function checkPanelAndWorkbench(page) {
   }
   if (process.argv.includes('--plotfig-interactions-only')) {
     const { verifyPlotfigInteractions } = await import('./plotfig-interactions-browser.mjs')
-    await verifyPlotfigInteractions(page)
+    await verifyPlotfigInteractions(page, screenshots)
     console.log('无限画布历史、快捷键与页签横滚宿主验收通过。')
     return
   }
@@ -1135,7 +1161,9 @@ async function checkPanelAndWorkbench(page) {
       await page.getByRole('button', { name: '科研绘图侧栏', exact: true }).click()
       const panel = page.getByRole('region', { name: '科研绘图侧边面板' }).last()
       await panel.getByRole('button', { name: 'AI 生图' }).click()
-      assert.equal(await panel.getByLabel('画布生图模型').inputValue(), 'jadense-account/online-image')
+      const canvasModelBtn = panel.getByRole('button', { name: '画布生图模型' })
+      assert.equal(await canvasModelBtn.getAttribute('data-model-key'), 'jadense-account/online-image')
+      assert.equal((await canvasModelBtn.textContent())?.trim(), '在线绘图测试')
       await panel.getByLabel('输入科研插图构图提示词').fill('独立画布生图')
       await panel.getByRole('button', { name: /生成新图页|生成子层/ }).click()
       await page.getByText('已通过 在线绘图测试 · 攻玉账号 生成插图。').first().waitFor()
@@ -1166,22 +1194,24 @@ async function checkPanelAndWorkbench(page) {
   assert.equal(await panel.getByText('科研测试模型', { exact: true }).count(), 0)
   await panel.getByText(catalog[0].displayName, { exact: true }).waitFor()
   await verifyCloudLogin(page, panel)
-  const inputDrawing = page.locator('.jds-pf-composer-wrap').last().getByRole('button', { name: '科研绘图', exact: true })
-  await inputDrawing.click()
-  await page.getByRole('dialog', { name: '科研绘图快捷配置' }).getByRole('button', { name: '管理密钥' }).click()
-  const drawingSettings = page.getByRole('dialog').filter({ has: page.locator('.jds-pf-settings-details') })
+  assert.equal(await page.locator('.jds-pf-composer-wrap').count(), 0, '会话输入框不应再常驻科研绘图按钮及弹出卡片')
+  await page.getByRole('button', { name: '账号菜单' }).click()
+  await page.getByRole('menuitem', { name: '设置' }).click()
+  const settingsDialog = page.getByRole('dialog', { name: '设置', exact: true })
+  await settingsDialog.getByRole('navigation').getByRole('button', { name: '图像模型', exact: true }).click()
+  const drawingSettings = settingsDialog.locator('.jds-pf-settings-details')
   await drawingSettings.waitFor()
-  assert.equal(await drawingSettings.count(), 1)
-  await drawingSettings.getByRole('button', { name: '添加供应商', exact: true }).click()
-  for (const label of ['OpenAI Images 兼容', '火山方舟 Seedream', 'Google Gemini']) {
+  await drawingSettings.getByRole('button', { name: '添加模型提供商', exact: true }).click()
+  await drawingSettings.getByRole('button', { name: '图像接口协议', exact: true }).click()
+  for (const label of ['OpenAI Images 兼容协议 (/v1/images/*)', '火山方舟 · Seedream 协议', 'Google Gemini 原生生图协议']) {
     await page.getByRole('menuitem', { name: label, exact: true }).waitFor()
   }
-  await page.getByRole('menuitem', { name: 'OpenAI Images 兼容', exact: true }).click()
+  await page.getByRole('menuitem', { name: 'OpenAI Images 兼容协议 (/v1/images/*)', exact: true }).click()
   assert.equal(await drawingSettings.locator('input[type="password"]').inputValue(), '')
   await page.keyboard.press('Escape')
-  await drawingSettings.waitFor({ state: 'hidden' })
+  await settingsDialog.waitFor({ state: 'hidden' })
   if (process.argv.includes('--workshop-only')) {
-    console.log('四个设置入口、本地偏好与检索密钥、云分类原地登录和绘图配置快捷入口核验通过。')
+    console.log('四个设置入口、本地偏好与检索密钥、云分类原地登录和图像模型快捷入口核验通过。')
     return
   }
   await panel.getByRole('tab', { name: '技能库', exact: true }).click()
@@ -1407,10 +1437,12 @@ async function checkPanelAndWorkbench(page) {
   await page.emulateMedia({ colorScheme: 'light' })
   await page.setViewportSize({ width: 1360, height: 880 })
 
-  // 1. 检查输入框左侧双模「科研模式」开关在普通目录默认为「科研 · 自动」，且无冗余独立「科研项目」主入口
+  // 1. 检查输入框左侧纯图标「科研模式」开关在普通目录默认为自动感知休眠态，且无冗余独立「科研项目」主入口
   const modeToggle = page.getByRole('button', { name: '切换攻玉科研模式', exact: true }).last()
   await modeToggle.waitFor()
-  assert.match(await modeToggle.innerText(), /科研 · 自动/)
+  assert.equal(await modeToggle.getAttribute('data-mode'), 'auto')
+  assert.equal(await modeToggle.getAttribute('data-active'), 'false')
+  assert.equal(await modeToggle.locator('svg.jds-brand-logo').count(), 1)
   assert.equal(await page.getByRole('button', { name: '科研项目', exact: true }).count(), 0, '项目直接复用原生 DSH Workspace，不应重复挂载独立科研项目导航')
 
   // 2. 打开左侧栏「文献库」全局主视图，核验无冗余「返回对话」按钮、上传解析双页学术 PDF、详情栏隐藏/展示切换与只读/编辑分离详情
@@ -1713,10 +1745,10 @@ async function checkPanelAndWorkbench(page) {
   // 4. 开启「科研模式」触发科研工具链，验证 systemPrompt 注入及宿主原生工具行的展开与收起。
   const activeToggle = page.getByRole('button', { name: '切换攻玉科研模式', exact: true }).last()
   await activeToggle.click()
-  await page.getByRole('menuitem', { name: /开启科研模式/ }).click()
+  await page.getByRole('menuitemradio', { name: /^开启/ }).click()
   await page.waitForFunction(() => {
     const btn = [...document.querySelectorAll('button')].find(b => b.getAttribute('aria-label') === '切换攻玉科研模式')
-    return Boolean(btn && btn.textContent?.includes('科研 · 开'))
+    return Boolean(btn && btn.getAttribute('data-mode') === 'on' && btn.getAttribute('data-active') === 'true')
   })
   const projComposer = page.locator('[data-composer-input="true"]').last()
   await projComposer.waitFor()
@@ -1765,39 +1797,29 @@ async function checkPanelAndWorkbench(page) {
   await page.screenshot({ path: join(screenshots, 'research-conversation-tools-dark.png'), animations: 'disabled' })
   await page.emulateMedia({ colorScheme: 'light' })
 
-  // 5. 验证对话融合「可编辑科研插图」：输入框左下侧纯图标触发器、右侧栏保活画布与左侧栏独立科研绘图工作台联动
-  const plotTrigger = page.locator('span.jds-pf-composer-wrap').last().getByRole('button', { name: '科研绘图', exact: true })
-  await plotTrigger.waitFor()
-  assert.equal((await plotTrigger.innerText()).trim(), '', '输入框科研绘图触发器必须严格为纯图标（only-icon）零文案')
-  await plotTrigger.click()
-  const plotPopover = page.getByRole('dialog', { name: '科研绘图快捷配置', exact: true })
-  await plotPopover.waitFor()
-  const plotSwitch = plotPopover.getByRole('switch', { name: '在当前对话启用科研绘图', exact: true })
-  assert.equal(await plotSwitch.getAttribute('aria-checked'), 'false')
-  await plotSwitch.click()
-  await page.waitForFunction(() => {
-    const sw = document.querySelector('[role="dialog"][aria-label="科研绘图快捷配置"] [role="switch"]')
-    return sw?.getAttribute('aria-checked') === 'true'
-  })
-  await plotPopover.getByRole('button', { name: /进入侧栏编辑台/ }).click()
+  // 5. 验证对话融合「可编辑科研插图」：输入框无常驻科研绘图按钮，通过顶栏入口打开右侧栏保活画布并与左侧「绘图库」联动
+  assert.equal(await page.locator('.jds-pf-composer-wrap').count(), 0, '会话输入框不应常驻科研绘图按钮')
+  assert.equal(await page.getByRole('dialog', { name: '科研绘图快捷配置' }).count(), 0, '不应存在已移除的科研绘图快捷配置卡片')
+  await page.getByRole('button', { name: '科研绘图侧栏', exact: true }).last().click()
   const sidebarPlotfig = page.getByRole('region', { name: '科研绘图侧边面板', exact: true }).first()
   await sidebarPlotfig.waitFor()
   // 验证空态引导按钮完整落入可视视口内（绝不超出底部可视边界）
-  const emptyTplBtn = sidebarPlotfig.getByRole('button', { name: '插入三阶段机理模板', exact: true })
-  await emptyTplBtn.waitFor()
+  const newFigureBtn = sidebarPlotfig.getByRole('button', { name: '新建图页', exact: true })
+  await newFigureBtn.waitFor()
   const stageBox = await sidebarPlotfig.boundingBox()
-  const tplBtnBox = await emptyTplBtn.boundingBox()
-  assert.ok(stageBox && tplBtnBox && tplBtnBox.y + tplBtnBox.height <= stageBox.y + stageBox.height - 8, '空态底部操作按钮必须完整处于可视范围内')
-  await sidebarPlotfig.getByRole('button', { name: '+ 模板 / 画布', exact: true }).click()
-  await page.getByRole('menuitem', { name: '插入模板：三阶段机理流水线', exact: true }).click()
+  const newFigureBox = await newFigureBtn.boundingBox()
+  assert.ok(stageBox && newFigureBox && newFigureBox.y + newFigureBox.height <= stageBox.y + stageBox.height - 8, '空态底部操作按钮必须完整处于可视范围内')
+  await newFigureBtn.click()
   await sidebarPlotfig.locator('.jds-pf-canvas-item').first().waitFor()
+  assert.equal(await sidebarPlotfig.locator('[data-plotfig-layer]').count(), 0)
   await sidebarPlotfig.getByRole('button', { name: '打开绘图库', exact: true }).click()
   const mainPlotfigLib = page.getByRole('region', { name: '可编辑科研绘图库', exact: true })
   await mainPlotfigLib.waitFor()
-  await mainPlotfigLib.getByText('逐行扫描重建薄膜表面', { exact: true }).first().waitFor()
+  const blankFigureTitle = mainPlotfigLib.getByText('期刊双栏插图画板', { exact: true }).first()
+  await blankFigureTitle.waitFor()
   await page.screenshot({ path: join(screenshots, 'plotfig-library-light.png'), animations: 'disabled' })
   // 验证从绘图库选择「在新对话继续」挂载同一份插图资产，再通过「回到原对话」切回原对话
-  await mainPlotfigLib.getByText('逐行扫描重建薄膜表面', { exact: true }).first().click()
+  await blankFigureTitle.click()
   const continueCaret = mainPlotfigLib.getByRole('button', { name: '选择继续编辑的对话', exact: true })
   if (await continueCaret.isVisible().catch(() => false)) {
     await continueCaret.click()
@@ -1806,7 +1828,7 @@ async function checkPanelAndWorkbench(page) {
     await sidebarPlotfig.locator('.jds-pf-canvas-item').first().waitFor()
     await sidebarPlotfig.getByRole('button', { name: '打开绘图库', exact: true }).click()
     await mainPlotfigLib.waitFor()
-    await mainPlotfigLib.getByText('逐行扫描重建薄膜表面', { exact: true }).first().click()
+    await blankFigureTitle.click()
     await mainPlotfigLib.getByRole('button', { name: '选择继续编辑的对话', exact: true }).click()
     await page.getByRole('menuitem', { name: /回到原对话/ }).first().click()
     await sidebarPlotfig.waitFor()

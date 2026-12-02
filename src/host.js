@@ -1,6 +1,7 @@
 // 注册账号、边缘服务、双模科研提示词装配、本地结构化文献库 RPC 与阅读器原件二进制流。
 import { Account } from './account.js'
 import { readFile } from 'node:fs/promises'
+import { join } from 'node:path'
 import { bundledFontFamily, bundledFontFiles, embedPlotfigFonts } from './plotfig-typography.js'
 import { AccountStorage } from './storage.js'
 import { NativeModels } from './native-models.js'
@@ -186,6 +187,96 @@ export function apply(ctx) {
       } catch (error) {
         return Response.json(
           { error: error?.message || '无法读取科研绘图资产。' },
+          { status: 404, headers: { 'Cache-Control': 'no-store' } },
+        )
+      }
+    },
+  })
+
+  // 向科研演示面板返回模板媒体图、安全区样张或演示文稿资产字节（CSP 沙箱隔离）。
+  ctx.connection.fetch.register({
+    path: '/api/jadenseSlides/asset',
+    methods: ['GET'],
+    requestBody: 'buffered',
+    async fetch(request) {
+      try {
+        const u = new URL(request.url, 'http://127.0.0.1')
+        const templateId = u.searchParams.get('templateId') || ''
+        const preview = u.searchParams.get('preview') || ''
+        const file = u.searchParams.get('file') || ''
+        const deckId = u.searchParams.get('deckId') || ''
+        const assetId = u.searchParams.get('assetId') || ''
+
+        if (templateId && preview) {
+          const kind = preview === 'cover' ? 'cover.png' : 'content.png'
+          const previewPath = join(services.slides.store.templateDir(templateId), 'previews', kind)
+          const bytes = await readFile(previewPath)
+          return new Response(bytes, {
+            status: 200,
+            headers: {
+              'Content-Type': 'image/png',
+              'Cache-Control': 'private, max-age=300',
+              'Content-Security-Policy': "default-src 'none'; sandbox",
+            },
+          })
+        }
+        if (templateId && file) {
+          const loaded = await services.slides.store.readTemplateMediaAsset(templateId, file)
+          return new Response(loaded.bytes, {
+            status: 200,
+            headers: {
+              'Content-Type': loaded.mime || 'image/png',
+              'Cache-Control': 'private, max-age=86400',
+              'Content-Security-Policy': "default-src 'none'; sandbox",
+              'X-Jadense-Filename': encodeURIComponent(loaded.filename || 'media.png'),
+            },
+          })
+        }
+        if (deckId && assetId) {
+          const loaded = await services.slides.store.readDeckAssetBytes(deckId, assetId)
+          return new Response(loaded.bytes, {
+            status: 200,
+            headers: {
+              'Content-Type': loaded.mime || 'image/png',
+              'Cache-Control': 'private, max-age=31536000, immutable',
+              'Content-Security-Policy': "default-src 'none'; sandbox",
+              'X-Jadense-Filename': encodeURIComponent(loaded.filename || 'asset.png'),
+            },
+          })
+        }
+        return Response.json({ error: '缺少演示资产参数。' }, { status: 400 })
+      } catch (error) {
+        return Response.json(
+          { error: error?.message || '无法读取科研PPT资产。' },
+          { status: 404, headers: { 'Cache-Control': 'no-store' } },
+        )
+      }
+    },
+  })
+
+  // 流式下载导出的原生可编辑 .pptx / 离线 .pdf / 离线 .html 演示文稿。
+  ctx.connection.fetch.register({
+    path: '/api/jadenseSlides/export',
+    methods: ['GET'],
+    requestBody: 'buffered',
+    async fetch(request) {
+      try {
+        const u = new URL(request.url, 'http://127.0.0.1')
+        const deckId = u.searchParams.get('deckId') || ''
+        const file = u.searchParams.get('file') || ''
+        const loaded = await services.slides.store.readExportArtifact(deckId, file)
+        return new Response(loaded.bytes, {
+          status: 200,
+          headers: {
+            'Content-Type': loaded.mime,
+            'Cache-Control': 'no-store',
+            'Content-Disposition': `attachment; filename*=UTF-8''${encodeURIComponent(loaded.filename)}`,
+            'X-Jadense-Filename': encodeURIComponent(loaded.filename),
+          },
+        })
+      } catch (error) {
+        return Response.json(
+          { error: error?.message || '无法读取导出文件。' },
           { status: 404, headers: { 'Cache-Control': 'no-store' } },
         )
       }

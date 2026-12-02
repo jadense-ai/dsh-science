@@ -31,5 +31,5 @@ export default {
   ],
   storage: '全局文献和插图保存在本机', storageNote: 'PDF 解析、批注和画板导出可离线完成。', storageLink: '查看本地目录',
   download: '下载安装包',
-  installPlugin: '查看安装指南', researchGuide: '了解科研模式',
+  installPlugin: '查看安装指南',
 }

@@ -1,12 +1,1947 @@
-/* 四个原生设置页共享标题、分隔与间距，表单沿用宿主字号、颜色和焦点样式。 */
-.jds-science-settings { gap: 0; padding-block: 4px 16px; }
-.jds-settings-header { display: grid; gap: 14px; margin-block-end: 12px; }
-.jds-settings-header h2 { margin: 0; font-size: 16px; line-height: 24px; font-weight: 600; }
-.jds-settings-header h3 { margin: 0; font-size: 14px; line-height: 20px; font-weight: 600; }
+/* 四个原生设置页共享标题、分隔与间距；「工具管理」采用卡片网格与详情弹窗，明暗双模均沿用宿主 token 与攻玉玉绿强调。 */
+.jds-science-settings {
+  --jds-jade: #16cf8c;
+  --jds-jade-ink: light-dark(#08774f, #5ee5b5);
+  --jds-jade-wash: light-dark(rgba(22, 207, 140, 0.11), rgba(54, 221, 160, 0.14));
+  --jds-warn-ink: light-dark(#9a5b00, #f5b851);
+  --jds-warn-wash: light-dark(rgba(229, 160, 13, 0.12), rgba(245, 184, 81, 0.14));
+  --jds-browser-ink: light-dark(#1d5fa7, #7cb7ff);
+  --jds-browser-wash: light-dark(rgba(59, 130, 246, 0.11), rgba(124, 183, 255, 0.14));
+  gap: 0;
+  padding-block: 4px 20px;
+}
+
+.jds-settings-header {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-block-end: 16px;
+}
+
+.jds-settings-header h2 {
+  margin: 0;
+  font-size: 18px;
+  line-height: 26px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--dsw-alias-label-primary);
+}
+
+.jds-settings-subtitle {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 18px;
+  color: var(--dsw-alias-label-tertiary);
+}
+
 .jds-science-settings > .jds-panel { padding: 0; }
-.jds-settings-directory { margin-block-start: 8px; padding-block-start: 14px; border-top: .5px solid var(--dsw-alias-border-l2); }
-.jds-settings-directory label { font-weight: 500; }
+.jds-settings-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  min-width: 0;
+}
+
+/* 对齐 DSH 原生设置行（dsh-client-ui-shortcuts / DesktopChannelRow） */
+.jds-setting-row {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 60px;
+  padding: 16px 0;
+  min-width: 0;
+}
+
+.jds-setting-row-top {
+  border-top: 0.5px solid var(--dsw-alias-border-l2);
+}
+
+.jds-setting-row-text {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 4px;
+  min-width: 0;
+  padding-inline-end: 48px;
+}
+
+.jds-setting-row-title {
+  margin: 0;
+  color: var(--dsw-alias-label-primary);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 22px;
+}
+
+.jds-setting-row-desc {
+  margin: 0;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 18px;
+  overflow-wrap: anywhere;
+}
+
+.jds-setting-row-desc code {
+  font-family: ui-monospace, "SFMono-Regular", "Cascadia Mono", Consolas, Menlo, monospace;
+  font-size: 11.5px;
+}
+
+.jds-setting-row-btn {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-shrink: 0;
+  min-width: 90px;
+  max-width: 280px;
+  height: 36px;
+  padding: 0 14px;
+  border: none;
+  border-radius: var(--dsw-radius-md);
+  background: var(--dsw-alias-bg-module-platform);
+  color: var(--dsw-alias-label-primary);
+  font: inherit;
+  font-size: 14px;
+  line-height: 22px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 140ms ease-out;
+}
+
+.jds-setting-select-btn {
+  min-width: auto;
+}
+
+@media (hover: hover) {
+  .jds-setting-row-btn:hover:not(:disabled) {
+    background: var(--dsw-alias-interactive-bg-hover);
+  }
+}
+
+.jds-setting-row-btn.is-open:not(:disabled) {
+  background: var(--dsw-alias-interactive-bg-hover);
+}
+
+.jds-setting-row-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.jds-setting-row-btn:focus-visible {
+  outline: var(--dsw-focus-ring-width, 2px) solid var(--dsw-focus-ring-color, #16cf8c);
+  outline-offset: 2px;
+}
+
+.jds-setting-chevron {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  color: var(--dsw-alias-label-secondary);
+}
+
+@keyframes jds-setting-spin {
+  to { transform: rotate(360deg); }
+}
+
+.jds-setting-spinner {
+  flex: none;
+  animation: 1s linear infinite jds-setting-spin;
+}
+
+@media (max-width: 767px) {
+  .jds-setting-row-text {
+    padding-inline-end: 16px;
+  }
+}
+
+/* 「连接攻玉」账号卡：清晰主次层级、原生感按钮与骨架加载态 */
+.jds-account-identity {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.jds-account-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  font-size: 12.5px;
+  line-height: 18px;
+  color: var(--dsw-alias-label-tertiary);
+  white-space: nowrap;
+}
+
+.jds-account-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--jds-jade, #16cf8c);
+  flex: none;
+}
+
+.jds-account-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  border-top: 0.5px solid var(--dsw-alias-border-l2);
+  margin-top: 12px;
+  padding-top: 12px;
+}
+
+.jds-account-action-btn,
+.jds-account-logout-btn {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: var(--dsw-radius-md);
+  font: inherit;
+  font-size: 13px;
+  line-height: 20px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 140ms ease-out, color 140ms ease-out;
+}
+
+.jds-account-action-btn {
+  border: none;
+  background: var(--dsw-alias-bg-module-platform);
+  color: var(--dsw-alias-label-primary);
+}
+
+.jds-account-logout-btn {
+  border: none;
+  background: transparent;
+  color: var(--dsw-alias-label-secondary);
+}
+
+@media (hover: hover) {
+  .jds-account-action-btn:hover:not(:disabled) {
+    background: var(--dsw-alias-interactive-bg-hover);
+  }
+  .jds-account-logout-btn:hover:not(:disabled) {
+    background: light-dark(rgba(220, 38, 38, 0.08), rgba(248, 113, 113, 0.12));
+    color: light-dark(#dc2626, #f87171);
+  }
+}
+
+.jds-account-action-btn:disabled,
+.jds-account-logout-btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.jds-account-action-btn:focus-visible,
+.jds-account-logout-btn:focus-visible {
+  outline: var(--dsw-focus-ring-width, 2px) solid var(--dsw-focus-ring-color, #16cf8c);
+  outline-offset: 2px;
+}
+
+.jds-account-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.jds-account-error p {
+  margin: 0;
+  color: var(--dsw-alias-state-error-primary, light-dark(#dc2626, #f87171));
+  font-size: 13px;
+  line-height: 20px;
+}
+
+@keyframes jds-skeleton-pulse {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+
+.jds-account-skeleton {
+  min-height: 64px;
+  display: flex;
+  align-items: center;
+}
+
+.jds-account-skeleton .jds-account-row {
+  width: 100%;
+}
+
+.jds-skeleton-line {
+  display: block;
+  border-radius: 6px;
+  background: var(--dsw-alias-bg-skeleton, color-mix(in srgb, var(--dsw-alias-label-primary) 9%, transparent));
+  animation: jds-skeleton-pulse 1.4s ease-in-out infinite;
+}
+
+.jds-skeleton-line.is-title {
+  width: 96px;
+  height: 16px;
+}
+
+.jds-skeleton-line.is-sub {
+  width: 148px;
+  height: 13px;
+  margin-top: 6px;
+}
+
+.jds-skeleton-line.is-pill {
+  width: 56px;
+  height: 14px;
+}
+
+.jds-settings-directory {
+  margin-block-start: 0;
+  padding-block-start: 16px;
+  border-top: 0.5px solid var(--dsw-alias-border-l2);
+}
+.jds-settings-directory label {
+  font-size: 14px;
+  line-height: 22px;
+  font-weight: 400;
+  color: var(--dsw-alias-label-primary);
+}
 .jds-settings-directory-input,
 .jds-settings-directory-input > *,
 .jds-settings-directory-input input { box-sizing: border-box; width: 100%; min-width: 0; max-width: 100%; }
-.jds-settings-balance { margin-block-start: 6px; font-variant-numeric: tabular-nums; }
+.jds-settings-balance { margin-block-start: 2px; font-variant-numeric: tabular-nums; }
+.jds-tabular { font-variant-numeric: tabular-nums; }
+
+/* ==================== 工具管理（参照内置插件卡片网格） ==================== */
+.jds-tools-surface {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  container-type: inline-size;
+}
+
+.jds-tools-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.jds-tools-search > svg {
+  position: absolute;
+  inset-inline-start: 11px;
+  width: 15px;
+  height: 15px;
+  flex: none;
+  color: var(--dsw-alias-label-tertiary);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.jds-tools-search > :not(svg),
+.jds-tools-search input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+}
+
+.jds-tools-search input {
+  padding-inline-start: 33px !important;
+}
+
+.jds-tools-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.jds-tools-group-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.jds-tools-group-toggle {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  padding: 2px 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  color: var(--dsw-alias-label-primary);
+  font: inherit;
+}
+
+.jds-tools-group-toggle:focus-visible {
+  outline: var(--dsw-focus-ring-width, 2px) solid var(--dsw-focus-ring-color, #16cf8c);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.jds-tools-chevron {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  color: var(--dsw-alias-label-tertiary);
+  transform: rotate(-90deg);
+  transition: transform 160ms ease-out;
+}
+
+.jds-tools-chevron.is-open {
+  transform: rotate(0deg);
+}
+
+.jds-tools-chevron svg { width: 14px; height: 14px; }
+
+.jds-tools-group-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.jds-tools-group-badge {
+  font-size: 12px;
+  line-height: 18px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--dsw-alias-border-l2);
+  background: color-mix(in srgb, var(--dsw-alias-label-primary) 3%, transparent);
+  color: var(--dsw-alias-label-secondary);
+}
+
+.jds-tools-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+@container (max-width: 500px) {
+  .jds-tools-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.jds-tool-tile {
+  appearance: none;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 124px;
+  padding: 14px 15px;
+  border-radius: 12px;
+  border: 1px solid var(--dsw-alias-settings-card-stroke, var(--dsw-alias-border-l2));
+  background: var(--dsw-alias-settings-card-fill, var(--dsw-alias-card-fill));
+  color: var(--dsw-alias-label-primary);
+  font: inherit;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  cursor: pointer;
+  transition: border-color 150ms ease-out, background-color 150ms ease-out, box-shadow 150ms ease-out;
+}
+
+.jds-tool-tile:hover {
+  border-color: color-mix(in srgb, var(--jds-jade) 42%, var(--dsw-alias-border-l1));
+  background: color-mix(in srgb, var(--dsw-alias-label-primary) 2.5%, var(--dsw-alias-settings-card-fill, var(--dsw-alias-card-fill)));
+  box-shadow: 0 4px 14px light-dark(rgba(15, 23, 42, 0.06), rgba(0, 0, 0, 0.22));
+}
+
+.jds-tool-tile:focus-visible {
+  outline: var(--dsw-focus-ring-width, 2px) solid var(--dsw-focus-ring-color, #16cf8c);
+  outline-offset: 2px;
+}
+
+.jds-tool-tile.is-disabled-state {
+  opacity: 0.78;
+}
+
+.jds-tool-tile-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.jds-tool-tile-title {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  color: var(--dsw-alias-label-primary);
+}
+
+.jds-tool-tile-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+
+.jds-tool-tile-chevron {
+  display: inline-flex;
+  color: var(--dsw-alias-label-tertiary);
+  transform: rotate(-90deg);
+  transition: transform 150ms ease-out, color 150ms ease-out;
+}
+
+.jds-tool-tile-chevron svg { width: 14px; height: 14px; }
+
+.jds-tool-tile:hover .jds-tool-tile-chevron {
+  color: var(--dsw-alias-label-primary);
+  transform: rotate(-90deg) translateY(1.5px);
+}
+
+.jds-tool-tile-desc {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--dsw-alias-label-secondary);
+}
+
+.jds-tool-id-pill,
+.jds-source-id-chip {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11.5px;
+  line-height: 16px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  border: 1px solid var(--dsw-alias-border-l2);
+  background: color-mix(in srgb, var(--dsw-alias-label-primary) 5%, transparent);
+  color: var(--dsw-alias-label-secondary);
+}
+
+.jds-tool-tile-hint {
+  margin-top: auto;
+  padding-top: 4px;
+  font-size: 11.5px;
+  color: var(--dsw-alias-label-tertiary);
+  overflow-wrap: anywhere;
+}
+
+.jds-tool-status-pill {
+  display: inline-flex;
+  align-items: center;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 16px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.jds-tool-status-pill.is-jade {
+  background: var(--jds-jade-wash);
+  color: var(--jds-jade-ink);
+}
+
+.jds-tool-status-pill.is-warn {
+  background: var(--jds-warn-wash);
+  color: var(--jds-warn-ink);
+}
+
+.jds-tool-status-pill.is-browser {
+  background: var(--jds-browser-wash);
+  color: var(--jds-browser-ink);
+}
+
+.jds-tool-status-pill.is-neutral,
+.jds-tool-status-pill.is-muted {
+  background: color-mix(in srgb, var(--dsw-alias-label-primary) 7%, transparent);
+  color: var(--dsw-alias-label-secondary);
+}
+
+.jds-tools-empty {
+  padding: 28px 16px;
+  text-align: center;
+  border: 1px dashed var(--dsw-alias-border-l2);
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* ==================== 工具详情弹窗 & 文献检索数据源管理 ==================== */
+.jds-tool-detail-modal {
+  width: min(500px, calc(100vw - 32px));
+}
+
+.jds-tool-placeholder {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.jds-tool-placeholder-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.jds-tool-placeholder-copy {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--dsw-alias-label-secondary);
+}
+
+.jds-tool-placeholder-actions {
+  justify-content: flex-end;
+  padding-top: 6px;
+  border-top: .5px solid var(--dsw-alias-border-l2);
+}
+
+.jds-scholar-detail-modal {
+  width: min(780px, calc(100vw - 32px));
+}
+
+.jds-scholar-modal-body {
+  --jds-jade: #16cf8c;
+  --jds-jade-ink: light-dark(#08774f, #5ee5b5);
+  --jds-jade-wash: light-dark(rgba(22, 207, 140, 0.11), rgba(54, 221, 160, 0.14));
+  --jds-warn-ink: light-dark(#9a5b00, #f5b851);
+  --jds-warn-wash: light-dark(rgba(229, 160, 13, 0.12), rgba(245, 184, 81, 0.14));
+  --jds-browser-ink: light-dark(#1d5fa7, #7cb7ff);
+  --jds-browser-wash: light-dark(rgba(59, 130, 246, 0.11), rgba(124, 183, 255, 0.14));
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  max-height: min(74vh, 660px);
+}
+
+.jds-scholar-master-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 11px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--dsw-alias-border-l2);
+  background: color-mix(in srgb, var(--dsw-alias-label-primary) 2.5%, var(--dsw-alias-settings-card-fill, var(--dsw-alias-card-fill)));
+}
+
+.jds-scholar-master-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.jds-scholar-master-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 13.5px;
+}
+
+.jds-scholar-filter-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: none;
+}
+
+.jds-scholar-filter-pills {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.jds-filter-pill {
+  appearance: none;
+  border: 1px solid var(--dsw-alias-border-l2);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--dsw-alias-label-secondary);
+  font: inherit;
+  font-size: 12px;
+  line-height: 16px;
+  padding: 4px 10px;
+  cursor: pointer;
+  transition: background-color 140ms ease-out, border-color 140ms ease-out, color 140ms ease-out;
+}
+
+.jds-filter-pill:hover {
+  border-color: var(--dsw-alias-border-l1);
+  color: var(--dsw-alias-label-primary);
+}
+
+.jds-filter-pill.is-active {
+  border-color: color-mix(in srgb, var(--jds-jade) 48%, var(--dsw-alias-border-l1));
+  background: var(--jds-jade-wash);
+  color: var(--jds-jade-ink);
+  font-weight: 500;
+}
+
+.jds-filter-pill:focus-visible {
+  outline: var(--dsw-focus-ring-width, 2px) solid var(--dsw-focus-ring-color, #16cf8c);
+  outline-offset: 2px;
+}
+
+.jds-scholar-source-scroll {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding-inline-end: 4px;
+  min-height: 0;
+  flex: 1;
+}
+
+.jds-source-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.jds-source-group-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding-inline: 2px;
+}
+
+.jds-source-group-copy {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.jds-source-group-head h4 {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--dsw-alias-label-primary);
+}
+
+.jds-source-list {
+  border: 1px solid var(--dsw-alias-border-l2);
+  border-radius: 10px;
+  background: var(--dsw-alias-settings-card-fill, var(--dsw-alias-card-fill));
+  overflow: hidden;
+}
+
+.jds-source-row {
+  display: flex;
+  flex-direction: column;
+  padding: 10px 13px;
+  gap: 8px;
+  transition: background-color 140ms ease-out;
+}
+
+.jds-source-row + .jds-source-row {
+  border-top: .5px solid var(--dsw-alias-border-l2);
+}
+
+.jds-source-row.is-off .jds-source-name,
+.jds-source-row.is-off .jds-source-desc {
+  opacity: 0.62;
+}
+
+.jds-source-row-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.jds-source-info {
+  flex: 1 1 260px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.jds-source-title-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.jds-source-name {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+  color: var(--dsw-alias-label-primary);
+}
+
+.jds-source-field-tag {
+  font-size: 11.5px;
+  color: var(--dsw-alias-label-tertiary);
+}
+
+.jds-source-desc {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--dsw-alias-label-secondary);
+}
+
+.jds-source-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  flex-wrap: wrap;
+}
+
+/* 原生感滑动开关 */
+.jds-switch {
+  appearance: none;
+  position: relative;
+  width: 34px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: light-dark(rgba(15, 23, 42, 0.2), rgba(255, 255, 255, 0.22));
+  cursor: pointer;
+  flex: none;
+  transition: background-color 150ms ease-out;
+}
+
+.jds-switch.is-on {
+  background: var(--jds-jade);
+}
+
+.jds-switch:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.jds-switch:focus-visible {
+  outline: var(--dsw-focus-ring-width, 2px) solid var(--dsw-focus-ring-color, #16cf8c);
+  outline-offset: 2px;
+}
+
+.jds-switch-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.24);
+  transition: transform 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.jds-switch.is-on .jds-switch-thumb {
+  transform: translateX(14px);
+}
+
+/* 内联 Access Token 与本机浏览器环境抽屉 */
+.jds-source-drawer {
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--dsw-alias-border-l2);
+  background: color-mix(in srgb, var(--dsw-alias-label-primary) 3%, transparent);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.jds-source-drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.jds-source-drawer-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.jds-source-drawer-label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--dsw-alias-label-primary);
+}
+
+.jds-token-input-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.jds-token-input-wrap {
+  position: relative;
+  flex: 1 1 240px;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+}
+
+.jds-token-input-wrap > :not(.jds-token-eye-btn),
+.jds-token-input-wrap input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+}
+
+.jds-token-input-wrap input {
+  padding-inline-end: 34px !important;
+}
+
+.jds-token-eye-btn {
+  appearance: none;
+  position: absolute;
+  inset-inline-end: 6px;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--dsw-alias-label-tertiary);
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.jds-token-eye-btn:hover {
+  color: var(--dsw-alias-label-primary);
+  background: color-mix(in srgb, var(--dsw-alias-label-primary) 7%, transparent);
+}
+
+.jds-token-eye-btn:focus-visible {
+  outline: var(--dsw-focus-ring-width, 2px) solid var(--dsw-focus-ring-color, #16cf8c);
+  outline-offset: 1px;
+}
+
+.jds-browser-channel-list {
+  margin: 0;
+  padding-inline-start: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--dsw-alias-label-secondary);
+}
+
+.jds-browser-env-box {
+  padding-top: 8px;
+  border-top: .5px solid var(--dsw-alias-border-l2);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.jds-browser-env-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* ==================== 工具管理 → 科研绘图设置弹窗 ==================== */
+.jds-plotfig-tool-modal {
+  width: min(540px, calc(100vw - 32px));
+}
+
+.jds-plotfig-tool-body {
+  --jds-jade: #16cf8c;
+  --jds-jade-ink: light-dark(#08774f, #5ee5b5);
+  --jds-jade-wash: light-dark(rgba(22, 207, 140, 0.11), rgba(54, 221, 160, 0.14));
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.jds-plotfig-setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 13px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--dsw-alias-border-l2);
+  background: var(--dsw-alias-settings-card-fill, var(--dsw-alias-card-fill));
+}
+
+.jds-plotfig-setting-copy {
+  flex: 1 1 220px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.jds-plotfig-setting-label {
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 20px;
+  color: var(--dsw-alias-label-primary);
+}
+
+.jds-plotfig-setting-control {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+}
+
+.jds-plotfig-tool-note {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--dsw-alias-label-tertiary);
+}
+
+/* ==================== 工具管理 → 文献管理设置弹窗 ==================== */
+.jds-literature-tool-modal {
+  width: min(560px, calc(100vw - 32px));
+}
+
+.jds-lit-path-line {
+  font-size: 11.5px;
+  line-height: 1.45;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+
+.jds-lit-guide-box {
+  padding: 13px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--dsw-alias-border-l2);
+  background: var(--dsw-alias-settings-card-fill, var(--dsw-alias-card-fill));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.jds-lit-guide-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.jds-lit-gesture-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 2px;
+}
+
+.jds-lit-gesture-chip {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--dsw-alias-border-l2);
+  background: color-mix(in srgb, var(--dsw-alias-label-primary) 4%, transparent);
+  color: var(--dsw-alias-label-primary);
+  font: inherit;
+  cursor: pointer;
+  transition: border-color 140ms ease-out, background-color 140ms ease-out, color 140ms ease-out;
+}
+
+.jds-lit-gesture-chip code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.jds-lit-gesture-chip:hover {
+  border-color: color-mix(in srgb, var(--jds-jade) 48%, var(--dsw-alias-border-l1));
+  background: var(--jds-jade-wash);
+  color: var(--jds-jade-ink);
+}
+
+.jds-lit-gesture-chip.is-copied {
+  border-color: color-mix(in srgb, var(--jds-jade) 56%, var(--dsw-alias-border-l1));
+  background: var(--jds-jade-wash);
+  color: var(--jds-jade-ink);
+}
+
+.jds-lit-gesture-chip:focus-visible {
+  outline: var(--dsw-focus-ring-width, 2px) solid var(--dsw-focus-ring-color, #16cf8c);
+  outline-offset: 2px;
+}
+
+.jds-lit-gesture-icon {
+  display: inline-flex;
+  align-items: center;
+  color: var(--dsw-alias-label-tertiary);
+}
+
+.jds-lit-gesture-chip:hover .jds-lit-gesture-icon,
+.jds-lit-gesture-chip.is-copied .jds-lit-gesture-icon {
+  color: var(--jds-jade-ink);
+}
+
+.jds-lit-cap-list {
+  margin: 4px 0 0;
+  padding: 10px 0 0;
+  border-top: .5px solid var(--dsw-alias-border-l2);
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.jds-lit-cap-list li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--dsw-alias-label-secondary);
+}
+
+.jds-lit-cap-list strong {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--dsw-alias-label-primary);
+}
+
+/* ==================== 图像模型（对齐 DSH 原生「模型」界面） ==================== */
+.jds-im-surface {
+  --jds-im-ok: light-dark(#16a34a, #22c55e);
+  --jds-im-ok-ink: light-dark(#15803d, #34d399);
+  --jds-im-off: light-dark(#dc2626, #ef4444);
+  --jds-im-danger: light-dark(#dc2626, #f87171);
+  --jds-im-danger-wash: light-dark(rgba(220, 38, 38, 0.08), rgba(248, 113, 113, 0.12));
+  --jds-im-danger-stroke: light-dark(rgba(220, 38, 38, 0.36), rgba(248, 113, 113, 0.4));
+  --jds-jade: #16cf8c;
+  --jds-jade-ink: light-dark(#08774f, #5ee5b5);
+  --jds-jade-wash: light-dark(rgba(22, 207, 140, 0.11), rgba(54, 221, 160, 0.14));
+  --jds-warn-ink: light-dark(#9a5b00, #f5b851);
+  --jds-warn-wash: light-dark(rgba(229, 160, 13, 0.12), rgba(245, 184, 81, 0.14));
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  container-type: inline-size;
+}
+
+.jds-im-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.jds-im-row {
+  border-radius: 12px;
+  border: 1px solid var(--dsw-alias-settings-card-stroke, var(--dsw-alias-border-l2));
+  background: var(--dsw-alias-settings-card-fill, color-mix(in srgb, var(--dsw-alias-label-primary) 1.5%, transparent));
+  min-width: 0;
+  transition: border-color 150ms ease-out, background-color 150ms ease-out;
+}
+
+.jds-im-row.is-expanded {
+  border-color: var(--dsw-alias-border-l1, var(--dsw-alias-settings-card-stroke, var(--dsw-alias-border-l2)));
+}
+
+.jds-im-row-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 52px;
+  padding: 10px 16px;
+  min-width: 0;
+}
+
+.jds-im-row-identity {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.jds-im-row-name {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  color: var(--dsw-alias-label-primary);
+}
+
+.jds-im-custom-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 5px;
+  border: 1px solid var(--dsw-alias-border-l2);
+  background: color-mix(in srgb, var(--dsw-alias-label-primary) 5%, transparent);
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 500;
+}
+
+.jds-im-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  flex: none;
+}
+
+.jds-im-dot.is-sm {
+  width: 6px;
+  height: 6px;
+}
+
+.jds-im-dot.is-ok {
+  background: var(--jds-im-ok);
+}
+
+.jds-im-dot.is-off {
+  background: var(--jds-im-off);
+}
+
+.jds-im-status-text {
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+}
+
+.jds-im-status-text.is-ok {
+  color: var(--jds-im-ok-ink);
+}
+
+.jds-im-status-text.is-off {
+  color: var(--dsw-alias-label-tertiary);
+  font-weight: 400;
+}
+
+.jds-im-row-meta {
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--dsw-alias-label-tertiary);
+}
+
+.jds-im-row-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+.jds-im-danger-btn {
+  appearance: none;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--jds-im-danger);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 18px;
+  padding: 4px 10px;
+  min-height: 28px;
+  cursor: pointer;
+  transition: background-color 140ms ease-out, border-color 140ms ease-out;
+}
+
+.jds-im-danger-btn:hover:not(:disabled) {
+  background: var(--jds-im-danger-wash);
+}
+
+.jds-im-danger-btn.is-confirm {
+  border-color: var(--jds-im-danger-stroke);
+  background: var(--jds-im-danger-wash);
+}
+
+.jds-im-danger-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.jds-im-danger-btn:focus-visible {
+  outline: var(--dsw-focus-ring-width, 2px) solid var(--dsw-focus-ring-color, #16cf8c);
+  outline-offset: 2px;
+}
+
+/* 攻玉学术账号展开区：可用与 requiredPlan 锁定图像模型清单 */
+.jds-im-account-body {
+  border-top: 1px solid var(--dsw-alias-border-l2);
+  padding: 12px 16px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.jds-im-account-empty {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.jds-im-account-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.jds-im-account-group-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.jds-im-account-group-title {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 18px;
+  color: var(--dsw-alias-label-secondary);
+}
+
+.jds-im-account-group-count {
+  font-size: 11.5px;
+  line-height: 16px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--dsw-alias-label-primary) 6%, transparent);
+  color: var(--dsw-alias-label-tertiary);
+}
+
+.jds-im-account-models {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.jds-im-account-model {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--dsw-alias-label-primary) 3%, transparent);
+  min-width: 0;
+}
+
+.jds-im-account-model.is-locked {
+  background: color-mix(in srgb, var(--dsw-alias-label-primary) 2%, transparent);
+}
+
+.jds-im-account-model-name {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+  color: var(--dsw-alias-label-primary);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.jds-im-account-model.is-locked .jds-im-account-model-name {
+  color: var(--dsw-alias-label-secondary);
+}
+
+.jds-im-account-model-id {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11.5px;
+  line-height: 16px;
+  color: var(--dsw-alias-label-tertiary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.jds-im-lock-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--jds-warn-ink);
+  flex: none;
+}
+
+.jds-im-plan-tag {
+  display: inline-flex;
+  align-items: center;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 16px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+  flex: none;
+}
+
+.jds-im-plan-tag.is-current {
+  margin-inline-start: auto;
+  background: var(--jds-jade-wash);
+  color: var(--jds-jade-ink);
+}
+
+.jds-im-plan-tag.is-required {
+  margin-inline-start: auto;
+  background: var(--jds-warn-wash);
+  color: var(--jds-warn-ink);
+}
+
+.jds-im-account-note {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+/* 页内展开的 BYOK 提供商编辑/添加表单 */
+.jds-im-editor {
+  border-top: 1px solid var(--dsw-alias-border-l2);
+  padding: 14px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.jds-im-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  align-items: start;
+}
+
+.jds-im-form-grid .jds-field > :not(span),
+.jds-im-key-wrap {
+  width: 100%;
+  min-width: 0;
+}
+
+.jds-im-key-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.jds-im-key-wrap > :not(.jds-token-eye-btn),
+.jds-im-key-wrap input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+}
+
+.jds-im-key-wrap input {
+  padding-inline-end: 34px !important;
+}
+
+.jds-im-field-hint {
+  font-weight: 400;
+  color: var(--dsw-alias-label-tertiary);
+}
+
+.jds-im-protocol-btn {
+  width: 100%;
+  min-height: 34px;
+  justify-content: space-between;
+  min-width: 0;
+}
+
+.jds-im-protocol-btn .jds-choice-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.jds-im-model-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.jds-im-model-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--dsw-alias-border-l2);
+  background: color-mix(in srgb, var(--dsw-alias-label-primary) 4%, transparent);
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--dsw-alias-label-primary);
+  max-width: 100%;
+}
+
+.jds-im-model-chip-name {
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.jds-im-model-chip-id {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  color: var(--dsw-alias-label-tertiary);
+}
+
+.jds-im-model-chip-del {
+  appearance: none;
+  border: 0;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--dsw-alias-label-tertiary);
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.jds-im-model-chip-del:hover {
+  color: var(--jds-im-danger);
+  background: var(--jds-im-danger-wash);
+}
+
+.jds-im-model-chip-del:focus-visible {
+  outline: var(--dsw-focus-ring-width, 2px) solid var(--dsw-focus-ring-color, #16cf8c);
+  outline-offset: 1px;
+}
+
+.jds-im-model-add-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+}
+
+.jds-im-model-add-row > *,
+.jds-im-model-add-row input {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+.jds-im-suggest-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.jds-im-suggest-label {
+  font-size: 12px;
+  color: var(--dsw-alias-label-tertiary);
+}
+
+.jds-im-suggest-chip {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border: 1px dashed var(--dsw-alias-border-l2);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--dsw-alias-label-secondary);
+  font: inherit;
+  font-size: 11.5px;
+  line-height: 18px;
+  cursor: pointer;
+  transition: border-color 140ms ease-out, color 140ms ease-out, background-color 140ms ease-out;
+}
+
+.jds-im-suggest-chip svg {
+  width: 11px;
+  height: 11px;
+  flex: none;
+}
+
+.jds-im-suggest-chip:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--jds-jade) 60%, var(--dsw-alias-border-l1));
+  color: var(--jds-jade-ink);
+  background: var(--jds-jade-wash);
+}
+
+.jds-im-suggest-chip.is-added {
+  border-style: solid;
+  border-color: transparent;
+  background: var(--jds-jade-wash);
+  color: var(--jds-jade-ink);
+  cursor: default;
+}
+
+.jds-im-suggest-chip:focus-visible {
+  outline: var(--dsw-focus-ring-width, 2px) solid var(--dsw-focus-ring-color, #16cf8c);
+  outline-offset: 1px;
+}
+
+.jds-im-form-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-top: 10px;
+  border-top: .5px solid var(--dsw-alias-border-l2);
+}
+
+/* 底部全宽虚线「+ 添加模型提供商」按钮（对齐 DSH 原生「模型」页） */
+.jds-im-add-btn {
+  appearance: none;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 16px;
+  border-radius: 12px;
+  border: 1px dashed var(--dsw-alias-border-l1, var(--dsw-alias-border-l2));
+  background: transparent;
+  color: var(--dsw-alias-label-secondary);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  cursor: pointer;
+  transition: border-color 150ms ease-out, background-color 150ms ease-out, color 150ms ease-out;
+}
+
+.jds-im-add-btn:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--jds-jade) 48%, var(--dsw-alias-border-l1, var(--dsw-alias-border-l2)));
+  background: color-mix(in srgb, var(--dsw-alias-label-primary) 3%, transparent);
+  color: var(--dsw-alias-label-primary);
+}
+
+.jds-im-add-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.jds-im-add-btn:focus-visible {
+  outline: var(--dsw-focus-ring-width, 2px) solid var(--dsw-focus-ring-color, #16cf8c);
+  outline-offset: 2px;
+}
+
+/* ==================== 论文工作流偏好配置台与高级配置 ==================== */
+.jds-paper-pref-banner,
+.jds-paper-modal-body {
+  --jds-jade: #16cf8c;
+  --jds-jade-ink: light-dark(#08774f, #5ee5b5);
+  --jds-jade-wash: light-dark(rgba(22, 207, 140, 0.11), rgba(54, 221, 160, 0.15));
+  --jds-warn-ink: light-dark(#9a5b00, #f5b851);
+  --jds-warn-wash: light-dark(rgba(229, 160, 13, 0.12), rgba(245, 184, 81, 0.14));
+}
+
+.jds-paper-prefs-modal,
+.jds-paper-skill-modal,
+.jds-slides-tool-modal {
+  width: min(560px, calc(100vw - 32px));
+}
+
+.jds-paper-pref-banner {
+  padding: 13px 15px;
+  border-radius: 12px;
+  border: 1px solid var(--dsw-alias-settings-card-stroke, var(--dsw-alias-border-l2));
+  background: var(--dsw-alias-settings-card-fill, var(--dsw-alias-card-fill));
+}
+
+.jds-paper-pref-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.jds-paper-pref-copy {
+  flex: 1 1 280px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.jds-paper-pref-title-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.jds-paper-pref-heading {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--dsw-alias-label-primary);
+}
+
+.jds-paper-pref-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.jds-paper-preset-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.jds-btn-inline-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.jds-state-pills {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  border-radius: 8px;
+  border: 1px solid var(--dsw-alias-border-l2);
+  background: color-mix(in srgb, var(--dsw-alias-label-primary) 4%, transparent);
+  gap: 2px;
+}
+
+.jds-state-pill {
+  appearance: none;
+  border: 0;
+  border-radius: 6px;
+  padding: 4px 10px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  color: var(--dsw-alias-label-secondary);
+  background: transparent;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 140ms ease-out, color 140ms ease-out;
+}
+
+.jds-state-pill:hover:not(:disabled):not(.is-active) {
+  color: var(--dsw-alias-label-primary);
+  background: color-mix(in srgb, var(--dsw-alias-label-primary) 5%, transparent);
+}
+
+.jds-state-pill.is-active {
+  background: var(--jds-jade-wash);
+  color: var(--jds-jade-ink);
+  font-weight: 600;
+}
+
+.jds-state-pill:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.jds-state-pill:focus-visible {
+  outline: var(--dsw-focus-ring-width, 2px) solid var(--dsw-focus-ring-color, #16cf8c);
+  outline-offset: 2px;
+}
+
+.jds-paper-modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: min(76vh, 680px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding-inline-end: 2px;
+}
+
+.jds-paper-modal-body > * {
+  flex-shrink: 0;
+}
+
+/* 对齐 DSH 原生设置行：顶部轻量预设条 + 扁平细分割线，避免卡片套卡片与内层裁剪 */
+.jds-paper-pref-master {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 13px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--dsw-alias-label-primary) 4.5%, transparent);
+  min-width: 0;
+}
+
+.jds-paper-prefs-list {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.jds-paper-pref-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 11px 2px;
+  border-top: 0.5px solid var(--dsw-alias-border-l2);
+  min-width: 0;
+}
+
+.jds-paper-pref-row.is-first {
+  padding-top: 4px;
+  border-top: 0;
+}
+
+.jds-paper-pref-row-copy {
+  flex: 1 1 220px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.jds-paper-pref-row-title-wrap {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.jds-paper-pref-row-title {
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 20px;
+  color: var(--dsw-alias-label-primary);
+}
+
+.jds-paper-pref-row-desc {
+  margin: 0;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--dsw-alias-label-secondary);
+}
+
+.jds-paper-pref-row-ctrl {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+}
+
+.jds-paper-prefs-footer {
+  justify-content: space-between;
+}
+
+.jds-paper-module-list {
+  border: 1px solid var(--dsw-alias-border-l2);
+  border-radius: 10px;
+}
+
+.jds-paper-subhead {
+  padding: 8px 12px;
+  background: color-mix(in srgb, var(--dsw-alias-label-primary) 3%, transparent);
+  border-bottom: 0.5px solid var(--dsw-alias-border-l2);
+  border-radius: 10px 10px 0 0;
+}
+
+.jds-paper-module-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+}
+
+.jds-paper-module-row + .jds-paper-module-row {
+  border-top: 0.5px solid var(--dsw-alias-border-l2);
+}
+
+.jds-paper-module-copy {
+  flex: 1 1 220px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.jds-paper-module-copy p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.jds-paper-module-ctrl {
+  flex: none;
+}
+
+@media (max-width: 560px) {
+  .jds-paper-pref-master,
+  .jds-paper-pref-row,
+  .jds-paper-module-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+}
+
+@container (max-width: 520px) {
+  .jds-im-form-grid,
+  .jds-im-model-add-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jds-setting-row-btn,
+  .jds-account-action-btn,
+  .jds-account-logout-btn,
+  .jds-tools-chevron,
+  .jds-tool-tile,
+  .jds-tool-tile-chevron,
+  .jds-filter-pill,
+  .jds-source-row,
+  .jds-switch,
+  .jds-switch-thumb,
+  .jds-im-row,
+  .jds-im-danger-btn,
+  .jds-im-suggest-chip,
+  .jds-im-add-btn,
+  .jds-lit-gesture-chip,
+  .jds-state-pill {
+    transition: none;
+  }
+  .jds-setting-spinner,
+  .jds-skeleton-line {
+    animation: none;
+  }
+}

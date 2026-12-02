@@ -1,8 +1,9 @@
-// 攻玉科研绘图核心编排服务与 DSH 系统提示词动态挂载：
-// 1. 维护会话级「科研绘图」开关状态（关闭态 0 字节 systemPrompt 注入，绝不污染常规编程对话）；
-// 2. 插图资产（figureId）与会话画布解耦：画布仅挂载插图引用，Agent 只能操作当前会话已挂载的插图；
-// 3. 插图级全局锁：AI 独占锁（付费请求前拒绝并发，PLOTFIG_FIGURE_BUSY）、围栏令牌、人工写入 423 / OCC 409 与仅提示的编辑在场租约；
-// 4. requestId + 参数指纹幂等防重扣与客户端断线后台续存落盘。
+// 攻玉科研绘图核心编排服务与 DSH /plotfig-sci 原生技能 + 生命周期钩子动态挂载：
+// 1. 通过 DSH ctx.skills 注册内置 /plotfig-sci 技能（userInvocable: true, modelInvocable: false），普通对话 0 字节提示词与目录污染；
+// 2. 结合 agent/pre-step 与 system-prompt/assemble 钩子：用户输入 /plotfig-sci 即在当轮加载完整绘图准则并自动激活会话级动态画布上下文（后续多轮追问无需重复输入 /plotfig-sci）；
+// 3. 插图资产（figureId）与会话画布解耦：画布仅挂载插图引用，Agent 只能操作当前会话已挂载的插图；
+// 4. 插图级全局锁：AI 独占锁（付费请求前拒绝并发，PLOTFIG_FIGURE_BUSY）、围栏令牌、人工写入 423 / OCC 409 与仅提示的编辑在场租约；
+// 5. requestId + 参数指纹幂等防重扣与客户端断线后台续存落盘。
 import { createHash, randomUUID } from 'node:crypto'
 import { mkdir, readFile, realpath, rename, rm, stat, writeFile } from 'node:fs/promises'
 import { isAbsolute, join, relative, resolve, sep } from 'node:path'
@@ -54,6 +55,37 @@ const GENERATE_LOCK_TTL_MS = 15 * 60 * 1000
 const COMPOSE_LOCK_TTL_MS = 2 * 60 * 1000
 const PRESENCE_TTL_MS = 20 * 1000
 
+export const PLOTFIG_SKILL_NAME = 'plotfig-sci'
+export const PLOTFIG_SKILL_PROVIDER = 'jadense-plotfig'
+export const PLOTFIG_SKILL_SOURCE = 'bundled'
+export const PLOTFIG_SKILL_RANK = 600
+export const PLOTFIG_SKILL_DESCRIPTION =
+  '科研绘图：在当前会话启用攻玉可编辑科研插图工作流，按期刊规范创建或编辑分层矢量画板、工作区数据子图与生图素材'
+
+// 与 @deepseek-ai/dsh-tool-skill 的 SKILL_GESTURE 与用户源校验保持一致：
+// 仅识别直接用户输入（source.kind === 'user'）中的独立空白边界 /plotfig-sci 词元，避免文件路径或工具输出伪造激发。
+const PLOTFIG_SKILL_GESTURE = /(^|\s)\/([a-z0-9]+(?:-[a-z0-9]+)*)(?=\s|$)/g
+
+export function hasPlotfigSkillGesture(messages, skillName = PLOTFIG_SKILL_NAME) {
+  if (!Array.isArray(messages) || !messages.length) return false
+  for (const msg of messages) {
+    if (!msg || msg.role !== 'user') continue
+    if (msg.source?.kind !== 'user') continue
+    const blocks = typeof msg.content === 'string'
+      ? [{ type: 'text', text: msg.content }]
+      : (Array.isArray(msg.content) ? msg.content : [])
+    for (const block of blocks) {
+      if (block?.type !== 'text' || typeof block.text !== 'string') continue
+      PLOTFIG_SKILL_GESTURE.lastIndex = 0
+      let match
+      while ((match = PLOTFIG_SKILL_GESTURE.exec(block.text)) !== null) {
+        if (match[2] === skillName) return true
+      }
+    }
+  }
+  return false
+}
+
 export const PLOTFIG_HARNESS_POLICY = [
   '## 攻玉可编辑科研插图准则（已在本会话开启）',
   '1. **会话挂载多插图标签架构（先列表定位、再单图精读与编辑）**：',
@@ -67,9 +99,16 @@ export const PLOTFIG_HARNESS_POLICY = [
   '   - 全图排版必须继续处理 set_typography 返回的 imageLayers。redraw_script 用宿主工作区工具修改源脚本并重跑；edit_svg 可直接改源 SVG。按 printSize.sourceWidthMm / sourceHeightMm 设置源图物理画幅，或按源图与版位比例反算字号（SVG 的 viewBox 高度乘目标 pt × 25.4 / 72 / sourceHeightMm）。保持长宽比、刻度内容与数据，按原 layerId 调用 import_asset 替换。缺字族时对子图也保留原字族。source_required 的带字位图应按层名和 ID 说明需要源文件。分别汇报改过的原生层、已重新导入的子图及待处理的图层，最后 inspect 和预览核验。固定视角可用工作区已有或按需配置的 Three.js 输出透明 PNG，标注放在原生图层。',
   '   - 当用户需要**方法架构图、实验流程图、机理框图、消融对照图**时，优先组合 `jadense_plotfig_generate`（局部视觉素材设 `transparentBg: true` 并指定 `figureId` 挂入目标图，或先生成素材）与 `jadense_plotfig_canvas`（新建传 `action: "compose_artboard"`，局部增改已有图传 `action: "update_layers"` + `figureId`），使模块框线、分组容器、连接箭头与中英学术术语全部作为**原生可编辑矢量图层**落入该插图标签。',
   '   - 当用户需要**期刊封面、TOC 视觉摘要、微观三维场景或完整写实装置插图**时，直接调用 `jadense_plotfig_generate` 生成独立插图标签（每幅新图自动拥有独立底图图层，后续仍可继续追加矢量标注图层）。',
-  '3. **严禁自动重试付费生图接口**：若 `jadense_plotfig_generate` 返回网关鉴权、额度或超时错误，请如实向用户说明原因与修复建议，切勿在未获用户明确要求前自动重复调用付费生图工具。',
-  '4. **生图模型的多版本迭代**：对由生图 API 创建的位图插图，可传入 `versionOf: "<figureId>"` 在同一插图标签内生成新版本供用户对比。',
-  '5. 本轮绘图调整完成后，交付前对每张改动插图用 preview 取得最终整图，用 read_image 查看并核对内容与排版；无法看图时如实说明。',
+  '3. **自主决策风格与画幅，严防低质 AI「Slop」图像**：',
+  '   - 画面风格与画幅比例不再套用固定默认值：由你结合学科语境、图件用途与期刊栏位自主决策，或严格遵循用户在对话中的显式要求（如横版总览/流程图选 `16:9`，双栏主图选 `4:3`，方幅微观结构或局部透明素材选 `1:1`，单栏竖向装置/剖面选 `3:4`）。',
+  '   - 严禁生成廉价泛滥的 AI Slop 画风：避免霓虹紫蓝赛博光晕、无意义悬浮光点/镜头光斑、廉价塑料反光、堆砌装饰边框或徽章、低对比花哨渐变背景及失真透视；坚持顶刊学术插图的克制与精确——主次清晰、配色克制且具科学语义、几何与物理/生物结构准确、光照与视角统一；局部配图素材开启 `transparentBg: true` 并要求纯白或透明背景、完整轮廓无裁切。',
+  '   - **位图零文字原则**：生图 `prompt` 中明确要求画面不包含任何文字、字母、数字、公式、标尺刻度或水印（no text, no letters, no numbers, no labels, no watermarks），所有中英文标注、面板字母（a/b/c）、箭头与图例均通过 `jadense_plotfig_canvas` 原生可编辑矢量图层叠加，杜绝位图乱码。',
+  '4. **默认图像模型与显式指定模型核验**：',
+  '   - 调用 `jadense_plotfig_generate` 时省略 `modelKey` 即自动使用「设置 → 工具管理 → 科研绘图」中配置的默认图像模型。',
+  '   - 若用户在对话中显式要求使用某个特定图像模型，须先调用 `jadense_plotfig_canvas(action="list_models")` 查看当前可用图像模型列表，确认目标模型可用后再传入对应的 `modelKey`；若该模型未配置、不可用或属于未解锁订阅套餐，如实告知并列出当前可用模型供用户确认，切勿猜测 `modelKey` 或静默替换其他付费模型。',
+  '5. **严禁自动重试付费生图接口**：若 `jadense_plotfig_generate` 返回网关鉴权、额度或超时错误，请如实向用户说明原因与修复建议，切勿在未获用户明确要求前自动重复调用付费生图工具。',
+  '6. **生图模型的多版本迭代**：对由生图 API 创建的位图插图，可传入 `versionOf: "<figureId>"` 在同一插图标签内生成新版本供用户对比。',
+  '7. 本轮绘图调整完成后，交付前对每张改动插图用 preview 取得最终整图，用 read_image 查看并核对内容与排版；无法看图时如实说明。',
 ].join('\n')
 
 async function atomicWriteJson(filePath, data) {
@@ -149,7 +188,7 @@ export class PlotfigService {
     this.fetchFn = fetchFn || fetch
     this.getFonts = getFonts
     this.accountImages = new PlotfigAccount(account)
-    this.configStore = new PlotfigConfigStore(dataRoot, ctx?.credentials, this.fetchFn, () => this.accountImages.catalog())
+    this.configStore = new PlotfigConfigStore(dataRoot, ctx?.credentials, this.fetchFn, opts => this.accountImages.catalog(opts))
     this.store = new PlotfigStore(dshHome)
     this.modeFile = join(dataRoot, 'plotfig-mode.json')
     this.modeLoaded = false
@@ -162,6 +201,17 @@ export class PlotfigService {
     this.figureLocks = new Map()
     // 编辑在场租约（仅提示，不阻断）：`${figureId}::${surfaceId}` -> PresenceDescriptor
     this.presence = new Map()
+    this.skillInvalidators = new Set()
+  }
+
+  invalidateSkillCatalog() {
+    for (const invalidate of this.skillInvalidators) {
+      try {
+        invalidate()
+      } catch {
+        // 宿主技能缓存刷新失败不影响主流程
+      }
+    }
   }
 
   listAllLocks() {
@@ -452,13 +502,8 @@ export class PlotfigService {
     const sessionId = session?.id || ''
     const saved = (sessionId && this.modeState.sessions[sessionId]) || {}
     const selectedModelKey = saved.modelKey || this.configStore.data.defaultModelKey || pub.defaultModelKey
-    const stylePreset =
-      PLOTFIG_STYLE_PRESETS.find(s => s.id === saved.stylePreset)?.id ||
-      pub.defaultStylePreset ||
-      'flat-2d'
-    const aspectRatio = Object.hasOwn(PLOTFIG_ASPECT_RATIOS, saved.aspectRatio)
-      ? saved.aspectRatio
-      : (pub.defaultAspectRatio || '16:9')
+    const stylePreset = PLOTFIG_STYLE_PRESETS.find(s => s.id === saved.stylePreset)?.id || ''
+    const aspectRatio = Object.hasOwn(PLOTFIG_ASPECT_RATIOS, saved.aspectRatio) ? saved.aspectRatio : ''
 
     let canvasItemCount = 0
     let canvasView = null
@@ -516,8 +561,8 @@ export class PlotfigService {
     const lines = [
       '## 当前会话科研绘图上下文',
       `- 会话画布 ID：${st.canvasId || '未分配'}`,
-      `- 当前选定绘图模型：${chosenModel ? `${chosenModel.label} (${chosenModel.modelKey})` : st.modelKey ? '所选绘图模型已不可用，请用户重新选择。' : (st.accountModelNotice || '请在绘图配置中选择模型。')}`,
-      `- 视觉风格预设：${st.stylePreset} · 默认画幅：${st.aspectRatio}${st.transparentBg ? ' · 偏好透明背景' : ''}`,
+      `- 默认图像模型：${chosenModel ? `${chosenModel.modelName || chosenModel.label}${chosenModel.providerName ? ` (${chosenModel.providerName})` : ''} (${chosenModel.modelKey})` : st.modelKey ? '所选图像模型已不可用，请用户重新选择。' : (st.accountModelNotice || '请在「设置 → 图像模型」配置供应商并在「设置 → 工具管理 → 科研绘图」选择默认模型。')}`,
+      `- 可用图像模型数：${st.availableModels.length}（用户显式点名模型时调用 \`jadense_plotfig_canvas(action="list_models")\` 核验可用后再调用）${st.transparentBg ? ' · 偏好透明背景' : ''}`,
     ]
 
     if (st.canvasId) {
@@ -548,8 +593,102 @@ export class PlotfigService {
     }
   }
 
+  async activateSessionFromSkill(session) {
+    if (!session?.id) return false
+    await this.ensureModeLoaded()
+    const prev = this.modeState.sessions[session.id]
+    if (prev?.enabled) return false
+    this.modeState.sessions[session.id] = {
+      ...(prev || {}),
+      enabled: true,
+      activatedBy: 'slash-skill',
+      activatedAt: new Date().toISOString(),
+    }
+    await this.saveModeState()
+    return true
+  }
+
+  async buildSkillContent() {
+    const pub = await this.configStore.getPublicConfig().catch(() => null)
+    const defaultModel =
+      pub?.availableModels?.find(m => m.modelKey === pub.defaultModelKey) ||
+      pub?.availableModels?.[0] ||
+      null
+    const modelDesc = defaultModel
+      ? `${defaultModel.modelName || defaultModel.label}${defaultModel.providerName ? ` (${defaultModel.providerName})` : ''} (${defaultModel.modelKey})`
+      : (pub?.accountModelNotice || '尚未配置图像模型；定量数据图与矢量画板可直接免费构建，如需 AI 生图请引导用户在「设置 → 图像模型」配置供应商并在「设置 → 工具管理 → 科研绘图」选择默认模型。')
+    const availableCount = pub?.availableModels?.length || 0
+    const lines = [
+      '## 当前科研绘图配置',
+      `- 默认图像模型：${modelDesc}`,
+      `- 可用图像模型：当前共 ${availableCount} 个可用；用户显式指定某个模型时，请先调用 \`jadense_plotfig_canvas(action="list_models")\` 核对可用后再调用。`,
+      '- 风格与画幅：结合图件内容与期刊栏位自主决定或遵循用户要求，无固定预设。',
+      '- 提示：编辑已有插图或核对当前会话画布状态时，请先调用 `jadense_plotfig_canvas(action="list")`；本会话已自动激活科研绘图上下文，后续多轮追问无需用户重复输入 `/plotfig-sci`。',
+    ]
+    return `${PLOTFIG_HARNESS_POLICY}\n\n${lines.join('\n')}`
+  }
+
   installPromptHooks(scopeCtx = this.ctx) {
-    const mount = targetCtx => {
+    const mountSkill = targetCtx => {
+      const skills = getSvc(targetCtx, 'skills')
+      if (!skills) return
+      let control = null
+      const invocation = { modelInvocable: false, userInvocable: true }
+      const candidate = {
+        name: PLOTFIG_SKILL_NAME,
+        description: PLOTFIG_SKILL_DESCRIPTION,
+        invocation,
+        provider: PLOTFIG_SKILL_PROVIDER,
+        source: PLOTFIG_SKILL_SOURCE,
+        rank: PLOTFIG_SKILL_RANK,
+        locator: PLOTFIG_SKILL_NAME,
+      }
+      let disposeSkill = null
+      if (typeof skills.registerProvider === 'function') {
+        disposeSkill = skills.registerProvider(ctrl => {
+          control = ctrl || null
+          return {
+            name: PLOTFIG_SKILL_PROVIDER,
+            list: async () => [candidate],
+            get: async cand => {
+              const requested = typeof cand === 'string' ? cand : cand?.name
+              if (requested && requested !== PLOTFIG_SKILL_NAME) return undefined
+              return {
+                name: PLOTFIG_SKILL_NAME,
+                description: PLOTFIG_SKILL_DESCRIPTION,
+                invocation,
+                provider: PLOTFIG_SKILL_PROVIDER,
+                source: PLOTFIG_SKILL_SOURCE,
+                content: await this.buildSkillContent(),
+              }
+            },
+          }
+        })
+      } else if (typeof skills.register === 'function') {
+        disposeSkill = skills.register({
+          name: PLOTFIG_SKILL_NAME,
+          description: PLOTFIG_SKILL_DESCRIPTION,
+          invocation,
+          provider: PLOTFIG_SKILL_PROVIDER,
+          source: PLOTFIG_SKILL_SOURCE,
+          content: PLOTFIG_HARNESS_POLICY,
+        })
+      }
+      const invalidate = () => {
+        try {
+          control?.invalidate?.()
+        } catch {
+          // 忽略宿主清理期间的缓存失效异常
+        }
+      }
+      this.skillInvalidators.add(invalidate)
+      targetCtx.effect?.(() => () => {
+        this.skillInvalidators.delete(invalidate)
+        disposeSkill?.()
+      })
+    }
+
+    const mountSystemPrompt = targetCtx => {
       const systemPrompt = getSvc(targetCtx, 'systemPrompt')
       if (!systemPrompt) return
 
@@ -612,10 +751,28 @@ export class PlotfigService {
       })
     }
 
+    // 监听原生 agent/pre-step：当用户消息中携带 /plotfig-sci 技能调用时，持久化激活当前会话的动态绘图上下文与多轮续期策略。
+    const disposePreStep = scopeCtx?.on?.(
+      'agent/pre-step',
+      async (payload, next) => {
+        const session = payload?.agent?.session
+        if (session && hasPlotfigSkillGesture(payload?.messages)) {
+          await this.activateSessionFromSkill(session).catch(() => {})
+        }
+        return next()
+      },
+      { prepend: true },
+    )
+    scopeCtx?.effect?.(() => () => {
+      disposePreStep?.()
+    })
+
     if (typeof scopeCtx?.inject === 'function') {
-      scopeCtx.inject(['systemPrompt'], sub => mount(sub))
-    } else if (getSvc(scopeCtx, 'systemPrompt')) {
-      mount(scopeCtx)
+      scopeCtx.inject(['skills'], sub => mountSkill(sub))
+      scopeCtx.inject(['systemPrompt'], sub => mountSystemPrompt(sub))
+    } else {
+      if (getSvc(scopeCtx, 'skills')) mountSkill(scopeCtx)
+      if (getSvc(scopeCtx, 'systemPrompt')) mountSystemPrompt(scopeCtx)
     }
   }
 
@@ -817,8 +974,9 @@ export class PlotfigService {
     const config = await this.configStore.ensureLoaded()
     const sessionPrefs = this.modeState.sessions[session?.id]
     const modelKey = String(input.modelKey || sessionPrefs?.modelKey || config.defaultModelKey || '').trim()
-    const stylePreset = String(input.stylePreset || sessionPrefs?.stylePreset || config.defaultStylePreset || 'flat-2d').trim()
-    const aspectRatio = String(input.aspectRatio || sessionPrefs?.aspectRatio || config.defaultAspectRatio || '16:9').trim()
+    const stylePreset = String(input.stylePreset || sessionPrefs?.stylePreset || '').trim()
+    const rawAspectRatio = String(input.aspectRatio || sessionPrefs?.aspectRatio || '').trim()
+    const aspectRatio = Object.hasOwn(PLOTFIG_ASPECT_RATIOS, rawAspectRatio) ? rawAspectRatio : '16:9'
     const transparentBg = input.transparentBg !== undefined ? Boolean(input.transparentBg) : Boolean(sessionPrefs?.transparentBg)
     const rawPrompt = String(input.prompt || '').trim()
     if (!rawPrompt) throw new Error('请提供科研绘图描述（prompt）。')
@@ -1613,24 +1771,27 @@ export class PlotfigService {
     // BYOK 配置类操作严格仅限前端设置界面调用（禁止 Agent 工具读写或修改供应商密钥）
     if (action === 'getConfig') {
       if (exec) throw new Error('模型工具无权读取供应商配置详情。')
-      const pub = await this.configStore.getPublicConfig()
+      const pub = await this.configStore.getPublicConfig({ refreshAccount: Boolean(input.refreshAccount) })
       return { ...pub, templates: PLOTFIG_TEMPLATES }
     }
     if (action === 'saveProvider') {
       if (exec) throw new Error('模型工具无权修改绘图供应商配置。')
       const out = await this.configStore.upsertProvider(input.provider || input)
+      this.invalidateSkillCatalog()
       this.ctx?.emit?.('system-prompt/change')
       return out
     }
     if (action === 'deleteProvider') {
       if (exec) throw new Error('模型工具无权删除绘图供应商配置。')
       const out = await this.configStore.deleteProvider(input.providerId || input.id)
+      this.invalidateSkillCatalog()
       this.ctx?.emit?.('system-prompt/change')
       return out
     }
     if (action === 'setDefaults') {
       if (exec) throw new Error('模型工具无权修改全局默认绘图配置。')
       const out = await this.configStore.setDefaults(input)
+      this.invalidateSkillCatalog()
       this.ctx?.emit?.('system-prompt/change')
       return out
     }
@@ -1639,12 +1800,12 @@ export class PlotfigService {
       return this.configStore.testProvider(input.providerId || input.id, signal)
     }
 
-    // 会话级绘图开关与模型快捷切换
+    // 会话级绘图状态查询与写入（默认由 /plotfig-sci 原生技能指令或绘图库「继续编辑」自动激活）
     if (action === 'sessionState') {
       return this.getSessionPlotfigState(session)
     }
     if (action === 'setSessionState') {
-      if (exec) throw new Error('科研绘图会话开关由用户在对话输入栏控制。')
+      if (exec) throw new Error('科研绘图需由用户在对话中输入 /plotfig-sci 启用，或在绘图库选择继续编辑。')
       return this.updateSessionPlotfigState(session, input)
     }
 
@@ -1673,11 +1834,35 @@ export class PlotfigService {
 
     // 列出当前会话画布已挂载的全部插图摘要（0 图层数组开销，供 AI 与前端快速索引多图）
     if (action === 'list_fonts') return listPlotfigFonts(await this.getFonts(!(input.offset > 0)), input)
+    if (action === 'list_models') {
+      const pub = await this.configStore.getPublicConfig()
+      const defaultModel = pub.availableModels.find(m => m.modelKey === pub.defaultModelKey) || pub.availableModels[0] || null
+      return {
+        defaultModelKey: pub.defaultModelKey || '',
+        defaultModelName: defaultModel?.modelName || defaultModel?.label || '',
+        availableModels: pub.availableModels.map(m => ({
+          modelKey: m.modelKey,
+          modelId: m.modelId,
+          modelName: m.modelName || m.label,
+          providerName: m.providerName,
+          source: m.source === 'account' ? 'account' : 'byok',
+          supportsReferenceImages: m.source !== 'account',
+        })),
+        lockedAccountModels: (pub.account?.lockedModels || []).map(m => ({
+          modelId: m.modelId,
+          modelName: m.modelName,
+          requiredPlan: m.requiredPlan,
+        })),
+        notice: pub.accountModelNotice || '',
+      }
+    }
     if (action === 'list') {
       const canvasId = this.resolveTargetCanvasId(input, session, exec)
       const canvas = await this.store.getOrCreateCanvas(canvasId, { sessionId: session?.id || null })
       const activeLocks = this.getCanvasLocks(canvas.id, canvas)
       const figures = summarizeCanvasFigures(canvas, activeLocks)
+      const state = session ? await this.getSessionPlotfigState(session).catch(() => null) : null
+      const chosenModel = state?.availableModels?.find(m => m.modelKey === state.modelKey) || null
       return {
         canvasId: canvas.id,
         title: canvas.title,
@@ -1686,6 +1871,18 @@ export class PlotfigService {
         figureCount: figures.length,
         figures,
         activeLocks,
+        ...(state
+          ? {
+              sessionConfig: {
+                modelKey: state.modelKey || '',
+                modelName: chosenModel?.modelName || chosenModel?.label || '',
+                providerName: chosenModel?.providerName || '',
+                stylePreset: state.stylePreset,
+                aspectRatio: state.aspectRatio,
+                transparentBg: state.transparentBg,
+              },
+            }
+          : {}),
         palettes: Object.keys(PLOTFIG_PALETTES),
         templates: PLOTFIG_TEMPLATES.map(templateSummary),
       }

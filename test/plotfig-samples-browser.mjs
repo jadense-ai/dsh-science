@@ -1,9 +1,25 @@
-// 用隔离的官方 DSH 宿主验证可浏览、可插入的真实样例，以及窄窗口内的样例选择器。
+// 用隔离的官方 DSH 宿主验证空库图例浏览、窄窗预览和样例编辑。
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { sampleCaptions, sampleReferenceUrl } from '../src/plotfig-sample-captions.js'
 import { PLOTFIG_TEMPLATES } from '../src/plotfig-templates.js'
+
+async function seedSamples(page) {
+  await page.evaluate(async templates => {
+    const method = 'jadenseResearch/plotfig'
+    for (const templateId of templates) {
+      const response = await fetch('/api/' + method, {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ method, rpcId: crypto.randomUUID(),
+          payload: { action: 'createCanvas', templateId, sampleEdition: 'en' } }),
+      })
+      const { result } = await response.json()
+      if (!result?.ok) throw new Error(result?.error?.message || '绘图 RPC 失败')
+    }
+    window.dispatchEvent(new CustomEvent('jadense-plotfig-canvas-updated'))
+  }, ['closed-loop', 'thermal-storage-wheel'])
+}
 
 export async function verifyPlotfigSamples(page, screenshots) {
   await page.getByRole('button', { name: '绘图库', exact: true }).first().click()
@@ -31,44 +47,35 @@ export async function verifyPlotfigSamples(page, screenshots) {
       sampleReferenceUrl(sample.reference))
   }
   assert.equal(await library.getByRole('article').count(), 0, '只浏览样例不创建记录')
-  await gallery.getByRole('button', { name: '中文', exact:true }).click()
+  await page.setViewportSize({ width: 560, height: 720 })
+  await page.emulateMedia({ colorScheme: 'dark' })
+  await gallery.getByRole('button', { name: '中文', exact: true }).click()
+  await gallery.getByRole('button', { name: '定量结果组合图' }).click()
+  await gallery.getByRole('img', { name: '覆盖层怎样改变土柱失水' }).evaluate(img => img.decode())
+  await gallery.getByRole('button', { name: '原尺寸查看' }).click()
+  const scroll = gallery.getByRole('region', { name: '可滚动原尺寸图例' })
+  assert.ok(await scroll.evaluate(el => el.scrollWidth > el.clientWidth && el.scrollHeight > el.clientHeight))
+  await scroll.evaluate(el => el.scrollTo(el.scrollWidth, el.scrollHeight))
+  await gallery.getByRole('button', { name: '适应宽度' }).click()
+  const useSample = gallery.getByRole('button', { name: '使用此样例' })
+  await useSample.scrollIntoViewIfNeeded()
+  const bounds = await useSample.boundingBox()
+  assert.ok(bounds && bounds.x >= 0 && bounds.x + bounds.width <= 560 && bounds.y + bounds.height <= 720)
+  await gallery.screenshot({ path: join(screenshots, 'figure-samples-dark-narrow.png'), animations: 'disabled' })
+  await page.emulateMedia({ colorScheme: 'light' })
+  await page.setViewportSize({ width: 1280, height: 860 })
   await gallery.getByRole('button', { name: '机理剖面图' }).click()
   await gallery.screenshot({ path: join(screenshots, 'figure-samples-library.png') })
   await gallery.getByRole('button', { name: '使用此样例' }).click()
   const record = library.getByRole('article').filter({ hasText: '水如何穿过多孔陶板' })
   await record.waitFor()
 
-  await library.getByRole('button', { name: '+ 新建画板' }).click()
-  await page.getByRole('menuitem', { name: '浏览论文图例' }).click()
-  const dialog = page.getByRole('dialog', { name: '论文绘图样例', exact: true })
-  await dialog.waitFor()
-  await page.setViewportSize({ width: 560, height: 720 })
-  await page.emulateMedia({ colorScheme: 'dark' })
-  await dialog.getByRole('button', { name: '定量结果组合图' }).click()
-  await dialog.getByRole('img', { name: '覆盖层怎样改变土柱失水' }).evaluate(img => img.decode())
-  await dialog.getByRole('button', { name: '原尺寸查看' }).click()
-  const scroll = dialog.getByRole('region', { name: '可滚动原尺寸图例' })
-  assert.ok(await scroll.evaluate(el => el.scrollWidth > el.clientWidth && el.scrollHeight > el.clientHeight))
-  await scroll.evaluate(el => el.scrollTo(el.scrollWidth, el.scrollHeight))
-  await dialog.getByRole('button', { name: '适应宽度' }).click()
-  const bounds = await dialog.getByRole('button', { name: '使用此样例' }).boundingBox()
-  assert.ok(bounds && bounds.x >= 0 && bounds.x + bounds.width <= 560 && bounds.y + bounds.height <= 720)
-  await dialog.screenshot({ path: join(screenshots, 'figure-samples-dark-narrow.png'), animations: 'disabled' })
-  await page.keyboard.press('Escape')
-  await dialog.waitFor({ state: 'hidden' })
   assert.equal(await library.getByRole('article').count(), 1)
-  await page.emulateMedia({ colorScheme: 'light' })
-  await page.setViewportSize({ width: 1280, height: 860 })
-  await record.dblclick()
+  await seedSamples(page)
+  const sampleCard = id => library.getByRole('article').filter({ hasText: sampleCaptions[id].titleEn })
+  await sampleCard('closed-loop').dblclick()
 
   const editor = page.getByRole('region', { name: '科研绘图侧边面板', exact: true }).first()
-  await editor.locator('.jds-pf-canvas-item').waitFor()
-  await editor.getByRole('button', { name: '+ 模板 / 画布' }).click()
-  await page.getByRole('menuitem', { name: '浏览论文图例' }).click()
-  await dialog.getByRole('button', { name: '闭环优化图' }).click()
-  await dialog.getByRole('button', { name:'English', exact:true }).click()
-  await dialog.getByRole('button', { name: '使用此样例' }).click()
-  await dialog.waitFor({ state: 'hidden' })
   const stage = editor.locator('.jds-pf-canvas-item')
   const objectLabel = stage.locator('.jds-pf-text-content').filter({ hasText: 'Controller' })
   await objectLabel.waitFor()
@@ -133,12 +140,8 @@ export async function verifyPlotfigSamples(page, screenshots) {
   assert.match(printed, /<title>Sequential alignment of a tip–tilt mirror<\/title>/)
   assert.match(printed, /<desc>[^<]*simulated/)
   assert.doesNotMatch(printed, /<tspan[^>]*>[^<]*simulated/)
-  await editor.getByRole('button', { name: '+ 模板 / 画布' }).click()
-  await page.getByRole('menuitem', { name: '浏览论文图例' }).click()
-  await dialog.getByRole('button', { name: '综述圆盘图' }).click()
-  await dialog.getByRole('button', { name: 'English', exact: true }).click()
-  await dialog.getByRole('button', { name: '使用此样例' }).click()
-  await dialog.waitFor({ state: 'hidden' })
+  await editor.getByRole('button', { name: '打开绘图库', exact: true }).click()
+  await sampleCard('thermal-storage-wheel').dblclick()
   const curved = stage.locator('textPath').filter({ hasText: 'Packed rock' })
   await curved.waitFor()
   assert.equal(await stage.locator('textPath').count(), 15)
