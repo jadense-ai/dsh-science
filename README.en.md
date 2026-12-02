@@ -18,7 +18,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/jadense-ai/dsh-science/releases/download/v1.0.1/jadense-dsh-science-1.0.1.tgz"><strong>⬇️ Download v1.0.1 Plugin (.tgz)</strong></a> ·
+  <a href="https://github.com/jadense-ai/dsh-science/releases/download/v1.0.2/jadense-dsh-science-1.0.2.tgz"><strong>⬇️ Download v1.0.2 Plugin (.tgz)</strong></a> ·
   <a href="https://jadense-ai.github.io/dsh-science/en/">🌐 Live Demo</a> ·
   <a href="#quick-start">⚡ 3-Minute Start</a> ·
   <a href="#editable-paper-figures">🎨 8 Editable Paper Figures</a> ·
@@ -73,7 +73,7 @@
 
 ### Step 1: Download & Install (Desktop)
 
-Download **[jadense-dsh-science-1.0.1.tgz](https://github.com/jadense-ai/dsh-science/releases/download/v1.0.1/jadense-dsh-science-1.0.1.tgz)** and keep its original `.tgz` filename **without extracting it**.
+Download **[jadense-dsh-science-1.0.2.tgz](https://github.com/jadense-ai/dsh-science/releases/download/v1.0.2/jadense-dsh-science-1.0.2.tgz)** and keep its original `.tgz` filename **without extracting it**.
 
 **Windows Desktop**
 
@@ -86,13 +86,13 @@ For a terminal installation, open DeepSeek Harness Desktop once and let the main
 **Windows PowerShell**
 
 ```powershell
-dsh plugin --profile desktop add (Resolve-Path .\jadense-dsh-science-1.0.1.tgz).Path
+dsh plugin --profile desktop add (Resolve-Path .\jadense-dsh-science-1.0.2.tgz).Path
 ```
 
 **macOS Terminal**
 
 ```sh
-dsh plugin --profile desktop add "$PWD/jadense-dsh-science-1.0.1.tgz"
+dsh plugin --profile desktop add "$PWD/jadense-dsh-science-1.0.2.tgz"
 ```
 
 <details>
@@ -101,7 +101,7 @@ dsh plugin --profile desktop add "$PWD/jadense-dsh-science-1.0.1.tgz"
 - **Install on a local Web Host (Windows / macOS / Linux)**: Download the same `.tgz`, stop your running Web Host, replace `--profile desktop` with `--profile web` in the command above, wait for the command to finish, and restart Web Host. If you run DSH via `npx`, replace the leading `dsh` with `npx @deepseek-ai/dsh@0.2.2-rc.5`.
 - **`dsh` not found in Windows PowerShell?**: Use the bundled CLI at `resources\runtime\cli\bin\dsh.cmd` inside your DSH Desktop install folder: `& "C:\path\to\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add ...` with the same arguments.
 - **Upgrade from early preview `jadense-in-dsh`**: If you previously installed `jadense-in-dsh`, run `dsh plugin --profile desktop remove jadense-in-dsh` first (`web` for Web Host), then add the new `.tgz`. All existing libraries, highlights, figures, and chats are preserved intact.
-- **Verify SHA-256 checksum**: Save [SHA256SUMS](https://github.com/jadense-ai/dsh-science/releases/download/v1.0.1/SHA256SUMS) in the same folder. Run `(Get-FileHash -Algorithm SHA256 .\jadense-dsh-science-1.0.1.tgz).Hash` in PowerShell, `shasum -a 256 -c SHA256SUMS` on macOS, or `sha256sum -c SHA256SUMS` on Linux. You can also copy commands by OS in the **[Online Install Guide](https://jadense-ai.github.io/dsh-science/en/install.html)**.
+- **Verify SHA-256 checksum**: Save [SHA256SUMS](https://github.com/jadense-ai/dsh-science/releases/download/v1.0.2/SHA256SUMS) in the same folder. Run `(Get-FileHash -Algorithm SHA256 .\jadense-dsh-science-1.0.2.tgz).Hash` in PowerShell, `shasum -a 256 -c SHA256SUMS` on macOS, or `sha256sum -c SHA256SUMS` on Linux. You can also copy commands by OS in the **[Online Install Guide](https://jadense-ai.github.io/dsh-science/en/install.html)**.
 
 </details>
 
@@ -202,9 +202,9 @@ npm test
 npm pack
 ```
 
-- `npm pack` produces `jadense-dsh-science-1.0.1.tgz` in the root folder, ready for `dsh plugin add`.
+- `npm pack` produces `jadense-dsh-science-1.0.2.tgz` in the root folder, ready for `dsh plugin add`.
 - Run `npm run docs:build` to rebuild the bilingual GitHub Pages site (`/docs`), or `node tools/build-readme-assets.mjs` to regenerate the README illustrations.
-- On Windows with DSH Desktop and Microsoft Edge installed, set `DSH_DESKTOP_EXE` and run `node test/smoke.mjs --package ./jadense-dsh-science-1.0.1.tgz --browser --transfers` for isolated end-to-end verification, or `node tools/export-journal-samples.mjs ./journal-samples` to export all eight sample suites.
+- On Windows with DSH Desktop and Microsoft Edge installed, set `DSH_DESKTOP_EXE` and run `node test/smoke.mjs --package ./jadense-dsh-science-1.0.2.tgz --browser --transfers` for isolated end-to-end verification, or `node tools/export-journal-samples.mjs ./journal-samples` to export all eight sample suites.
 
 <details>
 <summary><strong>Architecture &amp; 9 controlled Agent tools for plugin developers (click to expand)</strong></summary>
