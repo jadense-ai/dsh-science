@@ -1,6 +1,8 @@
 // 独立仓公开链接和双语页面路径由生成器统一维护。
 export const repository = 'https://github.com/jadense-ai/dsh-science'
 export const origin = 'https://jadense-ai.github.io/dsh-science/'
+export const npmPackage = '@jadense/dsh-science'
+export const npmPackageUrl = 'https://www.npmjs.com/package/@jadense/dsh-science'
 export const routes = { home: 'index.html', features: 'features.html', install: 'install.html', guide: 'guide.html' }
 
 export function releasePackage(version) {
@@ -25,6 +27,9 @@ const paths = {
   quote: '<path d="M4 7h6v7H6c0 2-1.5 3.5-3 4M14 7h6v7h-4c0 2-1.5 3.5-3 4"/>',
   file: '<path d="M5 3h9l5 5v13H5zM14 3v6h5M8 13h8M8 17h5"/>',
   chat: '<path d="M4 4h16v12H9l-5 4zM8 8h8M8 12h5"/>',
+  download: '<path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>',
+  copy: '<rect x="8" y="8" width="11" height="12" rx="2"/><path d="M15 8V4H4v12h4"/>',
+  check: '<path d="m4 12 5 5L20 6"/>',
 }
 export function icon(name) {
   return `<svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">${paths[name]}</svg>`

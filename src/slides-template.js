@@ -1,16 +1,17 @@
 // 高校与机构 PPT 主题模板解析引擎（Template-First 核心支柱）：
 // 纯 Node.js（基于 dist/zip.js + dist/xmldom.js）解析任意 .pptx / .potx 模板与参考图，
 // 实现：
-// 1. 12 色槽 theme1.xml + <a:ea>/<a:latin> 字族 + 完整 OOXML 字号继承链求解；
+// 1. 各母版主题的 12 色槽、<a:ea>/<a:latin> 字族与 OOXML 字号继承链求解；
 // 2. 四层解剖：锁定机构外壳（横幅/校徽/水印/分割线）、原生标题占位符、安全内容区（Safe Content Rect）、脚注避让带；
 // 3. 自动判定三模式：layout-native（标准母版，如 HUST/WNLO）、slide-clone（页面层装饰型）、theme-shell（校徽/校色衍生）。
 
 import { createHash } from 'node:crypto'
-import { deriveBrandPalette, getBuiltinTheme, normalizeHex } from './slides-theme.js'
+import { deriveBrandPalette, getSlideDefaults, relativeLuminance } from './slides-theme.js'
+import { describeSourceLayers } from './slides-source-layers.js'
 import {
   childElements,
   descendantElements,
-  EMU_PER_PX,
+  parseShapeFillAndStroke,
   firstChildElement,
   getAttr,
   inspectMediaBytes,
@@ -23,10 +24,15 @@ import {
   relsPathForPart,
   resolveOoxmlColor,
   resolvePartPath,
-  textContentTrim,
   unzipSync,
 } from './slides-ooxml.js'
 
+export { parseShapeFillAndStroke } from './slides-ooxml.js'
+
+export const TEMPLATE_PROFILE_VERSION = 5
+
+const RELATIONSHIP_NS = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'
+const STRICT_RELATIONSHIP_NS = 'http://purl.oclc.org/ooxml/officeDocument/relationships'
 const OLE_MAGIC = [0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]
 
 function isLegacyBinaryPpt(bytes) {
@@ -43,13 +49,34 @@ function parsePartRels(files, partPath) {
   const relBytes = readZipEntry(files, relsPathForPart(partPath))
   if (!relBytes) return []
   try {
-    return parseRelsXml(relBytes)
+    return parseRelsXml(relBytes).map(rel => ({ ...rel, type: rel.type.replace(STRICT_RELATIONSHIP_NS, RELATIONSHIP_NS) }))
   } catch {
     return []
   }
 }
 
-function parseThemeXml(themeBytes) {
+function relationshipAttribute(el, name) {
+  return el?.getAttributeNS(RELATIONSHIP_NS, name) || el?.getAttributeNS(STRICT_RELATIONSHIP_NS, name) || ''
+}
+
+function orderedPartEntries(files, partPath, root, listName, itemName, relType, fallbackPattern) {
+  const rels = parsePartRels(files, partPath)
+  const targets = new Map(rels.filter(r => r.type === relType && r.targetMode !== 'External').map(r => [r.id, resolvePartPath(partPath, r.target)]))
+  const list = firstChildElement(root, listName)
+  if (!list && fallbackPattern) {
+    return numberedParts(files, fallbackPattern).map(path => ({ path, relationshipId: '', partId: '' }))
+  }
+  return childElements(list, itemName).map(el => {
+    const relationshipId = relationshipAttribute(el, 'id')
+    return { path: targets.get(relationshipId), partId: el.getAttribute('id') || '', relationshipId }
+  }).filter(entry => entry.path)
+}
+
+function numberedParts(files, pattern) {
+  return Object.keys(files).filter(path => pattern.test(path)).sort((a, b) => a.localeCompare(b, 'en', { numeric: true }))
+}
+
+export function parseThemeXml(themeBytes) {
   const colors = {
     dk1: '#15202B',
     lt1: '#FFFFFF',
@@ -101,11 +128,24 @@ function parseThemeXml(themeBytes) {
       fonts.minorEa = pickFace(minor, 'ea', pickFace(minor, 'latin', fonts.minorEa))
     }
   }
-  return { colors, fonts, themeName }
+  const officeName = name => /^office(?:\s*(?:theme|主题|主題))?$/i.test(name.replace(/[\u200B-\u200D\uFEFF]/g, '').trim())
+  const defaultOffice = officeName(themeName) && [clrScheme, fontScheme].every(el => !el || officeName(getAttr(el, 'name')))
+  return { colors, fonts, themeName, defaultOffice }
+}
+
+// Office/WPS 会在品牌母版前留下整套出厂白底版式。仅在没有样页且另有明确设计时跳过这种空壳。
+function nativeLayoutCandidates(layouts, masters, hasSamples) {
+  if (hasSamples || masters.size < 2) return layouts
+  const designed = new Set(layouts.filter(layout => (
+    layout.chrome.some(shape => shape.kind !== 'sp' || shape.fill || shape.stroke || shape.text) ||
+    (layout.bg && (layout.bg.kind !== 'solid' || layout.bg.color !== '#FFFFFF'))
+  )).map(layout => layout.masterPath))
+  if (!designed.size) return layouts
+  return layouts.filter(layout => designed.has(layout.masterPath) || !masters.get(layout.masterPath)?.theme.defaultOffice)
 }
 
 /** 解析 <p:bg> 背景（纯色、线性渐变或底图 blipFill） */
-function parseBackground(cSld, partPath, rels, themeColors, colorMap) {
+export function parseBackground(cSld, partPath, rels, themeColors, colorMap) {
   const bg = firstChildElement(cSld, 'bg')
   if (!bg) return null
   const bgPr = firstChildElement(bg, 'bgPr')
@@ -186,51 +226,6 @@ function parseListStyleLvl1(lstStyle, themeColors, colorMap) {
   return out
 }
 
-function parseShapeFillAndStroke(spPr, themeColors, colorMap) {
-  const result = { fill: null, stroke: null, strokeWidthPx: 0, geom: 'rect' }
-  if (!spPr) return result
-  const prstGeom = firstChildElement(spPr, 'prstGeom')
-  if (prstGeom) result.geom = getAttr(prstGeom, 'prst') || 'rect'
-
-  const solid = firstChildElement(spPr, 'solidFill')
-  if (solid) {
-    const col = resolveOoxmlColor(solid, themeColors, colorMap)
-    if (col) result.fill = { kind: 'solid', color: col.hex, alpha: col.alpha }
-  }
-  const grad = firstChildElement(spPr, 'gradFill')
-  if (grad) {
-    const gsLst = firstChildElement(grad, 'gsLst')
-    const stops = childElements(gsLst, 'gs').map(gs => {
-      const pos = parseInt(getAttr(gs, 'pos'), 10)
-      const col = resolveOoxmlColor(gs, themeColors, colorMap)
-      return {
-        offset: Number.isFinite(pos) ? Number((pos / 100000).toFixed(3)) : 0,
-        color: col?.hex || '#FFFFFF',
-        alpha: col?.alpha ?? 1,
-      }
-    }).sort((a, b) => a.offset - b.offset)
-    const lin = firstChildElement(grad, 'lin')
-    const ang = parseInt(getAttr(lin, 'ang'), 10)
-    result.fill = {
-      kind: 'gradient',
-      angleDeg: Number.isFinite(ang) ? Number((ang / 60000).toFixed(1)) : 0,
-      stops,
-    }
-  }
-  const ln = firstChildElement(spPr, 'ln')
-  if (ln && !firstChildElement(ln, 'noFill')) {
-    const lnSolid = firstChildElement(ln, 'solidFill')
-    const col = lnSolid ? resolveOoxmlColor(lnSolid, themeColors, colorMap) : null
-    const wEmu = parseInt(getAttr(ln, 'w'), 10)
-    if (col) {
-      result.stroke = col.hex
-      result.strokeAlpha = col.alpha
-      result.strokeWidthPx = Number.isFinite(wEmu) ? Math.max(0.75, Number((wEmu / EMU_PER_PX).toFixed(2))) : 1.25
-    }
-  }
-  return result
-}
-
 function parseSpTreeElements(spTree, partPath, rels, slideSize, themeColors, colorMap) {
   const placeholders = []
   const chrome = []
@@ -242,6 +237,7 @@ function parseSpTreeElements(spTree, partPath, rels, slideSize, themeColors, col
     if (ln === 'pic') {
       const nvPicPr = firstChildElement(el, 'nvPicPr')
       const cNvPr = firstChildElement(nvPicPr, 'cNvPr')
+      const ph = firstChildElement(firstChildElement(nvPicPr, 'nvPr'), 'ph')
       const shapeId = getAttr(cNvPr, 'id')
       const shapeName = getAttr(cNvPr, 'name')
       const spPr = firstChildElement(el, 'spPr')
@@ -262,7 +258,11 @@ function parseSpTreeElements(spTree, partPath, rels, slideSize, themeColors, col
         mediaPath,
         opacity,
       }
-      chrome.push(item)
+      if (ph) {
+        placeholders.push({ ...item, phType: getAttr(ph, 'type') || 'pic', phIdx: getAttr(ph, 'idx') })
+      } else {
+        chrome.push(item)
+      }
       shapes.push(item)
       continue
     }
@@ -295,6 +295,8 @@ function parseSpTreeElements(spTree, partPath, rels, slideSize, themeColors, col
       const box = parseXfrmPx(firstChildElement(spPr, 'xfrm'), slideSize)
       const visual = parseShapeFillAndStroke(spPr, themeColors, colorMap)
       const txBody = firstChildElement(el, 'txBody')
+      const anchor = getAttr(firstChildElement(txBody, 'bodyPr'), 'anchor')
+      const valign = { t: 'top', ctr: 'middle', b: 'bottom' }[anchor]
       const lstStyle = parseListStyleLvl1(firstChildElement(txBody, 'lstStyle'), themeColors, colorMap)
       const paragraphs = txBody ? childElements(txBody, 'p') : []
       let firstRunStyle = {}
@@ -319,6 +321,7 @@ function parseSpTreeElements(spTree, partPath, rels, slideSize, themeColors, col
       const text = textLines.join('\n').trim()
       const shapeRecord = {
         kind: 'sp',
+        fillable: hasTextSlot(el, ph),
         shapeId: getAttr(cNvPr, 'id'),
         name: getAttr(cNvPr, 'name'),
         box,
@@ -327,11 +330,11 @@ function parseSpTreeElements(spTree, partPath, rels, slideSize, themeColors, col
         stroke: visual.stroke,
         strokeWidthPx: visual.strokeWidthPx,
         text,
-        style: { ...lstStyle, ...firstRunStyle, ...(firstAlign ? { align: firstAlign } : {}) },
+        style: { ...lstStyle, ...firstRunStyle, ...(firstAlign ? { align: firstAlign } : {}), ...(valign ? { valign } : {}) },
       }
 
       if (ph) {
-        const phType = getAttr(ph, 'type') || 'body'
+        const phType = getAttr(ph, 'type') || 'obj'
         const phIdx = getAttr(ph, 'idx') || ''
         placeholders.push({
           ...shapeRecord,
@@ -371,19 +374,64 @@ export function resolveInheritedPlaceholderStyle(layoutPh, masterPh, masterTxSty
   }
 }
 
-function classifyLayoutRole(layoutName, placeholders) {
-  const lower = String(layoutName || '').toLowerCase()
+function describePlaceholder(ph, fonts, isTitle = false) {
+  if (!ph) return null
+  const { fontSizePt, color, align, bold, fontLatin, fontEa, valign } = ph.style
+  return {
+    phType: ph.phType, phIdx: ph.phIdx, box: ph.box, fontSizePt, color, align, bold,
+    valign: valign || 'top',
+    fontLatin: fontLatin || (isTitle ? fonts.majorLatin : fonts.minorLatin),
+    fontEa: fontEa || (isTitle ? fonts.majorEa : fonts.minorEa),
+  }
+}
+
+// 并列正文占位符共有一个可排版区域，比正文短得多的栏目说明不扩张该区域。
+function findBodyArea(placeholders) {
+  const bodies = placeholders.filter(p => ['body', 'obj', 'pic', 'tbl', 'chart'].includes(p.phType) && p.box?.w > 0 && p.box?.h > 0)
+  const primary = bodies.reduce((best, p) => {
+    if (!best || p.box.w * p.box.h > best.box.w * best.box.h) return p
+    return best
+  }, null)
+  if (!primary) return { primary: null, box: null }
+  const b = primary.box
+  const peers = bodies.map(p => p.box).filter(p => {
+    const beside = p.x + p.w <= b.x + 2 || b.x + b.w <= p.x + 2
+    const overlap = Math.min(b.y + b.h, p.y + p.h) - Math.max(b.y, p.y)
+    return beside && overlap >= Math.max(p.h, b.h) * 0.5
+  })
+  if (!peers.length) return { primary, box: b }
+  const boxes = [b, ...peers]
+  const x = Math.min(...boxes.map(p => p.x))
+  const y = Math.min(...boxes.map(p => p.y))
+  const w = Math.max(...boxes.map(p => p.x + p.w)) - x
+  const h = Math.max(...boxes.map(p => p.y + p.h)) - y
+  return { primary, box: { x, y, w, h } }
+}
+
+function namedRole(name) {
+  if (/appendix|backup|附录|附錄|备份|備份/i.test(name)) return 'appendix'
+  if (/thank|ending|closing|致[谢謝]|谢谢|謝謝|感[谢謝]|封底|[结結][束尾]|尾[页頁]|答疑|q\s*&\s*a/i.test(name)) return 'ending'
+  if (/section|divider|chapter|章[节節]|[节節][标標][题題]|过渡|過渡/i.test(name)) return 'section'
+  if (/cover|title\s*slide|[标標][题題](?:幻[灯燈]片|投影片)|封面|首[页頁]/i.test(name)) return 'cover'
+  if (/content|正文|内容|內容/i.test(name)) return 'content'
+  return ''
+}
+
+function classifyLayoutRole(layoutName, layoutType, placeholders) {
+  const fromName = namedRole(layoutName)
+  if (fromName) return fromName
+  if (layoutType === 'secHead') return 'section'
+  if (layoutType === 'title') return 'cover'
+  if (layoutType && !['blank', 'cust'].includes(layoutType)) return 'content'
   const types = new Set(placeholders.map(p => p.phType))
-  if (types.has('ctrTitle') || /cover|title\s*slide|封面|首页/.test(lower)) return 'cover'
-  if (/section|divider|章节|过渡/.test(lower)) return 'section'
-  if (/thank|ending|封底|致谢|结束/.test(lower)) return 'ending'
+  if (types.has('ctrTitle') || (types.has('title') && types.has('subTitle') && !types.has('body') && !types.has('obj'))) return 'cover'
   if (types.has('title') && (types.has('body') || types.has('obj') || types.has('pic') || types.has('tbl'))) {
     return 'content'
   }
   if (types.has('title') && !types.has('body') && !types.has('obj')) {
     return placeholders.length <= 2 ? 'section' : 'content'
   }
-  if (!placeholders.length || /blank|空白/.test(lower)) return 'blank'
+  if (!placeholders.length || /blank|空白/i.test(layoutName)) return 'blank'
   return 'content'
 }
 
@@ -450,36 +498,33 @@ export function computeSafeContentRect(slideSize, {
     }
   }
 
-  if (titleBox && titleBox.y < H * 0.40) {
+  const titleAboveBody = !bodyBox || !titleBox || (titleBox.x < bodyBox.x + bodyBox.w && bodyBox.x < titleBox.x + titleBox.w)
+  if (titleAboveBody && titleBox && titleBox.y < H * 0.40) {
     topLimit = Math.max(topLimit, Math.round(titleBox.y + titleBox.h + 10))
   }
 
   // 若母版/版式存在显式正文占位符且尺寸合理，优先贴合该占位符并与安全边界求交
   let safeRect
-  if (bodyBox && bodyBox.w >= W * 0.35 && bodyBox.h >= H * 0.28) {
+  if (bodyBox && bodyBox.w >= W * 0.35 && bodyBox.h >= H * 0.15) {
     const x1 = Math.max(leftLimit, Math.round(bodyBox.x))
     const y1 = Math.max(topLimit, Math.round(bodyBox.y))
     const x2 = Math.min(rightLimit, Math.round(bodyBox.x + bodyBox.w))
     const y2 = Math.min(bottomLimit, Math.round(bodyBox.y + bodyBox.h))
-    if (x2 - x1 >= W * 0.35 && y2 - y1 >= H * 0.25) {
+    if (x2 - x1 >= W * 0.35 && y2 - y1 >= H * 0.12) {
       safeRect = { x: x1, y: y1, w: x2 - x1, h: y2 - y1 }
     }
   }
 
   if (!safeRect) {
-    const safeW = Math.max(Math.round(W * 0.5), rightLimit - leftLimit)
-    const safeH = Math.max(Math.round(H * 0.4), bottomLimit - topLimit)
-    safeRect = { x: leftLimit, y: topLimit, w: safeW, h: safeH }
+    const x = Math.min(leftLimit, rightLimit - 1)
+    const y = Math.min(topLimit, bottomLimit - 1)
+    safeRect = { x, y, w: rightLimit - x, h: bottomLimit - y }
   }
 
   return { safeRect, watermarkRegions }
 }
 
-/**
- * 解析任意高校/机构 .pptx 或 .potx 文件字节，生成完整的 TemplateProfile。
- */
-export function analyzeTemplatePackage(rawBytes, { filename = 'template.pptx', name = '', templateId = '' } = {}) {
-  const bytes = rawBytes instanceof Uint8Array ? rawBytes : new Uint8Array(rawBytes)
+function openTemplateZip(bytes, options) {
   if (!bytes.length) throw new Error('模板文件为空。')
   if (isLegacyBinaryPpt(bytes)) {
     const err = new Error('检测到旧版二进制 .ppt 模板，当前不支持直接解析。请先在 PowerPoint 或 WPS 中「另存为 .pptx（无宏）」后再上传。')
@@ -487,46 +532,263 @@ export function analyzeTemplatePackage(rawBytes, { filename = 'template.pptx', n
     throw err
   }
 
-  let files
   try {
-    files = unzipSync(bytes)
+    return unzipSync(bytes, options)
   } catch (error) {
     throw new Error(`无法解包模板文件（非有效 .pptx/.potx ZIP 归档）：${error?.message || ''}`)
   }
+}
 
-  const warnings = []
-  const hasMacros = Object.keys(files).some(k => /vbaProject\.bin$/i.test(k))
-  if (hasMacros) {
-    warnings.push('模板包含 VBA 宏（.pptm），导出时将安全剥离宏代码以防止办公软件宏拦截弹窗。')
-  }
-
-  const ctBytes = readZipEntry(files, '[Content_Types].xml')
-  const ctText = ctBytes ? Buffer.from(ctBytes).toString('utf8') : ''
-  const isPotx = /\.potx$/i.test(filename) || ctText.includes('presentationml.template.main+xml')
-
+function presentationRoot(files) {
   const presBytes = readZipEntry(files, 'ppt/presentation.xml')
   if (!presBytes) {
     throw new Error('模板文件缺少 ppt/presentation.xml，不是有效的 PowerPoint 演示文稿或模板。')
   }
-  const presDoc = parseXmlStrict(presBytes)
-  const presRels = parsePartRels(files, 'ppt/presentation.xml')
+  return parseXmlStrict(presBytes).documentElement
+}
 
-  // 1. 画布尺寸（精准兼容 16:9 widescreen / 16:9 standard / 4:3 / 自定义）
-  const sldSzEl = firstChildElement(presDoc.documentElement, 'sldSz')
+function readSlideSize(root) {
+  const sldSzEl = firstChildElement(root, 'sldSz')
   const cx = parseInt(getAttr(sldSzEl, 'cx'), 10) || 12192000
   const cy = parseInt(getAttr(sldSzEl, 'cy'), 10) || 6858000
   const ratio = cx / cy
   const aspect = Math.abs(ratio - 16 / 9) < 0.05 ? '16:9' : Math.abs(ratio - 4 / 3) < 0.05 ? '4:3' : `${Number(ratio.toFixed(2))}:1`
   const heightPx = 720
   const widthPx = Math.round(heightPx * ratio)
-  const slideSize = { cx, cy, widthPx, heightPx, aspect }
+  return { cx, cy, widthPx, heightPx, aspect }
+}
 
-  // 2. 解析 slideMasters 与 theme1.xml
+function masterEntries(files, root) {
+  const entries = orderedPartEntries(files, 'ppt/presentation.xml', root, 'sldMasterIdLst', 'sldMasterId', REL_TYPES.slideMaster)
+  return appendUnlistedParts(files, entries, /^ppt\/slideMasters\/slideMaster\d+\.xml$/i)
+}
+
+function appendUnlistedParts(files, entries, pattern) {
+  const paths = new Set(entries.map(entry => entry.path))
+  for (const path of numberedParts(files, pattern)) {
+    if (!paths.has(path)) entries.push({ path, relationshipId: '', partId: '' })
+  }
+  return entries
+}
+
+function slideEntries(files, root) {
+  return orderedPartEntries(files, 'ppt/presentation.xml', root, 'sldIdLst', 'sldId', REL_TYPES.slide, /^ppt\/slides\/slide\d+\.xml$/i)
+}
+
+function layoutEntries(files, masterPath, masterRoot) {
+  return orderedPartEntries(files, masterPath, masterRoot, 'sldLayoutIdLst', 'sldLayoutId', REL_TYPES.slideLayout)
+}
+
+function hasTextSlot(el, ph) {
+  if (localNameOf(el) !== 'sp') return false
+  if (firstChildElement(el, 'txBody')) return true
+  return Boolean(ph && ['title', 'ctrTitle', 'subTitle', 'body', 'obj', 'hdr', 'ftr', 'dt', 'sldNum'].includes(getAttr(ph, 'type') || 'obj'))
+}
+
+function sourceImagePaths(el, part) {
+  const paths = new Set()
+  for (const blip of [...descendantElements(el, 'blip'), ...descendantElements(el, 'svgBlip')]) {
+    const id = relationshipAttribute(blip, 'embed') || relationshipAttribute(blip, 'link')
+    const rel = part.rels.find(r => r.id === id)
+    if (rel) paths.add(rel.targetMode === 'External' ? rel.target : resolvePartPath(part.path, rel.target))
+  }
+  return [...paths]
+}
+
+// Source text stays in paragraph order, including fields, line breaks and table cells.
+function sourceText(el) {
+  return descendantElements(el, 'p').map(p => childElements(p).map(run =>
+    localNameOf(run) === 'br' ? '\n' : descendantElements(run, 't').map(t => t.textContent).join('')
+  ).join('')).filter(Boolean).join('\n')
+}
+
+function inspectSourceShapes(part, slideSize, group) {
+  const shapes = []
+  const walk = (parent, parentGroupId = '', direct = true) => {
+    for (const el of childElements(parent)) {
+      const kind = localNameOf(el)
+      if (kind === 'AlternateContent') {
+        walk(firstChildElement(el, 'Choice') || firstChildElement(el, 'Fallback'), parentGroupId, false)
+        continue
+      }
+      if (!['sp', 'pic', 'graphicFrame', 'grpSp', 'cxnSp', 'contentPart'].includes(kind)) continue
+      const nv = childElements(el).find(ch => localNameOf(ch).startsWith('nv'))
+      const props = firstChildElement(nv, 'cNvPr')
+      const ph = firstChildElement(firstChildElement(nv, 'nvPr'), 'ph')
+      const geom = firstChildElement(el, kind === 'grpSp' ? 'grpSpPr' : 'spPr')
+      const xfrm = firstChildElement(geom, 'xfrm') || firstChildElement(el, 'xfrm')
+      const box = parseXfrmPx(xfrm, slideSize)
+      const shapeId = getAttr(props, 'id')
+      const isGroup = kind === 'grpSp'
+      const shape = {
+        shapeId, name: getAttr(props, 'name'), kind, parentGroupId,
+        text: isGroup ? '' : sourceText(el),
+        placeholder: ph ? { type: getAttr(ph, 'type') || 'obj', idx: getAttr(ph, 'idx') || '0' } : null,
+        box: box && { x: box.x, y: box.y, w: box.w, h: box.h, rotation: box.rotation },
+        imagePaths: isGroup ? [] : sourceImagePaths(el, part),
+        keepable: group === 'slides' && direct && Boolean(shapeId),
+        fillable: direct && hasTextSlot(el, ph),
+      }
+      if (kind === 'graphicFrame') shape.graphicType = getAttr(descendantElements(el, 'graphicData')[0], 'uri').split('/').pop()
+      shapes.push(shape)
+      if (isGroup) walk(el, shapeId, false)
+    }
+  }
+  walk(firstChildElement(part.cSld, 'spTree'))
+  return shapes
+}
+
+function sourceBackground(part, themePath, getPart) {
+  const bg = firstChildElement(part.cSld, 'bg')
+  if (!bg) return null
+  let fill = childElements(firstChildElement(bg, 'bgPr')).find(el => localNameOf(el).endsWith('Fill'))
+  let owner = part
+  const ref = firstChildElement(bg, 'bgRef')
+  if (ref && themePath) {
+    const theme = getPart(themePath)
+    const idx = Number(getAttr(ref, 'idx'))
+    const fromBgList = idx >= 1001
+    const list = descendantElements(theme.root, fromBgList ? 'bgFillStyleLst' : 'fillStyleLst')[0]
+    fill = childElements(list)[idx - (fromBgList ? 1001 : 1)]
+    owner = theme
+  }
+  return {
+    kind: fill ? localNameOf(fill) : ref ? 'bgRef' : 'bgPr',
+    sourcePath: part.path,
+    imagePaths: sourceImagePaths(fill, owner),
+  }
+}
+
+/** Read the source in PowerPoint order. Indices start at one; kind/startIndex/pageSize select a catalog page. */
+export function inspectTemplateSource(rawBytes, {
+  kind, startIndex = 1, pageSize = 20, masterIndices, layoutIndices, slideIndices, detail = false,
+} = {}) {
+  if (kind != null && !['masters', 'layouts', 'slides'].includes(kind)) throw new Error('原稿目录类型应为 masters、layouts 或 slides。')
+  if (![startIndex, pageSize].every(n => Number.isSafeInteger(n) && n >= 1)) throw new Error('原稿目录起点和每页数量须为正整数。')
+  const bytes = rawBytes instanceof Uint8Array ? rawBytes : new Uint8Array(rawBytes)
+  const files = openTemplateZip(bytes, { filter: entry => /\.(xml|rels)$/i.test(entry.name) })
+  const root = presentationRoot(files)
+  const slideSize = readSlideSize(root)
+  const cache = new Map()
+  const getPart = path => {
+    if (!cache.has(path)) {
+      const content = readZipEntry(files, path)
+      if (!content) throw new Error(`模板缺少引用的部件：${path}`)
+      const root = parseXmlStrict(content).documentElement
+      cache.set(path, { path, root, cSld: firstChildElement(root, 'cSld'), rels: parsePartRels(files, path) })
+    }
+    return cache.get(path)
+  }
+  const target = (part, type) => {
+    const rel = part.rels.find(r => r.type === type && r.targetMode !== 'External')
+    return rel && { relationshipId: rel.id, path: resolvePartPath(part.path, rel.target) }
+  }
+
+  const masters = masterEntries(files, root)
+  const layoutsByPath = new Map()
+  for (const [i, master] of masters.entries()) {
+    const part = getPart(master.path)
+    master.index = i + 1
+    master.themePath = target(part, REL_TYPES.theme)?.path || ''
+    for (const layout of layoutEntries(files, master.path, part.root)) {
+      if (!layoutsByPath.has(layout.path)) layoutsByPath.set(layout.path, { ...layout, masterPath: master.path })
+    }
+  }
+  const layouts = appendUnlistedParts(files, [...layoutsByPath.values()], /^ppt\/slideLayouts\/slideLayout\d+\.xml$/i)
+  const mastersByPath = new Map(masters.map(m => [m.path, m]))
+  for (const [i, layout] of layouts.entries()) {
+    layout.index = i + 1
+    // Layout relationships also identify the owner for files missing a master's layout list.
+    const link = parsePartRels(files, layout.path).find(r => r.type === REL_TYPES.slideMaster && r.targetMode !== 'External')
+    if (link) layout.masterPath = resolvePartPath(layout.path, link.target)
+    layout.masterRelationshipId = link?.id || ''
+    layout.masterIndex = mastersByPath.get(layout.masterPath)?.index || null
+    layoutsByPath.set(layout.path, layout)
+  }
+  const slides = slideEntries(files, root).map((slide, i) => ({ ...slide, index: i + 1 }))
+
+  const inspect = (entry, group) => {
+    const part = getPart(entry.path)
+    const record = { ...entry, name: getAttr(part.cSld, 'name') }
+    let master
+    let layout
+    if (group === 'masters') {
+      master = entry
+      record.layoutIndices = layouts.filter(l => l.masterPath === master.path).map(l => l.index)
+    } else if (group === 'layouts') {
+      layout = entry
+      record.type = getAttr(part.root, 'type')
+    } else {
+      const link = target(part, REL_TYPES.slideLayout)
+      layout = layoutsByPath.get(link?.path)
+      record.layoutPath = link?.path || ''
+      record.layoutIndex = layout?.index || null
+      record.layoutRelationshipId = link?.relationshipId || ''
+      record.masterPath = layout?.masterPath || ''
+      record.masterIndex = layout?.masterIndex || null
+      record.hidden = ['0', 'false'].includes(getAttr(part.root, 'show'))
+    }
+    if (layout) master = mastersByPath.get(layout.masterPath)
+    if (group === 'slides' || detail) {
+      const shapes = inspectSourceShapes(part, slideSize, group)
+      const text = shapes.map(sh => sh.text).filter(Boolean).join('\n')
+      record.textPreview = text.replace(/\s+/g, ' ').trim().slice(0, 180)
+      if (detail) {
+        Object.assign(record, { text, shapes,
+          fillableShapeIds: shapes.filter(s => s.fillable).map(s => s.shapeId),
+          keepableShapeIds: shapes.filter(s => s.keepable).map(s => s.shapeId),
+        })
+        const layers = [...new Set([part.path, layout?.path, master?.path].filter(Boolean))]
+        record.background = null
+        for (const path of layers) {
+          record.background = sourceBackground(getPart(path), master?.themePath, getPart)
+          if (record.background) break
+        }
+        record.hasBackgroundImage = record.background?.kind === 'blipFill'
+      }
+    }
+    return record
+  }
+  const selected = (entries, group, indices) => {
+    if (kind && group !== kind) return []
+    let requested = entries
+    if (indices !== undefined) {
+      if (!Array.isArray(indices) || !indices.every(i => Number.isSafeInteger(i) && i >= 1 && i <= entries.length)) {
+        throw new Error(`${group} 索引超出范围（共 ${entries.length} 项，从 1 开始）。`)
+      }
+      requested = [...new Set(indices)].map(i => entries[i - 1])
+    } else if (kind) requested = entries.slice(startIndex - 1, startIndex - 1 + pageSize)
+    return requested.map(entry => inspect(entry, group))
+  }
+  return {
+    slideSize, masterCount: masters.length, layoutCount: layouts.length, slideCount: slides.length,
+    masters: selected(masters, 'masters', masterIndices),
+    layouts: selected(layouts, 'layouts', layoutIndices),
+    slides: selected(slides, 'slides', slideIndices),
+  }
+}
+
+/** 解析任意高校/机构 .pptx 或 .potx 文件字节，生成完整的 TemplateProfile。 */
+export function analyzeTemplatePackage(rawBytes, { filename = 'template.pptx', name = '', templateId = '' } = {}) {
+  const bytes = rawBytes instanceof Uint8Array ? rawBytes : new Uint8Array(rawBytes)
+  const files = openTemplateZip(bytes)
+  const warnings = []
+  const hasMacros = Object.keys(files).some(k => /vbaProject\.bin$/i.test(k))
+  if (hasMacros) {
+    warnings.push('模板包含 VBA 宏（.pptm），导出时将安全剥离宏代码以防止办公软件宏拦截弹窗。')
+  }
+  const ctBytes = readZipEntry(files, '[Content_Types].xml')
+  const ctText = ctBytes ? Buffer.from(ctBytes).toString('utf8') : ''
+  const isPotx = /\.potx$/i.test(filename) || ctText.includes('presentationml.template.main+xml')
+  const root = presentationRoot(files)
+  const slideSize = readSlideSize(root)
+  const { widthPx, heightPx } = slideSize
+
+  // 2. 按演示文稿与母版声明的顺序解析母版、主题及版式。
   const masterMap = new Map()
-  const masterRelEntries = presRels.filter(r => r.type === REL_TYPES.slideMaster)
-  const masterPaths = masterRelEntries.length
-    ? masterRelEntries.map(r => resolvePartPath('ppt/presentation.xml', r.target))
-    : Object.keys(files).filter(k => /^ppt\/slideMasters\/slideMaster\d+\.xml$/i.test(k)).sort()
+  const sourceParts = new Map()
+  const masterPaths = masterEntries(files, root).map(entry => entry.path)
+  const orderedLayoutPaths = new Set()
 
   let primaryTheme = parseThemeXml(readZipEntry(files, 'ppt/theme/theme1.xml'))
   for (const mPath of masterPaths) {
@@ -534,6 +796,9 @@ export function analyzeTemplatePackage(rawBytes, { filename = 'template.pptx', n
     if (!mBytes) continue
     const mDoc = parseXmlStrict(mBytes)
     const mRels = parsePartRels(files, mPath)
+    for (const entry of layoutEntries(files, mPath, mDoc.documentElement)) {
+      orderedLayoutPaths.add(entry.path)
+    }
     const themeRel = mRels.find(r => r.type === REL_TYPES.theme)
     const themePath = themeRel ? resolvePartPath(mPath, themeRel.target) : 'ppt/theme/theme1.xml'
     const themeData = parseThemeXml(readZipEntry(files, themePath))
@@ -552,6 +817,7 @@ export function analyzeTemplatePackage(rawBytes, { filename = 'template.pptx', n
     const spTree = firstChildElement(cSld, 'spTree')
     const parsed = parseSpTreeElements(spTree, mPath, mRels, slideSize, themeData.colors, colorMap)
     const txStyles = parseMasterTxStyles(mDoc, themeData.colors, colorMap)
+    sourceParts.set(mPath, { path: mPath, root: mDoc.documentElement, tree: spTree, rels: mRels })
 
     masterMap.set(mPath, {
       path: mPath,
@@ -568,15 +834,9 @@ export function analyzeTemplatePackage(rawBytes, { filename = 'template.pptx', n
   // 3. 解析所有 slideLayouts 并继承 master 占位符坐标与字号链
   const layoutList = []
   const layoutByPath = new Map()
-  const layoutPaths = Object.keys(files)
-    .filter(k => /^ppt\/slideLayouts\/slideLayout\d+\.xml$/i.test(k))
-    .sort((a, b) => {
-      const na = parseInt(a.match(/(\d+)\.xml$/)?.[1] || '0', 10)
-      const nb = parseInt(b.match(/(\d+)\.xml$/)?.[1] || '0', 10)
-      return na - nb
-    })
+  for (const path of numberedParts(files, /^ppt\/slideLayouts\/slideLayout\d+\.xml$/i)) orderedLayoutPaths.add(path)
 
-  for (const lPath of layoutPaths) {
+  for (const lPath of orderedLayoutPaths) {
     const lBytes = readZipEntry(files, lPath)
     if (!lBytes) continue
     const lDoc = parseXmlStrict(lBytes)
@@ -589,17 +849,19 @@ export function analyzeTemplatePackage(rawBytes, { filename = 'template.pptx', n
 
     const cSld = firstChildElement(lDoc.documentElement, 'cSld')
     const layoutName = getAttr(cSld, 'name') || lPath.split('/').pop()
-    const bg = parseBackground(cSld, lPath, lRels, themeColors, colorMap) || master?.bg || null
+    const layoutBackground = parseBackground(cSld, lPath, lRels, themeColors, colorMap)
+    const bg = layoutBackground || master?.bg || null
     const spTree = firstChildElement(cSld, 'spTree')
     const parsed = parseSpTreeElements(spTree, lPath, lRels, slideSize, themeColors, colorMap)
+    sourceParts.set(lPath, { path: lPath, root: lDoc.documentElement, tree: spTree, rels: lRels })
 
     // 合并 master 占位符几何与字号继承链
-    const showMasterSp = getAttr(lDoc.documentElement, 'showMasterSp') !== '0'
+    const showMasterSp = !['0', 'false'].includes(getAttr(lDoc.documentElement, 'showMasterSp'))
     const mergedPlaceholders = parsed.placeholders.map(ph => {
-      const masterMatch = (master?.placeholders || []).find(
-        mp => (ph.phIdx && mp.phIdx === ph.phIdx) || mp.phType === ph.phType,
-      )
       const isTitle = ph.phType === 'title' || ph.phType === 'ctrTitle'
+      const masterType = isTitle ? 'title' : ['obj', 'subTitle', 'pic', 'tbl', 'chart'].includes(ph.phType) ? 'body' : ph.phType
+      const candidates = (master?.placeholders || []).filter(mp => mp.phType === ph.phType || mp.phType === masterType)
+      const masterMatch = candidates.find(mp => ph.phIdx && mp.phIdx === ph.phIdx) || candidates[0]
       const style = resolveInheritedPlaceholderStyle(ph, masterMatch, master?.txStyles, isTitle ? 'title' : 'body')
       return {
         ...ph,
@@ -613,15 +875,17 @@ export function analyzeTemplatePackage(rawBytes, { filename = 'template.pptx', n
       ...parsed.chrome,
     ]
     const titlePh = mergedPlaceholders.find(p => p.phType === 'title' || p.phType === 'ctrTitle') || null
-    const bodyPh = mergedPlaceholders.find(p => p.phType === 'body' || p.phType === 'obj') || null
+    const subtitlePh = mergedPlaceholders.find(p => p.phType === 'subTitle')
+    const bodyArea = findBodyArea(mergedPlaceholders)
+    const fonts = (master?.theme || primaryTheme).fonts
     const footerGuards = mergedPlaceholders
       .filter(p => ['sldNum', 'ftr', 'dt'].includes(p.phType) && p.box)
       .map(p => ({ ...p.box, phType: p.phType }))
 
-    const inferredRole = classifyLayoutRole(layoutName, mergedPlaceholders)
+    const inferredRole = classifyLayoutRole(layoutName, getAttr(lDoc.documentElement, 'type'), mergedPlaceholders)
     const { safeRect, watermarkRegions } = computeSafeContentRect(slideSize, {
       titleBox: inferredRole === 'cover' ? null : (titlePh?.box || null),
-      bodyBox: inferredRole === 'cover' ? null : (bodyPh?.box || null),
+      bodyBox: inferredRole === 'cover' ? null : bodyArea.box,
       chrome: combinedChrome,
       footerGuards,
     })
@@ -630,32 +894,15 @@ export function analyzeTemplatePackage(rawBytes, { filename = 'template.pptx', n
       masterPath: masterPath || '',
       name: layoutName,
       inferredRole,
+      hasOwnDesign: Boolean(layoutBackground || parsed.chrome.length),
       showMasterSp,
       bg,
       chrome: combinedChrome,
       placeholders: mergedPlaceholders,
-      titlePlaceholder: titlePh
-        ? {
-            phType: titlePh.phType,
-            phIdx: titlePh.phIdx,
-            box: titlePh.box,
-            fontSizePt: titlePh.style.fontSizePt,
-            color: titlePh.style.color,
-            align: titlePh.style.align,
-            bold: titlePh.style.bold !== false,
-            fontLatin: titlePh.style.fontLatin || primaryTheme.fonts.majorLatin,
-            fontEa: titlePh.style.fontEa || primaryTheme.fonts.majorEa,
-          }
-        : null,
-      bodyPlaceholder: bodyPh
-        ? {
-            phType: bodyPh.phType,
-            phIdx: bodyPh.phIdx,
-            box: bodyPh.box,
-            fontSizePt: bodyPh.style.fontSizePt,
-            color: bodyPh.style.color,
-          }
-        : null,
+      titlePlaceholder: describePlaceholder(titlePh, fonts, true),
+      subtitlePlaceholder: describePlaceholder(subtitlePh, fonts),
+      bodyPlaceholder: describePlaceholder(bodyArea.primary, fonts),
+      bodyBox: bodyArea.box,
       safeRect,
       footerGuards,
       watermarkRegions,
@@ -665,34 +912,37 @@ export function analyzeTemplatePackage(rawBytes, { filename = 'template.pptx', n
   }
 
   // 4. 解析示例页 slide1..N.xml，判断是否存在页面层装饰型模板（slide-clone）
-  const sldIdLst = firstChildElement(presDoc.documentElement, 'sldIdLst')
-  const slideRIds = sldIdLst
-    ? childElements(sldIdLst, 'sldId').map(el => getAttr(el, 'r:id') || getAttr(el, 'id')).filter(Boolean)
-    : []
-  const sampleSlidePaths = slideRIds.length
-    ? slideRIds
-        .map(rId => presRels.find(r => r.id === rId))
-        .filter(Boolean)
-        .map(r => resolvePartPath('ppt/presentation.xml', r.target))
-    : Object.keys(files).filter(k => /^ppt\/slides\/slide\d+\.xml$/i.test(k)).sort()
+  const sampleSlidePaths = slideEntries(files, root).map(entry => entry.path)
 
+  const hasNativeContentLayout = layoutList.some(
+    l => l.inferredRole === 'content' && l.titlePlaceholder && (l.bodyPlaceholder || l.chrome.length > 0),
+  )
+  const hasCoverLayout = layoutList.some(l => l.inferredRole === 'cover')
+  const sampleParts = sampleSlidePaths.map(path => {
+    const rels = parsePartRels(files, path)
+    const layoutRel = rels.find(r => r.type === REL_TYPES.slideLayout)
+    return { path, rels, layoutPath: layoutRel ? resolvePartPath(path, layoutRel.target) : '' }
+  })
+  const sampleLayoutPaths = new Set(sampleParts.map(s => s.layoutPath))
+  const sharedLayout = sampleParts.length > 1 && sampleLayoutPaths.size === 1
   const sampleSlides = []
-  let hasPageLayerChrome = false
-  for (let idx = 0; idx < sampleSlidePaths.length; idx++) {
-    const sPath = sampleSlidePaths[idx]
+  for (const [idx, { path: sPath, rels: sRels, layoutPath: lPath }] of sampleParts.entries()) {
     const sBytes = readZipEntry(files, sPath)
     if (!sBytes) continue
     const sDoc = parseXmlStrict(sBytes)
-    const sRels = parsePartRels(files, sPath)
-    const lRel = sRels.find(r => r.type === REL_TYPES.slideLayout)
-    const lPath = lRel ? resolvePartPath(sPath, lRel.target) : ''
     const layout = layoutByPath.get(lPath) || layoutList[0] || null
     const master = layout ? masterMap.get(layout.masterPath) : null
     const themeColors = master?.theme?.colors || primaryTheme.colors
-    const colorMap = master?.colorMap || {}
+    const colorMap = { ...master?.colorMap }
+    for (const partRoot of [sourceParts.get(lPath)?.root, sDoc.documentElement]) {
+      const override = firstChildElement(firstChildElement(partRoot, 'clrMapOvr'), 'overrideClrMapping')
+      for (const attr of Array.from(override?.attributes || [])) colorMap[attr.localName] = attr.value
+    }
 
     const cSld = firstChildElement(sDoc.documentElement, 'cSld')
-    const bg = parseBackground(cSld, sPath, sRels, themeColors, colorMap) || layout?.bg || null
+    const pageBackground = parseBackground(cSld, sPath, sRels, themeColors, colorMap)
+    const bg = pageBackground || layout?.bg || null
+    const hideMasterShapes = ['0', 'false'].includes(getAttr(sDoc.documentElement, 'showMasterSp'))
     const spTree = firstChildElement(cSld, 'spTree')
     const parsed = parseSpTreeElements(spTree, sPath, sRels, slideSize, themeColors, colorMap)
 
@@ -700,123 +950,160 @@ export function analyzeTemplatePackage(rawBytes, { filename = 'template.pptx', n
     const chromeShapeIds = []
     const pageChrome = []
     const textSlots = []
+    const placeholdersById = new Map(parsed.placeholders.map(ph => [ph.shapeId, ph]))
     for (const sh of parsed.shapes) {
-      const b = sh.box
-      if (!b) continue
-      const isEdgeDecor =
+      const ph = placeholdersById.get(sh.shapeId)
+      const inheritedPh = ph && layout?.placeholders.find(p => (p.phIdx || '0') === (ph.phIdx || '0'))
+      const b = sh.box || inheritedPh?.box || null
+      const isEdgeDecor = b && (
         (b.y < slideSize.heightPx * 0.20 && b.y + b.h < slideSize.heightPx * 0.28) ||
         b.y > slideSize.heightPx * 0.86 ||
         (b.x < slideSize.widthPx * 0.08 && b.x + b.w < slideSize.widthPx * 0.26 && b.h > slideSize.heightPx * 0.45) ||
-        sh.kind === 'pic' ||
-        sh.kind === 'line'
-      if (isEdgeDecor && (!sh.text || sh.text.length < 28)) {
+        (b.w >= widthPx * 0.9 && b.h >= heightPx * 0.9) ||
+        (sh.kind === 'pic' && (!hasNativeContentLayout || layout?.inferredRole === 'blank' || /logo|crest|watermark|校徽|水印/i.test(sh.name))) ||
+        sh.kind === 'line')
+      const hasArtwork = !hasNativeContentLayout || sh.kind !== 'sp' || sh.fill || sh.stroke
+      // Some reference decks use ordinary text boxes for slide titles and citations.
+      const isSlideText = sh.text && /^(?:(?:slide )?(?:sub)?title|(?:副)?标题|footer citation)(?:\s*\d+)?$/i.test(sh.name.trim())
+      if (!ph && !isSlideText && hasArtwork && isEdgeDecor && (!sh.text || sh.text.length < 28)) {
         chromeShapeIds.push(sh.shapeId)
         pageChrome.push(sh)
-      } else if (sh.kind === 'sp') {
-        const fontPt = sh.style?.fontSizePt || (b.y < slideSize.heightPx * 0.28 ? 24 : 16)
-        const maxCharsPerLine = Math.max(8, Math.floor((b.w - 16) / (fontPt * 1.38)))
-        const maxLines = Math.max(1, Math.floor((b.h - 12) / (fontPt * 1.8)))
+      }
+      if (sh.fillable) {
+        const style = { ...inheritedPh?.style, ...sh.style }
+        const fontPt = style.fontSizePt || (b && b.y < slideSize.heightPx * 0.28 ? 24 : 16)
+        const maxCharsPerLine = b && Math.max(8, Math.floor((b.w - 16) / (fontPt * 1.38)))
+        const maxLines = b && Math.max(1, Math.floor((b.h - 12) / (fontPt * 1.8)))
         textSlots.push({
           slotId: `slot-${idx + 1}-${sh.shapeId}`,
           shapeId: sh.shapeId,
           name: sh.name,
           text: sh.text,
           box: b,
+          style,
+          geom: sh.geom,
+          fill: sh.fill,
+          stroke: sh.stroke,
+          strokeWidthPx: sh.strokeWidthPx,
           fontSizePt: fontPt,
-          maxChars: maxCharsPerLine * maxLines,
+          maxChars: b && maxCharsPerLine * maxLines,
           maxLines,
           editable: true,
         })
       }
     }
 
-    if (pageChrome.length >= 2 && (layout?.chrome?.length || 0) === 0) {
-      hasPageLayerChrome = true
+    const slideNameRole = namedRole(getAttr(cSld, 'name'))
+    const layoutRole = layout?.inferredRole
+    const sampleText = parsed.shapes.map(sh => sh.text || '').join(' ')
+    let inferredRole = slideNameRole
+    if (!inferredRole) {
+      if (['section', 'ending', 'appendix'].includes(layoutRole)) inferredRole = layoutRole
+      else if (idx > 0 && idx === sampleSlidePaths.length - 1 && /thank|致谢|谢谢|謝謝|结束|q\s*&\s*a/i.test(sampleText)) inferredRole = 'ending'
+      else if (layoutRole === 'cover' && !sharedLayout) inferredRole = 'cover'
+      else if (idx === 0 && (sharedLayout || layoutRole !== 'content' || !hasCoverLayout)) inferredRole = 'cover'
+      else inferredRole = 'content'
     }
-
     const { safeRect, watermarkRegions } = computeSafeContentRect(slideSize, {
-      titleBox: layout?.titlePlaceholder?.box || null,
-      chrome: [...(layout?.chrome || []), ...pageChrome],
+      titleBox: inferredRole === 'cover' ? null : layout?.titlePlaceholder?.box,
+      bodyBox: inferredRole === 'cover' ? null : layout?.bodyBox,
+      chrome: [...(hideMasterShapes ? [] : layout?.chrome || []), ...pageChrome],
       footerGuards: layout?.footerGuards || [],
     })
-
-    const inferredRole = idx === 0
-      ? 'cover'
-      : idx === sampleSlidePaths.length - 1 && sampleSlidePaths.length >= 3 && /thank|致谢|结束|q\s*&\s*a/i.test(textSlots.map(s => s.text).join(' '))
-        ? 'ending'
-        : (layout?.inferredRole && layout.inferredRole !== 'blank' ? layout.inferredRole : 'content')
 
     sampleSlides.push({
       slideIndex: idx + 1,
       path: sPath,
-      layoutPath: lPath,
+      layoutPath: layout?.layoutPath || lPath,
       inferredRole,
       bg,
+      hasPageDesign: Boolean(pageBackground || pageChrome.length || hideMasterShapes),
+      hideMasterShapes,
       pageChrome,
       chromeShapeIds,
+      sourceLayers: describeSourceLayers({
+        slide: { path: sPath, root: sDoc.documentElement, tree: spTree, rels: sRels },
+        layout: sourceParts.get(lPath), master: sourceParts.get(master?.path),
+        files, theme: master?.theme || primaryTheme, colorMap, size: slideSize,
+      }),
       textSlots,
       safeRect,
       watermarkRegions,
     })
   }
 
-  // 5. 判定模板模式：存在真实母版/版式装饰 + 标题/正文占位符 → layout-native；否则若有页面层装饰 → slide-clone
-  const hasNativeContentLayout = layoutList.some(
-    l => l.inferredRole === 'content' && l.titlePlaceholder && (l.bodyPlaceholder || l.chrome.length > 0),
-  )
-  const hasMasterOrLayoutChrome = layoutList.some(l => l.chrome.length > 0 || Boolean(l.bg))
-  const mode = hasNativeContentLayout && (hasMasterOrLayoutChrome || !hasPageLayerChrome)
-    ? 'layout-native'
-    : (sampleSlides.length > 0 && hasPageLayerChrome ? 'slide-clone' : (hasNativeContentLayout ? 'layout-native' : 'slide-clone'))
+  // 5. 有可用的原生正文版式时仍可逐页克隆带有专属背景或装饰的样页。
+  const mode = hasNativeContentLayout || !sampleSlides.length ? 'layout-native' : 'slide-clone'
 
-  // 6. 建立角色映射（cover / content / section / ending）
-  const pickLayout = (role, fallback) =>
-    layoutList.find(l => l.inferredRole === role) ||
-    fallback ||
-    layoutList[0] ||
-    null
-  const contentLayout = pickLayout('content', layoutList.find(l => l.titlePlaceholder) || layoutList[0])
-  const coverLayout = pickLayout('cover', layoutList[0] || contentLayout)
-  const sectionLayout = pickLayout('section', contentLayout)
-  const endingLayout = pickLayout('ending', coverLayout || contentLayout)
-
-  const pickSample = role =>
-    sampleSlides.find(s => s.inferredRole === role) ||
-    (role === 'cover' ? sampleSlides[0] : sampleSlides.find(s => s.inferredRole === 'content') || sampleSlides[Math.min(1, sampleSlides.length - 1)] || sampleSlides[0]) ||
-    null
-
-  const buildRoleEntry = (role, layout, sample) => {
-    const useSlideChrome = mode === 'slide-clone' && sample
-    const chrome = useSlideChrome ? [...(layout?.chrome || []), ...(sample.pageChrome || [])] : (layout?.chrome || [])
-    const safeRect = useSlideChrome ? sample.safeRect : (layout?.safeRect || { x: 60, y: 140, w: widthPx - 120, h: heightPx - 200 })
-    const watermarkRegions = useSlideChrome ? (sample.watermarkRegions || []) : (layout?.watermarkRegions || [])
+  const palettes = new Map()
+  const buildRoleEntry = (role, layout, sample = null) => {
+    const cloneSample = Boolean(sample && (sample.hasPageDesign || mode === 'slide-clone' || layout?.inferredRole === 'blank'))
+    const layoutChrome = sample?.hideMasterShapes ? [] : layout?.chrome || []
+    const bg = sample?.bg || layout?.bg || null
+    const theme = masterMap.get(layout?.masterPath)?.theme || primaryTheme
+    const surface = bg?.kind === 'solid' ? bg.color : theme.colors.lt1
+    const { accent1, accent2 } = theme.colors
+    const titleColor = layout?.titlePlaceholder?.color
+    const accent = titleColor && !['#000000', '#15202B'].includes(titleColor) ? titleColor : accent1
+    const key = [accent, accent2, surface].join('/')
+    if (!palettes.has(key)) {
+      palettes.set(key, deriveBrandPalette(accent, {
+        mode: relativeLuminance(surface) < 0.18 ? 'dark' : 'light',
+        surface, secondaryHex: accent2,
+      }))
+    }
     return {
       role,
       layoutPath: layout?.layoutPath || sample?.layoutPath || '',
       layoutName: layout?.name || '',
       sampleSlidePath: sample?.path || '',
       sampleChromeShapeIds: sample?.chromeShapeIds || [],
-      bg: useSlideChrome ? (sample?.bg || layout?.bg || null) : (layout?.bg || null),
-      chrome,
+      cloneSample,
+      theme: { themeName: theme.themeName, colors: theme.colors, fonts: theme.fonts, derivedPalette: palettes.get(key) },
+      bg,
+      chrome: cloneSample ? [...layoutChrome, ...sample.pageChrome] : layoutChrome,
       titlePlaceholder: layout?.titlePlaceholder || null,
+      subtitlePlaceholder: layout?.subtitlePlaceholder || null,
       bodyPlaceholder: layout?.bodyPlaceholder || null,
-      safeRect,
+      safeRect: sample?.safeRect || layout?.safeRect || { x: 60, y: 140, w: widthPx - 120, h: heightPx - 200 },
       footerGuards: layout?.footerGuards || [],
-      watermarkRegions,
+      watermarkRegions: sample?.watermarkRegions || layout?.watermarkRegions || [],
     }
   }
 
-  const roleLayouts = {
-    cover: buildRoleEntry('cover', coverLayout, pickSample('cover')),
-    content: buildRoleEntry('content', contentLayout, pickSample('content')),
-    section: buildRoleEntry('section', sectionLayout, pickSample('section')),
-    ending: buildRoleEntry('ending', endingLayout, pickSample('ending')),
+  // 6. 同角色按演示文稿的样例顺序排列，再追加样例未用到的原生版式。
+  const roleLayoutVariants = { cover: [], content: [], section: [], ending: [] }
+  for (const sample of sampleSlides) {
+    const role = sample.inferredRole
+    if (!roleLayoutVariants[role]) roleLayoutVariants[role] = []
+    roleLayoutVariants[role].push(buildRoleEntry(role, layoutByPath.get(sample.layoutPath), sample))
   }
+  const candidates = nativeLayoutCandidates(layoutList, masterMap, sampleSlides.length > 0)
+  for (const layout of candidates) {
+    const role = layout.inferredRole === 'blank' && layout.hasOwnDesign ? 'content' : layout.inferredRole
+    if (role === 'blank' || sampleLayoutPaths.has(layout.layoutPath)) continue
+    if (!roleLayoutVariants[role]) roleLayoutVariants[role] = []
+    roleLayoutVariants[role].push(buildRoleEntry(role, layout))
+  }
+  if (!roleLayoutVariants.content.length) {
+    // 无占位符的模板可直接在空白版式上作画。已用作封面/章节的样页只在无其他设计时复用。
+    const blankLayouts = candidates.filter(l => l.inferredRole === 'blank' && !sampleLayoutPaths.has(l.layoutPath))
+    if (blankLayouts.length) {
+      roleLayoutVariants.content = blankLayouts.map(l => buildRoleEntry('content', l))
+    } else {
+      const fallback = roleLayoutVariants.section[0] || roleLayoutVariants.cover[0] || roleLayoutVariants.ending[0]
+      roleLayoutVariants.content = [fallback ? { ...fallback, role: 'content' } : buildRoleEntry('content', candidates[0])]
+    }
+  }
+  for (const role of ['cover', 'section', 'ending']) {
+    if (!roleLayoutVariants[role].length) roleLayoutVariants[role] = [{ ...roleLayoutVariants.content[0], role }]
+  }
+  const roleLayouts = Object.fromEntries(Object.entries(roleLayoutVariants).map(([role, variants]) => [role, variants[0]]))
 
   // 检查媒体中是否含 EMF/WMF 矢量图，给出友好预览说明（导出 PPTX 100% 原始字节保留）
   const mediaInventory = []
   for (const [entryPath, entryBytes] of Object.entries(files)) {
-    if (!entryPath.startsWith('ppt/media/')) continue
+    if (!entryPath.startsWith('ppt/media/') || entryPath.endsWith('/')) continue
     const info = inspectMediaBytes(entryBytes, entryPath)
     mediaInventory.push({ path: entryPath, ...info, size: entryBytes.byteLength })
     if (info.unsupportedPreview) {
@@ -824,24 +1111,11 @@ export function analyzeTemplatePackage(rawBytes, { filename = 'template.pptx', n
     }
   }
 
-  const bgHex = roleLayouts.content.bg?.kind === 'solid'
-    ? roleLayouts.content.bg.color
-    : normalizeHex(primaryTheme.colors.lt1 || '#FFFFFF')
-  const primaryAccent = normalizeHex(
-    roleLayouts.content.titlePlaceholder?.color && roleLayouts.content.titlePlaceholder.color !== '#000000' && roleLayouts.content.titlePlaceholder.color !== '#15202B'
-      ? roleLayouts.content.titlePlaceholder.color
-      : primaryTheme.colors.accent1 || primaryTheme.colors.dk2 || '#14365D',
-  )
-  const derivedPalette = deriveBrandPalette(primaryAccent, {
-    mode: 'light',
-    surface: bgHex,
-    secondaryHex: primaryTheme.colors.accent2 || '#2B547E',
-  })
-
   const hash = createHash('sha256').update(bytes).digest('hex').slice(0, 12)
   const cleanName = (name || filename.replace(/\.(pptx|potx|pptm)$/i, '') || '自定义高校模板').trim()
 
   return {
+    profileVersion: TEMPLATE_PROFILE_VERSION,
     templateId: templateId || `tpl-${hash}`,
     name: cleanName,
     filename,
@@ -850,15 +1124,12 @@ export function analyzeTemplatePackage(rawBytes, { filename = 'template.pptx', n
     hasMacros,
     sha256: createHash('sha256').update(bytes).digest('hex'),
     slideSize,
-    theme: {
-      themeName: primaryTheme.themeName,
-      colors: primaryTheme.colors,
-      fonts: primaryTheme.fonts,
-      derivedPalette,
-    },
+    theme: roleLayouts.content.theme,
     layoutCount: layoutList.length,
     sampleSlideCount: sampleSlides.length,
     roleLayouts,
+    roleLayoutVariants,
+    nativeLayouts: layoutList.map(layout => buildRoleEntry(layout.inferredRole, layout)),
     sampleSlides,
     mediaInventory,
     warnings,
@@ -866,18 +1137,15 @@ export function analyzeTemplatePackage(rawBytes, { filename = 'template.pptx', n
   }
 }
 
-/**
- * 基于用户提供的校徽/横幅参考图或指定校色生成 theme-shell 模板配置，或包装内置 4 套零版权风险主题。
- */
+/** 无原稿时建立空白演示的绘制参数。 */
 export function createThemeShellProfile({
-  themeId = 'academic-clean',
   brandHex = null,
   name = '',
   aspect = '16:9',
   logoMediaPath = '',
   logoSize = null,
 } = {}) {
-  const theme = getBuiltinTheme(themeId, brandHex)
+  const theme = getSlideDefaults(brandHex)
   const is43 = aspect === '4:3'
   const slideSize = is43
     ? { cx: 9144000, cy: 6858000, widthPx: 960, heightPx: 720, aspect: '4:3' }
@@ -891,19 +1159,6 @@ export function createThemeShellProfile({
   const coverSafeRect = { x: 72, y: 120, w: W - 144, h: H - 200 }
 
   const headerChrome = []
-  if (theme.headerStyle === 'top-band') {
-    headerChrome.push({
-      kind: 'sp', shapeId: 'chrome-top-band', name: 'Top Band',
-      box: { x: 0, y: 0, w: W, h: 12 },
-      geom: 'rect', fill: { kind: 'solid', color: p.accent, alpha: 1 }, stroke: null, strokeWidthPx: 0,
-    })
-  } else if (theme.headerStyle === 'swiss-bar') {
-    headerChrome.push({
-      kind: 'sp', shapeId: 'chrome-swiss-bar', name: 'Swiss Accent Bar',
-      box: { x: 0, y: 0, w: 12, h: H },
-      geom: 'rect', fill: { kind: 'solid', color: p.accent, alpha: 1 }, stroke: null, strokeWidthPx: 0,
-    })
-  }
   headerChrome.push({
     kind: 'line', shapeId: 'chrome-title-rule', name: 'Title Rule',
     box: { x: 56, y: 104, w: W - 112, h: 0 },
@@ -946,12 +1201,11 @@ export function createThemeShellProfile({
   })
 
   return {
-    templateId: `builtin-${theme.id}${brandHex ? '-' + normalizeHex(brandHex).slice(1).toLowerCase() : ''}`,
+    templateId: '',
     name: name || theme.name,
     filename: '',
     sourceFormat: 'theme-shell',
     mode: 'theme-shell',
-    themeId: theme.id,
     hasMacros: false,
     slideSize,
     theme: {

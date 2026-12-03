@@ -2,7 +2,7 @@
 // 以三鲸品牌 Logo 作为纯图标触发器，支持「自动感知 / 开启 / 关闭」三态切换；关闭或普通项目休眠态下对原生 DSH 零注入零干扰。
 import React, { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { Button, IconChevronDownOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives'
-import { JadenseLogoIcon } from './tab-icons.jsx'
+import { JadenseAutoRingIcon, JadenseLogoIcon } from './tab-icons.jsx'
 import { showToast } from './toast.jsx'
 
 export const MODE_EVENT = 'jadense-research-mode-changed'
@@ -294,6 +294,7 @@ export function ResearchModeToggle({
 
   const triggerClass = [
     'jds-mode-icon-btn',
+    mode === 'auto' ? 'is-auto' : '',
     active ? 'is-active' : '',
     mode === 'off' ? 'is-off' : '',
     open ? 'is-open' : '',
@@ -326,8 +327,11 @@ export function ResearchModeToggle({
           }
         }}
       >
-        <JadenseLogoIcon size={17} monochrome={!active} className="jds-mode-logo-icon" />
-        {active && <span className="jds-mode-active-pip" aria-hidden="true" />}
+        {mode === 'auto' ? (
+          <JadenseAutoRingIcon size={17} monochrome={!active} className="jds-mode-logo-icon" />
+        ) : (
+          <JadenseLogoIcon size={17} monochrome={mode === 'off'} className="jds-mode-logo-icon" />
+        )}
       </Button>
 
       {open && (

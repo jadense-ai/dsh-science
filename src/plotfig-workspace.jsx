@@ -2346,7 +2346,7 @@ export function PlotfigWorkspace({
                 <EmptyState
                   kind="files"
                   title="当前画布暂无插图"
-                  hint="新建空白图页、导入图片，或在对话中输入 /plotfig-sci 生成插图。"
+                  hint="新建空白图页、导入图片，或在对话中输入 /jds-figure 生成插图。"
                 />
                 <div className="jds-actions jds-pf-empty-actions">
                   <Button size="sm" variant="primary" onClick={() => void handleNewFigure()}>新建图页</Button>

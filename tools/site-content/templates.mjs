@@ -9,9 +9,11 @@ export function documentPage({ lang, page, root, version, copy, content }) {
   const localUrl = file === 'index.html' ? '' : file
   const canonical = origin + (zh ? '' : 'en/') + localUrl
   const peer = (zh ? 'en/' : '../') + file
-  const modules = { home: ['hero', 'showcase', 'feature-evidence'], features: ['figures'], install: ['manual'], guide: ['manual'] }[page]
+  const modules = { home: ['hero', 'showcase', 'feature-evidence', 'feature-tabs'], features: ['figures'], install: ['manual'], guide: ['manual'] }[page]
   const scripts = ['site', ...modules]
-  const styles = page === 'home' ? [...scripts, 'feature-figure', 'figure-typesetting', 'home-features', 'feature-skills'] : scripts
+  const styles = page === 'home'
+    ? [...scripts, 'feature-manuscript', 'feature-figure', 'figure-typesetting', 'feature-slides', 'feature-skills', 'home-features']
+    : scripts
   const logo = `<img src="${root}logo.svg" width="37" height="37" alt="">`
   const themeSwitch = `<button class="theme-switch" type="button" role="switch" aria-label="${zh ? '暗色主题' : 'Dark theme'}" aria-checked="false">
 <span class="theme-track" aria-hidden="true"><span class="theme-thumb">${icon('sun')}${icon('moon')}</span></span></button>`

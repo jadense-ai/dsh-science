@@ -3,14 +3,14 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { analyzeTemplatePackage, createThemeShellProfile } from '../src/slides-template.js'
-import { buildTemplateBackdropSvg } from '../src/slides-template-preview.js'
+import { buildTemplateBackdropSvg, renderSlideToSvg } from '../src/slides-template-preview.js'
 import {
   apcaContrast,
   contrastRatio,
   deriveBrandPalette,
-  SLIDES_THEMES,
+  getSlideDefaults,
 } from '../src/slides-theme.js'
-import { buildLayoutNativeFixture, buildSlideCloneFixture } from './fixtures/slides-fixtures.js'
+import { buildChineseMasterOnlyFixture, buildLayoutNativeFixture, buildMultiThemeFixture, buildSlideCloneFixture } from './fixtures/slides-fixtures.js'
 
 test('layout-native 标准高校母版解析：识别横幅/水印、继承红字居中标题、精准计算 Safe Content Rect 并生成底图 SVG', () => {
   const { bytes } = buildLayoutNativeFixture()
@@ -24,6 +24,7 @@ test('layout-native 标准高校母版解析：识别横幅/水印、继承红�
   assert.equal(profile.theme.colors.accent1, '#004B8D')
   assert.equal(profile.theme.fonts.majorEa, 'SimSun')
   assert.equal(profile.theme.fonts.minorEa, 'Microsoft YaHei')
+  assert.equal(profile.roleLayouts.cover.layoutPath, 'ppt/slideLayouts/slideLayout1.xml', '模板只有一张正文样例时，封面仍使用原生封面版式')
 
   const contentRole = profile.roleLayouts.content
   assert.ok(contentRole.titlePlaceholder)
@@ -57,6 +58,65 @@ test('slide-clone 页面层装饰型模板解析：准确锁定顶部导航条�
   assert.ok(contentRole.safeRect.y >= 80, `Safe Rect 顶部 ${contentRole.safeRect.y} 应避开顶部导航条`)
 })
 
+test('多母版模板预览按源演示顺序匹配正文版式，保留各页的主题字体、标题颜色和独立背景', () => {
+  const profile = analyzeTemplatePackage(buildMultiThemeFixture())
+  const deck = { slides: [
+    { id: 'cover', layout: 'cover', title: '封面' },
+    { id: 'a', layout: 'bullets-visual', title: '结果 A', bullets: ['观察一'] },
+    { id: 'section', layout: 'section-divider', title: '方法' },
+    { id: 'b', layout: 'bullets-visual', title: '结果 B', bullets: ['观察二'] },
+    { id: 'c', layout: 'bullets-visual', title: '结果 C', bullets: ['观察三'] },
+  ] }
+  const previews = deck.slides.map(slide => renderSlideToSvg(deck, slide, { profile }))
+  for (const i of [1, 4]) {
+    assert.match(previews[i], /fill="#E6F5DF"/, '正文 A 使用模板第三个文件中的页层背景')
+    assert.match(previews[i], /fill="#166534"/, '标题颜色继承第二个母版')
+    assert.match(previews[i], /Georgia/)
+    assert.match(previews[i], /Verdana/)
+  }
+  assert.match(previews[3], /fill="#B31B1B"/, '章节页不消耗正文版式')
+  assert.match(previews[3], /Times New Roman/)
+  assert.match(previews[3], /Calibri/)
+  for (const i of [0, 2, 3]) assert.doesNotMatch(previews[i], /#E6F5DF|Verdana/)
+})
+
+test('原生正文版式只有一部分附带样例时，后续正文仍可使用另一母版的版式', () => {
+  const profile = analyzeTemplatePackage(buildMultiThemeFixture({ slideOrder: [1, 2] }))
+  const deck = { slides: [
+    { id: 'a', layout: 'bullets-visual', title: '第一张正文' },
+    { id: 'b', layout: 'bullets-visual', title: '第二张正文' },
+  ] }
+  assert.match(renderSlideToSvg(deck, deck.slides[0], { profile }), /Times New Roman/)
+  assert.match(renderSlideToSvg(deck, deck.slides[1], { profile }), /Georgia/)
+
+  const blank = analyzeTemplatePackage(buildMultiThemeFixture({ slideOrder: [1, 2], blankGreenLayout: true }))
+  const svg = renderSlideToSvg(deck, deck.slides[1], { profile: blank })
+  assert.match(svg, /fill="#E6F5DF"/, '带背景的空白版式也可以承载正文')
+  assert.match(svg, /Georgia/)
+})
+
+test('零样例中文学校模板优先使用带设计的母版，并保留学校封面、章节和多套正文版式', () => {
+  const profile = analyzeTemplatePackage(buildChineseMasterOnlyFixture())
+  assert.equal(profile.sampleSlideCount, 0)
+  assert.equal(profile.mode, 'layout-native')
+  const path = n => `ppt/slideLayouts/slideLayout${n}.xml`
+  assert.deepEqual(profile.roleLayoutVariants.cover.map(v => v.layoutPath), [path(5)], '学校的“标题幻灯片”没有 type 属性，使用普通 title 占位符')
+  assert.deepEqual(profile.roleLayoutVariants.section.map(v => v.layoutPath), [path(6)])
+  assert.deepEqual(profile.roleLayoutVariants.content.map(v => v.layoutPath), [path(3), path(7)])
+  const deck = { slides: [
+    { id: 'cover', layout: 'cover', title: '研究计划' },
+    { id: 'body', layout: 'bullets-visual', title: '研究问题' },
+    { id: 'section', layout: 'section-divider', title: '方法' },
+    { id: 'two', layout: 'bullets-visual', title: '测量与分析' },
+  ] }
+  const banner = 'data:image/png;base64,iVBORw0KGgo='
+  for (const slide of deck.slides) {
+    const svg = renderSlideToSvg(deck, slide, { profile, mediaUrlByPath: { 'ppt/media/image1.png': banner } })
+    assert.ok(svg.includes(banner), `“${slide.title}”应带学校的横幅图片`)
+    assert.match(svg, /Georgia/)
+  }
+})
+
 test('.potx 模板与 4:3 传统高校比例准确解析，旧版二进制 .ppt 给出清晰转换提示', () => {
   const { bytes } = buildLayoutNativeFixture({ potx: true, aspect: '4:3' })
   const profile = analyzeTemplatePackage(bytes, { filename: 'legacy-4-3.potx' })
@@ -72,13 +132,14 @@ test('.potx 模板与 4:3 传统高校比例准确解析，旧版二进制 .ppt 
   )
 })
 
-test('4 套内置原创双语主题与任意校色 hex 均满足 WCAG >= 4.5 与 APCA 对比度门禁', () => {
-  assert.equal(SLIDES_THEMES.length, 4)
-  for (const theme of SLIDES_THEMES) {
+test('空白演示以可读的默认样式绘制，并可传入校色', () => {
+  for (const brandHex of [null, '#8C1D2C']) {
+    const theme = getSlideDefaults(brandHex)
     assert.ok(contrastRatio(theme.palette.textPrimary, theme.palette.bg) >= 10)
     assert.ok(Math.abs(apcaContrast(theme.palette.textPrimary, theme.palette.bg)) >= 85)
     assert.ok(contrastRatio(theme.palette.accent, theme.palette.bg) >= 4.5)
-    const prof = createThemeShellProfile({ themeId: theme.id })
+    const prof = createThemeShellProfile({ brandHex })
+    assert.equal(prof.templateId, '')
     assert.equal(prof.mode, 'theme-shell')
     assert.ok(prof.roleLayouts.content.safeRect.w > 900)
   }

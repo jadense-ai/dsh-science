@@ -1,73 +1,52 @@
-// 攻玉科研演示（/slides-sci）原生 DSH 技能编排核心服务：
-// 1. 通过 ctx.skills 注册内置用户可调用技能 /slides-sci（userInvocable: true, modelInvocable: false），普通对话 0 B 注入；
-// 2. agent/pre-step 监听直接用户输入中的 /slides-sci，持久激活当前会话演示上下文，后续多轮微调无需重复输入；
-// 3. 统筹高校/机构模板库（.pptx/.potx）、本地 .docx/.tex 解析、plotfig 插图直挂、确定性 QA、离线 resvg 看图预览
-//    与原生可编辑 .pptx / .pdf / 离线 .html 导出，并通过单演示独占导出锁与 deckRevision 乐观锁防并发覆写。
+// 攻玉科研演示（/jds-slides）原生 DSH 技能编排核心服务：
+// 1. 通过 ctx.skills 注册内置用户可调用技能 /jds-slides（userInvocable: true, modelInvocable: false），普通对话 0 B 注入；
+// 2. agent/pre-step 监听直接用户输入中的 /jds-slides，持久激活当前会话演示上下文，后续多轮微调无需重复输入；
+// 3. 读取本次演示的 PowerPoint 原稿、本地 .docx/.tex 解析、plotfig 插图直挂、确定性 QA、离线 resvg 看图预览
+//    与 PPTX / PDF 导出，并通过单演示独占导出锁与 deckRevision 乐观锁防并发覆写。
 
-import { randomUUID } from 'node:crypto'
+import { SCIENCE_COMMAND_BY_ID } from './science-commands.js'
+import { hasScienceCommandGesture, ScienceCommandTurns } from './science-gestures.js'
+import { createHash, randomUUID } from 'node:crypto'
 import { mkdir, readFile, realpath, rename, rm, stat, writeFile } from 'node:fs/promises'
 import { basename, isAbsolute, join, relative, resolve, sep } from 'node:path'
-import { locations } from './files.js'
+import { locations, paperDirectory } from './files.js'
 import { getPlotfigFonts } from './plotfig-font-catalog.js'
 import { getSvc } from './research-mode.js'
 import { ingestLocalFile } from './slides-ingest.js'
-import { buildMultiPagePdfFromPngs, buildOfflinePresenterHtml } from './slides-pdf-export.js'
+import { buildMultiPagePdfFromPngs } from './slides-pdf-export.js'
 import { compileDeckToPptx, validatePptxPackage } from './slides-pptx-compiler.js'
 import {
+  atomicPublishPng,
   buildMathSvgMapForSlides,
+  getSlideFontFamilies,
   renderPlotfigToSvgAndPng,
   renderSvgsToPngs,
-  renderTemplateSamplePreviews,
   writeSlidePreview,
 } from './slides-preview.js'
-import { validateDeck, validateDeckOutline } from './slides-qa.js'
+import { validateDeck } from './slides-qa.js'
 import { SlidesStore } from './slides-store.js'
-import { createThemeShellProfile } from './slides-template.js'
-import { renderSlideToSvg } from './slides-template-preview.js'
-import { SLIDES_LAYOUT_REGISTRY, SLIDES_SCENARIOS, SLIDES_THEMES } from './slides-theme.js'
+import { renderTemplateSourcePart } from './slides-source-preview.js'
+import { createThemeShellProfile, inspectTemplateSource } from './slides-template.js'
+import { renderSlideToSvg, resolveSlideRole, resolveSlideTemplateLayout } from './slides-template-preview.js'
+import { SLIDES_SCENARIOS } from './slides-theme.js'
 
-export const SLIDES_SKILL_NAME = 'slides-sci'
-export const SLIDES_SKILL_PROVIDER = 'jadense-slides'
+import { checkDesignPlan, SLIDES_HARNESS_POLICY } from './slides-skill.js'
+export { SLIDES_HARNESS_POLICY }
+
+const SLIDES_COMMAND = SCIENCE_COMMAND_BY_ID['slides-sci']
+export const SLIDES_SKILL_NAME = SLIDES_COMMAND.name
+export const SLIDES_SKILL_PROVIDER = SLIDES_COMMAND.provider
 export const SLIDES_SKILL_SOURCE = 'bundled'
 export const SLIDES_SKILL_RANK = 600
 export const SLIDES_SKILL_DESCRIPTION =
   '科研与竞赛演示文稿：基于课题文献、plotfig 插图与高校/机构 PPTX 模板，离线生成原生可编辑科研与竞赛答辩幻灯片'
 
-const SLIDES_SKILL_GESTURE = /(^|\s)\/([a-z0-9]+(?:-[a-z0-9]+)*)(?=\s|$)/g
 const MAX_UPLOAD_TEMPLATE_BYTES = 80 * 1024 * 1024
 const MAX_IMPORT_IMAGE_BYTES = 30 * 1024 * 1024
 
 export function hasSlidesSkillGesture(messages, skillName = SLIDES_SKILL_NAME) {
-  if (!Array.isArray(messages) || !messages.length) return false
-  for (const msg of messages) {
-    if (!msg || msg.role !== 'user') continue
-    if (msg.source?.kind !== 'user') continue
-    const blocks = typeof msg.content === 'string'
-      ? [{ type: 'text', text: msg.content }]
-      : (Array.isArray(msg.content) ? msg.content : [])
-    for (const block of blocks) {
-      if (block?.type !== 'text' || typeof block.text !== 'string') continue
-      SLIDES_SKILL_GESTURE.lastIndex = 0
-      let match
-      while ((match = SLIDES_SKILL_GESTURE.exec(block.text)) !== null) {
-        if (match[2] === skillName) return true
-      }
-    }
-  }
-  return false
+  return hasScienceCommandGesture(messages, SLIDES_COMMAND, skillName)
 }
-
-export const SLIDES_HARNESS_POLICY = [
-  '## 攻玉科研与竞赛演示文稿准则（/slides-sci 已在本会话开启）',
-  '1. **高校/机构模板优先（Template-First）**：',
-  '   - 开工前先调用 `jadense_slides_template(action="list")` 查看用户已上传的高校/实验室 `.pptx`/`.potx` 模板；若用户工作区内有母版文件，立即用 `action="import"` 导入并用 `read_image` 核验生成的样张安全内容区（Safe Content Rect）。',
-  '   - 无自定义母版时，从 4 套内置原创双语主题（`academic-clean` / `defense-navy` / `competition-swiss` / `grant-crimson`，支持传入任意 `brandHex` 校色自动安全衍生）中匹配最契合场景的主题。',
-  '2. **严谨三阶段编排（禁止直接空想生成）**：',
-  '   - **Stage 1（证据溯源 + 行动标题大纲）**：先使用 `jadense_paper_read`、`jadense_slides_deck(action="ingest_source")`（支持 `.docx`/`.tex`/`.bib`）提取真实数据与引文；将未验证/局限条目写入 `openLedger`，严禁混入结论页；每个正文页标题须通过 Ghost Deck Test（直接陈述核心发现的行动标题，拒绝“实验结果/方法介绍”等空泛标签）；学术答辩必含 `conclusions-qa` 结论驻留页（禁止空白 Thank You 结尾）与 `references` 页。',
-  '   - **Stage 2（模板与插图绑定）**：将已有的 `plotfig` 科研插图通过 `attach_plotfig` 原生无损挂入幻灯片，实验原图通过 `import_image` 保留原始 SHA-256 零拉伸；严禁使用生图模型重绘定量数据曲线。公式直接以 LaTeX 或 `\\ce{...}` 写入 `formula` 图元，由本机离线编译为可双击编辑的原生 OMML。',
-  '   - **Stage 3（确定性 QA + 真实看图复核 + 原生导出）**：生成完毕后必须调用 `validate` 执行确定性学术与版式质检（连续 3 轮仍有阻断项时触发 `needsHuman` 熔断交由用户精调）；用 `preview`（单页或 `contactSheet: true` 2×2 拼版）结合 `read_image` 真实目视核验是否有遮挡校徽横幅或文字溢出；最后调用 `export` 输出原生可编辑 `.pptx`（可选 `.pdf`/`.html`）。',
-  '3. **本地离线与隐私保护**：所有文献精读、公式 OMML 编译、模板无损装配与视觉预览均 100% 在本机离线完成；演讲者备注只写提词要点、时长控制与 `jadense-cite://` 文献溯源链接，绝不泄漏任何内部系统提示词。',
-].join('\n')
 
 async function atomicWriteJson(filePath, data) {
   await mkdir(resolve(filePath, '..'), { recursive: true })
@@ -80,69 +59,39 @@ async function atomicWriteJson(filePath, data) {
   }
 }
 
-function summarizeTemplateForClient(profile) {
-  if (!profile) return null
-  return {
-    templateId: profile.templateId,
-    name: profile.name,
-    filename: profile.filename,
-    sourceFormat: profile.sourceFormat,
-    mode: profile.mode,
-    isDefault: Boolean(profile.isDefault),
-    slideSize: profile.slideSize,
-    layoutCount: profile.layoutCount,
-    sampleSlideCount: profile.sampleSlideCount,
-    theme: {
-      themeName: profile.theme?.themeName || '',
-      fonts: profile.theme?.fonts || {},
-      derivedPalette: profile.theme?.derivedPalette || null,
-    },
-    roleSafeRects: Object.fromEntries(
-      Object.entries(profile.roleLayouts || {}).map(([k, v]) => [k, v?.safeRect || null]),
-    ),
-    titleStyle: profile.roleLayouts?.content?.titlePlaceholder || null,
-    watermarkCount: (profile.roleLayouts?.content?.watermarkRegions || []).length,
-    warnings: profile.warnings || [],
-    analyzedAt: profile.analyzedAt,
-  }
+function deckSourceId(deck) {
+  if (!deck) return ''
+  return deck.sourceId ?? (deck.templateId?.startsWith('builtin-') ? '' : deck.templateId || '')
+}
+
+function sameSource(a, b) {
+  return a?.slideIndex === b?.slideIndex && a?.layoutPath === b?.layoutPath
+}
+
+function orderPlannedSlides(deck) {
+  const order = new Map(deck.designPlan.pages.map((page, i) => [page.id, i]))
+  deck.slides.sort((a, b) => (order.get(a.id) ?? Infinity) - (order.get(b.id) ?? Infinity))
 }
 
 export class SlidesService {
   constructor({
     ctx,
-    account,
     dshHome,
     dataRoot,
-    paperStore = null,
     plotfig = null,
-    authorizeWorkspacePath = null,
     getFonts = getPlotfigFonts,
   }) {
     this.ctx = ctx
-    this.account = account
     this.dshHome = dshHome
-    this.dataRoot = dataRoot
-    this.paperStore = paperStore
     this.plotfig = plotfig
-    this.authorizeWorkspacePath = authorizeWorkspacePath
     this.getFonts = getFonts
     this.store = new SlidesStore(dshHome)
     this.modeFile = join(dataRoot, 'slides-mode.json')
     this.modeLoaded = false
-    this.modeState = { version: 1, skillEnabled: true, defaultThemeId: 'academic-clean', sessions: {} }
+    this.modeState = { version: 1, sessions: {} }
     this.promptCache = new WeakMap()
+    this.commandTurns = new ScienceCommandTurns(SLIDES_COMMAND)
     this.exportLocks = new Set()
-    this.skillInvalidators = new Set()
-  }
-
-  invalidateSkillCatalog() {
-    for (const invalidate of this.skillInvalidators) {
-      try {
-        invalidate()
-      } catch {
-        // 忽略宿主清理期间缓存刷新异常
-      }
-    }
   }
 
   async ensureModeLoaded() {
@@ -151,59 +100,15 @@ export class SlidesService {
       const raw = await readFile(this.modeFile, 'utf8')
       const parsed = JSON.parse(raw)
       if (parsed && typeof parsed === 'object') {
-        const validTheme = SLIDES_THEMES.some(t => t.id === parsed.defaultThemeId)
-          ? parsed.defaultThemeId
-          : 'academic-clean'
         this.modeState = {
           version: 1,
-          skillEnabled: parsed.skillEnabled !== false,
-          defaultThemeId: validTheme,
           sessions: parsed.sessions || {},
         }
       }
     } catch {
-      this.modeState = { version: 1, skillEnabled: true, defaultThemeId: 'academic-clean', sessions: {} }
+      this.modeState = { version: 1, sessions: {} }
     }
     this.modeLoaded = true
-  }
-
-  async getConfig() {
-    await this.ensureModeLoaded()
-    const tplList = await this.store.listTemplates().catch(() => ({ defaultTemplateId: '', templates: [] }))
-    return {
-      skillName: SLIDES_SKILL_NAME,
-      slashTrigger: `/${SLIDES_SKILL_NAME}`,
-      skillEnabled: this.modeState.skillEnabled !== false,
-      defaultThemeId: this.modeState.defaultThemeId || 'academic-clean',
-      defaultTemplateId: tplList.defaultTemplateId || '',
-      templates: (tplList.templates || []).map(summarizeTemplateForClient).filter(Boolean),
-      themes: SLIDES_THEMES.map(t => ({ id: t.id, name: t.name, subtitle: t.subtitle || '' })),
-    }
-  }
-
-  async saveConfig(input = {}) {
-    await this.ensureModeLoaded()
-    let changed = false
-    if (typeof input.skillEnabled === 'boolean' && input.skillEnabled !== this.modeState.skillEnabled) {
-      this.modeState.skillEnabled = input.skillEnabled
-      changed = true
-    }
-    if (typeof input.defaultThemeId === 'string' && SLIDES_THEMES.some(t => t.id === input.defaultThemeId)) {
-      if (this.modeState.defaultThemeId !== input.defaultThemeId) {
-        this.modeState.defaultThemeId = input.defaultThemeId
-        changed = true
-      }
-    }
-    if (input.defaultTemplateId !== undefined) {
-      await this.store.setDefaultTemplate(input.defaultTemplateId || '')
-      changed = true
-    }
-    if (changed) {
-      await this.saveModeState()
-      this.invalidateSkillCatalog()
-      this.ctx?.emit?.('system-prompt/change')
-    }
-    return this.getConfig()
   }
 
   async saveModeState() {
@@ -226,45 +131,27 @@ export class SlidesService {
   }
 
   async buildSkillContent() {
-    const tplList = await this.store.listTemplates().catch(() => ({ defaultTemplateId: '', templates: [] }))
-    const lines = ['## 当前可用高校/机构模板与内置主题']
-    if (tplList.templates.length) {
-      lines.push(`- 已导入自定义模板（${tplList.templates.length} 套）：`)
-      for (const t of tplList.templates.slice(0, 8)) {
-        const defTag = t.isDefault ? ' [默认]' : ''
-        lines.push(`  - \`${t.templateId}\` · ${t.name}（${t.mode}，${t.slideSize?.aspect || '16:9'}）${defTag}`)
-      }
-    } else {
-      lines.push('- 尚未导入自定义高校模板（可提醒用户在右侧「科研PPT」面板上传 `.pptx`/`.potx`，或调用 `jadense_slides_template(action="import")` 导入工作区母版）。')
-    }
-    lines.push(`- 内置原创主题：${SLIDES_THEMES.map(t => `\`${t.id}\`(${t.name})`).join('、')}（均支持指定 \`brandHex\` 校色）。`)
-    lines.push('- 提示：本会话已自动激活科研PPT上下文，后续多轮修改无需用户重复输入 `/slides-sci`。')
-    return `${SLIDES_HARNESS_POLICY}\n\n${lines.join('\n')}`
+    return SLIDES_HARNESS_POLICY
   }
 
   async buildPromptBlocks(session) {
+    if (this.commandTurns.shadowed.has(session)) return { policy: '', context: '' }
     await this.ensureModeLoaded()
-    if (this.modeState.skillEnabled === false || !session?.id || !this.modeState.sessions[session.id]?.enabled) {
+    if (!session?.id || !this.modeState.sessions[session.id]?.enabled) {
       return { policy: '', context: '' }
     }
-    const [tplList, sessState] = await Promise.all([
-      this.store.listTemplates().catch(() => ({ defaultTemplateId: '', templates: [] })),
-      this.store.getSessionState(session.id).catch(() => ({ deckRefs: [], activeDeckId: '', defaultTemplateId: '' })),
-    ])
+    const sessState = await this.store.getSessionState(session.id)
     const lines = ['## 当前会话科研PPT上下文']
-    if (tplList.templates.length) {
-      lines.push(`- 已导入高校/机构模板（${tplList.templates.length} 套）：${tplList.templates.slice(0, 6).map(t => `${t.templateId}(${t.name}, ${t.mode})`).join('；')}`)
-    }
     if (sessState.deckRefs.length) {
       lines.push(`- 当前会话演示文稿（共 ${sessState.deckRefs.length} 份）：`)
       for (const did of sessState.deckRefs.slice(0, 8)) {
         const d = await this.store.getDeck(did).catch(() => null)
         if (!d) continue
         const activeTag = did === sessState.activeDeckId ? ' [当前激活]' : ''
-        lines.push(`  - \`${d.id}\`《${d.title}》（${d.scenario}，${d.slides?.length || 0} 页，模板：${d.templateId || d.themeId}，r${d.deckRevision}）${activeTag}`)
+        lines.push(`  - \`${d.id}\`《${d.title}》（${d.scenario}，${d.slides?.length || 0} 页，${deckSourceId(d) ? '已附原稿' : '空白起稿'}，r${d.deckRevision}）${activeTag}`)
       }
     } else {
-      lines.push('- 当前会话尚未创建演示文稿，请先确认模板与大纲后调用 `jadense_slides_deck(action="create_deck")` 创建。')
+      lines.push('- 当前会话尚未创建演示文稿，阅读原稿并看图后，调用 plan_design 保存逐页视觉方案。')
     }
     return {
       policy: SLIDES_HARNESS_POLICY,
@@ -276,7 +163,6 @@ export class SlidesService {
     const mountSkill = targetCtx => {
       const skills = getSvc(targetCtx, 'skills')
       if (!skills) return
-      let control = null
       const invocation = { modelInvocable: false, userInvocable: true }
       const candidate = {
         name: SLIDES_SKILL_NAME,
@@ -289,17 +175,13 @@ export class SlidesService {
       }
       let disposeSkill = null
       if (typeof skills.registerProvider === 'function') {
-        disposeSkill = skills.registerProvider(ctrl => {
-          control = ctrl || null
+        disposeSkill = skills.registerProvider(() => {
           return {
             name: SLIDES_SKILL_PROVIDER,
             list: async () => {
-              await this.ensureModeLoaded()
-              return this.modeState.skillEnabled === false ? [] : [candidate]
+              return [candidate]
             },
             get: async cand => {
-              await this.ensureModeLoaded()
-              if (this.modeState.skillEnabled === false) return undefined
               const requested = typeof cand === 'string' ? cand : cand?.name
               if (requested && requested !== SLIDES_SKILL_NAME) return undefined
               return {
@@ -323,12 +205,7 @@ export class SlidesService {
           content: SLIDES_HARNESS_POLICY,
         })
       }
-      const invalidate = () => {
-        try { control?.invalidate?.() } catch { /* ignore */ }
-      }
-      this.skillInvalidators.add(invalidate)
       targetCtx.effect?.(() => () => {
-        this.skillInvalidators.delete(invalidate)
         disposeSkill?.()
       })
     }
@@ -400,7 +277,7 @@ export class SlidesService {
       'agent/pre-step',
       async (payload, next) => {
         const session = payload?.agent?.session
-        if (session && hasSlidesSkillGesture(payload?.messages)) {
+        if (session && await this.commandTurns.shouldActivate(scopeCtx, payload)) {
           await this.activateSessionFromSkill(session).catch(() => {})
         }
         return next()
@@ -446,44 +323,25 @@ export class SlidesService {
   }
 
   async resolveProfileForDeck(deck) {
-    if (deck?.templateId) {
-      const prof = await this.store.getTemplateProfile(deck.templateId)
-      if (prof) return prof
+    const sourceId = deckSourceId(deck)
+    if (sourceId) {
+      const profile = await this.store.getDeckSourceProfile(deck.id, sourceId)
+      if (!profile) throw new Error('此稿的 PowerPoint 原件缺失，请重新附上源文件。')
+      return profile
     }
     return createThemeShellProfile({
-      themeId: deck?.themeId || 'academic-clean',
       brandHex: deck?.brandHex || null,
       aspect: deck?.aspect || '16:9',
     })
   }
 
-  async buildClientSlideSvgs(deck, profile) {
-    const slides = Array.isArray(deck?.slides) ? deck.slides : []
-    if (!slides.length) return []
-    const mediaUrlByPath = {}
-    if (profile?.templateId && profile.mode !== 'theme-shell' && profile.mediaFileMap) {
-      for (const [partPath, fileName] of Object.entries(profile.mediaFileMap)) {
-        if (/\.(emf|wmf)$/i.test(fileName)) continue
-        const qs = new URLSearchParams({ templateId: profile.templateId, file: fileName })
-        mediaUrlByPath[partPath] = `/api/jadenseSlides/asset?${qs.toString()}`
-      }
+  async readWorkspaceTemplate(filePath, session) {
+    const { absPath } = await this.resolveWorkspaceFile(filePath, session)
+    const info = await stat(absPath)
+    if (!info.isFile() || info.size > MAX_UPLOAD_TEMPLATE_BYTES) {
+      throw new Error('模板文件不存在或超过 80 MB 限制。')
     }
-    const assetUrlById = {}
-    for (const assetId of Object.keys(deck.assets || {})) {
-      const qs = new URLSearchParams({ deckId: deck.id, assetId })
-      assetUrlById[assetId] = `/api/jadenseSlides/asset?${qs.toString()}`
-    }
-    const mathSvgByLatex = await buildMathSvgMapForSlides(deck, slides, profile).catch(() => ({}))
-    return slides.map((s, idx) =>
-      renderSlideToSvg(deck, s, {
-        profile,
-        mediaUrlByPath,
-        assetUrlById,
-        mathSvgByLatex,
-        slideNumber: idx + 1,
-        totalSlides: slides.length,
-      }),
-    )
+    return { bytes: await readFile(absPath), filename: basename(absPath) }
   }
 
   async getSessionCwd(session) {
@@ -495,106 +353,72 @@ export class SlidesService {
     }
   }
 
-  // ==================== 统一动作路由（客户端 RPC + Agent Tools 共用） ====================
+  async sourceViewPath(session, sha256, kind, index) {
+    const cwd = await this.getSessionCwd(session)
+    const dir = cwd && isAbsolute(cwd)
+      ? await paperDirectory(cwd, join('.jadense', 'slides-previews', 'sources'), true)
+      : join(this.store.root, 'source-previews')
+    return join(dir, `${sha256}-${kind}-${index}.png`)
+  }
+
+  async verifyDesignPlan(plan, profile, session) {
+    checkDesignPlan(plan, profile)
+    for (const view of plan.sourceViews || []) {
+      const path = await this.sourceViewPath(session, profile.sha256, view.kind, view.index)
+      try {
+        await stat(path)
+      } catch (error) {
+        if (error.code !== 'ENOENT') throw error
+        throw new Error(`本次原稿尚无 ${view.kind} 第 ${view.index} 项的预览。请先调用 preview_source 并用 read_image 看图。`)
+      }
+    }
+  }
+
+  // ==================== 统一动作路由（AI 技能） ====================
 
   async handle(input = {}, session = null, _signal = null, exec = null) {
-    const action = String(input.action || 'get_state').trim()
+    const action = String(input.action || 'inspect').trim()
 
-    // ---------- 1. 模板管理 ----------
-    if (action === 'list_templates') {
-      const res = await this.store.listTemplates()
-      return {
-        defaultTemplateId: res.defaultTemplateId,
-        templates: res.templates.map(summarizeTemplateForClient),
-        builtinThemes: SLIDES_THEMES.map(t => ({
-          id: t.id, name: t.name, nameEn: t.nameEn, description: t.description,
-          primaryHex: t.primaryHex, secondaryHex: t.secondaryHex, surfaceHex: t.surfaceHex,
-        })),
-        scenarios: Object.values(SLIDES_SCENARIOS).map(s => ({
-          id: s.id, label: s.label, category: s.category, defaultDurationMin: s.defaultDurationMin,
-        })),
-      }
-    }
-
-    if (action === 'import_template') {
+    // 读取工作区原件，或当前演示附带的源文件。
+    if (action === 'inspect_source' || action === 'preview_source') {
+      if (input.filePath && input.deckId) throw new Error('请用 filePath 或 deckId 指定一份原稿。')
       let bytes
-      let filename = input.filename || 'template.pptx'
-      if (input.fileBase64 && !exec) {
-        const cleanB64 = String(input.fileBase64).replace(/^data:[^;]+;base64,/, '').replace(/\s+/g, '')
-        bytes = Buffer.from(cleanB64, 'base64')
-        if (bytes.length > MAX_UPLOAD_TEMPLATE_BYTES) throw new Error('上传模板文件超出 80 MB 限制。')
-      } else if (input.filePath) {
-        const { absPath } = await this.resolveWorkspaceFile(input.filePath, session, { mustExist: true })
-        const info = await stat(absPath)
-        if (!info.isFile() || info.size > MAX_UPLOAD_TEMPLATE_BYTES) {
-          throw new Error('模板文件不存在或超过 80 MB 限制。')
-        }
-        bytes = await readFile(absPath)
-        filename = basename(absPath)
+      if (input.filePath) {
+        bytes = (await this.readWorkspaceTemplate(input.filePath, session)).bytes
       } else {
-        throw new Error('请提供工作区模板路径（filePath）或上传 .pptx/.potx 文件。')
+        const deckId = await this.resolveDeckId(input, session)
+        const deck = await this.store.getDeck(deckId)
+        const sourceId = deckSourceId(deck)
+        if (sourceId) bytes = await this.store.readDeckSourceBytes(deckId, sourceId)
       }
-
-      const profile = await this.store.importTemplate({
-        bytes,
-        filename,
-        name: input.name || '',
-        scope: input.scope || 'global',
-      })
-      if (input.setDefault) {
-        await this.store.setDefaultTemplate(profile.templateId)
+      if (!bytes) throw new Error('未找到模板原件。请提供用户的 .pptx 或 .potx 文件。')
+      if (action === 'inspect_source') {
+        const kind = input.kind ?? 'slides'
+        const startIndex = input.startIndex ?? 1
+        const pageSize = input.pageSize ?? (input.detail ? 1 : 20)
+        if (!['slides', 'layouts', 'masters'].includes(kind) || !Number.isSafeInteger(startIndex) || startIndex < 1 ||
+            !Number.isSafeInteger(pageSize) || pageSize < 1 || pageSize > 50) {
+          throw new Error('kind 应为 slides、layouts 或 masters，startIndex 从 1 开始，每次可取 1–50 条。')
+        }
+        const source = inspectTemplateSource(bytes, { kind, startIndex, pageSize, detail: input.detail === true })
+        const total = { slides: source.slideCount, layouts: source.layoutCount, masters: source.masterCount }[kind]
+        return {
+          slideSize: source.slideSize, masterCount: source.masterCount, layoutCount: source.layoutCount, slideCount: source.slideCount,
+          [kind]: source[kind], nextStartIndex: startIndex + pageSize <= total ? startIndex + pageSize : null,
+        }
       }
-      const cwd = await this.getSessionCwd(session)
-      const previews = await renderTemplateSamplePreviews(this.store, profile.templateId, {
-        cwd: cwd || null,
-        catalog: await this.getFonts().catch(() => null),
-      }).catch(() => ({}))
-
-      return {
-        template: summarizeTemplateForClient({ ...profile, isDefault: Boolean(input.setDefault) }),
-        file_path: previews.workspacePreviewPath || previews.contentPreviewPath || null,
-        previews: {
-          coverUrl: `/api/jadenseSlides/asset?templateId=${encodeURIComponent(profile.templateId)}&preview=cover`,
-          contentUrl: `/api/jadenseSlides/asset?templateId=${encodeURIComponent(profile.templateId)}&preview=content`,
-        },
+      const kind = input.kind ?? 'slides'
+      const index = input.index ?? input.slideIndex
+      if (!['slides', 'layouts', 'masters'].includes(kind) || !Number.isSafeInteger(index) || index < 1) {
+        throw new Error('请用 kind 和从 1 开始的 index 指定原稿中的样页、版式或母版。')
       }
+      const sha256 = createHash('sha256').update(bytes).digest('hex')
+      const filePath = await this.sourceViewPath(session, sha256, kind, index)
+      const { png, warnings } = await renderTemplateSourcePart(bytes, { kind, index }, { catalog: await this.getFonts().catch(() => null) })
+      await atomicPublishPng(filePath, png)
+      return { kind, index, file_path: filePath, warnings, next: '用 read_image 打开此 PNG，记录可见背景与构图。' }
     }
 
-    if (action === 'inspect_template') {
-      const profile = await this.store.getTemplateProfile(input.templateId)
-      if (!profile) throw new Error(`未找到模板 ${input.templateId || ''}。`)
-      const cwd = await this.getSessionCwd(session)
-      const previews = profile.mode !== 'theme-shell'
-        ? await renderTemplateSamplePreviews(this.store, profile.templateId, {
-            cwd: cwd || null,
-            catalog: await this.getFonts().catch(() => null),
-          }).catch(() => ({}))
-        : {}
-      return {
-        template: summarizeTemplateForClient(profile),
-        sampleSlides: (profile.sampleSlides || []).map(s => ({
-          slideIndex: s.slideIndex,
-          inferredRole: s.inferredRole,
-          safeRect: s.safeRect,
-          slotCount: (s.textSlots || []).length,
-          chromeCount: (s.chromeShapeIds || []).length,
-        })),
-        file_path: previews.workspacePreviewPath || previews.contentPreviewPath || null,
-      }
-    }
-
-    if (action === 'set_default_template') {
-      const prefs = await this.store.setDefaultTemplate(input.templateId || '')
-      if (session?.id) await this.store.setSessionDefaultTemplate(session.id, input.templateId || '')
-      return { defaultTemplateId: prefs.defaultTemplateId }
-    }
-
-    if (action === 'delete_template') {
-      if (exec) throw new Error('为保护模板资产，请由用户在「科研PPT」面板删除自定义模板。')
-      return this.store.deleteTemplate(input.templateId)
-    }
-
-    // ---------- 2. 本地科研素材解析 (.docx / .tex / .bib) ----------
     if (action === 'ingest_source') {
       const { absPath } = await this.resolveWorkspaceFile(input.filePath, session, { mustExist: true })
       const parsed = await ingestLocalFile(absPath)
@@ -618,36 +442,10 @@ export class SlidesService {
     }
 
     // ---------- 3. 会话与演示文稿视图状态 ----------
-    if (action === 'get_state' || action === 'list') {
-      const [tplRes, allDecks, sessState] = await Promise.all([
-        this.store.listTemplates(),
-        this.store.listDecks(),
-        session?.id ? this.store.getSessionState(session.id) : Promise.resolve({ deckRefs: [], activeDeckId: '' }),
-      ])
-      const activeDeckId = input.deckId || sessState.activeDeckId || sessState.deckRefs[0] || allDecks[0]?.id || ''
-      const activeDeck = activeDeckId ? await this.store.getDeck(activeDeckId).catch(() => null) : null
-      const profile = activeDeck ? await this.resolveProfileForDeck(activeDeck) : null
-      const slideSvgs = activeDeck && action === 'get_state'
-        ? await this.buildClientSlideSvgs(activeDeck, profile)
-        : undefined
-      return {
-        sessionId: session?.id || '',
-        activeDeckId: activeDeck?.id || '',
-        sessionDeckIds: sessState.deckRefs,
-        decks: allDecks,
-        deck: activeDeck,
-        profile: summarizeTemplateForClient(profile),
-        slideSvgs,
-        defaultTemplateId: tplRes.defaultTemplateId,
-        templates: tplRes.templates.map(summarizeTemplateForClient),
-        builtinThemes: SLIDES_THEMES.map(t => ({
-          id: t.id, name: t.name, nameEn: t.nameEn, description: t.description,
-          primaryHex: t.primaryHex, secondaryHex: t.secondaryHex,
-        })),
-        scenarios: Object.values(SLIDES_SCENARIOS).map(s => ({
-          id: s.id, label: s.label, category: s.category, defaultDurationMin: s.defaultDurationMin,
-        })),
-      }
+    if (action === 'list') {
+      const state = session?.id ? await this.store.getSessionState(session.id) : null
+      const decks = await this.store.listDecks()
+      return { decks: state ? decks.filter(d => state.deckRefs.includes(d.id)) : decks, activeDeckId: state?.activeDeckId || '' }
     }
 
     if (action === 'inspect') {
@@ -660,15 +458,16 @@ export class SlidesService {
           ? deck.slides.find(s => s.id === input.slideId)
           : deck.slides[input.slideIndex]
         if (!slide) throw new Error('未找到指定的幻灯片页。')
-        return { deckId: deck.id, deckRevision: deck.deckRevision, slide, safeRect: profile.roleLayouts?.content?.safeRect }
+        const layout = resolveSlideTemplateLayout(deck, slide, profile)
+        return { deckId: deck.id, deckRevision: deck.deckRevision, slide, safeRect: layout.safeRect }
       }
       return {
         deckId: deck.id,
         title: deck.title,
         scenario: deck.scenario,
         durationMin: deck.durationMin,
-        templateId: deck.templateId || '',
-        themeId: deck.themeId,
+        sourceId: deckSourceId(deck),
+        designPlan: deck.designPlan || null,
         deckRevision: deck.deckRevision,
         safeRect: profile.roleLayouts?.content?.safeRect,
         openLedger: deck.openLedger,
@@ -676,8 +475,10 @@ export class SlidesService {
         slides: deck.slides.map((s, i) => ({
           index: i,
           id: s.id,
-          role: s.role || 'content',
+          role: resolveSlideRole(s),
           layout: s.layout || 'bullets-visual',
+          templateSource: s.templateSource,
+          ...(s.previousSource && { needsSourceReview: true }),
           title: s.title || '',
           hasNotes: Boolean(s.notes),
           hasFormula: Boolean(s.formula || s.elements?.some(e => e.kind === 'formula')),
@@ -688,76 +489,91 @@ export class SlidesService {
     }
 
     // ---------- 4. 创建与编辑演示文稿 ----------
-    if (action === 'create_deck') {
-      const prefs = await this.store.getPreferences()
-      const templateId = input.templateId !== undefined ? input.templateId : (prefs.defaultTemplateId || '')
-      const deck = await this.store.createDeck({
-        title: input.title || '未命名科研PPT',
-        scenario: input.scenario || 'defense',
-        durationMin: input.durationMin || SLIDES_SCENARIOS[input.scenario]?.defaultDurationMin || 15,
-        themeId: input.themeId || 'academic-clean',
-        brandHex: input.brandHex || null,
-        aspect: input.aspect || '16:9',
-        templateId,
-        slides: Array.isArray(input.slides) ? input.slides : [],
-        evidenceLedger: input.evidenceLedger || [],
-        openLedger: input.openLedger || [],
-        sessionId: session?.id || null,
-      })
-      const profile = await this.resolveProfileForDeck(deck)
-      const outlineCheck = validateDeckOutline(deck)
-      return {
-        deckId: deck.id,
-        deckRevision: deck.deckRevision,
-        title: deck.title,
-        slideCount: deck.slides.length,
-        templateMode: profile.mode,
-        safeRect: profile.roleLayouts?.content?.safeRect,
-        outlineCheck,
-        slideIds: deck.slides.map(s => s.id),
+    if (action === 'plan_design') {
+      const plan = input.designPlan
+      const source = input.filePath ? await this.readWorkspaceTemplate(input.filePath, session) : null
+      const validateSource = profile => this.verifyDesignPlan(plan, profile, session)
+      let saved
+      if (input.deckId) {
+        const deck = await this.store.getDeck(input.deckId)
+        if (!deck) throw new Error('未找到要修订方案的演示文稿。')
+        const oldSourceId = deckSourceId(deck)
+        const applyPlan = async profile => {
+          await validateSource(profile)
+          for (const page of plan.pages) {
+            const slide = deck.slides.find(s => s.id === page.id)
+            if (!slide) continue
+            if (oldSourceId !== (profile?.templateId || '') || !sameSource(slide.templateSource, page.templateSource)) {
+              if (Object.keys(slide.slotFills || {}).length || slide.keepShapeIds?.length) {
+                slide.previousSource = { sourceId: oldSourceId, templateSource: slide.templateSource, slotFills: slide.slotFills, keepShapeIds: slide.keepShapeIds }
+                delete slide.slotFills
+              }
+              delete slide.keepShapeIds
+              slide.templateSource = page.templateSource
+            }
+          }
+        }
+        if (!source) await applyPlan(oldSourceId ? await this.resolveProfileForDeck(deck) : null)
+        deck.designPlan = plan
+        orderPlannedSlides(deck)
+        saved = await this.store.saveDeck(deck, { source, validateSource: applyPlan, expectedRevision: input.expectedRevision ?? deck.deckRevision })
+      } else {
+        if (!source) await validateSource(null)
+        saved = await this.store.createDeck({
+          title: input.title, scenario: input.scenario, durationMin: input.durationMin ?? SLIDES_SCENARIOS[input.scenario]?.defaultDurationMin,
+          brandHex: input.brandHex, aspect: input.aspect, designPlan: plan, source, validateSource,
+          evidenceLedger: input.evidenceLedger, openLedger: input.openLedger, sessionId: session?.id,
+        })
       }
+      return { deckId: saved.id, sourceId: saved.sourceId, deckRevision: saved.deckRevision, plannedPages: plan.pages.map(p => p.id) }
     }
 
-    if (action === 'upsert_slide' || action === 'update_slide') {
+    if (action === 'upsert_slide') {
       const deckId = await this.resolveDeckId(input, session)
       const deck = await this.store.getDeck(deckId)
       if (!deck) throw new Error(`演示文稿 ${deckId} 不存在。`)
       const incoming = input.slide && typeof input.slide === 'object' ? input.slide : input
-      const slideId = incoming.id || input.slideId || ''
-      const existingIdx = slideId
-        ? deck.slides.findIndex(s => s.id === slideId)
-        : (Number.isInteger(input.slideIndex) ? input.slideIndex : -1)
-
+      const slideId = incoming.id || input.slideId || (Number.isInteger(input.slideIndex) && deck.slides[input.slideIndex]?.id)
+      const existingIdx = deck.slides.findIndex(s => s.id === slideId)
       const cleanFields = {}
       for (const key of [
         'title', 'subtitle', 'role', 'layout', 'sectionLabel', 'meta', 'bullets', 'body',
         'columns', 'table', 'chart', 'formula', 'image', 'kpis', 'steps', 'takeaway',
         'qaHeading', 'qaDetails', 'elements', 'notes', 'citations', 'footerCitation',
-        'backLinkSlideId', 'backLinkLabel', 'derivedNumbers', 'slotFills',
+        'backLinkSlideId', 'backLinkLabel', 'derivedNumbers', 'slotFills', 'keepShapeIds', 'templateSource',
       ]) {
         if (incoming[key] !== undefined) cleanFields[key] = incoming[key]
       }
 
+      const planned = deck.designPlan?.pages.find(p => p.id === slideId)
+      if (!planned) throw new Error('请先用 plan_design 为此页面指定 id、信息与构图，再制作页面。')
+      if (cleanFields.templateSource !== undefined && !sameSource(cleanFields.templateSource, planned.templateSource)) {
+        throw new Error('选用的原稿版式与视觉方案不一致，请先用 plan_design 更新方案。')
+      }
+      cleanFields.templateSource = planned.templateSource
       let savedSlide
       if (existingIdx >= 0 && existingIdx < deck.slides.length) {
         savedSlide = { ...deck.slides[existingIdx], ...cleanFields }
         deck.slides[existingIdx] = savedSlide
       } else {
         savedSlide = {
-          id: slideId || `s-${deck.slides.length + 1}-${randomUUID().slice(0, 4)}`,
-          role: cleanFields.role || (cleanFields.layout === 'cover' ? 'cover' : 'content'),
+          id: slideId,
+          role: resolveSlideRole(cleanFields),
           layout: cleanFields.layout || 'bullets-visual',
-          title: cleanFields.title || `第 ${deck.slides.length + 1} 页`,
+          title: cleanFields.title || planned.message,
           ...cleanFields,
         }
-        if (Number.isInteger(input.insertAt) && input.insertAt >= 0 && input.insertAt <= deck.slides.length) {
-          deck.slides.splice(input.insertAt, 0, savedSlide)
-        } else {
-          deck.slides.push(savedSlide)
-        }
+        deck.slides.push(savedSlide)
       }
 
-      const saved = await this.store.saveDeck(deck, { expectedRevision: input.expectedRevision ?? null })
+      if (savedSlide.templateSource != null || savedSlide.keepShapeIds != null || savedSlide.slotFills != null) {
+        resolveSlideTemplateLayout(deck, savedSlide, await this.resolveProfileForDeck(deck))
+      }
+      if (savedSlide.previousSource && Object.keys(cleanFields).some(key => key !== 'templateSource' && key !== 'notes')) {
+        delete savedSlide.previousSource
+      }
+      orderPlannedSlides(deck)
+      const saved = await this.store.saveDeck(deck, { expectedRevision: input.expectedRevision ?? deck.deckRevision })
       return {
         deckId: saved.id,
         deckRevision: saved.deckRevision,
@@ -782,7 +598,11 @@ export class SlidesService {
       }
       for (const rest of byId.values()) nextSlides.push(rest)
       deck.slides = nextSlides
-      const saved = await this.store.saveDeck(deck, { expectedRevision: input.expectedRevision ?? null })
+      if (deck.designPlan) {
+        const planned = new Map(deck.designPlan.pages.map(p => [p.id, p]))
+        deck.designPlan.pages = [...new Set([...order, ...planned.keys()])].map(id => planned.get(id)).filter(Boolean)
+      }
+      const saved = await this.store.saveDeck(deck, { expectedRevision: input.expectedRevision ?? deck.deckRevision })
       return { deckId: saved.id, deckRevision: saved.deckRevision, slideIds: saved.slides.map(s => s.id) }
     }
 
@@ -791,33 +611,9 @@ export class SlidesService {
       const deck = await this.store.getDeck(deckId)
       if (!deck) throw new Error(`演示文稿 ${deckId} 不存在。`)
       deck.slides = deck.slides.filter(s => s.id !== input.slideId)
-      const saved = await this.store.saveDeck(deck, { expectedRevision: input.expectedRevision ?? null })
+      if (deck.designPlan) deck.designPlan.pages = deck.designPlan.pages.filter(p => p.id !== input.slideId)
+      const saved = await this.store.saveDeck(deck, { expectedRevision: input.expectedRevision ?? deck.deckRevision })
       return { deckId: saved.id, deckRevision: saved.deckRevision, slideCount: saved.slides.length }
-    }
-
-    if (action === 'bind_template') {
-      const deckId = await this.resolveDeckId(input, session)
-      const deck = await this.store.getDeck(deckId)
-      if (!deck) throw new Error(`演示文稿 ${deckId} 不存在。`)
-      if (input.templateId !== undefined) {
-        if (input.templateId) {
-          const exists = await this.store.getTemplateProfile(input.templateId)
-          if (!exists) throw new Error(`模板 ${input.templateId} 不存在。`)
-        }
-        deck.templateId = input.templateId || ''
-      }
-      if (input.themeId) deck.themeId = input.themeId
-      if (input.brandHex !== undefined) deck.brandHex = input.brandHex || null
-      if (input.aspect) deck.aspect = input.aspect
-      const saved = await this.store.saveDeck(deck, { expectedRevision: input.expectedRevision ?? null })
-      const profile = await this.resolveProfileForDeck(saved)
-      return {
-        deckId: saved.id,
-        deckRevision: saved.deckRevision,
-        templateId: saved.templateId,
-        themeId: saved.themeId,
-        profile: summarizeTemplateForClient(profile),
-      }
     }
 
     // ---------- 5. plotfig 插图无损挂载 & 工作区实验原图导入 ----------
@@ -919,25 +715,32 @@ export class SlidesService {
       const deckId = await this.resolveDeckId(input, session)
       const deck = await this.store.getDeck(deckId)
       if (!deck) throw new Error(`演示文稿 ${deckId} 不存在。`)
+      const selectors = ['slideId', 'slideIndex', 'slideIndices', 'startIndex'].filter(key => Object.hasOwn(input, key))
+      if (selectors.length > 1) throw new Error('预览仅接受一种页面定位方式：slideId、slideIndex、slideIndices 或 startIndex。')
+      const contactSheet = input.contactSheet ?? (Array.isArray(input.slideIndices) && input.slideIndices.length > 1)
+      if (typeof contactSheet !== 'boolean') throw new Error('contactSheet 必须是布尔值。')
+      let indices = [0]
+      if (selectors[0] === 'slideIndices') {
+        indices = input.slideIndices
+      } else if (selectors[0] === 'slideId') {
+        const found = deck.slides.findIndex(s => s.id === input.slideId)
+        if (found < 0) throw new Error(`未找到需要预览的页面：${input.slideId}`)
+        indices = [found]
+      } else if (selectors[0] === 'slideIndex') {
+        indices = [input.slideIndex]
+      } else if (contactSheet || selectors[0] === 'startIndex') {
+        const start = selectors[0] === 'startIndex' ? input.startIndex : 0
+        if (!contactSheet || !Number.isSafeInteger(start) || start < 0 || start >= deck.slides.length) {
+          throw new Error('接触表的 startIndex 必须指向现有页面，从 0 开始。')
+        }
+        indices = Array.from({ length: Math.min(4, deck.slides.length - start) }, (_, i) => start + i)
+      }
       const profile = await this.resolveProfileForDeck(deck)
       const mediaUrlByPath = profile.templateId && profile.mode !== 'theme-shell'
-        ? await this.store.readTemplateMediaMap(profile.templateId)
+        ? await this.store.readDeckSourceMediaMap(deckId, profile.templateId)
         : {}
       const assetsById = await this.store.readAllDeckAssets(deckId)
       const cwd = await this.getSessionCwd(session)
-
-      let indices = [0]
-      if (Array.isArray(input.slideIndices) && input.slideIndices.length) {
-        indices = input.slideIndices
-      } else if (input.slideId) {
-        const found = deck.slides.findIndex(s => s.id === input.slideId)
-        if (found >= 0) indices = [found]
-      } else if (Number.isInteger(input.slideIndex)) {
-        indices = [input.slideIndex]
-      } else if (input.contactSheet) {
-        const start = Number.isInteger(input.startIndex) ? input.startIndex : 0
-        indices = [start, start + 1, start + 2, start + 3].filter(i => i < deck.slides.length)
-      }
 
       return writeSlidePreview({
         deck,
@@ -946,7 +749,7 @@ export class SlidesService {
         mediaUrlByPath,
         assetsById,
         cwd,
-        contactSheet: Boolean(input.contactSheet),
+        contactSheet,
         showSafeRect: Boolean(input.showSafeRect),
         catalog: await this.getFonts().catch(() => null),
       })
@@ -980,7 +783,7 @@ export class SlidesService {
       return report
     }
 
-    // ---------- 8. 原生可编辑 .pptx / 离线 .pdf / 离线 .html 导出 ----------
+    // PowerPoint 与 PDF 文件交付。
     if (action === 'export') {
       const deckId = await this.resolveDeckId(input, session)
       if (this.exportLocks.has(deckId)) {
@@ -992,13 +795,27 @@ export class SlidesService {
       try {
         const deck = await this.store.getDeck(deckId)
         if (!deck) throw new Error(`演示文稿 ${deckId} 不存在。`)
-        const format = ['pptx', 'pdf', 'html'].includes(input.format) ? input.format : 'pptx'
+        const unassigned = deck.sourceId && deck.slides.filter(s => !s.templateSource)
+        if (unassigned?.length) {
+          throw new Error(`原稿已绑定，请先为以下页面选择原生版式或样页再导出：${unassigned.map(s => s.id).join('、')}`)
+        }
+        if (deck.designPlan) {
+          const ids = deck.slides.map(s => s.id)
+          const planned = deck.designPlan.pages.map(p => p.id)
+          if (ids.length !== planned.length || ids.some((id, i) => id !== planned[i])) {
+            throw new Error('实际页面与视觉方案的页序或数量不一致。请完成计划中的页面，或修订方案后导出。')
+          }
+          const rebound = deck.slides.filter(s => s.previousSource)
+          if (rebound.length) throw new Error(`以下页面已改用另一份原稿或版式，请用 upsert_slide 重新安排页面内容和保留对象后导出：${rebound.map(s => s.id).join('、')}`)
+        }
+        const format = input.format ?? 'pptx'
+        if (!['pptx', 'pdf'].includes(format)) throw new Error('请选择 PPTX 或 PDF 格式。')
         const profile = await this.resolveProfileForDeck(deck)
         const assetsById = await this.store.readAllDeckAssets(deckId)
         const safeStem = (String(input.filename || deck.title || 'presentation')
           .trim()
           .replace(/[\\/:*?"<>|\s]+/g, '-')
-          .replace(/\.(pptx|pdf|html)$/i, '')
+          .replace(/\.(pptx|pdf)$/i, '')
           .slice(0, 64)) || 'presentation'
         const outFilename = `${safeStem}.${format}`
 
@@ -1007,7 +824,7 @@ export class SlidesService {
 
         if (format === 'pptx') {
           const templateBytes = profile.templateId && profile.mode !== 'theme-shell'
-            ? await this.store.readTemplateBytes(profile.templateId)
+            ? await this.store.readDeckSourceBytes(deckId, profile.templateId)
             : null
           const mathFallbackByLatex = await buildMathSvgMapForSlides(deck, deck.slides, profile, {
             includePngFallback: true,
@@ -1025,7 +842,7 @@ export class SlidesService {
           }
         } else {
           const mediaUrlByPath = profile.templateId && profile.mode !== 'theme-shell'
-            ? await this.store.readTemplateMediaMap(profile.templateId)
+            ? await this.store.readDeckSourceMediaMap(deckId, profile.templateId)
             : {}
           const assetUrlById = {}
           for (const [aid, meta] of Object.entries(assetsById)) {
@@ -1044,20 +861,16 @@ export class SlidesService {
               totalSlides: deck.slides.length,
             }),
           )
-          if (format === 'html') {
-            outBytes = Buffer.from(buildOfflinePresenterHtml(deck, slideSvgs, { profile }), 'utf8')
-          } else {
-            const pngs = await renderSvgsToPngs(slideSvgs, {
-              maxWidth: 1600,
-              catalog: await this.getFonts().catch(() => null),
-            })
-            outBytes = buildMultiPagePdfFromPngs(pngs, { title: deck.title })
-          }
+          const pngs = await renderSvgsToPngs(slideSvgs, {
+            maxWidth: 1600, catalog: await this.getFonts().catch(() => null),
+            extraFamilies: getSlideFontFamilies(deck, deck.slides, profile),
+          })
+          outBytes = buildMultiPagePdfFromPngs(pngs, { title: deck.title })
         }
 
         const artifact = await this.store.saveExportArtifact(deckId, outFilename, outBytes, format)
         let workspaceSavedPath = null
-        if (input.saveToWorkspace || input.outputPath) {
+        if (input.outputPath || (input.saveToWorkspace !== false && await this.getSessionCwd(session))) {
           const targetRel = input.outputPath || join('slides', outFilename)
           const { absPath } = await this.resolveWorkspaceFile(targetRel, session, { mustExist: false })
           await mkdir(resolve(absPath, '..'), { recursive: true })
@@ -1065,7 +878,6 @@ export class SlidesService {
           workspaceSavedPath = absPath
         }
 
-        const downloadUrl = `/api/jadenseSlides/export?deckId=${encodeURIComponent(deckId)}&file=${encodeURIComponent(artifact.filename)}`
         return {
           deckId,
           format,
@@ -1073,7 +885,6 @@ export class SlidesService {
           size: artifact.size,
           filePath: workspaceSavedPath || artifact.filePath,
           workspaceSavedPath,
-          downloadUrl,
           validation: packageValidation,
         }
       } finally {

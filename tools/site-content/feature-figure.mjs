@@ -5,13 +5,15 @@ import { renderFigureTypesetting } from './figure-typesetting.mjs'
 
 const copy = {
   zh: {
-    title: '可编辑科研绘图', guide: '查看绘图指南', prompt: 'AI 按需组合绘图方式', routes: '绘图方式',
+    title: '<span>科研绘图，</span><span>改图不重画</span>', guide: '查看绘图指南', prompt: 'AI 按需组合绘图方式', routes: '绘图方式',
+    intro: '把数据图表、矢量示意与 AI 配图组合成期刊多面板图版。数据更新时只换曲线，标注与排版原封不动；细节随时手调，直接导出印刷级成图。',
     methods: ['矢量绘图', '数据图表', 'AI 生图', '代码绘图'], editing: '用户正在编辑',
     plate: '地表形态与剖面', map: '等高线', relief: '立体地形', section: '沿 A–A′ 的剖面',
     alt: '同一处示意地形的等高线和立体形貌。沿橙色取样线绘出的剖面作为独立图层保留在图版中。',
   },
   en: {
-    title: 'Editable scientific figures', guide: 'Read the figure guide', prompt: 'AI combines drawing methods', routes: 'Drawing methods',
+    title: 'Journal figures you never redraw', guide: 'Read the figure guide', prompt: 'AI combines drawing methods', routes: 'Drawing methods',
+    intro: 'Combine data plots, vector diagrams, and AI artwork into one journal-width plate. Refresh data curves without disturbing labels or column layout, fine-tune any detail by hand, and export print-ready SVG, PDF, or PNG.',
     methods: ['Vector drawing', 'Data charts', 'AI image generation', 'Code-based drawing'], editing: 'User is editing',
     plate: 'Surface topography', map: 'Contour map', relief: 'Shaded relief', section: 'Section along A–A′',
     alt: 'Contours and shaded relief show one illustrative landform. The editable profile follows the orange transect through the map.',
@@ -183,6 +185,7 @@ export function renderFigureFeature({lang}) {
   return `<section id="figure-story" class="figure-feature" aria-labelledby="figure-feature-title"><div class="figure-feature-inner">
     <header class="figure-feature-heading"><h2 id="figure-feature-title">${c.title}</h2>
       <a class="inline-action" href="guide.html#figures">${c.guide} ${icon('arrow')}</a></header>
+    <p class="figure-feature-intro">${c.intro}</p>
     <div class="figure-flow">${artwork()}
       <div class="figure-sources"><h3>${c.prompt}</h3>
         <ul class="figure-methods" data-reveal aria-label="${c.routes}">${c.methods.map((name,i)=>`<li class="figure-method figure-method--${sources[i]}">

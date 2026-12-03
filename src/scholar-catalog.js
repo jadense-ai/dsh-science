@@ -1,7 +1,10 @@
 // 文献检索技能与工具管理共用的 25 源目录、令牌元信息、CNKI / Web of Science 查询规划契约（零 Node 依赖，Host 与客户端共享）。
 
-export const SCHOLAR_SKILL_NAME = 'scholar-search'
-export const SCHOLAR_SKILL_PROVIDER = 'jadense-scholar'
+import { SCIENCE_COMMAND_BY_ID } from './science-commands.js'
+
+export const SCHOLAR_COMMAND = SCIENCE_COMMAND_BY_ID['scholar-search']
+export const SCHOLAR_SKILL_NAME = SCHOLAR_COMMAND.name
+export const SCHOLAR_SKILL_PROVIDER = SCHOLAR_COMMAND.provider
 export const SCHOLAR_SKILL_SOURCE = 'bundled'
 export const SCHOLAR_SKILL_RANK = 600
 

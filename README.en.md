@@ -18,7 +18,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/jadense-ai/dsh-science/releases/download/v1.0.2/jadense-dsh-science-1.0.2.tgz"><strong>⬇️ Download v1.0.2 Plugin (.tgz)</strong></a> ·
+  <a href="https://github.com/jadense-ai/dsh-science/releases/download/v1.0.3/jadense-dsh-science-1.0.3.tgz"><strong>⬇️ Download v1.0.3 Plugin (.tgz)</strong></a> ·
   <a href="https://jadense-ai.github.io/dsh-science/en/">🌐 Live Demo</a> ·
   <a href="#quick-start">⚡ 3-Minute Start</a> ·
   <a href="#editable-paper-figures">🎨 8 Editable Paper Figures</a> ·
@@ -59,6 +59,8 @@
 - **Built-in Literature Search & Open Skills**: Search arXiv, PubMed, Crossref, OpenAlex, Semantic Scholar, and Google Scholar directly from your machine and save papers in one click. Install open-source skills from GitHub for systematic literature screening, statistical analysis, and pre-submission checks without signing in. [Research workshop guide →](https://jadense-ai.github.io/dsh-science/en/guide.html#workshop)
 - **Optional Cloud Sync & Project Download**: Connect a [Jadense China](https://jadense.cn) account whenever you want to use account chat/image models, personal cloud files, saved papers, or download existing cloud research projects to your computer with resumable file transfers. Leaving it disconnected has zero impact on local features. [Project migration guide →](https://jadense-ai.github.io/dsh-science/en/guide.html#migration) · [Full feature overview →](https://jadense-ai.github.io/dsh-science/en/features.html)
 
+Use `/jds-slides` in chat with your material, time limit, and any PowerPoint file supplied by your university or event. The AI inspects its native layouts and previews its backgrounds, logos, and available space. It plans the composition of each slide, builds representative pages, and reviews the full deck. The editable PPTX and optional PDF are saved to your workspace.
+
 ---
 
 <a id="quick-start"></a>
@@ -71,9 +73,11 @@
 2. **No Python, no account needed**: PDF parsing, reflowed reading, notes, and vector figure editing all ship offline inside the plugin.
 3. **Chat model**: Paper Q&A and script plotting use whichever chat model you already set up in DSH; optional AI bitmap generation supports your own API keys (BYOK) or a Jadense account.
 
-### Step 1: Download & Install (Desktop)
+### Step 1: Install the plugin (Desktop)
 
-Download **[jadense-dsh-science-1.0.2.tgz](https://github.com/jadense-ai/dsh-science/releases/download/v1.0.2/jadense-dsh-science-1.0.2.tgz)** and keep its original `.tgz` filename **without extracting it**.
+To install this release from npm on Windows Desktop, enter `@jadense/dsh-science@1.0.3` under **Plugins → Add plugin**, install it, then select **Enable now**. For a terminal installation, quit the host, run `dsh plugin --profile desktop add @jadense/dsh-science@1.0.3`, then reopen it.
+
+You can also download the archive. Keep its original filename and follow the steps below with the archive intact. [Download jadense-dsh-science-1.0.3.tgz](https://github.com/jadense-ai/dsh-science/releases/download/v1.0.3/jadense-dsh-science-1.0.3.tgz)
 
 **Windows Desktop**
 
@@ -86,13 +90,13 @@ For a terminal installation, open DeepSeek Harness Desktop once and let the main
 **Windows PowerShell**
 
 ```powershell
-dsh plugin --profile desktop add (Resolve-Path .\jadense-dsh-science-1.0.2.tgz).Path
+dsh plugin --profile desktop add (Resolve-Path .\jadense-dsh-science-1.0.3.tgz).Path
 ```
 
 **macOS Terminal**
 
 ```sh
-dsh plugin --profile desktop add "$PWD/jadense-dsh-science-1.0.2.tgz"
+dsh plugin --profile desktop add "$PWD/jadense-dsh-science-1.0.3.tgz"
 ```
 
 <details>
@@ -101,7 +105,7 @@ dsh plugin --profile desktop add "$PWD/jadense-dsh-science-1.0.2.tgz"
 - **Install on a local Web Host (Windows / macOS / Linux)**: Download the same `.tgz`, stop your running Web Host, replace `--profile desktop` with `--profile web` in the command above, wait for the command to finish, and restart Web Host. If you run DSH via `npx`, replace the leading `dsh` with `npx @deepseek-ai/dsh@0.2.2-rc.5`.
 - **`dsh` not found in Windows PowerShell?**: Use the bundled CLI at `resources\runtime\cli\bin\dsh.cmd` inside your DSH Desktop install folder: `& "C:\path\to\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add ...` with the same arguments.
 - **Upgrade from early preview `jadense-in-dsh`**: If you previously installed `jadense-in-dsh`, run `dsh plugin --profile desktop remove jadense-in-dsh` first (`web` for Web Host), then add the new `.tgz`. All existing libraries, highlights, figures, and chats are preserved intact.
-- **Verify SHA-256 checksum**: Save [SHA256SUMS](https://github.com/jadense-ai/dsh-science/releases/download/v1.0.2/SHA256SUMS) in the same folder. Run `(Get-FileHash -Algorithm SHA256 .\jadense-dsh-science-1.0.2.tgz).Hash` in PowerShell, `shasum -a 256 -c SHA256SUMS` on macOS, or `sha256sum -c SHA256SUMS` on Linux. You can also copy commands by OS in the **[Online Install Guide](https://jadense-ai.github.io/dsh-science/en/install.html)**.
+- **Verify SHA-256 checksum**: Save [SHA256SUMS](https://github.com/jadense-ai/dsh-science/releases/download/v1.0.3/SHA256SUMS) in the same folder. Run `(Get-FileHash -Algorithm SHA256 .\jadense-dsh-science-1.0.3.tgz).Hash` in PowerShell, `shasum -a 256 -c SHA256SUMS` on macOS, or `sha256sum -c SHA256SUMS` on Linux. You can also copy commands by OS in the **[Online Install Guide](https://jadense-ai.github.io/dsh-science/en/install.html)**.
 
 </details>
 
@@ -114,7 +118,7 @@ dsh plugin --profile desktop add "$PWD/jadense-dsh-science-1.0.2.tgz"
 ### Step 3: Create Your First Editable Figure
 
 - **Create a blank artboard**: In the Figure Library (`绘图库`), choose **New Artboard** to create a blank double-column figure. Examples in the empty library let you try layer editing and local export.
-- **Plot your own experimental data**: Drop `measurements.csv` into your workspace, enter **`/plotfig-sci`** (or type `/` and pick `plotfig-sci`) in the chat input, and ask: *“/plotfig-sci Plot the mean curve with an error band into panel B, formatted for a 183 mm double-column figure with 7 pt axis labels.”* Follow-up edits in the same chat do not need `/plotfig-sci` again—just ask the AI to rerun the script to update the curve in place without messing up the rest of your layout.
+- **Plot your own experimental data**: Drop `measurements.csv` into your workspace, enter **`/jds-figure`** (or type `/` and pick `jds-figure`) in the chat input, and ask: *“/jds-figure Plot the mean curve with an error band into panel B, formatted for a 183 mm double-column figure with 7 pt axis labels.”* Follow-up edits in the same chat do not need `/jds-figure` again—just ask the AI to rerun the script to update the curve in place without messing up the rest of your layout.
 
 ---
 
@@ -202,14 +206,14 @@ npm test
 npm pack
 ```
 
-- `npm pack` produces `jadense-dsh-science-1.0.2.tgz` in the root folder, ready for `dsh plugin add`.
+- `npm pack` produces `jadense-dsh-science-1.0.3.tgz` in the root folder, ready for `dsh plugin add`.
 - Run `npm run docs:build` to rebuild the bilingual GitHub Pages site (`/docs`), or `node tools/build-readme-assets.mjs` to regenerate the README illustrations.
-- On Windows with DSH Desktop and Microsoft Edge installed, set `DSH_DESKTOP_EXE` and run `node test/smoke.mjs --package ./jadense-dsh-science-1.0.2.tgz --browser --transfers` for isolated end-to-end verification, or `node tools/export-journal-samples.mjs ./journal-samples` to export all eight sample suites.
+- On Windows with DSH Desktop and Microsoft Edge installed, set `DSH_DESKTOP_EXE` and run `node test/smoke.mjs --package ./jadense-dsh-science-1.0.3.tgz --browser --transfers` for isolated end-to-end verification, or `node tools/export-journal-samples.mjs ./journal-samples` to export all eight sample suites.
 
 <details>
 <summary><strong>Architecture &amp; 9 controlled Agent tools for plugin developers (click to expand)</strong></summary>
 
-1. **On-Demand Prompt Assembly (`0 B` in Coding Chats)**: Research Mode resolves in order: `sessionOverride (on|off) → .jadense/papers in workspace → jadense-research preset → defaultMode (auto)`. The Scientific Figure harness registers as a bundled `/plotfig-sci` DSH skill via `ctx.skills` (`userInvocable: true, modelInvocable: false`) paired with `agent/pre-step` and `system-prompt/assemble` hooks so typing `/plotfig-sci` (or continuing a figure from the Figure Library) activates live session canvas context for subsequent turns. When inactive, hooks strip all research and plotting instructions (`0 B` injected). Dynamic blocks containing paper titles or paths set `interpolate: false` so LaTeX `{{...}}` macros never break host template rendering.
+1. **On-Demand Prompt Assembly (`0 B` in Coding Chats)**: Research Mode resolves in order: `sessionOverride (on|off) → .jadense/papers in workspace → jadense-research preset → defaultMode (auto)`. The Scientific Figure harness registers as a bundled `/jds-figure` DSH skill via `ctx.skills` (`userInvocable: true, modelInvocable: false`) paired with `agent/pre-step` and `system-prompt/assemble` hooks so typing `/jds-figure` (or continuing a figure from the Figure Library) activates live session canvas context for subsequent turns. When inactive, hooks strip all research and plotting instructions (`0 B` injected). Dynamic blocks containing paper titles or paths set `interpolate: false` so LaTeX `{{...}}` macros never break host template rendering.
 2. **Open Five-Layer Local Paper Format**: Each imported paper writes five plain text/JSON files under `.jadense/papers/<paperId>/`—`meta.json` (canonical metadata & dedup key), `outline.json` (section tree, normalized paragraph coordinates `blocks`, and 3-line table matrices), `fulltext.md` (page-anchored text), `annotations.jsonl` (4-color highlights), and `notes.md`—without creating hidden folders in non-paper projects.
 3. **Decoupled Figure Assets & Per-Figure Locks**: Figures persist under `plotfig/figures/<figureId>/` backed by a content-addressed asset pool. During AI layout edits or paid image generation, the host acquires an exclusive per-figure lock (`423 PLOTFIG_FIGURE_BUSY` on concurrent writes) and renders an offline PNG preview so vision models can verify layout and typography.
 

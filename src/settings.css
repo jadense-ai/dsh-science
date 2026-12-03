@@ -1667,8 +1667,7 @@
 }
 
 .jds-paper-prefs-modal,
-.jds-paper-skill-modal,
-.jds-slides-tool-modal {
+.jds-paper-skill-modal {
   width: min(560px, calc(100vw - 32px));
 }
 

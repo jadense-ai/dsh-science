@@ -268,7 +268,7 @@ test('客户端构建产物中已移除输入栏科研绘图按钮，且设置�
             }
           }
           if (_method === 'jadenseResearch/scholarConfig') {
-            return { ok: true, value: { skillName: 'scholar-search', skillEnabled: true, groups: [], sources: [], summary: { totalCount: 25, enabledCount: 20, configuredTokenCount: 0 } } }
+            return { ok: true, value: { skillName: 'jds-search', skillEnabled: true, groups: [], sources: [], summary: { totalCount: 25, enabledCount: 20, configuredTokenCount: 0 } } }
           }
           return { ok: true, value: {} }
         },

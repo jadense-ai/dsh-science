@@ -1,7 +1,7 @@
 // 纯 Node.js 原生可编辑 .pptx 编译器（模板无损装配 + 从零主题编译 + 11 项 OOXML 安全自检）：
 // 1. layout-native：原封不动保留高校/机构模板的 slideMaster、slideLayout、theme1.xml 与 ppt/media/*，绑定真实占位符写入标题；
 // 2. slide-clone：无损克隆页面层装饰型示例页（保留 chromeShapeIds 外壳与全部 .rels），安全替换/组合正文并清理僵尸页；
-// 3. theme-shell：按 4 套内置原创双语主题或校色从零生成完整规范 OOXML 包；
+// 3. theme-shell：按默认配色或指定颜色从零生成完整规范 OOXML 包；
 // 4. 全套原生可编辑对象：DrawingML 文本框（强制 <a:ea> + <a:latin>）、形状/箭头、三线表格、内嵌真实 .xlsx 数据图表、
 //    离线 OMML 公式（<mc:AlternateContent> 双保险）、零拉伸图片、内部双向跳转超链接与演讲者备注。
 
@@ -117,20 +117,16 @@ function buildTextBoxXml({
   return `<p:sp><p:nvSpPr><p:cNvPr id="${shapeId}" name="${escapeXml(name || `Shape ${shapeId}`)}">${cNvLink}</p:cNvPr><p:cNvSpPr${txBoxAttr}/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="${x}" y="${y}"/><a:ext cx="${Math.max(12700, w)}" cy="${Math.max(12700, h)}"/></a:xfrm><a:prstGeom prst="${prst}">${avLst}</a:prstGeom>${fillXml}${lnXml}</p:spPr><p:txBody><a:bodyPr wrap="square" lIns="76200" tIns="45720" rIns="76200" bIns="45720" anchor="${fill ? 'ctr' : 't'}"/><a:lstStyle/>${paragraphs.join('')}</p:txBody></p:sp>`
 }
 
-/** 生成绑定模板真实标题占位符的 <p:sp>（不覆写原样式，继承高校模板标题颜色/字号/居中） */
-function buildTitlePlaceholderXml({ shapeId, titleText, phType = 'title', phIdx = '0', fonts = {}, fallbackStyle = null }) {
-  const idxAttr = phIdx !== '' && phIdx != null && phType !== 'title' && phType !== 'ctrTitle'
-    ? ` idx="${escapeXml(phIdx)}"`
-    : (phIdx && phIdx !== '0' ? ` idx="${escapeXml(phIdx)}"` : '')
-  const rPr = fallbackStyle
-    ? runPropsXml({
-        fontSizePt: fallbackStyle.fontSizePt || 26,
-        bold: fallbackStyle.bold !== false,
-        color: fallbackStyle.color || '#15202B',
-        fonts: { minorLatin: fonts.majorLatin, minorEa: fonts.majorEa },
-      })
-    : `<a:rPr lang="zh-CN" altLang="en-US" dirty="0"><a:latin typeface="${escapeXml(fonts.majorLatin || 'Segoe UI')}"/><a:ea typeface="${escapeXml(fonts.majorEa || 'Microsoft YaHei')}"/></a:rPr>`
-  return `<p:sp><p:nvSpPr><p:cNvPr id="${shapeId}" name="Title"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr><p:nvPr><p:ph type="${escapeXml(phType)}"${idxAttr}/></p:nvPr></p:nvSpPr><p:spPr/><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r>${rPr}<a:t>${escapeXml(titleText)}</a:t></a:r></a:p></p:txBody></p:sp>`
+/** 文本保留母版占位符的几何、字号、颜色、水平和垂直对齐。 */
+function buildTextPlaceholderXml(shapeId, name, block) {
+  const { phType, phIdx, fontLatin, fontEa } = block
+  const idxAttr = phIdx !== '' && phIdx != null ? ` idx="${escapeXml(phIdx)}"` : ''
+  const rPr = `<a:rPr lang="zh-CN" altLang="en-US" dirty="0"><a:latin typeface="${escapeXml(fontLatin || 'Segoe UI')}"/><a:ea typeface="${escapeXml(fontEa || 'Microsoft YaHei')}"/></a:rPr>`
+  const bullets = block.bullets?.length
+  const lines = bullets ? block.bullets.map(item => typeof item === 'string' ? item : item?.text || '') : block.text.split(/\r?\n/)
+  const pPr = bullets ? '<a:pPr><a:buChar char="•"/></a:pPr>' : ''
+  const paragraphs = lines.map(line => `<a:p>${pPr}<a:r>${rPr}<a:t>${escapeXml(line)}</a:t></a:r></a:p>`).join('')
+  return `<p:sp><p:nvSpPr><p:cNvPr id="${shapeId}" name="${name}"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr><p:nvPr><p:ph type="${escapeXml(phType)}"${idxAttr}/></p:nvPr></p:nvSpPr><p:spPr/><p:txBody><a:bodyPr/><a:lstStyle/>${paragraphs}</p:txBody></p:sp>`
 }
 
 /** 生成原生箭头连接线 <p:cxnSp> */
@@ -348,7 +344,7 @@ function buildNotesSlideXml(notesText) {
 </p:notes>`
 }
 
-/** 构造独立从零 PPTX 的基础主题/母版/版式骨架（供 4 套原创双语主题使用） */
+/** 构造独立从零 PPTX 的默认主题、母版和空白版式 */
 function createStandaloneSkeletonFiles(profile) {
   const { cx, cy } = profile.slideSize
   const colors = profile.theme.colors
@@ -454,40 +450,53 @@ function createStandaloneSkeletonFiles(profile) {
   }
 }
 
-/**
- * 在 slide-clone 模式下保留样例页锁定外壳（chromeShapeIds），清理旧正文并支持 slotFills Run 级保留格式填槽。
- */
+/** 用首段样式填入多行文字，正文为空的原生占位符也支持填写。 */
+function fillSampleText(doc, shape, text) {
+  let body = firstChildElement(shape, 'txBody')
+  if (!body) {
+    body = doc.createElementNS(P_NS, 'p:txBody')
+    body.appendChild(doc.createElementNS(A_NS, 'a:bodyPr'))
+    body.appendChild(doc.createElementNS(A_NS, 'a:lstStyle'))
+    shape.insertBefore(body, firstChildElement(shape, 'extLst') || null)
+  }
+  const original = firstChildElement(body, 'p')
+  const paragraphProps = firstChildElement(original, 'pPr')
+  const runProps = firstChildElement(firstChildElement(original, 'r'), 'rPr')
+  const endProps = firstChildElement(original, 'endParaRPr')
+  for (const paragraph of childElements(body, 'p')) body.removeChild(paragraph)
+  for (const line of String(text ?? '').split(/\r?\n/)) {
+    const paragraph = doc.createElementNS(A_NS, 'a:p')
+    if (paragraphProps) paragraph.appendChild(paragraphProps.cloneNode(true))
+    const run = doc.createElementNS(A_NS, 'a:r')
+    if (runProps) run.appendChild(runProps.cloneNode(true))
+    const value = doc.createElementNS(A_NS, 'a:t')
+    value.appendChild(doc.createTextNode(line))
+    run.appendChild(value)
+    paragraph.appendChild(run)
+    if (endProps) paragraph.appendChild(endProps.cloneNode(true))
+    body.appendChild(paragraph)
+  }
+}
+
 function prepareClonedSlideTree(sampleSlideXmlBytes, keepShapeIds = [], slotFills = null) {
   const doc = parseXmlStrict(sampleSlideXmlBytes)
   const cSld = firstChildElement(doc.documentElement, 'cSld')
   const spTree = firstChildElement(cSld, 'spTree')
   const keepSet = new Set(keepShapeIds.map(String))
-  let maxId = 2
+  const maxId = descendantElements(spTree, 'cNvPr').reduce((max, el) => Math.max(max, Number(getAttr(el, 'id')) || 0), 2)
 
   for (const el of childElements(spTree)) {
     const ln = localNameOf(el)
     if (ln === 'nvGrpSpPr' || ln === 'grpSpPr') continue
-    const cNvPr = descendantElements(el, 'cNvPr')[0]
+    const nv = childElements(el).find(child => localNameOf(child).startsWith('nv'))
+    const cNvPr = firstChildElement(nv, 'cNvPr')
     const sid = getAttr(cNvPr, 'id')
-    const numId = parseInt(sid, 10)
-    if (Number.isFinite(numId)) maxId = Math.max(maxId, numId)
 
-    if (keepSet.has(String(sid))) continue
-
-    // 若调用方显式提供 slotFills 且命中该 shapeId，则执行 Run 级保真填槽（保留原 <a:rPr>/<a:ea>/<a:schemeClr>）
     if (slotFills && Object.hasOwn(slotFills, String(sid)) && ln === 'sp') {
-      const txBody = firstChildElement(el, 'txBody')
-      const firstP = txBody && firstChildElement(txBody, 'p')
-      const firstR = firstP && firstChildElement(firstP, 'r')
-      const firstT = firstR && firstChildElement(firstR, 't')
-      if (firstT) {
-        firstT.textContent = String(slotFills[String(sid)] ?? '')
-        // 移除同段多余 run 与多余段，防旧示例文本残留
-        for (const extraR of childElements(firstP, 'r').slice(1)) firstP.removeChild(extraR)
-        for (const extraP of childElements(txBody, 'p').slice(1)) txBody.removeChild(extraP)
-        continue
-      }
+      fillSampleText(doc, el, slotFills[String(sid)])
+      continue
     }
+    if (keepSet.has(String(sid))) continue
     spTree.removeChild(el)
   }
 
@@ -505,14 +514,19 @@ export function compileDeckToPptx(deck, {
 } = {}) {
   const slides = Array.isArray(deck?.slides) ? deck.slides : []
   if (!slides.length) throw new Error('演示文稿至少需要包含 1 张幻灯片才能导出 .pptx。')
+  if (deck.sourceId && slides.some(slide => slide.templateSource == null)) {
+    throw new Error('演示中仍有页面待选版，请先为每页指定原稿页或原生版式。')
+  }
 
   const activeProfile = profile || createThemeShellProfile({
-    themeId: deck?.themeId || 'academic-clean',
     brandHex: deck?.brandHex || null,
     aspect: deck?.aspect || '16:9',
   })
 
   const useTemplateZip = Boolean(templateBytes && activeProfile.mode !== 'theme-shell')
+  if (!useTemplateZip && slides.some(slide => slide.templateSource != null)) {
+    throw new Error('导出指定的模板页或原生版式需要导入的 PowerPoint 模板原文件。')
+  }
   const files = useTemplateZip ? unzipSync(templateBytes instanceof Uint8Array ? templateBytes : new Uint8Array(templateBytes)) : createStandaloneSkeletonFiles(activeProfile)
 
   // 安全剥离 VBA 宏
@@ -542,8 +556,10 @@ export function compileDeckToPptx(deck, {
 
   // 备份样例页（供 slide-clone 模式克隆使用），再清理所有旧样例 slide 与 notesSlide，杜绝孤立僵尸页
   const sampleBackup = new Map()
+  const originalSlidePaths = new Set(ct.overrides.filter(o => o.contentType === CONTENT_TYPES.slide).map(o => o.partName.replace(/^\//, '')))
+  const originalRelPaths = new Set(Array.from(originalSlidePaths, relsPathForPart))
   for (const key of Object.keys(files)) {
-    if (/^ppt\/slides\/slide\d+\.xml$/i.test(key) || /^ppt\/slides\/_rels\/slide\d+\.xml\.rels$/i.test(key)) {
+    if (originalSlidePaths.has(key) || originalRelPaths.has(key) || /^ppt\/slides\/slide\d+\.xml$/i.test(key) || /^ppt\/slides\/_rels\/slide\d+\.xml\.rels$/i.test(key)) {
       sampleBackup.set(key, files[key])
       delete files[key]
     } else if (/^ppt\/notesSlides\//i.test(key)) {
@@ -552,7 +568,7 @@ export function compileDeckToPptx(deck, {
   }
   const preservedPresRels = presRels.filter(r => r.type !== REL_TYPES.slide)
   ct.overrides = ct.overrides.filter(
-    o => !/^\/ppt\/slides\/slide\d+\.xml$/i.test(o.partName) && !/^\/ppt\/notesSlides\/notesSlide\d+\.xml$/i.test(o.partName),
+    o => o.contentType !== CONTENT_TYPES.slide && !/^\/ppt\/slides\/slide\d+\.xml$/i.test(o.partName) && !/^\/ppt\/notesSlides\/notesSlide\d+\.xml$/i.test(o.partName),
   )
 
   // 媒体与图表自增编号（避开原模板已有编号，绝不覆盖原模板 ppt/media/*）
@@ -564,8 +580,12 @@ export function compileDeckToPptx(deck, {
   while (files[`ppt/embeddings/Microsoft_Excel_Worksheet${embedSeq}.xlsx`]) embedSeq += 1
 
   const slideIndexById = new Map()
+  const slideNumberBySamplePath = new Map()
+  const models = slides.map(slide => resolveSlideRenderModel(deck, slide, activeProfile))
   slides.forEach((s, idx) => {
     if (s?.id) slideIndexById.set(s.id, idx + 1)
+    const samplePath = models[idx].roleLayout.sampleSlidePath
+    if (samplePath && !slideNumberBySamplePath.has(samplePath)) slideNumberBySamplePath.set(samplePath, idx + 1)
   })
 
   const newSlideEntries = []
@@ -573,25 +593,51 @@ export function compileDeckToPptx(deck, {
   slides.forEach((slide, idx) => {
     const slideNum = idx + 1
     const slidePath = `ppt/slides/slide${slideNum}.xml`
-    const model = resolveSlideRenderModel(deck, slide, activeProfile)
-    const { slideSize, roleLayout, palette, titleBlock, elements, footerBlock } = model
-    const fonts = activeProfile.theme.fonts || {}
+    const model = models[idx]
+    const { slideSize, roleLayout, palette, fonts, titleBlock, subtitleBlock, elements, footerBlock } = model
 
     const slideRels = []
     let shapeIdSeq = 10
     let clonedBase = null
 
-    if (useTemplateZip && activeProfile.mode === 'slide-clone' && roleLayout.sampleSlidePath && sampleBackup.has(roleLayout.sampleSlidePath)) {
+    const cloneSample = roleLayout.cloneSample ?? (activeProfile.mode === 'slide-clone')
+    if (slide.templateSource && (!files[roleLayout.layoutPath] || (cloneSample && !sampleBackup.has(roleLayout.sampleSlidePath)))) {
+      throw new Error('模板原文件中找不到指定的原稿页或其原生版式，请重新查阅模板。')
+    }
+    if (useTemplateZip && cloneSample && sampleBackup.has(roleLayout.sampleSlidePath)) {
       const sampleXml = sampleBackup.get(roleLayout.sampleSlidePath)
       const sampleRelsBytes = sampleBackup.get(relsPathForPart(roleLayout.sampleSlidePath))
-      if (sampleRelsBytes) {
-        for (const r of parseRelsXml(sampleRelsBytes)) {
-          // 跳过旧 notesSlide 关系，防止重复共享
+      clonedBase = prepareClonedSlideTree(sampleXml, roleLayout.sampleChromeShapeIds || [], slide.slotFills || null)
+      const sampleRels = sampleRelsBytes ? parseRelsXml(sampleRelsBytes) : []
+      if (slide.templateSource && !sampleRels.some(r => r.type === REL_TYPES.slideLayout && resolvePartPath(roleLayout.sampleSlidePath, r.target) === roleLayout.layoutPath)) {
+        throw new Error('指定原稿页的版式关系与模板原文件不符。')
+      }
+      if (sampleRels.length) {
+        const removedLinkIds = new Set()
+        for (const r of sampleRels) {
           if (r.type === REL_TYPES.notesSlide) continue
-          slideRels.push({ ...r })
+          if (r.type === REL_TYPES.slide && r.targetMode !== 'External') {
+            // 样例页的内部跳转跟随其实际生成页；被省略的样例没有目标。
+            const target = resolvePartPath(roleLayout.sampleSlidePath, r.target)
+            const targetNum = target === roleLayout.sampleSlidePath ? slideNum : slideNumberBySamplePath.get(target)
+            if (!targetNum) {
+              removedLinkIds.add(r.id)
+              continue
+            }
+            r.target = relativePartPath(slidePath, `ppt/slides/slide${targetNum}.xml`)
+          } else if (r.targetMode !== 'External') {
+            r.target = relativePartPath(slidePath, resolvePartPath(roleLayout.sampleSlidePath, r.target))
+          }
+          slideRels.push(r)
+        }
+        if (removedLinkIds.size) {
+          for (const name of ['hlinkClick', 'hlinkHover', 'hlinkMouseOver']) {
+            for (const link of descendantElements(clonedBase.doc.documentElement, name)) {
+              if (removedLinkIds.has(link.getAttributeNS(R_NS, 'id'))) link.parentNode.removeChild(link)
+            }
+          }
         }
       }
-      clonedBase = prepareClonedSlideTree(sampleXml, roleLayout.sampleChromeShapeIds || [], slide.slotFills || null)
       shapeIdSeq = clonedBase.maxId + 2
     } else {
       const targetLayout = roleLayout.layoutPath || 'ppt/slideLayouts/slideLayout1.xml'
@@ -655,31 +701,27 @@ export function compileDeckToPptx(deck, {
       }
     }
 
-    // 1. 标题占位符或标题文本框
-    if (titleBlock && titleBlock.text) {
-      if (titleBlock.useNativePlaceholder && useTemplateZip && activeProfile.mode === 'layout-native') {
-        shapeXmlList.push(buildTitlePlaceholderXml({
-          shapeId: ++shapeIdSeq,
-          titleText: titleBlock.text,
-          phType: titleBlock.phType,
-          phIdx: titleBlock.phIdx,
-          fonts,
-        }))
+    // 1. 标题及封面/章节副标题绑定源版式的占位符。
+    for (const block of [titleBlock, subtitleBlock]) {
+      if (!block?.text) continue
+      const name = block === titleBlock ? 'Title' : 'Subtitle'
+      if (block.useNativePlaceholder && useTemplateZip) {
+        shapeXmlList.push(buildTextPlaceholderXml(++shapeIdSeq, name, block))
       } else {
         shapeXmlList.push(buildTextBoxXml({
           shapeId: ++shapeIdSeq,
-          name: 'Slide Title',
-          x: pxToEmuX(titleBlock.box.x, slideSize),
-          y: pxToEmuY(titleBlock.box.y, slideSize),
-          w: pxToEmuX(titleBlock.box.w, slideSize),
-          h: pxToEmuY(titleBlock.box.h, slideSize),
-          text: titleBlock.text,
-          fontSizePt: titleBlock.fontSizePt,
-          bold: titleBlock.bold,
-          color: titleBlock.color,
-          align: titleBlock.align,
+          name: `Slide ${name}`,
+          x: pxToEmuX(block.box.x, slideSize),
+          y: pxToEmuY(block.box.y, slideSize),
+          w: pxToEmuX(block.box.w, slideSize),
+          h: pxToEmuY(block.box.h, slideSize),
+          text: block.text,
+          fontSizePt: block.fontSizePt,
+          bold: block.bold,
+          color: block.color,
+          align: block.align,
           fonts,
-          isTitleFont: true,
+          isTitleFont: block === titleBlock,
         }))
       }
     }
@@ -692,7 +734,13 @@ export function compileDeckToPptx(deck, {
       const h = pxToEmuY(el.h, slideSize)
       const linkRId = el.linkSlideId ? addInternalSlideLink(el.linkSlideId) : ''
 
-      if (el.kind === 'text') {
+      if (el.kind === 'text' && el.nativePlaceholder && useTemplateZip) {
+        shapeXmlList.push(buildTextPlaceholderXml(++shapeIdSeq, 'Body', {
+          ...el.nativePlaceholder, text: el.text || '', bullets: el.bullets,
+          fontLatin: el.nativePlaceholder.fontLatin || fonts.minorLatin,
+          fontEa: el.nativePlaceholder.fontEa || fonts.minorEa,
+        }))
+      } else if (el.kind === 'text') {
         shapeXmlList.push(buildTextBoxXml({
           shapeId: ++shapeIdSeq, name: el.id || 'TextBox',
           x, y, w, h,
@@ -827,11 +875,11 @@ export function compileDeckToPptx(deck, {
     // 5. 组装最终 slideK.xml
     let finalSlideXml
     if (clonedBase) {
-      const baseXml = serializeXml(clonedBase.doc)
-      const insertAt = baseXml.lastIndexOf('</p:spTree>')
-      finalSlideXml = insertAt >= 0
-        ? baseXml.slice(0, insertAt) + shapeXmlList.join('') + baseXml.slice(insertAt)
-        : baseXml
+      const newShapes = parseXmlStrict(`<p:spTree xmlns:p="${P_NS}" xmlns:a="${A_NS}" xmlns:r="${R_NS}">${shapeXmlList.join('')}</p:spTree>`)
+      for (const shape of childElements(newShapes.documentElement)) {
+        clonedBase.spTree.appendChild(clonedBase.doc.importNode(shape, true))
+      }
+      finalSlideXml = serializeXml(clonedBase.doc)
     } else {
       finalSlideXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <p:sld xmlns:a="${A_NS}" xmlns:r="${R_NS}" xmlns:p="${P_NS}" xmlns:mc="${MC_NS}" xmlns:a14="${A14_NS}">

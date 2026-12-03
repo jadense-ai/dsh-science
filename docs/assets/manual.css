@@ -9,7 +9,7 @@
   color: #181b1a;
 }
 .manual-page [hidden] { display: none !important; }
-.manual-page p { margin: 0; color: #43514a; line-height: 1.75; }
+.manual-page p { margin: 0; color: #43514a; line-height: 1.75; text-wrap: pretty; }
 .manual-page a { text-underline-offset: .23em; }
 .manual-page code { font: .88em/1.5 ui-monospace, Consolas, monospace; overflow-wrap: anywhere; }
 .manual-page h1, .manual-page h2, .manual-page h3 { margin: 0; color: #181b1a; text-wrap: balance; }
@@ -45,10 +45,11 @@
 .manual-steps { counter-reset: manual-step; }
 .manual-steps > li { position: relative; counter-increment: manual-step; min-height: 28px; margin: 0 0 18px; padding-left: 38px; line-height: 1.65; }
 .manual-steps > li::before {
-  content: counter(manual-step); position: absolute; left: 0; top: .15em;
+  content: counter(manual-step); position: absolute; left: 0; top: .08em;
   width: 24px; height: 24px; border-radius: 50%; background: #e7f7ef; color: #0a6745;
   font-size: .8rem; font-weight: 750; line-height: 24px; text-align: center; font-variant-numeric: tabular-nums;
 }
+html[lang="en"] .manual-steps > li::before { top: .04em; }
 .manual-shots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 22px; }
 .manual-shot-single { grid-template-columns: minmax(0, 1fr); }
 .manual-shots figure { margin: 0; min-width: 0; }
@@ -71,10 +72,11 @@
 .manual-fold > summary::after, .manual-mobile-toc > summary::after { content: ''; width: 7px; height: 7px; margin: 0 3px 4px auto; flex: none; border-right: 1.6px solid; border-bottom: 1.6px solid; transform: rotate(45deg); }
 .manual-fold[open] > summary::after, .manual-mobile-toc[open] > summary::after { transform: rotate(225deg); margin-bottom: -3px; }
 .manual-fold[open] { padding-bottom: 14px; }
-.manual-fold p a, .manual-chapter p a { color: var(--manual-green); }
+.manual-fold p a, .manual-chapter p a, .manual-variant p a { color: var(--manual-green); }
 .manual-install-intro { align-items: center; }
 .manual-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 22px; }
-.manual-download, .manual-outline { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 18px; font-weight: 650; text-decoration: none; border-radius: 999px; }
+.manual-download, .manual-outline { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 9px 16px; font-size: .94rem; font-weight: 650; text-decoration: none; border-radius: 999px; }
+.manual-actions svg { width: 16px; height: 16px; flex: none; }
 .manual-download { background: #181b1a; border: 1px solid #181b1a; color: white; }
 .manual-download:hover { background: #2c3a32; }
 .manual-outline { color: #24362b; border: 1px solid #cdd9d1; }
@@ -102,6 +104,10 @@
 .manual-host-links { display: grid; justify-items: start; gap: 6px; margin-top: 28px; font-size: .92rem; }
 .manual-host-links a svg { width: 14px; height: 14px; }
 .manual-variants { min-width: 0; }
+.manual-method-group + .manual-method-group { margin-top: 32px; }
+.manual-page .manual-method-heading { margin: 0 0 12px; color: var(--manual-green); font-size: 1.05rem; font-weight: 700; }
+.manual-wizard.is-ready .manual-method-heading { display: none; }
+.manual-wizard.is-ready .manual-method-group { margin-top: 0; }
 .manual-variant { padding: 22px 26px; border: 1px solid var(--manual-rule); border-radius: 14px; }
 .manual-variant + .manual-variant:not([hidden]) { margin-top: 16px; }
 .manual-variants:has([hidden]) .manual-variant:not([hidden]) { margin-top: 0; }
@@ -112,10 +118,10 @@
 .manual-variant .manual-steps p { margin-top: 4px; font-size: .97rem; }
 .manual-variant .manual-fold { margin-top: 12px; }
 .manual-command { overflow: hidden; margin-top: 12px; border-radius: 10px; background: #202923; color: #f5faf6; }
-.manual-command-head { min-height: 34px; display: flex; align-items: center; gap: 12px; justify-content: space-between; padding: 2px 12px; color: #d3e1d8; font: .78rem/1.4 ui-monospace, Consolas, monospace; border-bottom: 1px solid #435047; }
+.manual-command-head { min-height: 36px; display: flex; align-items: center; gap: 12px; justify-content: space-between; padding: 3px 16px; color: #d3e1d8; font: .78rem/1.4 ui-monospace, Consolas, monospace; border-bottom: 1px solid #435047; }
 .manual-command-head button { display: inline-flex; align-items: center; gap: 5px; border: 0; padding: 7px 0 7px 5px; background: transparent; color: #e0f7e8; font: inherit; cursor: pointer; }
 .manual-command-head button svg { width: 14px; height: 14px; }
-.manual-command pre { margin: 0; padding: 14px 12px 17px; color: inherit; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.55; background: transparent; }
+.manual-command pre { margin: 0; padding: 14px 16px; color: inherit; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.55; background: transparent; }
 .manual-command pre code { font-size: .87rem; background: transparent; color: inherit; padding: 0; }
 .manual-install-content { max-width: 75ch; margin: 0 auto; }
 .manual-install-content > section { padding: 44px 0 0; }
@@ -155,7 +161,7 @@ html[data-theme="dark"] .manual-page {
   & .manual-outline { color: var(--ink-primary); }
   & .manual-outline:hover { background: var(--bg-subtle); }
   & .manual-release dl { border-color: var(--manual-rule); }
-  & .manual-command { background: #0c141a; color: var(--ink-primary); }
+  & .manual-command { background: #0c141a; color: var(--ink-primary); border: 1px solid var(--manual-rule); }
   & .manual-command-head { color: var(--ink-secondary); border-color: var(--manual-rule); }
   & .manual-command-head button { color: var(--jade-ink); }
 }
@@ -181,9 +187,11 @@ html[data-theme="dark"] .manual-page {
   .manual-chapter + .manual-chapter { padding-top: 30px; }
   .manual-release { width: min(100%, 375px); }
   .manual-wizard { display: block; padding: 30px 0; }
-  .manual-config [data-filters] { display: flex; flex-wrap: wrap; column-gap: 14px; }
-  .manual-filter { margin-top: 16px; }
-  .manual-host-links { margin: 20px 0; gap: 2px; }
+  .manual-config [data-filters] { display: grid; gap: 14px; margin-top: 22px; }
+  .manual-filter { margin-top: 0; }
+  .manual-filter button { min-height: 40px; padding: 8px 13px; }
+  .manual-host-links { margin: 20px 0 22px; gap: 4px; }
+  .manual-host-links a { min-height: 38px; padding-block: 6px; }
   .manual-variant { padding: 16px 14px; }
   .manual-variant .manual-steps li { padding-left: 31px; }
   .manual-command-head { flex-wrap: wrap; gap: 3px 12px; }

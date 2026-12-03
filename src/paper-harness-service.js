@@ -1,6 +1,6 @@
 // 攻玉论文全流程 Harness 核心编排服务（纯 Node.js）：
 // 1. 统一向 DSH ctx.skills 注册 13 项内置正交论文技能（支持全局与课题级独立启停及 auto/manual 唤起模式切换）；
-// 2. agent/pre-step 严格仅从直接用户输入（防工具返回伪造注入）识别 /paper-* 与 @中文唤起词，激活当前会话主责角色；
+// 2. agent/pre-step 从直接用户输入识别科研指令与 @中文唤起词，激活当前会话主责角色；
 // 3. 普通代码工程与未激活会话严格保持 0 B 系统提示词注入，切换新论文技能时自动收敛至当前主责角色防跨轮串味。
 
 import { isAbsolute, resolve } from 'node:path'
@@ -18,8 +18,9 @@ import {
   buildPaperSkillContent,
 } from './paper-harness-shared.js'
 import { getSvc, resolveSessionWorkspace } from './research-mode.js'
+import { resolveScienceGestureNames, scienceCommandForName } from './science-commands.js'
 
-const SLASH_GESTURE_RE = /(^|\s)\/(paper-[a-z0-9-]+)(?=\s|$|[，。！？、,.;:!?])/gi
+const SLASH_GESTURE_RE = /(^|\s)\/([a-z0-9]+(?:-[a-z0-9]+)*)(?=\s|$|[，。！？、,.;:!?])/gi
 
 const MENTION_TO_SKILL_ID = (() => {
   const entries = []
@@ -33,24 +34,24 @@ const MENTION_TO_SKILL_ID = (() => {
   }
   // 按长度降序匹配，避免短前缀抢先截断
   entries.sort((a, b) => b[0].length - a[0].length)
-  return entries
+  return new Map(entries)
 })()
 
-function extractSkillsFromSingleText(text) {
+function extractPaperTokens(text) {
   if (typeof text !== 'string' || !text) return []
   const found = []
   SLASH_GESTURE_RE.lastIndex = 0
   let match
   while ((match = SLASH_GESTURE_RE.exec(text)) !== null) {
-    const id = match[2].toLowerCase()
-    if (PAPER_SKILL_MAP[id] && !found.includes(id)) found.push(id)
+    const name = match[2].toLowerCase()
+    if (scienceCommandForName(name)?.provider === PAPER_SKILL_PROVIDER) found.push(name)
   }
-  for (const [token, skillId] of MENTION_TO_SKILL_ID) {
+  for (const token of MENTION_TO_SKILL_ID.keys()) {
     const idx = text.indexOf(token)
     if (idx < 0) continue
     const before = idx === 0 ? '' : text[idx - 1]
     if (before && /[A-Za-z0-9_-]/.test(before)) continue
-    if (!found.includes(skillId)) found.push(skillId)
+    found.push(token)
   }
   return found
 }
@@ -58,27 +59,31 @@ function extractSkillsFromSingleText(text) {
 /**
  * 从对话消息序列中提取最新的直接用户论文技能唤起指令（忽略 assistant / tool 消息以防注入）。
  */
-export function extractLatestUserPaperGestures(messages) {
+function latestUserPaperTokens(messages) {
   if (!Array.isArray(messages) || messages.length === 0) return []
-  let latestSkills = []
-  for (const msg of messages) {
+  for (let i = messages.length - 1; i >= 0; i--) {
+    const msg = messages[i]
     if (!msg || msg.role !== 'user') continue
-    if (msg.source && msg.source.kind !== 'user') continue
+    if (msg.source?.kind !== 'user') continue
     const blocks = typeof msg.content === 'string'
       ? [{ type: 'text', text: msg.content }]
       : (Array.isArray(msg.content) ? msg.content : [])
     const turnSkills = []
     for (const block of blocks) {
       if (block?.type !== 'text' || typeof block.text !== 'string') continue
-      for (const id of extractSkillsFromSingleText(block.text)) {
-        if (!turnSkills.includes(id)) turnSkills.push(id)
+      for (const token of extractPaperTokens(block.text)) {
+        if (!turnSkills.includes(token)) turnSkills.push(token)
       }
     }
-    if (turnSkills.length > 0) {
-      latestSkills = turnSkills
-    }
+    if (turnSkills.length > 0) return turnSkills
   }
-  return latestSkills
+  return []
+}
+
+export function extractLatestUserPaperGestures(messages) {
+  return [...new Set(latestUserPaperTokens(messages).map(token =>
+    MENTION_TO_SKILL_ID.get(token) || scienceCommandForName(token).id,
+  ))]
 }
 
 export class PaperHarnessService {
@@ -229,7 +234,7 @@ export class PaperHarnessService {
     }
     if (!skState.enabled) return null
     return {
-      name: skillSpec.id,
+      name: skillSpec.name,
       description: skillSpec.skillDescription || skillSpec.description,
       invocation: {
         userInvocable: true,
@@ -265,8 +270,9 @@ export class PaperHarnessService {
             },
             get: async (cand, lookup) => {
               const requested = typeof cand === 'string' ? cand : cand?.name
-              const spec = PAPER_SKILL_MAP[requested]
-              if (!spec) return undefined
+              const command = scienceCommandForName(requested)
+              if (command?.name !== requested || command?.provider !== PAPER_SKILL_PROVIDER) return undefined
+              const spec = PAPER_SKILL_MAP[command.id]
               const { effective, workspacePath } = await this.resolveEffectiveForSession(null, lookup?.cwd)
               const idx = PAPER_SKILL_IDS.indexOf(spec.id)
               const built = this.buildCandidate(spec, effective, idx >= 0 ? idx : 0)
@@ -365,14 +371,19 @@ export class PaperHarnessService {
       'agent/pre-step',
       async (payload, next) => {
         const session = payload?.agent?.session
-        if (session) {
-          const invoked = extractLatestUserPaperGestures(payload?.messages)
-          if (invoked.length > 0) {
-            const { effective } = await this.resolveEffectiveForSession(session)
-            const allowed = invoked.filter(id => effective.skills?.[id]?.enabled !== false)
-            if (allowed.length > 0) {
-              this.activateSessionSkills(session, allowed)
-            }
+        const tokens = session && latestUserPaperTokens(payload.messages)
+        if (tokens?.length) {
+          const names = tokens.filter(token => !MENTION_TO_SKILL_ID.has(token))
+          const ids = await resolveScienceGestureNames(scopeCtx, payload.agent, names, payload.signal)
+          const byName = new Map(names.map((name, i) => [name, ids[i]]))
+          const matched = tokens.map(token => MENTION_TO_SKILL_ID.get(token) || byName.get(token))
+          const invoked = [...new Set(matched.filter(Boolean))]
+          const config = invoked.length ? await this.resolveEffectiveForSession(session) : null
+          const allowed = invoked.filter(id => config.effective.skills?.[id]?.enabled !== false)
+          if (!this.activateSessionSkills(session, allowed)) {
+            // An explicit switch to a disabled or foreign skill ends the previous paper role.
+            this.sessionState.delete(session)
+            this.sessionById.delete(session.id)
           }
         }
         return next()

@@ -37,6 +37,87 @@
     document.body.classList.add('home-motion')
   }
 
+  const switcher = document.querySelector('[data-start-switcher]')
+  if (switcher) {
+    const tablist = switcher.querySelector('[data-start-tabs]')
+    const tabs = [...switcher.querySelectorAll('[data-start-tab]')]
+    const panels = [...switcher.querySelectorAll('[data-start-panel]')]
+    const copyButton = switcher.querySelector('[data-copy-pkg]')
+    function setMethod(method, moveFocus = false, userInitiated = false) {
+      const active = method === 'archive' ? 'archive' : 'npm'
+      if (userInitiated) switcher.classList.add('has-switched')
+      for (const tab of tabs) {
+        const selected = tab.dataset.startTab === active
+        tab.setAttribute('aria-selected', String(selected))
+        tab.tabIndex = selected ? 0 : -1
+        if (selected && moveFocus) tab.focus()
+      }
+      for (const panel of panels) {
+        const visible = panel.dataset.startPanel === active
+        panel.hidden = !visible
+        if (visible) {
+          for (const item of panel.querySelectorAll('[data-reveal]')) item.classList.add('is-revealed')
+        }
+      }
+    }
+    switcher.classList.add('is-ready')
+    if (tablist) tablist.hidden = false
+    setMethod('npm')
+    for (const tab of tabs) {
+      tab.addEventListener('click', () => setMethod(tab.dataset.startTab, false, true))
+      tab.addEventListener('keydown', event => {
+        if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return
+        event.preventDefault()
+        const index = tabs.indexOf(tab)
+        const next = event.key === 'Home' ? 0
+          : event.key === 'End' ? tabs.length - 1
+          : (index + (event.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length
+        setMethod(tabs[next].dataset.startTab, true, true)
+      })
+    }
+    if (copyButton) {
+      const label = copyButton.querySelector('[data-copy-label]')
+      const defaultIcon = copyButton.querySelector('.copy-icon-default')
+      const doneIcon = copyButton.querySelector('.copy-icon-done')
+      const originalText = label.textContent
+      let copyTimer
+      copyButton.hidden = false
+      copyButton.addEventListener('click', async () => {
+        const pkg = copyButton.dataset.copyPkg
+        let copied = false
+        try {
+          await navigator.clipboard.writeText(pkg)
+          copied = true
+          label.textContent = copyButton.dataset.done
+        } catch {
+          const code = switcher.querySelector('[data-pkg-code]')
+          if (code && window.getSelection) {
+            const range = document.createRange()
+            range.selectNodeContents(code)
+            const selection = window.getSelection()
+            selection.removeAllRanges()
+            selection.addRange(range)
+          }
+          label.textContent = copyButton.dataset.fallback
+        }
+        copyButton.classList.toggle('is-copied', copied)
+        if (defaultIcon && doneIcon) {
+          defaultIcon.hidden = copied
+          doneIcon.hidden = !copied
+        }
+        clearTimeout(copyTimer)
+        copyTimer = setTimeout(() => {
+          label.textContent = originalText
+          copyButton.classList.remove('is-copied')
+          if (defaultIcon && doneIcon) {
+            defaultIcon.hidden = false
+            doneIcon.hidden = true
+          }
+        }, 2600)
+      })
+    }
+  }
+
   const viewer = document.getElementById('image-viewer')
   if (!viewer?.showModal) return
   const frame = viewer.querySelector('.viewer-scroll')

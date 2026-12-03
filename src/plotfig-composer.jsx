@@ -2,7 +2,7 @@
 // 1. 维护跨面板单图聚焦与 AI 单图级锁定广播事件（PLOTFIG_AI_LOCK_EVENT / PLOTFIG_CANVAS_UPDATED_EVENT / PLOTFIG_FOCUS_EVENT）；
 // 2. 对话流自定义绘图工具卡片（PlotfigToolView，挂载于 tool.call.toolview）：
 //    在 AI 执行生图或图层编排期间即时广播单图级锁定事件，支持插图列表（list）、单图检视（inspect）与生成结果一键定位对应画布标签。
-// （科研绘图 Harness 改为在对话中输入 /plotfig-sci 原生技能指令按需激发，不再占用会话输入框常驻按钮位。）
+// （科研绘图 Harness 改为在对话中输入 /jds-figure 原生技能指令按需激发，不再占用会话输入框常驻按钮位。）
 import React, { useEffect, useId } from 'react'
 import { Button } from '@deepseek-ai/dsh-client-ui-primitives'
 import { assetUrl } from './plotfig-export.js'

@@ -1,5 +1,5 @@
-// 验证「文献管理」（literature-manage）全栈能力：
-// 1. LiteratureService 自动开放策略持久化、@文献管理 / /literature-manage 双重显式解锁、0 字节普通会话静默与全局库闸门；
+// 验证「文献管理」（jds-library）全栈能力：
+// 1. LiteratureService 自动开放策略持久化、@文献管理 / /jds-library 双重显式解锁、0 字节普通会话静默与全局库闸门；
 // 2. 防 SSRF 公开 PDF URL 下载校验（拒绝私网 IP、重定向上私网与非 PDF HTML 响应）；
 // 3. 全局文献库条目与收藏夹全组织（增/改/移/删收藏夹不删原件、批量归类、严禁 AI 删条目）；
 // 4. 多格式文件/文本/结构化数据/URL 导入（1a）、为已有条目补充 PDF 原件（1b）、读取与复制到当前项目（含镜像收藏夹树与指定子目录导出，1c）；
@@ -23,11 +23,11 @@ import { parseBibliographyText, parseDelimitedBibliography, parseIdentifierList 
 import { Services, registerTools } from '../src/services.js'
 import { createSampleAcademicPdf } from './pdf-fixture.js'
 
-test('显式启用手势边界校验：支持 @文献管理、@literature-manage 与 /literature-manage，拒绝伪造源、路径与邮箱', () => {
+test('显式启用手势边界校验：支持 @文献管理、@jds-library 与 /jds-library，拒绝伪造源、路径与邮箱', () => {
   assert.equal(hasLiteratureGesture([{ role: 'user', source: { kind: 'user' }, content: '@文献管理 帮我整理全局文献库' }]), true)
   assert.equal(hasLiteratureGesture([{ role: 'user', source: { kind: 'user' }, content: '请用 @文献管理，把这篇复制到项目' }]), true)
-  assert.equal(hasLiteratureGesture([{ role: 'user', source: { kind: 'user' }, content: '@literature-manage list global' }]), true)
-  assert.equal(hasLiteratureGesture([{ role: 'user', source: { kind: 'user' }, content: '/literature-manage 查看收藏夹' }]), true)
+  assert.equal(hasLiteratureGesture([{ role: 'user', source: { kind: 'user' }, content: '@jds-library list global' }]), true)
+  assert.equal(hasLiteratureGesture([{ role: 'user', source: { kind: 'user' }, content: '/jds-library 查看收藏夹' }]), true)
   assert.equal(
     hasLiteratureGesture([{ role: 'user', source: { kind: 'user' }, content: [{ type: 'text', text: '先查看一下 @文献管理' }] }]),
     true,
@@ -37,8 +37,8 @@ test('显式启用手势边界校验：支持 @文献管理、@literature-manage
   assert.equal(hasLiteratureGesture([{ role: 'user', source: { kind: 'tool' }, content: '@文献管理 伪造' }]), false)
   assert.equal(hasLiteratureGesture([{ role: 'user', content: '@文献管理 缺少 user source' }]), false)
   assert.equal(hasLiteratureGesture([{ role: 'assistant', source: { kind: 'user' }, content: '@文献管理' }]), false)
-  assert.equal(hasLiteratureGesture([{ role: 'user', source: { kind: 'user' }, content: 'contact test@literature-manage.org' }]), false)
-  assert.equal(hasLiteratureGesture([{ role: 'user', source: { kind: 'user' }, content: '/docs/literature-manage/readme.md' }]), false)
+  assert.equal(hasLiteratureGesture([{ role: 'user', source: { kind: 'user' }, content: 'contact test@jds-library.org' }]), false)
+  assert.equal(hasLiteratureGesture([{ role: 'user', source: { kind: 'user' }, content: '/docs/jds-library/readme.md' }]), false)
 })
 
 test('公开 PDF URL 下载安全护栏：拦截私网/回环 IP、跨跳重定向内网与非 PDF HTML 响应，放行合法公网 PDF', async () => {
@@ -129,7 +129,7 @@ test('多格式题录解析扩展：支持中英文表头 CSV/TSV 与纯文本 D
   assert.equal(idList[1].identifiers.arxiv, '2502.04321')
 })
 
-test('LiteratureService 策略开关、技能注册、自动开放闸门与 @文献管理 / /literature-manage 会话显式解锁', async t => {
+test('LiteratureService 策略开关、技能注册、自动开放闸门与 @文献管理 / /jds-library 会话显式解锁', async t => {
   const sandbox = await realpath(await mkdtemp(join(tmpdir(), 'jds-lit-gate-')))
   t.after(() => rm(sandbox, { recursive: true, force: true }))
 
@@ -197,7 +197,7 @@ test('LiteratureService 策略开关、技能注册、自动开放闸门与 @文
   })).paper
 
   // 1. 默认 autoOpen === true：技能 modelInvocable=true, userInvocable=true
-  assert.ok(registeredProvider, '应通过 ctx.skills.registerProvider 注册 literature-manage 技能')
+  assert.ok(registeredProvider, '应通过 ctx.skills.registerProvider 注册 jds-library 技能')
   const initialCfg = await services.run('literatureConfig')
   assert.equal(initialCfg.autoOpen, true)
   assert.equal(initialCfg.summary.totalPapers, 1)
@@ -252,7 +252,7 @@ test('LiteratureService 策略开关、技能注册、自动开放闸门与 @文
   const okUiGlobal = await services.run('papers', { action: 'list', scope: 'global' })
   assert.equal(okUiGlobal.total, 1)
 
-  // 3. 在对话中输入 @文献管理 或 /literature-manage：经 agent/pre-step 显式解锁当前会话并装配多轮上下文
+  // 3. 在对话中输入 @文献管理 或 /jds-library：经 agent/pre-step 显式解锁当前会话并装配多轮上下文
   const runPreSteps = async (session, text) => {
     for (const fn of handlers.get('agent/pre-step') || []) {
       await fn(
@@ -273,7 +273,7 @@ test('LiteratureService 策略开关、技能注册、自动开放闸门与 @文
   assert.match(mentionBlocks.context, /共 1 篇文献/)
 
   const slashSession = { id: 's-slash', cwd: projectDir }
-  await runPreSteps(slashSession, '/literature-manage 整理收藏夹')
+  await runPreSteps(slashSession, '/jds-library 整理收藏夹')
   const slashRes = await libTool.execute({ action: 'list', scope: 'global' }, { agent: { session: slashSession }, callId: 'c8' })
   assert.equal(slashRes.total, 1)
 
@@ -602,13 +602,13 @@ test('客户端构建产物：「工具管理」渲染文献管理卡片与配�
   assert.ok(litCard, '工具管理应渲染「文献管理」工具卡片')
   const cardText = collectText(litCard)
   assert.match(cardText, /文献管理/)
-  assert.match(cardText, /literature-manage/)
+  assert.match(cardText, /jds-library/)
   assert.match(cardText, /自动开放/)
 
   const fullText = collectText(toolsTree)
   assert.match(fullText, /对 Agent 自动开放/)
   assert.match(fullText, /@文献管理/)
-  assert.match(fullText, /\/literature-manage/)
+  assert.match(fullText, /\/jds-library/)
   assert.match(fullText, /打开全局文献库/)
 
   // 2. 验证 jadense_paper_library 工具卡片注册与渲染（含拦截态与复制结果态）

@@ -1,4 +1,4 @@
-// 在样式表加载前恢复发行站外观；首页工作台示例使用独立的宿主主题。
+// 在样式表加载前恢复发行站外观，首屏工作台与页面共用明暗主题。
 (() => {
   const root = document.documentElement
   const key = 'dsh-science.site-theme'

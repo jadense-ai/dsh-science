@@ -1,0 +1,4 @@
+.slides-feature { padding-block: clamp(2rem, 4.8vw, 4.5rem); }
+.slides-feature h2 { font-size: var(--site-section-size); font-weight: 650; line-height: 1.23; }
+.slides-feature p { max-width: 68ch; margin-top: .85rem; color: var(--ink-secondary); }
+.slides-feature code { color: var(--ink-primary); }

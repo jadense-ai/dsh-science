@@ -1,4 +1,4 @@
-// 验证 25 个文献源目录与本机直连、严格按域名隔离的 Access Token、/scholar-search 技能注册、CNKI/WoS 双浏览器通道规划，以及新版设置页标题与工具管理界面。
+// 验证 25 个文献源目录与本机直连、严格按域名隔离的 Access Token、/jds-search 技能注册、CNKI/WoS 双浏览器通道规划，以及新版设置页标题与工具管理界面。
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import vm from 'node:vm'
@@ -371,13 +371,13 @@ test('全部 17 个新增本机直连 API 文献源解析正确，凭据严格�
   )
 })
 
-test('ScholarService 持久化数据源开关与加密凭据、注册 /scholar-search 技能并支持缓存失效与多轮续期', async (t) => {
+test('ScholarService 持久化数据源开关与加密凭据、注册 /jds-search 技能并支持缓存失效与多轮续期', async (t) => {
   const root = await mkdtemp(join(tmpdir(), 'jds-scholar-svc-'))
   t.after(() => rm(root, { recursive: true, force: true }))
 
-  assert.equal(hasScholarSkillGesture([{ role: 'user', source: { kind: 'user' }, content: '/scholar-search 钙钛矿电池' }]), true)
-  assert.equal(hasScholarSkillGesture([{ role: 'user', source: { kind: 'user' }, content: '/path/scholar-search/doc' }]), false)
-  assert.equal(hasScholarSkillGesture([{ role: 'user', source: { kind: 'tool' }, content: '/scholar-search 伪造' }]), false)
+  assert.equal(hasScholarSkillGesture([{ role: 'user', source: { kind: 'user' }, content: '/jds-search 钙钛矿电池' }]), true)
+  assert.equal(hasScholarSkillGesture([{ role: 'user', source: { kind: 'user' }, content: '/path/jds-search/doc' }]), false)
+  assert.equal(hasScholarSkillGesture([{ role: 'user', source: { kind: 'tool' }, content: '/jds-search 伪造' }]), false)
 
   const creds = createMemoryCredentials()
   const handlers = new Map()
@@ -414,7 +414,7 @@ test('ScholarService 持久化数据源开关与加密凭据、注册 /scholar-s
   })
   service.installPromptHooks(ctx)
 
-  assert.ok(registeredProvider, '应通过 ctx.skills.registerProvider 注册 /scholar-search')
+  assert.ok(registeredProvider, '应通过 ctx.skills.registerProvider 注册 /jds-search')
   assert.equal(registeredProvider.name, SCHOLAR_SKILL_PROVIDER)
   const listed = await registeredProvider.list({})
   assert.equal(listed.length, 1)
@@ -454,21 +454,21 @@ test('ScholarService 持久化数据源开关与加密凭据、注册 /scholar-s
   assert.equal(blockedRes.items.length, 0)
   assert.match(blockedRes.diagnostics[0].message, /已在「设置 → 工具管理 → 文献检索」中关闭/)
 
-  // 未触发 /scholar-search 的普通会话：systemPrompt 必须保持 0 字节零污染
+  // 未触发 /jds-search 的普通会话：systemPrompt 必须保持 0 字节零污染
   const plainBlocks = await service.buildPromptBlocks({ id: 'plain-session' })
   assert.equal(plainBlocks.policy, '')
   assert.equal(plainBlocks.context, '')
 
-  // 通过 agent/pre-step 识别 /scholar-search 后激活会话续期上下文
+  // 通过 agent/pre-step 识别 /jds-search 后激活会话续期上下文
   await handlers.get('agent/pre-step')(
     {
       agent: { session: { id: 'lit-session' } },
-      messages: [{ role: 'user', source: { kind: 'user' }, content: '/scholar-search 查一下近三年钙钛矿' }],
+      messages: [{ role: 'user', source: { kind: 'user' }, content: '/jds-search 查一下近三年钙钛矿' }],
     },
     async () => {},
   )
   const activeBlocks = await service.buildPromptBlocks({ id: 'lit-session' })
-  assert.match(activeBlocks.policy, /\/scholar-search/)
+  assert.match(activeBlocks.policy, /\/jds-search/)
   assert.match(activeBlocks.context, /已开启文献源/)
 
   // 停用整个文献检索技能后，技能列表自动隐身
@@ -628,12 +628,12 @@ test('客户端构建产物：全部配置页已去除顶部「攻玉科研（Ja
   assert.ok(litCard, '工具管理应渲染「文献管理」工具卡片')
   assert.match(collectText(plotCard), /科研绘图/)
   assert.doesNotMatch(collectText(plotCard), /占位/, '科研绘图卡片已接入真实默认图像模型设置弹窗，不再展示占位状态')
-  assert.match(collectText(plotCard), /plotfig-sci/)
+  assert.match(collectText(plotCard), /jds-figure/)
   assert.match(collectText(toolsTree), /默认图像模型/, '科研绘图详情弹窗应展示默认图像模型配置项')
   assert.match(collectText(scholarCard), /文献检索/)
-  assert.match(collectText(scholarCard), /scholar-search/)
+  assert.match(collectText(scholarCard), /jds-search/)
   assert.match(collectText(litCard), /文献管理/)
-  assert.match(collectText(litCard), /literature-manage/)
+  assert.match(collectText(litCard), /jds-library/)
 
   // 3. 验证弹窗 DOM 中包含全部 25 个数据源行与 7 个 Token 填写按钮
   const sourceRows = findNodes(toolsTree, n => typeof n.props?.['data-source-id'] === 'string')

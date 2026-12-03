@@ -1,0 +1,64 @@
+[data-feature-tabs] [data-tab-list] {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  gap: clamp(.25rem, 1.4vw, 1rem);
+  border-bottom: 1px solid var(--border-control);
+}
+[data-tab-list] button {
+  position: relative;
+  min-width: 0;
+  min-height: 44px;
+  padding: .55rem .45rem;
+  border: 0;
+  background: transparent;
+  color: var(--ink-secondary);
+  font-size: .95rem;
+  font-weight: 600;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+[data-tab-list] button[aria-selected="true"] { color: var(--jade-ink); }
+.feature-tabs-ready [data-tab-list]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: var(--tab-width);
+  height: 3px;
+  transform: translateX(var(--tab-left));
+  background: var(--jade-ink);
+  pointer-events: none;
+}
+.feature-tab-pages {
+  position: relative;
+  overflow: clip;
+}
+.feature-tab-pages > [role="tabpanel"] {
+  position: relative;
+  opacity: 1;
+  visibility: visible;
+  outline-offset: -3px;
+}
+.feature-tab-pages > [aria-hidden="true"] {
+  position: absolute;
+  inset: 0 0 auto;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+@media (hover: hover) {
+  [data-tab-list] button:hover { color: var(--jade-ink); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-tab-list] button { transition: color 140ms ease-out; }
+  .feature-tabs-ready [data-tab-list]::after {
+    transition: transform 240ms cubic-bezier(.2,.75,.25,1), width 220ms ease-out;
+  }
+  .feature-tab-pages > [role="tabpanel"] {
+    transition: opacity 185ms ease-out 45ms, visibility 0s;
+  }
+  .feature-tab-pages > [aria-hidden="true"] {
+    transition: opacity 105ms ease-in, visibility 0s linear 105ms;
+  }
+}

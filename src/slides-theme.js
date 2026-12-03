@@ -1,5 +1,5 @@
 // 科研与竞赛演示文稿色彩体系（OKLCH 受控品牌衍生 + WCAG 2.x / APCA 双对比度门禁）、
-// 4 套零版权风险原创双语主题预设、6 类科研/竞赛场景契约及 17 套相对 Safe Content Rect 自适应版式注册表。
+// 空白演示的默认颜色与字体、6 类科研/竞赛场景及 17 套相对 Safe Content Rect 自适应版式注册表。
 // 纯 JS 零外部运行时依赖，供 Host 与前端预览台共同消费。
 
 const clamp = (v, min, max) => Math.min(max, Math.max(min, v))
@@ -274,88 +274,19 @@ export function deriveBrandPalette(primaryHex = '#0B6E5B', options = {}) {
   }
 }
 
-/** 4 套随包内置、零版权风险的原创双语科研与竞赛主题预设 */
-export const SLIDES_THEMES = [
-  {
-    id: 'academic-clean',
-    name: '极简学术白',
-    nameEn: 'Academic Clean',
-    description: '高通透白纸底与攻玉科研深青点缀，适合顶会口头报告、组会进展与理工医论文汇报',
-    mode: 'light',
-    primaryHex: '#0B6E5B',
-    secondaryHex: '#2B547E',
-    surfaceHex: '#FFFFFF',
-    headerStyle: 'accent-rule',
-    fonts: {
-      majorLatin: 'Segoe UI',
-      majorEa: 'Microsoft YaHei',
-      minorLatin: 'Segoe UI',
-      minorEa: 'Microsoft YaHei',
-      mono: 'Consolas',
-    },
-    palette: deriveBrandPalette('#0B6E5B', { mode: 'light', surface: '#FFFFFF', secondaryHex: '#2B547E' }),
+// PowerPoint drawing defaults for a new presentation without a source file.
+const SLIDE_DEFAULTS = {
+  id: 'plain', name: '空白演示', nameEn: 'Plain',
+  mode: 'light', primaryHex: '#0B6E5B', secondaryHex: '#2B547E', surfaceHex: '#FFFFFF',
+  fonts: {
+    majorLatin: 'Segoe UI', majorEa: 'Microsoft YaHei',
+    minorLatin: 'Segoe UI', minorEa: 'Microsoft YaHei', mono: 'Consolas',
   },
-  {
-    id: 'defense-navy',
-    name: '经典答辩深蓝',
-    nameEn: 'Defense Navy',
-    description: '学院深藏蓝页眉配暖金细节，稳重大气，适合硕士/博士学位论文答辩与开题中期考核',
-    mode: 'light',
-    primaryHex: '#14365D',
-    secondaryHex: '#9A6B2F',
-    surfaceHex: '#FAFBFC',
-    headerStyle: 'top-band',
-    fonts: {
-      majorLatin: 'Georgia',
-      majorEa: 'Microsoft YaHei',
-      minorLatin: 'Calibri',
-      minorEa: 'Microsoft YaHei',
-      mono: 'Consolas',
-    },
-    palette: deriveBrandPalette('#14365D', { mode: 'light', surface: '#FAFBFC', secondaryHex: '#9A6B2F' }),
-  },
-  {
-    id: 'competition-swiss',
-    name: '竞赛瑞士网格',
-    nameEn: 'Competition Swiss',
-    description: '高对比瑞士模块化栅格与强数据卡片层级，适合挑战杯、国创赛、数学建模与 iGEM 路演',
-    mode: 'light',
-    primaryHex: '#1D4ED8',
-    secondaryHex: '#B45309',
-    surfaceHex: '#F8FAFC',
-    headerStyle: 'swiss-bar',
-    fonts: {
-      majorLatin: 'Arial',
-      majorEa: 'Microsoft YaHei',
-      minorLatin: 'Arial',
-      minorEa: 'Microsoft YaHei',
-      mono: 'Consolas',
-    },
-    palette: deriveBrandPalette('#1D4ED8', { mode: 'light', surface: '#F8FAFC', secondaryHex: '#B45309' }),
-  },
-  {
-    id: 'grant-crimson',
-    name: '基金申报沉稳红',
-    nameEn: 'Grant Crimson',
-    description: '学院深红主调配石板蓝辅助色，层级分明、审稿友好，适合国家自然科学基金与重点项目答辩',
-    mode: 'light',
-    primaryHex: '#8C1D2C',
-    secondaryHex: '#2B4C7E',
-    surfaceHex: '#FDFCFB',
-    headerStyle: 'top-band',
-    fonts: {
-      majorLatin: 'Georgia',
-      majorEa: 'Microsoft YaHei',
-      minorLatin: 'Calibri',
-      minorEa: 'Microsoft YaHei',
-      mono: 'Consolas',
-    },
-    palette: deriveBrandPalette('#8C1D2C', { mode: 'light', surface: '#FDFCFB', secondaryHex: '#2B4C7E' }),
-  },
-]
+  palette: deriveBrandPalette('#0B6E5B', { surface: '#FFFFFF', secondaryHex: '#2B547E' }),
+}
 
-export function getBuiltinTheme(themeId = 'academic-clean', brandHex = null) {
-  const base = SLIDES_THEMES.find(t => t.id === themeId) || SLIDES_THEMES[0]
+export function getSlideDefaults(brandHex = null) {
+  const base = SLIDE_DEFAULTS
   if (!brandHex) return base
   const palette = deriveBrandPalette(brandHex, {
     mode: base.mode,

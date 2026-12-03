@@ -2,7 +2,7 @@
 // 1. 参照原生内置插件卡片网格呈现内置科研工具（科研绘图、文献检索、文献管理），支持实时检索与分组折叠；
 // 2. 点击「科研绘图」弹出科研绘图工具设置弹窗，用于选择默认图像生成模型（风格与画幅由 AI 自主决策或用户显式指定）并快捷跳转「图像模型」；
 // 3. 点击「文献检索」弹出 25 源全量管理弹窗：支持总开关、分类筛选、逐源启停开关、7 个 Access Token 源内联加密填写，以及知网/WoS 本机浏览器环境实时检测；
-// 4. 点击「文献管理」弹出全局文献库工具配置弹窗：控制是否对 Agent 自动开放（关闭后始终支持在对话中通过 @文献管理 或 /literature-manage 显式启用），并展示全局库实时统计与快捷入口。
+// 4. 点击「文献管理」弹出全局文献库工具配置弹窗：控制是否对 Agent 自动开放（关闭后始终支持在对话中通过 @文献管理 或 /jds-library 显式启用），并展示全局库实时统计与快捷入口。
 import React, { useCallback, useEffect, useId, useMemo, useState } from 'react'
 import { Button, IconChevronDownOutlineRegular, Input, Modal } from '@deepseek-ai/dsh-client-ui-primitives'
 import { Feedback, useLoad } from './panel-controls.jsx'
@@ -17,22 +17,20 @@ import {
   PaperHarnessBanner,
   PaperPreferencesModal,
   PaperSkillDetailModal,
-  SlidesToolSettingsModal,
 } from './paper-tools-modals.jsx'
 import { PlotfigModelSelect } from './plotfig-model-select.jsx'
 import { notifyPlotfigConfigChanged, PLOTFIG_CONFIG_EVENT } from './plotfig-settings.jsx'
-import { SCHOLAR_SKILL_NAME, SCHOLAR_SOURCE_GROUPS, SCHOLAR_SOURCES } from './scholar-catalog.js'
+import { SCHOLAR_COMMAND, SCHOLAR_SOURCE_GROUPS, SCHOLAR_SOURCES } from './scholar-catalog.js'
+import { SCIENCE_COMMAND_BY_ID } from './science-commands.js'
 import { showToast } from './toast.jsx'
 
 export const SCHOLAR_CONFIG_EVENT = 'jadense-scholar-config-changed'
 export const LITERATURE_CONFIG_EVENT = 'jadense-literature-config-changed'
 export const PAPER_HARNESS_CONFIG_EVENT = 'jadense-paper-harness-config-changed'
-export const SLIDES_CONFIG_EVENT = 'jadense-slides-config-changed'
 
-const LITERATURE_SKILL_NAME = 'literature-manage'
+const LITERATURE_COMMAND = SCIENCE_COMMAND_BY_ID['literature-manage']
+const FIGURE_COMMAND = SCIENCE_COMMAND_BY_ID['plotfig-sci']
 const LITERATURE_MENTION_TRIGGER = '@文献管理'
-const LITERATURE_SLASH_TRIGGER = '/literature-manage'
-const SLIDES_SKILL_NAME = 'slides-sci'
 
 export function notifyScholarConfigChanged() {
   if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
@@ -49,12 +47,6 @@ export function notifyLiteratureConfigChanged() {
 export function notifyPaperHarnessConfigChanged() {
   if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
     window.dispatchEvent(new CustomEvent(PAPER_HARNESS_CONFIG_EVENT))
-  }
-}
-
-export function notifySlidesConfigChanged() {
-  if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
-    window.dispatchEvent(new CustomEvent(SLIDES_CONFIG_EVENT))
   }
 }
 
@@ -124,7 +116,7 @@ function buildFallbackConfig() {
   }))
   const enabled = sources.filter(s => s.enabled)
   return {
-    skillName: SCHOLAR_SKILL_NAME,
+    skillName: SCHOLAR_COMMAND.name,
     skillEnabled: true,
     groups: SCHOLAR_SOURCE_GROUPS,
     sources,
@@ -158,7 +150,7 @@ function PlotfigToolSettingsModal({ open, onClose, config, busy, onUpdateDefault
       open={open}
       onClose={onClose}
       title="科研绘图"
-      description="配置 /plotfig-sci 科研绘图技能的默认图像生成模型。"
+      description={`配置 ${FIGURE_COMMAND.slashTrigger} 科研绘图技能的默认图像生成模型。`}
       closeLabel="关闭科研绘图设置"
       className="jds-modal jds-tool-detail-modal jds-plotfig-tool-modal"
     >
@@ -167,8 +159,8 @@ function PlotfigToolSettingsModal({ open, onClose, config, busy, onUpdateDefault
           <div className="jds-scholar-master-info">
             <div className="jds-scholar-master-title">
               <strong>科研绘图技能</strong>
-              <code className="jds-tool-id-pill">plotfig-sci</code>
-              <span className="jds-tool-status-pill is-jade">已内置 /plotfig-sci</span>
+              <code className="jds-tool-id-pill">{FIGURE_COMMAND.name}</code>
+              <span className="jds-tool-status-pill is-jade">已内置 {FIGURE_COMMAND.slashTrigger}</span>
             </div>
             <p className="jds-muted jds-tabular">
               {availableModels.length > 0
@@ -338,7 +330,7 @@ function ScholarToolDetailModal({ open, onClose, config, busy, onUpdateConfig, c
       open={open}
       onClose={onClose}
       title="文献检索"
-      description="配置 /scholar-search 技能的数据源开关与本机 Access Token。全部请求均由本机直接发起。"
+      description={`配置 ${SCHOLAR_COMMAND.slashTrigger} 技能的数据源开关与本机 Access Token。全部请求均由本机直接发起。`}
       closeLabel="关闭文献检索管理"
       className="jds-modal jds-scholar-detail-modal"
     >
@@ -347,7 +339,7 @@ function ScholarToolDetailModal({ open, onClose, config, busy, onUpdateConfig, c
           <div className="jds-scholar-master-info">
             <div className="jds-scholar-master-title">
               <strong>启用文献检索技能</strong>
-              <code className="jds-tool-id-pill">{cfg.skillName || SCHOLAR_SKILL_NAME}</code>
+              <code className="jds-tool-id-pill">{cfg.skillName || SCHOLAR_COMMAND.name}</code>
             </div>
             <p className="jds-muted jds-tabular">
               已开启 {cfg.summary?.enabledCount ?? 0} / {cfg.summary?.totalCount ?? sources.length} 个数据源
@@ -606,9 +598,9 @@ function ScholarToolDetailModal({ open, onClose, config, busy, onUpdateConfig, c
 
 function buildFallbackLiteratureConfig() {
   return {
-    skillName: LITERATURE_SKILL_NAME,
+    skillName: LITERATURE_COMMAND.name,
     mentionTrigger: LITERATURE_MENTION_TRIGGER,
-    slashTrigger: LITERATURE_SLASH_TRIGGER,
+    slashTrigger: LITERATURE_COMMAND.slashTrigger,
     autoOpen: true,
     libraryDir: '',
     summary: null,
@@ -634,7 +626,7 @@ const LITERATURE_CAPABILITIES = [
   },
 ]
 
-/** 文献管理工具配置弹窗：控制是否对 Agent 自动开放（始终支持在对话中 @文献管理 / /literature-manage 显式启用）。 */
+/** 文献管理工具配置弹窗：控制是否对 Agent 自动开放（始终支持在对话中 @文献管理 / /jds-library 显式启用）。 */
 function LiteratureToolSettingsModal({
   open,
   onClose,
@@ -648,7 +640,7 @@ function LiteratureToolSettingsModal({
   const cfg = config || buildFallbackLiteratureConfig()
   const autoOpen = cfg.autoOpen !== false
   const mentionTrigger = cfg.mentionTrigger || LITERATURE_MENTION_TRIGGER
-  const slashTrigger = cfg.slashTrigger || LITERATURE_SLASH_TRIGGER
+  const slashTrigger = cfg.slashTrigger || LITERATURE_COMMAND.slashTrigger
   const summary = cfg.summary
 
   async function copyTrigger(token) {
@@ -696,7 +688,7 @@ function LiteratureToolSettingsModal({
           <div className="jds-scholar-master-info">
             <div className="jds-scholar-master-title">
               <strong>全局文献库工具</strong>
-              <code className="jds-tool-id-pill">{cfg.skillName || LITERATURE_SKILL_NAME}</code>
+              <code className="jds-tool-id-pill">{cfg.skillName || LITERATURE_COMMAND.name}</code>
               <span className={autoOpen ? 'jds-tool-status-pill is-jade' : 'jds-tool-status-pill is-neutral'}>
                 {autoOpen ? '自动开放' : '仅显式启用'}
               </span>
@@ -793,26 +785,9 @@ function LiteratureToolSettingsModal({
   )
 }
 
-function buildFallbackSlidesConfig() {
-  return {
-    skillName: SLIDES_SKILL_NAME,
-    slashTrigger: '/slides-sci',
-    skillEnabled: true,
-    defaultThemeId: 'academic-clean',
-    defaultTemplateId: '',
-    templates: [],
-    themes: [
-      { id: 'academic-clean', name: '清雅学术（Academic Clean）' },
-      { id: 'defense-navy', name: '学位答辩深蓝（Defense Navy）' },
-      { id: 'competition-swiss', name: '竞赛路演网格（Competition Swiss）' },
-      { id: 'grant-crimson', name: '基金汇报绛红（Grant Crimson）' },
-    ],
-  }
-}
-
 /**
  * 「设置 → 工具管理」主面板：
- * 按 5 大科研阶段分组管理 17 项内置科研工具，并在顶部提供科研模式偏好。
+ * 按 5 大科研阶段分组管理 16 项可配置科研工具，并在顶部提供科研模式偏好。
  */
 export function ToolsSettings({
   call,
@@ -835,10 +810,6 @@ export function ToolsSettings({
   const loadPaperConfig = useCallback(() => call('paperHarnessConfig'), [call])
   const paperState = useLoad(loadPaperConfig)
   const refreshPaper = paperState.refresh
-
-  const loadSlidesConfig = useCallback(() => call('slidesConfig'), [call])
-  const slidesState = useLoad(loadSlidesConfig)
-  const refreshSlides = slidesState.refresh
 
   useEffect(() => {
     window.addEventListener(SCHOLAR_CONFIG_EVENT, refresh)
@@ -864,11 +835,6 @@ export function ToolsSettings({
     return () => window.removeEventListener(PAPER_HARNESS_CONFIG_EVENT, refreshPaper)
   }, [refreshPaper])
 
-  useEffect(() => {
-    window.addEventListener(SLIDES_CONFIG_EVENT, refreshSlides)
-    return () => window.removeEventListener(SLIDES_CONFIG_EVENT, refreshSlides)
-  }, [refreshSlides])
-
   const [query, setQuery] = useState('')
   const [openGroups, setOpenGroups] = useState(() =>
     Object.fromEntries(TOOL_STAGE_GROUPS.map(g => [g.id, true])),
@@ -879,18 +845,15 @@ export function ToolsSettings({
   const [plotfigBusy, setPlotfigBusy] = useState(false)
   const [literatureBusy, setLiteratureBusy] = useState(false)
   const [paperBusy, setPaperBusy] = useState(false)
-  const [slidesBusy, setSlidesBusy] = useState(false)
   const [optimisticConfig, setOptimisticConfig] = useState(null)
   const [optimisticPlotfigConfig, setOptimisticPlotfigConfig] = useState(null)
   const [optimisticLiteratureConfig, setOptimisticLiteratureConfig] = useState(null)
   const [optimisticPaperConfig, setOptimisticPaperConfig] = useState(null)
-  const [optimisticSlidesConfig, setOptimisticSlidesConfig] = useState(null)
 
   const effectiveConfig = optimisticConfig || state.data || buildFallbackConfig()
   const effectivePlotfigConfig = optimisticPlotfigConfig || plotfigState.data || null
   const effectiveLiteratureConfig = optimisticLiteratureConfig || literatureState.data || buildFallbackLiteratureConfig()
   const paperConfig = (optimisticPaperConfig || paperState.data)?.effective || resolveEffectivePaperConfig()
-  const effectiveSlidesConfig = optimisticSlidesConfig || slidesState.data || buildFallbackSlidesConfig()
 
   useEffect(() => {
     if (state.data) setOptimisticConfig(null)
@@ -907,10 +870,6 @@ export function ToolsSettings({
   useEffect(() => {
     if (paperState.data) setOptimisticPaperConfig(null)
   }, [paperState.data])
-
-  useEffect(() => {
-    if (slidesState.data) setOptimisticSlidesConfig(null)
-  }, [slidesState.data])
 
   const updateScholarConfig = useCallback(async (patch, successText) => {
     setBusy(true)
@@ -982,24 +941,6 @@ export function ToolsSettings({
     }
   }, [call])
 
-  const updateSlidesConfig = useCallback(async (patch, successText) => {
-    setSlidesBusy(true)
-    try {
-      const next = await call('saveSlidesConfig', patch)
-      setOptimisticSlidesConfig(next)
-      notifySlidesConfigChanged()
-      if (successText) {
-        showToast({ id: 'slides-config-save', tone: 'success', text: successText })
-      }
-      return true
-    } catch (err) {
-      showToast({ id: 'slides-config-err', tone: 'error', text: err.message || '保存科研PPT配置失败' })
-      return false
-    } finally {
-      setSlidesBusy(false)
-    }
-  }, [call])
-
   const tools = useMemo(() => {
     const enabledCount = effectiveConfig.summary?.enabledCount ?? 0
     const totalCount = effectiveConfig.summary?.totalCount ?? SCHOLAR_SOURCES.length
@@ -1012,12 +953,6 @@ export function ToolsSettings({
     const litFooterHint = litSummary
       ? `全局库 ${litSummary.totalPapers} 篇 · ${litSummary.collectionCount} 个收藏夹`
       : '设置 Agent 开放策略'
-
-    const slidesEnabled = effectiveSlidesConfig.skillEnabled !== false
-    const slidesTplCount = Array.isArray(effectiveSlidesConfig.templates) ? effectiveSlidesConfig.templates.length : 0
-    const slidesFooterHint = slidesTplCount > 0
-      ? `已导入 ${slidesTplCount} 套高校母版`
-      : '配置默认母版与主题'
 
     const paperCards = PAPER_SKILLS.map(spec => {
       const st = paperConfig.skills?.[spec.id] || {
@@ -1047,31 +982,31 @@ export function ToolsSettings({
 
     return [
       {
-        id: 'scholar-search',
+        id: SCHOLAR_COMMAND.id,
         groupId: 'literature-reading',
         title: '文献检索',
         description: '本机直连多源学术数据库检索与跨源去重，并支持本机浏览器访问中国知网与 Web of Science。',
         badgeText: scholarEnabled ? `已启用 · ${enabledCount}/${totalCount} 源` : '已停用',
         badgeTone: scholarEnabled ? 'jade' : 'muted',
-        footerHint: '/scholar-search · 数据源与 Token',
+        footerHint: `${SCHOLAR_COMMAND.slashTrigger} · 数据源与 Token`,
         keywords: [
           '文献检索',
           '文献',
           '检索',
           'scholar',
-          'scholar-search',
-          '/scholar-search',
+          SCHOLAR_COMMAND.name,
+          SCHOLAR_COMMAND.slashTrigger,
           ...SCHOLAR_SOURCES.flatMap(s => [s.id, s.name, s.fields]),
         ],
       },
       {
-        id: LITERATURE_SKILL_NAME,
+        id: LITERATURE_COMMAND.id,
         groupId: 'literature-reading',
         title: '文献管理',
         description: '让 AI 快捷取用与整理全局文献库条目和收藏夹，支持多格式导入、为条目补充 PDF 及复制到当前项目。',
         badgeText: litAutoOpen ? '自动开放' : '仅显式启用',
         badgeTone: litAutoOpen ? 'jade' : 'neutral',
-        footerHint: `${LITERATURE_SLASH_TRIGGER} · ${litFooterHint}`,
+        footerHint: `${LITERATURE_COMMAND.slashTrigger} · ${litFooterHint}`,
         keywords: [
           '文献管理',
           '全局文献库',
@@ -1083,32 +1018,22 @@ export function ToolsSettings({
           'PDF',
           '复制',
           'literature',
-          'literature-manage',
-          '/literature-manage',
+          LITERATURE_COMMAND.name,
+          LITERATURE_COMMAND.slashTrigger,
           'library',
           '@文献管理',
         ],
       },
       ...paperCards,
       {
-        id: 'plotfig-sci',
+        id: FIGURE_COMMAND.id,
         groupId: 'visuals-slides',
         title: '科研绘图',
         description: '按期刊规范创建或编辑分层矢量科研画板、工作区数据子图与生图素材，支持设定默认图像生成模型。',
         badgeText: plotModels.length > 0 ? `已就绪 · ${plotModels.length} 个模型` : '未配置模型',
         badgeTone: plotModels.length > 0 ? 'jade' : 'neutral',
-        footerHint: `/plotfig-sci · ${defaultPlotModelName ? `默认：${defaultPlotModelName}` : '配置图像模型'}`,
-        keywords: ['科研绘图', '绘图', '插图', '图像模型', '默认模型', 'plotfig', 'plotfig-sci', '/plotfig-sci', 'svg'],
-      },
-      {
-        id: SLIDES_SKILL_NAME,
-        groupId: 'visuals-slides',
-        title: '科研PPT',
-        description: '套用高校、重点实验室或赛事 .pptx/.potx 母版与内置学术主题，离线生成可编辑的答辩与组会幻灯片。',
-        badgeText: slidesEnabled ? '仅指令唤起' : '已停用',
-        badgeTone: slidesEnabled ? 'jade' : 'muted',
-        footerHint: `/slides-sci · ${slidesFooterHint}`,
-        keywords: ['科研PPT', '科研演示', '幻灯片', '答辩', 'PPT', 'pptx', '母版', '模板', 'slides', 'slides-sci', '/slides-sci'],
+        footerHint: `${FIGURE_COMMAND.slashTrigger} · ${defaultPlotModelName ? `默认：${defaultPlotModelName}` : '配置图像模型'}`,
+        keywords: ['科研绘图', '绘图', '插图', '图像模型', '默认模型', 'plotfig', FIGURE_COMMAND.name, FIGURE_COMMAND.slashTrigger, 'svg'],
       },
     ]
   }, [
@@ -1116,7 +1041,6 @@ export function ToolsSettings({
     effectivePlotfigConfig,
     effectiveLiteratureConfig,
     paperConfig,
-    effectiveSlidesConfig,
   ])
 
   const groupedTools = useMemo(() => {
@@ -1147,7 +1071,7 @@ export function ToolsSettings({
         <Input
           type="search"
           aria-label="搜索工具"
-          placeholder="搜索 17 项内置科研工具、/指令、@唤起词或文献数据源…"
+          placeholder="搜索 16 项可配置科研工具、/指令、@唤起词或文献数据源…"
           value={query}
           onChange={e => setQuery(e.target.value)}
         />
@@ -1220,14 +1144,14 @@ export function ToolsSettings({
       ) : (
         <div className="jds-tools-empty">
           <p className="jds-name">没有匹配的内置科研工具</p>
-          <p className="jds-muted">试试搜索「论文润色」「引文核查」「模拟审稿」「Word排版」「科研PPT」或「知网」。</p>
+          <p className="jds-muted">试试搜索「论文润色」「引文核查」「模拟审稿」「Word排版」或「知网」。</p>
         </div>
       )}
 
       <Feedback state={state} showLoading={false} />
 
       <PlotfigToolSettingsModal
-        open={activeToolId === 'plotfig-sci'}
+        open={activeToolId === FIGURE_COMMAND.id}
         onClose={() => setActiveToolId(null)}
         config={effectivePlotfigConfig}
         busy={plotfigBusy}
@@ -1236,7 +1160,7 @@ export function ToolsSettings({
       />
 
       <ScholarToolDetailModal
-        open={activeToolId === 'scholar-search'}
+        open={activeToolId === SCHOLAR_COMMAND.id}
         onClose={() => setActiveToolId(null)}
         config={effectiveConfig}
         busy={busy}
@@ -1245,21 +1169,13 @@ export function ToolsSettings({
       />
 
       <LiteratureToolSettingsModal
-        open={activeToolId === LITERATURE_SKILL_NAME}
+        open={activeToolId === LITERATURE_COMMAND.id}
         onClose={() => setActiveToolId(null)}
         config={effectiveLiteratureConfig}
         busy={literatureBusy}
         onUpdateConfig={updateLiteratureConfig}
         onOpenLibraryMain={onOpenLibraryMain}
         onOpenGeneralSettings={onOpenGeneralSettings}
-      />
-
-      <SlidesToolSettingsModal
-        open={activeToolId === SLIDES_SKILL_NAME}
-        onClose={() => setActiveToolId(null)}
-        config={effectiveSlidesConfig}
-        busy={slidesBusy}
-        onUpdateConfig={updateSlidesConfig}
       />
 
       <PaperPreferencesModal

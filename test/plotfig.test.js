@@ -814,36 +814,36 @@ test('多图会话按插图标签隔离图层：list 零图层开销、inspect �
   }
 })
 
-test('/plotfig-sci 内置技能注册（userInvocable 零目录污染）、手势边界校验与 agent/pre-step 多轮会话自动激活', async t => {
+test('/jds-figure 内置技能注册（userInvocable 零目录污染）、手势边界校验与 agent/pre-step 多轮会话自动激活', async t => {
   const root = await mkdtemp(join(tmpdir(), 'jds-plotfig-skill-'))
   t.after(() => rm(root, { recursive: true, force: true }))
 
-  // 1. 纯函数校验 /plotfig-sci 手势边界（仅允许直接用户输入、独立空白词元）
-  assert.equal(PLOTFIG_SKILL_NAME, 'plotfig-sci')
+  // 1. 纯函数校验 /jds-figure 手势边界（仅允许直接用户输入、独立空白词元）
+  assert.equal(PLOTFIG_SKILL_NAME, 'jds-figure')
   assert.equal(
-    hasPlotfigSkillGesture([{ role: 'user', source: { kind: 'user' }, content: '/plotfig-sci 用数据画折线图' }]),
+    hasPlotfigSkillGesture([{ role: 'user', source: { kind: 'user' }, content: '/jds-figure 用数据画折线图' }]),
     true,
   )
   assert.equal(
-    hasPlotfigSkillGesture([{ role: 'user', source: { kind: 'user' }, content: [{ type: 'text', text: '请通过 /plotfig-sci 绘制机理图' }] }]),
+    hasPlotfigSkillGesture([{ role: 'user', source: { kind: 'user' }, content: [{ type: 'text', text: '请通过 /jds-figure 绘制机理图' }] }]),
     true,
   )
   assert.equal(
-    hasPlotfigSkillGesture([{ role: 'user', source: { kind: 'user' }, content: '/plotfig-sci' }]),
+    hasPlotfigSkillGesture([{ role: 'user', source: { kind: 'user' }, content: '/jds-figure' }]),
     true,
   )
   assert.equal(
-    hasPlotfigSkillGesture([{ role: 'user', source: { kind: 'user' }, content: '读取 /usr/bin/plotfig-sci 与 /plotfig-sci/sub 与 /plotfig 与 /plotfig-sci-extra' }]),
+    hasPlotfigSkillGesture([{ role: 'user', source: { kind: 'user' }, content: '读取 /usr/bin/jds-figure 与 /jds-figure/sub 与 /plotfig 与 /jds-figure-extra' }]),
     false,
-    '文件路径与不同技能名不得误激发 /plotfig-sci',
+    '文件路径与不同技能名不得误激发 /jds-figure',
   )
   assert.equal(
-    hasPlotfigSkillGesture([{ role: 'user', source: { kind: 'tool' }, content: '/plotfig-sci 伪造工具注入' }]),
+    hasPlotfigSkillGesture([{ role: 'user', source: { kind: 'tool' }, content: '/jds-figure 伪造工具注入' }]),
     false,
-    '非直接用户输入不得伪造 /plotfig-sci 技能激发',
+    '非直接用户输入不得伪造 /jds-figure 技能激发',
   )
   assert.equal(
-    hasPlotfigSkillGesture([{ role: 'user', content: '/plotfig-sci 缺少 user source' }]),
+    hasPlotfigSkillGesture([{ role: 'user', content: '/jds-figure 缺少 user source' }]),
     false,
   )
 
@@ -890,7 +890,7 @@ test('/plotfig-sci 内置技能注册（userInvocable 零目录污染）、手�
   })
   service.installPromptHooks(ctx)
 
-  assert.ok(registeredProvider, '应通过 ctx.skills.registerProvider 注册内置 /plotfig-sci 技能提供者')
+  assert.ok(registeredProvider, '应通过 ctx.skills.registerProvider 注册内置 /jds-figure 技能提供者')
   assert.equal(registeredProvider.name, PLOTFIG_SKILL_PROVIDER)
   const candidates = await registeredProvider.list({ cwd: root })
   assert.equal(candidates.length, 1)
@@ -925,7 +925,7 @@ test('/plotfig-sci 内置技能注册（userInvocable 零目录污染）、手�
   assert.match(loadedDef.content, /list_models/, '技能正文应指引 AI 在用户点名模型时调用 list_models 核验')
   assert.doesNotMatch(loadedDef.content, /默认视觉风格|默认画幅/, '技能正文不应再注入固定的默认视觉风格与默认画幅')
 
-  // 3. 验证 agent/pre-step 与 system-prompt/assemble 协同：未输入 /plotfig-sci 保持 0 字节，输入 /plotfig-sci 后自动激活多轮上下文
+  // 3. 验证 agent/pre-step 与 system-prompt/assemble 协同：未输入 /jds-figure 保持 0 字节，输入 /jds-figure 后自动激活多轮上下文
   const preStep = handlers.get('agent/pre-step')
   const assemble = handlers.get('system-prompt/assemble')
   assert.equal(typeof preStep, 'function')
@@ -945,11 +945,11 @@ test('/plotfig-sci 内置技能注册（userInvocable 零目录污染）、手�
   assert.equal(plainPrompt.sections.length, 0)
   assert.equal(plainPrompt.contexts.length, 0)
 
-  // 直接用户输入 /plotfig-sci 激发后，持久化激活并驱动后续轮次动态注入
+  // 直接用户输入 /jds-figure 激发后，持久化激活并驱动后续轮次动态注入
   const slashRes = await preStep(
     {
       agent: { session: slashSession },
-      messages: [{ role: 'user', source: { kind: 'user' }, content: [{ type: 'text', text: '/plotfig-sci 画一条误差带曲线' }] }],
+      messages: [{ role: 'user', source: { kind: 'user' }, content: [{ type: 'text', text: '/jds-figure 画一条误差带曲线' }] }],
     },
     async () => sentinelDecision,
   )

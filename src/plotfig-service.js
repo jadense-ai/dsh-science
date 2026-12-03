@@ -1,9 +1,11 @@
-// 攻玉科研绘图核心编排服务与 DSH /plotfig-sci 原生技能 + 生命周期钩子动态挂载：
-// 1. 通过 DSH ctx.skills 注册内置 /plotfig-sci 技能（userInvocable: true, modelInvocable: false），普通对话 0 字节提示词与目录污染；
-// 2. 结合 agent/pre-step 与 system-prompt/assemble 钩子：用户输入 /plotfig-sci 即在当轮加载完整绘图准则并自动激活会话级动态画布上下文（后续多轮追问无需重复输入 /plotfig-sci）；
+// 攻玉科研绘图核心编排服务与 DSH /jds-figure 原生技能 + 生命周期钩子动态挂载：
+// 1. 通过 DSH ctx.skills 注册内置 /jds-figure 技能（userInvocable: true, modelInvocable: false），普通对话 0 字节提示词与目录污染；
+// 2. 结合 agent/pre-step 与 system-prompt/assemble 钩子：用户输入 /jds-figure 即在当轮加载完整绘图准则并自动激活会话级动态画布上下文（后续多轮追问无需重复输入 /jds-figure）；
 // 3. 插图资产（figureId）与会话画布解耦：画布仅挂载插图引用，Agent 只能操作当前会话已挂载的插图；
 // 4. 插图级全局锁：AI 独占锁（付费请求前拒绝并发，PLOTFIG_FIGURE_BUSY）、围栏令牌、人工写入 423 / OCC 409 与仅提示的编辑在场租约；
 // 5. requestId + 参数指纹幂等防重扣与客户端断线后台续存落盘。
+import { SCIENCE_COMMAND_BY_ID } from './science-commands.js'
+import { hasScienceCommandGesture, ScienceCommandTurns } from './science-gestures.js'
 import { createHash, randomUUID } from 'node:crypto'
 import { mkdir, readFile, realpath, rename, rm, stat, writeFile } from 'node:fs/promises'
 import { isAbsolute, join, relative, resolve, sep } from 'node:path'
@@ -55,35 +57,18 @@ const GENERATE_LOCK_TTL_MS = 15 * 60 * 1000
 const COMPOSE_LOCK_TTL_MS = 2 * 60 * 1000
 const PRESENCE_TTL_MS = 20 * 1000
 
-export const PLOTFIG_SKILL_NAME = 'plotfig-sci'
-export const PLOTFIG_SKILL_PROVIDER = 'jadense-plotfig'
+const PLOTFIG_COMMAND = SCIENCE_COMMAND_BY_ID['plotfig-sci']
+export const PLOTFIG_SKILL_NAME = PLOTFIG_COMMAND.name
+export const PLOTFIG_SKILL_PROVIDER = PLOTFIG_COMMAND.provider
 export const PLOTFIG_SKILL_SOURCE = 'bundled'
 export const PLOTFIG_SKILL_RANK = 600
 export const PLOTFIG_SKILL_DESCRIPTION =
   '科研绘图：在当前会话启用攻玉可编辑科研插图工作流，按期刊规范创建或编辑分层矢量画板、工作区数据子图与生图素材'
 
 // 与 @deepseek-ai/dsh-tool-skill 的 SKILL_GESTURE 与用户源校验保持一致：
-// 仅识别直接用户输入（source.kind === 'user'）中的独立空白边界 /plotfig-sci 词元，避免文件路径或工具输出伪造激发。
-const PLOTFIG_SKILL_GESTURE = /(^|\s)\/([a-z0-9]+(?:-[a-z0-9]+)*)(?=\s|$)/g
-
+// 仅识别直接用户输入（source.kind === 'user'）中的独立空白边界 /jds-figure 词元，避免文件路径或工具输出伪造激发。
 export function hasPlotfigSkillGesture(messages, skillName = PLOTFIG_SKILL_NAME) {
-  if (!Array.isArray(messages) || !messages.length) return false
-  for (const msg of messages) {
-    if (!msg || msg.role !== 'user') continue
-    if (msg.source?.kind !== 'user') continue
-    const blocks = typeof msg.content === 'string'
-      ? [{ type: 'text', text: msg.content }]
-      : (Array.isArray(msg.content) ? msg.content : [])
-    for (const block of blocks) {
-      if (block?.type !== 'text' || typeof block.text !== 'string') continue
-      PLOTFIG_SKILL_GESTURE.lastIndex = 0
-      let match
-      while ((match = PLOTFIG_SKILL_GESTURE.exec(block.text)) !== null) {
-        if (match[2] === skillName) return true
-      }
-    }
-  }
-  return false
+  return hasScienceCommandGesture(messages, PLOTFIG_COMMAND, skillName)
 }
 
 export const PLOTFIG_HARNESS_POLICY = [
@@ -194,6 +179,7 @@ export class PlotfigService {
     this.modeLoaded = false
     this.modeState = { version: 1, sessions: {} }
     this.promptCache = new WeakMap()
+    this.commandTurns = new ScienceCommandTurns(PLOTFIG_COMMAND)
     this.inflight = new Map()
     this.receipts = new Map()
     this.pendingAssetImports = new Map()
@@ -552,6 +538,7 @@ export class PlotfigService {
   }
 
   async buildPromptBlocks(session) {
+    if (this.commandTurns.shadowed.has(session)) return { policy: '', context: '' }
     await this.ensureModeLoaded()
     if (!this.modeState.sessions[session?.id]?.enabled) return { policy: '', context: '' }
     const st = await this.getSessionPlotfigState(session)
@@ -623,7 +610,7 @@ export class PlotfigService {
       `- 默认图像模型：${modelDesc}`,
       `- 可用图像模型：当前共 ${availableCount} 个可用；用户显式指定某个模型时，请先调用 \`jadense_plotfig_canvas(action="list_models")\` 核对可用后再调用。`,
       '- 风格与画幅：结合图件内容与期刊栏位自主决定或遵循用户要求，无固定预设。',
-      '- 提示：编辑已有插图或核对当前会话画布状态时，请先调用 `jadense_plotfig_canvas(action="list")`；本会话已自动激活科研绘图上下文，后续多轮追问无需用户重复输入 `/plotfig-sci`。',
+      '- 提示：编辑已有插图或核对当前会话画布状态时，请先调用 `jadense_plotfig_canvas(action="list")`；本会话已自动激活科研绘图上下文，后续多轮追问无需用户重复输入 `/jds-figure`。',
     ]
     return `${PLOTFIG_HARNESS_POLICY}\n\n${lines.join('\n')}`
   }
@@ -751,12 +738,12 @@ export class PlotfigService {
       })
     }
 
-    // 监听原生 agent/pre-step：当用户消息中携带 /plotfig-sci 技能调用时，持久化激活当前会话的动态绘图上下文与多轮续期策略。
+    // 监听原生 agent/pre-step：当用户消息中携带 /jds-figure 技能调用时，持久化激活当前会话的动态绘图上下文与多轮续期策略。
     const disposePreStep = scopeCtx?.on?.(
       'agent/pre-step',
       async (payload, next) => {
         const session = payload?.agent?.session
-        if (session && hasPlotfigSkillGesture(payload?.messages)) {
+        if (session && await this.commandTurns.shouldActivate(scopeCtx, payload)) {
           await this.activateSessionFromSkill(session).catch(() => {})
         }
         return next()
@@ -1800,12 +1787,12 @@ export class PlotfigService {
       return this.configStore.testProvider(input.providerId || input.id, signal)
     }
 
-    // 会话级绘图状态查询与写入（默认由 /plotfig-sci 原生技能指令或绘图库「继续编辑」自动激活）
+    // 会话级绘图状态查询与写入（默认由 /jds-figure 原生技能指令或绘图库「继续编辑」自动激活）
     if (action === 'sessionState') {
       return this.getSessionPlotfigState(session)
     }
     if (action === 'setSessionState') {
-      if (exec) throw new Error('科研绘图需由用户在对话中输入 /plotfig-sci 启用，或在绘图库选择继续编辑。')
+      if (exec) throw new Error('科研绘图需由用户在对话中输入 /jds-figure 启用，或在绘图库选择继续编辑。')
       return this.updateSessionPlotfigState(session, input)
     }
 

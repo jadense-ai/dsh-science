@@ -1,7 +1,7 @@
 // 离线幻灯片预览与公式回退图生成模块：
 // 1. 调用静态打包的 dist/slides-math-svg.js（mathjax-full 离线子集）把公式转为纯路径 SVG；
 // 2. 通过 Node Worker（dist/slides-preview-worker.js + resvg.wasm + NotoSansHans）离线光栅化单页预览、
-//    2×2 接触表与高校模板样张缩略图，原子写盘并返回 file_path 供模型 read_image 真实看图复核。
+//    2×2 接触表，原子写盘并返回 file_path 供模型 read_image 真实看图复核。
 
 import { createHash, randomUUID } from 'node:crypto'
 import { mkdir, rename, rm, writeFile } from 'node:fs/promises'
@@ -11,9 +11,9 @@ import { paperDirectory } from './files.js'
 import { getPlotfigFonts } from './plotfig-font-catalog.js'
 import { bundledFontFamily } from './plotfig-typography.js'
 import {
-  buildTemplateBackdropSvg,
   renderSlideToSvg,
   resolveSlideRenderModel,
+  resolveSlideTemplateLayout,
 } from './slides-template-preview.js'
 import { renderLatexToSvg } from '../dist/slides-math-svg.js'
 
@@ -28,6 +28,7 @@ function collectFontSelectionForSlides(catalog, extraFamilies = []) {
   }
   const wanted = new Set([
     bundledFontFamily.toLowerCase(),
+    ...extraFamilies.map(f => String(f || '').trim().toLowerCase()).filter(Boolean),
     'microsoft yahei',
     'pingfang sc',
     'arial',
@@ -35,9 +36,12 @@ function collectFontSelectionForSlides(catalog, extraFamilies = []) {
     'georgia',
     'simsun',
     'kaiti',
-    ...extraFamilies.map(f => String(f || '').toLowerCase()).filter(Boolean),
   ])
 
+  // getPlotfigFonts 按字族及其别名索引，先装入当前页实际用到的字体。
+  for (const name of wanted) {
+    for (const face of catalog?.byName?.get(name)?.faces || []) addPath(face.path)
+  }
   for (const face of catalog?.faces || []) {
     if (face.source === 'bundled') {
       addPath(face.path)
@@ -55,6 +59,29 @@ function collectFontSelectionForSlides(catalog, extraFamilies = []) {
     defaultFontFamily: bundledFontFamily,
     sansSerifFamily: bundledFontFamily,
   }
+}
+
+export function getSlideFontFamilies(deck, slides, profile) {
+  const families = new Set()
+  for (const slide of slides) {
+    const layout = resolveSlideTemplateLayout(deck, slide, profile)
+    const fonts = layout.theme?.fonts || profile?.theme?.fonts || {}
+    for (const family of Object.values(fonts)) {
+      if (family) families.add(family)
+    }
+    for (const placeholder of [layout.titlePlaceholder, layout.subtitlePlaceholder, layout.bodyPlaceholder]) {
+      if (placeholder?.fontLatin) families.add(placeholder.fontLatin)
+      if (placeholder?.fontEa) families.add(placeholder.fontEa)
+    }
+    for (const slot of layout.filledSlots || []) {
+      if (slot.style?.fontLatin) families.add(slot.style.fontLatin)
+      if (slot.style?.fontEa) families.add(slot.style.fontEa)
+    }
+    for (const layer of layout.keptSourceLayers || []) {
+      for (const family of layer.families || []) families.add(family)
+    }
+  }
+  return [...families]
 }
 
 /** 启动离屏 Worker 批量将 SVG 字符串光栅化为 PNG Uint8Array */
@@ -173,7 +200,7 @@ function buildContactSheetSvg(slidePngs, widthPx = 1280, heightPx = 720, labels 
   ].join('\n')
 }
 
-async function atomicPublishPng(filePath, pngBuf) {
+export async function atomicPublishPng(filePath, pngBuf) {
   const dir = join(filePath, '..')
   await mkdir(dir, { recursive: true })
   const tmp = `${filePath}.${randomUUID()}.tmp`
@@ -203,10 +230,14 @@ export async function writeSlidePreview({
   const slides = Array.isArray(deck?.slides) ? deck.slides : []
   if (!slides.length) throw new Error('演示文稿为空，无法生成预览。')
 
-  const validIndices = slideIndices
-    .map(i => Number(i))
-    .filter(i => Number.isInteger(i) && i >= 0 && i < slides.length)
-  const targetIndices = validIndices.length ? validIndices.slice(0, contactSheet ? 4 : 1) : [0]
+  const limit = contactSheet ? 4 : 1
+  if (!Array.isArray(slideIndices) || !slideIndices.length || slideIndices.length > limit) {
+    throw new Error(`当前预览需选择 1 至 ${limit} 页。`)
+  }
+  if (slideIndices.some(i => !Number.isSafeInteger(i) || i < 0 || i >= slides.length)) {
+    throw new Error(`预览页索引必须是 0 到 ${slides.length - 1} 之间的整数。`)
+  }
+  const targetIndices = slideIndices
   const targetSlides = targetIndices.map(i => slides[i])
 
   const assetUrlById = {}
@@ -216,12 +247,8 @@ export async function writeSlidePreview({
     }
   }
   const mathSvgByLatex = await buildMathSvgMapForSlides(deck, targetSlides, profile)
-  const extraFamilies = [
-    profile?.theme?.fonts?.majorEa,
-    profile?.theme?.fonts?.majorLatin,
-    profile?.theme?.fonts?.minorEa,
-    profile?.theme?.fonts?.minorLatin,
-  ].filter(Boolean)
+  const extraFamilies = getSlideFontFamilies(deck, targetSlides, profile)
+  const warnings = new Set()
 
   const svgs = targetSlides.map((slide, k) =>
     renderSlideToSvg(deck, slide, {
@@ -232,6 +259,7 @@ export async function writeSlidePreview({
       showSafeRect,
       slideNumber: targetIndices[k] + 1,
       totalSlides: slides.length,
+      warnings,
     }),
   )
 
@@ -267,37 +295,6 @@ export async function writeSlidePreview({
     slideIds: targetSlides.map(s => s.id),
     contactSheet: Boolean(contactSheet),
     file_path: filePath,
+    ...(warnings.size ? { warnings: [...warnings] } : {}),
   }
-}
-
-/** 为导入的高校/机构模板离线生成封面与正文页样张缩略图（标注安全内容区绿框，供界面与 AI 确认） */
-export async function renderTemplateSamplePreviews(store, templateId, { cwd = null, catalog = null } = {}) {
-  const profile = await store.getTemplateProfile(templateId)
-  if (!profile) throw new Error('模板不存在。')
-  const mediaMap = await store.readTemplateMediaMap(templateId)
-  const coverSvg = buildTemplateBackdropSvg(profile, 'cover', mediaMap, { showSafeRect: true })
-  const contentSvg = buildTemplateBackdropSvg(profile, 'content', mediaMap, { showSafeRect: true })
-  const [coverPng, contentPng] = await renderSvgsToPngs([coverSvg, contentSvg], { maxWidth: 960, catalog })
-
-  const out = {}
-  const previewDir = join(store.templateDir(templateId), 'previews')
-  if (coverPng) {
-    const p = join(previewDir, 'cover.png')
-    await atomicPublishPng(p, coverPng)
-    out.coverPreviewPath = p
-  }
-  if (contentPng) {
-    const p = join(previewDir, 'content.png')
-    await atomicPublishPng(p, contentPng)
-    out.contentPreviewPath = p
-  }
-
-  // 若提供工作区 cwd，同时发布一份到工作区 .jadense/slides-previews/ 供 Agent read_image 直接查看
-  if (cwd && isAbsolute(cwd) && contentPng) {
-    const dir = await paperDirectory(cwd, join('.jadense', 'slides-previews', 'templates'), true)
-    const wsPath = join(dir, `${templateId}-content.png`)
-    await atomicPublishPng(wsPath, contentPng)
-    out.workspacePreviewPath = wsPath
-  }
-  return out
 }

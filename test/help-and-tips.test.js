@@ -4,6 +4,7 @@ import test from 'node:test'
 import vm from 'node:vm'
 import { readFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
+import { SCIENCE_COMMANDS } from '../src/science-commands.js'
 import {
   HELP_DSH_HABITS,
   HELP_FAQS,
@@ -41,12 +42,14 @@ test('帮助文档完整覆盖 DSH 工作台与攻玉插件五大模块，所有
   )
   assert.equal(HELP_ROLES.length, 2)
   assert.deepEqual(HELP_QUICKSTART_STEPS.map((s) => s.step), [1, 2, 3])
-  assert.ok(HELP_DSH_HABITS.some((item) => item.body.includes('/plan') && item.body.includes('/plotfig-sci') && item.body.includes('/slides-sci') && item.example?.startsWith('/plan ')))
+  const listedCommands = new Set(HELP_DSH_HABITS.flatMap(item => item.body.match(/\/jds-[a-z0-9-]+/g) || []))
+  assert.deepEqual(listedCommands, new Set(SCIENCE_COMMANDS.map(command => command.slashTrigger)))
+  assert.ok(HELP_DSH_HABITS.some((item) => item.body.includes('/plan') && item.body.includes('/jds-figure') && item.body.includes('/jds-slides') && item.example?.startsWith('/plan ')))
   assert.equal(HELP_PLUGIN_CAPABILITIES.length, 10)
   assert.ok(HELP_PLUGIN_CAPABILITIES.some((item) => `${item.title} ${item.body}`.includes('queryScholar') && item.example))
-  assert.ok(HELP_PLUGIN_CAPABILITIES.some((item) => item.id === 'editable-plotfig' && item.body.includes('/plotfig-sci') && item.example?.startsWith('/plotfig-sci ')))
-  assert.ok(HELP_PLUGIN_CAPABILITIES.some((item) => item.id === 'slides-sci' && item.body.includes('/slides-sci') && item.example?.startsWith('/slides-sci ')))
-  assert.ok(HELP_PLUGIN_CAPABILITIES.some((item) => item.id === 'paper-harness' && item.body.includes('/paper-write') && item.body.includes('/paper-review') && item.example?.startsWith('/paper-polish ')))
+  assert.ok(HELP_PLUGIN_CAPABILITIES.some((item) => item.id === 'editable-plotfig' && item.body.includes('/jds-figure') && item.example?.startsWith('/jds-figure ')))
+  assert.ok(HELP_PLUGIN_CAPABILITIES.some((item) => item.id === 'slides-sci' && item.body.includes('/jds-slides') && !item.action && !item.example))
+  assert.ok(HELP_PLUGIN_CAPABILITIES.some((item) => item.id === 'paper-harness' && item.body.includes('/jds-write') && item.body.includes('/jds-review') && item.example?.startsWith('/jds-polish ')))
   assert.ok(HELP_FAQS.length >= 4)
 
   const validTabs = new Set(['技能库', '云存储', '账号信息'])
@@ -192,7 +195,6 @@ test('客户端构建产物同时注册「科研工坊」与「帮助文档」�
     [
       { id: 'jadense-in-dsh:library', kind: 'jadense-library', title: '文献库' },
       { id: 'jadense-in-dsh:plotfig', kind: 'jadense-plotfig', title: '科研绘图' },
-      { id: 'jadense-in-dsh:slides', kind: 'jadense-slides', title: '科研PPT' },
       { id: 'jadense-in-dsh:research', kind: 'jadense-research', title: '科研工坊' },
       { id: 'jadense-in-dsh:help', kind: 'jadense-help', title: '帮助文档' },
       { id: 'jadense-in-dsh:paper-reader', kind: 'jadense-paper', title: '学术阅读器' },
@@ -200,10 +202,10 @@ test('客户端构建产物同时注册「科研工坊」与「帮助文档」�
   )
 
   const paneTabs = registeredSlots.filter((item) => item.spec.name === 'sidebar.right.pane.tab')
+  assert.ok(!registeredSlots.some(slot => slot.spec.name === 'tool.call.toolview' && slot.spec.key === 'jadense_slides_deck'))
   assert.deepEqual(paneTabs.map((item) => item.spec.key), [
     'jadense-in-dsh:library',
     'jadense-in-dsh:plotfig',
-    'jadense-in-dsh:slides',
     'jadense-in-dsh:research',
     'jadense-in-dsh:help',
     'jadense-in-dsh:paper-reader',
@@ -213,7 +215,6 @@ test('客户端构建产物同时注册「科研工坊」与「帮助文档」�
   assert.deepEqual(paneTitles.map((item) => item.spec.key), [
     'jadense-in-dsh:library',
     'jadense-in-dsh:plotfig',
-    'jadense-in-dsh:slides',
     'jadense-in-dsh:research',
     'jadense-in-dsh:help',
     'jadense-in-dsh:paper-reader',
@@ -287,7 +288,7 @@ test('客户端构建产物同时注册「科研工坊」与「帮助文档」�
   }
 
   const guideTabs = registeredTabs.filter((t) => Array.isArray(t.guide) && t.guide.length > 0)
-  assert.equal(guideTabs.length, 5, '五个常驻插件标签页均应声明右侧新标签页向导卡片')
+  assert.equal(guideTabs.length, 4, '四个常驻插件标签页均应声明右侧新标签页向导卡片')
   const guidePathSigs = new Map()
   for (const tabDef of guideTabs) {
     const guideIcon = tabDef.guide[0].icon
@@ -304,7 +305,7 @@ test('客户端构建产物同时注册「科研工坊」与「帮助文档」�
     assert.ok(sig.length > 0, `${tabDef.id} 向导图标应包含真实矢量几何路径`)
     guidePathSigs.set(tabDef.id, sig)
   }
-  assert.equal(new Set(guidePathSigs.values()).size, 5, '五个向导标签页的自制 SVG 图标几何母形应彼此独立可辨')
+  assert.equal(new Set(guidePathSigs.values()).size, 4, '四个向导标签页的自制 SVG 图标几何母形应彼此独立可辨')
 
   const tabTitlePathSigs = new Map()
   for (const titleSlot of paneTitles) {
@@ -321,7 +322,7 @@ test('客户端构建产物同时注册「科研工坊」与「帮助文档」�
     assertBrandMark(renderedChipSvg)
     tabTitlePathSigs.set(titleSlot.spec.key, extractPathSig(renderedChipSvg))
   }
-  for (const tabId of ['jadense-in-dsh:library', 'jadense-in-dsh:plotfig', 'jadense-in-dsh:slides', 'jadense-in-dsh:research', 'jadense-in-dsh:help']) {
+  for (const tabId of ['jadense-in-dsh:library', 'jadense-in-dsh:plotfig', 'jadense-in-dsh:research', 'jadense-in-dsh:help']) {
     assert.equal(
       tabTitlePathSigs.get(tabId),
       guidePathSigs.get(tabId),
@@ -515,7 +516,7 @@ test('客户端构建产物同时注册「科研工坊」与「帮助文档」�
   assert.equal('onOpenLibraryMain' in modeToggleProps, false, '科研模式开关不应再注入打开全屏文献库回调')
   assert.equal(typeof modeToggleProps.onOpenHelp, 'function', '科研模式开关应注入帮助文档跳转回调')
 
-  // 验证纯图标三鲸 Logo 触发器（休眠单色态 vs 激活品牌色态）及展开后的「科研模式」下拉菜单
+  // 验证纯图标三态触发器（自动感知=三鱼成环、开启=品牌色三鲸 Logo、关闭=暗化三鲸 Logo，无右上绿点）及展开后的「科研模式」下拉菜单
   const dormantModeTree = expandTree(modeToggleSlot.component({
     ...modeToggleProps,
     initialInfo: { mode: 'auto', active: false },
@@ -527,9 +528,20 @@ test('客户端构建产物同时注册「科研工坊」与「帮助文档」�
   assert.equal(dormantBtn.props['data-mode'], 'auto')
   assert.equal(dormantBtn.props['data-active'], 'false')
   assert.equal(collectText(dormantBtn).trim(), '切换攻玉科研模式', '科研模式触发器应为纯图标按钮，不渲染文字胶囊')
-  const dormantLogo = findNodes(dormantBtn, (n) => n.type === 'svg' && /\bjds-brand-logo\b/.test(String(n.props?.className || '')))[0]
-  assert.ok(dormantLogo, '科研模式触发器应以三鲸品牌 Logo 作为图标')
-  assert.equal(findNodes(dormantLogo, (n) => n.type === 'g' && n.props?.fill === 'currentColor').length, 1, '非激活态三鲸图标应呈单色中性轮廓')
+  const dormantRing = findNodes(dormantBtn, (n) => n.type === 'svg' && /\bjds-auto-ring-logo\b/.test(String(n.props?.className || '')))[0]
+  assert.ok(dormantRing, '自动感知态应渲染三鱼成环图标')
+  assert.equal(findNodes(dormantRing, (n) => n.type === 'g' && n.props?.fill === 'currentColor').length, 1, '自动休眠态三鱼圆环应呈单色中性轮廓')
+  assert.equal(findNodes(dormantBtn, (n) => n.props?.className === 'jds-mode-active-pip').length, 0, '科研模式按钮不应渲染右上角绿点')
+
+  const autoActiveTree = expandTree(modeToggleSlot.component({
+    ...modeToggleProps,
+    initialInfo: { mode: 'auto', active: true },
+  }))
+  const autoActiveBtn = findNodes(autoActiveTree, (n) => n.type === 'Button')[0]
+  const autoActiveRing = findNodes(autoActiveBtn, (n) => n.type === 'svg' && /\bjds-auto-ring-logo\b/.test(String(n.props?.className || '')))[0]
+  const autoActiveGrad = findNodes(autoActiveRing, (n) => n.type === 'linearGradient')[0]
+  assert.ok(autoActiveGrad, '自动感知激活态三鱼圆环应使用玉绿主题色渐变')
+  assert.equal(findNodes(autoActiveBtn, (n) => n.props?.className === 'jds-mode-active-pip').length, 0, '自动激活态不应渲染右上角绿点')
 
   const activeModeTree = expandTree(modeToggleSlot.component({
     ...modeToggleProps,
@@ -541,18 +553,29 @@ test('客户端构建产物同时注册「科研工坊」与「帮助文档」�
   assert.match(String(activeBtn.props.className || ''), /\bis-active\b/)
   const activeLogo = findNodes(activeBtn, (n) => n.type === 'svg' && /\bjds-brand-logo\b/.test(String(n.props?.className || '')))[0]
   const activeLogoGrad = findNodes(activeLogo, (n) => n.type === 'linearGradient')[0]
-  assert.ok(activeLogoGrad, '激活态三鲸图标应包含玉绿线性渐变定义')
+  assert.ok(activeLogoGrad, '开启态三鲸图标应包含玉绿线性渐变定义')
   assert.deepEqual(
     findNodes(activeLogoGrad, (n) => n.type === 'stop').map((n) => n.props?.stopColor),
     ['#2FCF9E', '#6CF3B4'],
-    '激活态三鲸图标应采用与主应用一致的玉绿渐变',
+    '开启态三鲸图标应采用与主应用一致的玉绿渐变',
   )
   assert.equal(
     findNodes(activeLogo, (n) => n.type === 'g' && n.props?.fill === `url(#${activeLogoGrad.props?.id})`).length,
     1,
-    '激活态三鲸图标鲸身应绑定自身玉绿渐变 ID',
+    '开启态三鲸图标鲸身应绑定自身玉绿渐变 ID',
   )
-  assert.equal(findNodes(activeBtn, (n) => n.props?.className === 'jds-mode-active-pip').length, 1, '激活态应显示右上状态点')
+  assert.equal(findNodes(activeBtn, (n) => n.props?.className === 'jds-mode-active-pip').length, 0, '开启态不应渲染右上角绿点')
+
+  const offModeTree = expandTree(modeToggleSlot.component({
+    ...modeToggleProps,
+    initialInfo: { mode: 'off', active: false },
+  }))
+  const offBtn = findNodes(offModeTree, (n) => n.type === 'Button')[0]
+  assert.equal(offBtn.props['data-mode'], 'off')
+  assert.match(String(offBtn.props.className || ''), /\bis-off\b/)
+  const offLogo = findNodes(offBtn, (n) => n.type === 'svg' && /\bjds-brand-logo\b/.test(String(n.props?.className || '')))[0]
+  assert.ok(offLogo, '关闭态应保留三鲸品牌 Logo 形态并暗化')
+  assert.equal(findNodes(offLogo, (n) => n.type === 'g' && n.props?.fill === 'currentColor').length, 1, '关闭态三鲸图标应呈暗化单色')
 
   const modePopover = findNodes(dormantModeTree, (n) => /\bjds-mode-popover\b/.test(String(n.props?.className || '')))[0]
   assert.ok(modePopover, '展开时应渲染科研模式下拉浮层')
@@ -604,10 +627,10 @@ test('客户端构建产物同时注册「科研工坊」与「帮助文档」�
   assert.ok(headerSlot, '应注册会话顶栏工具入口')
   const headerProps = headerSlot.spec.inject()
 
-  // 验证会话顶栏五个入口均为 icon-only 按钮，具备完整无障碍标签、悬浮提示与独立 SVG 图标
+  // 验证会话顶栏四个入口均为 icon-only 按钮，具备完整无障碍标签、悬浮提示与独立 SVG 图标
   const headerTree = headerSlot.component(headerProps)
   const headerButtons = headerTree.props.children.flat().filter((node) => node?.type === 'Button')
-  assert.equal(headerButtons.length, 5, '会话顶栏应渲染五个图标按钮（科研工坊、文献库、科研绘图、科研PPT、帮助文档）')
+  assert.equal(headerButtons.length, 4, '会话顶栏应渲染四个图标按钮（科研工坊、文献库、科研绘图、帮助文档）')
   assert.deepEqual(
     headerButtons.map((btn) => ({
       ariaLabel: btn.props['aria-label'],
@@ -618,7 +641,6 @@ test('客户端构建产物同时注册「科研工坊」与「帮助文档」�
       { ariaLabel: '科研工坊', title: '科研工坊', className: 'jds-header-icon-btn' },
       { ariaLabel: '文献库侧栏', title: '文献库', className: 'jds-header-icon-btn' },
       { ariaLabel: '科研绘图侧栏', title: '科研绘图', className: 'jds-header-icon-btn' },
-      { ariaLabel: '科研PPT侧栏', title: '科研PPT', className: 'jds-header-icon-btn' },
       { ariaLabel: '帮助文档', title: '帮助文档', className: 'jds-header-icon-btn' },
     ],
   )
@@ -631,14 +653,9 @@ test('客户端构建产物同时注册「科研工坊」与「帮助文档」�
     assert.equal(svg.props['aria-hidden'], 'true')
   }
 
-  headerButtons[4].props.onClick({ currentTarget: 'btn-help' })
+  headerButtons[3].props.onClick({ currentTarget: 'btn-help' })
   assert.deepEqual(openedTabs, [{ kind: 'jadense-help', target: { pane: 'active', anchor: 'btn-help' } }],
     '单独打开帮助文档时绝不能自动触发其他标签页')
-
-  openedTabs.length = 0
-  headerButtons[3].props.onClick({ currentTarget: 'btn-slides' })
-  assert.deepEqual(openedTabs, [{ kind: 'jadense-slides', target: { pane: 'active', anchor: 'btn-slides' } }],
-    '点击顶栏科研PPT图标应独立打开右侧栏科研PPT标签页')
 
   openedTabs.length = 0
   headerButtons[2].props.onClick({ currentTarget: 'btn-plotfig' })

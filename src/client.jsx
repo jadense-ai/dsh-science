@@ -18,8 +18,6 @@ import {
   SettingsDrawingIcon,
   SettingsGeneralIcon,
   SettingsToolsIcon,
-  SlidesGuideIcon,
-  SlidesNavIcon,
 } from './tab-icons.jsx'
 import { Feedback, useLoad } from './panel-controls.jsx'
 import { MODE_EVENT, ResearchModeSelect, ResearchModeToggle, SettingSpinnerIcon } from './mode-toggle.jsx'
@@ -55,13 +53,6 @@ import {
   PlotfigSidebarTab,
   PlotfigTabTitle,
 } from './plotfig-workspace.jsx'
-import { publishSlidesFocus, SlidesToolView } from './slides-composer.jsx'
-import {
-  SLIDES_TAB_ID,
-  SLIDES_TAB_KIND,
-  SlidesSidebarTab,
-  SlidesTabTitle,
-} from './slides-workspace.jsx'
 import { createNavigateAction, showToast, ToastViewport } from './toast.jsx'
 import {
   ProjectMigrationEntryCard,
@@ -394,7 +385,7 @@ function AccountSection({ accountCall, researchCall, onOpenWorkspace, onOpenLibr
   </section>
 }
 
-function SessionHeaderUtility({ openResearchTab, openLibraryTab, openPlotfigTab, openSlidesTab, openHelpTab }) {
+function SessionHeaderUtility({ openResearchTab, openLibraryTab, openPlotfigTab, openHelpTab }) {
   return (
     <div className="jds-header-utilities">
       <Button
@@ -423,15 +414,6 @@ function SessionHeaderUtility({ openResearchTab, openLibraryTab, openPlotfigTab,
         onClick={e => openPlotfigTab(e.currentTarget)}
       >
         <PlotfigNavIcon branded />
-      </Button>
-      <Button
-        size="sm"
-        className="jds-header-icon-btn"
-        aria-label="科研PPT侧栏"
-        title="科研PPT"
-        onClick={e => openSlidesTab(e.currentTarget)}
-      >
-        <SlidesNavIcon branded />
       </Button>
       <Button
         size="sm"
@@ -839,11 +821,6 @@ export function apply(ctx) {
     openSidebarTab(sidebarRight, PLOTFIG_TAB_KIND, element)
   }
 
-  const openSlidesTab = (sidebarRight, element, target = null) => {
-    if (target) publishSlidesFocus(target)
-    openSidebarTab(sidebarRight, SLIDES_TAB_KIND, element)
-  }
-
   const openMigratedWorkspace = workspaceId => {
     try {
       return uiWorkspaceRef?.openWorkspace?.(workspaceId)
@@ -958,18 +935,6 @@ export function apply(ctx) {
     }, PlotfigToolView))
   }
 
-  for (const slidesToolName of ['jadense_slides_template', 'jadense_slides_deck']) {
-    ctx.slots.inject('tool.call.toolview', () => ctx.slots.register({
-      name: 'tool.call.toolview',
-      key: slidesToolName,
-      inject: sessionId => ({
-        sessionId,
-        toolName: slidesToolName,
-        onOpenSlidesSidebar: (el, target) => openSlidesTab(sidebarRightRef, el, target),
-      }),
-    }, SlidesToolView))
-  }
-
   // 注册原生文档预览器顶栏「学术阅读」一键升维按钮（仅对 .pdf 生效）
   ctx.slots.inject('sidebar.right.tab.document.actions', () => ctx.slots.register({
     name: 'sidebar.right.tab.document.actions',
@@ -1064,20 +1029,6 @@ export function apply(ctx) {
         }],
       }))
       sub.effect(() => sidebarRightTabs.register({
-        id: SLIDES_TAB_ID,
-        kind: SLIDES_TAB_KIND,
-        priority: 'extension',
-        keepMounted: true,
-        title: () => '科研PPT',
-        guide: [{
-          id: 'jadense-slides',
-          order: 59.7,
-          title: () => '科研PPT',
-          description: () => '上传高校/机构 PPTX 母版、预览学术与竞赛幻灯片并导出可编辑 PPTX',
-          icon: SlidesGuideIcon,
-        }],
-      }))
-      sub.effect(() => sidebarRightTabs.register({
         id: RESEARCH_ID,
         kind: RESEARCH_KIND,
         priority: 'extension',
@@ -1147,21 +1098,6 @@ export function apply(ctx) {
 
     sub.effect(() => sub.slots.inject('sidebar.right.pane.tab', () => sub.slots.register({
       name: 'sidebar.right.pane.tab',
-      key: SLIDES_TAB_ID,
-      inject: sessionId => ({
-        sessionId,
-        researchCall,
-        onOpenPaperReader: (scope, id, projPath, title, pg, extra) => { void openPaperReader(scope, id, projPath, title, pg, extra) },
-      }),
-    }, SlidesSidebarTab)))
-
-    sub.effect(() => sub.slots.inject('sidebar.right.pane.tab.title', () => sub.slots.register({
-      name: 'sidebar.right.pane.tab.title',
-      key: SLIDES_TAB_ID,
-    }, SlidesTabTitle)))
-
-    sub.effect(() => sub.slots.inject('sidebar.right.pane.tab', () => sub.slots.register({
-      name: 'sidebar.right.pane.tab',
       key: RESEARCH_ID,
       inject: sessionId => ({
         researchCall,
@@ -1221,7 +1157,6 @@ export function apply(ctx) {
         openResearchTab: element => openResearchTab(sidebarRight, element),
         openLibraryTab: element => openLibraryTab(sidebarRight, element),
         openPlotfigTab: element => openPlotfigTab(sidebarRight, element),
-        openSlidesTab: element => openSlidesTab(sidebarRight, element),
         openHelpTab: element => openHelpTab(sidebarRight, element),
       }),
     }, SessionHeaderUtility)))

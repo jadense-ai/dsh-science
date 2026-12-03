@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jadense Science · A local research workspace for DeepSeek Harness</title>
-<meta name="description" content="Read local PDFs in DeepSeek Harness, follow a citation to the original passage and turn your data into editable research figures. Explore the demo and download the plugin.">
+<meta name="description" content="Search 25 academic sources, trace citations to the page, audit manuscripts and edit scientific figures in DeepSeek Harness. Export Word documents and research slides offline with editable equations.">
 <meta name="color-scheme" content="light dark">
 <script src="../assets/theme.js"></script>
 <link rel="icon" type="image/svg+xml" href="../logo.svg">
@@ -15,22 +15,26 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://jadense-ai.github.io/dsh-science/en/">
 <meta property="og:title" content="Jadense Science · A local research workspace for DeepSeek Harness">
-<meta property="og:description" content="Read local PDFs in DeepSeek Harness, follow a citation to the original passage and turn your data into editable research figures. Explore the demo and download the plugin.">
+<meta property="og:description" content="Search 25 academic sources, trace citations to the page, audit manuscripts and edit scientific figures in DeepSeek Harness. Export Word documents and research slides offline with editable equations.">
 <meta property="og:image" content="https://jadense-ai.github.io/dsh-science/screenshots/citations.png">
 <meta property="og:locale" content="en_US">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Jadense Science","alternateName":"攻玉科研","applicationCategory":"ScienceApplication","operatingSystem":"Windows, macOS, Linux","softwareVersion":"1.0.2","inLanguage":"en","url":"https://jadense-ai.github.io/dsh-science/","codeRepository":"https://github.com/jadense-ai/dsh-science","license":"https://github.com/jadense-ai/dsh-science/blob/main/LICENSE","downloadUrl":"https://github.com/jadense-ai/dsh-science/releases/tag/v1.0.2"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Jadense Science","alternateName":"攻玉科研","applicationCategory":"ScienceApplication","operatingSystem":"Windows, macOS, Linux","softwareVersion":"1.0.3","inLanguage":"en","url":"https://jadense-ai.github.io/dsh-science/","codeRepository":"https://github.com/jadense-ai/dsh-science","license":"https://github.com/jadense-ai/dsh-science/blob/main/LICENSE","downloadUrl":"https://github.com/jadense-ai/dsh-science/releases/tag/v1.0.3"}</script>
 <link rel="stylesheet" href="../assets/site.css">
 <link rel="stylesheet" href="../assets/hero.css">
 <link rel="stylesheet" href="../assets/showcase.css">
 <link rel="stylesheet" href="../assets/feature-evidence.css">
+<link rel="stylesheet" href="../assets/feature-tabs.css">
+<link rel="stylesheet" href="../assets/feature-manuscript.css">
 <link rel="stylesheet" href="../assets/feature-figure.css">
 <link rel="stylesheet" href="../assets/figure-typesetting.css">
-<link rel="stylesheet" href="../assets/home-features.css">
+<link rel="stylesheet" href="../assets/feature-slides.css">
 <link rel="stylesheet" href="../assets/feature-skills.css">
+<link rel="stylesheet" href="../assets/home-features.css">
 <script defer src="../assets/site.js"></script>
 <script defer src="../assets/hero.js"></script>
 <script defer src="../assets/showcase.js"></script>
 <script defer src="../assets/feature-evidence.js"></script>
+<script defer src="../assets/feature-tabs.js"></script>
 <script type="module" src="../assets/figure-stage.js"></script>
 </head>
 <body data-page="home" id="top">
@@ -47,15 +51,15 @@
 <main id="main"><section class="science-hero" data-science-hero aria-labelledby="hero-title">
     <div class="h-lead" data-reveal><h1 id="hero-title">Turn DeepSeek Harness into a <em>research workbench</em></h1>
       <p>Start here to read papers, create figures, or take the next step in your research.</p>
-      <div class="h-actions"><a class="site-primary" href="https://github.com/jadense-ai/dsh-science/releases/download/v1.0.2/jadense-dsh-science-1.0.2.tgz"><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Download v1.0.2</a>
-      <a class="site-secondary" href="install.html">Quick install guide<svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a></div>
+      <div class="h-actions"><a class="site-primary" href="install.html">Install v1.0.3<svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a>
+      <a class="site-secondary" href="https://github.com/jadense-ai/dsh-science/releases/download/v1.0.3/jadense-dsh-science-1.0.3.tgz"><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Download .tgz</a></div>
     </div>
     <div class="h-stage" data-reveal>
       <div class="h-art" aria-hidden="true">
     <img class="h-companion" src="../assets/hero-xiaoyu.svg" alt="" width="128" height="128">
     <span class="h-folder"><i></i></span>
   </div>
-      <div class="h-host" data-theme="dark" data-view="chat" data-active-scene="chat">
+      <div class="h-host" data-view="chat" data-active-scene="chat">
         <div class="h-sidebar" id="hero-sidebar">
     <div class="h-window-bar"><span class="h-lights" aria-hidden="true"><i></i><i></i><i></i></span>
       <button class="h-mobile-nav" type="button" data-hero-view="chat" aria-label="Back to chat"><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v16H3zM15 4v16"/></svg></button></div>
@@ -63,12 +67,12 @@
     <button type="button" class="h-nav-row" data-hero-scene="library" aria-expanded="false" aria-controls="hero-library"><span class="h-mark h-brand-mark"><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5.5A2.5 2.5 0 0 1 7.5 3H19v18H7a2 2 0 0 1-2-2V5.5ZM5 19a2 2 0 0 1 2-2h12M8.5 13.3h6.2M12.6 3v6.9l2.2-1.6L17 9.9V3"/></svg></span>Paper library</button><button type="button" class="h-nav-row" data-hero-scene="plot" aria-expanded="false" aria-controls="hero-plot"><span class="h-mark h-brand-mark"><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12a3 3 0 0 1 3 3v11a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3v-11a3 3 0 0 1 3-3ZM6.5 7h4.6v4.6H6.5zM6.8 15.2h4m.3-5.9h2.7a2 2 0 0 1 2 2v1.3m.0 0a2.2 2.2 0 1 0 .01 0"/></svg></span>Figure library</button>
     <div class="h-workspace-label">Workspaces</div>
     <span class="h-nav-row"><span class="h-mark"><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h6l2 2h10v12H3z"/></svg></span>Default workspace</span>
-    <button class="h-active-chat" type="button" data-hero-scene="chat">From papers to figures</button>
+    <button class="h-active-chat" type="button" data-hero-scene="chat">Meet Jadense Science</button>
     <div class="h-user"><span class="h-mark"><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a4 4 0 1 0 .01 0M4 20c.2-7 15.8-7 16 0"/></svg></span>Local workspace</div>
   </div><div class="h-chat">
     <div class="h-chat-head">
       <button class="h-mobile-nav" type="button" data-hero-view="nav" aria-controls="hero-sidebar" aria-expanded="false" aria-label="Open workspace navigation"><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v16H3zM15 4v16"/></svg></button>
-      <b>From papers to figures</b>
+      <b>Meet Jadense Science</b>
       <div class="h-utilities">
         <button type="button" data-hero-scene="workshop" aria-controls="hero-workshop" aria-expanded="false" title="Research workshop" aria-label="Research workshop"><span class="h-mark h-brand-mark"><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10.8 2.5 5.1 2.9m-1.1-.6-4.2 7.4-3.1-1.8 4.2-7.4m-3.5 9.1-.9 1.6M4 15h7.4M13 8.1a6.1 6.1 0 0 1 .2 11.8M4.2 21h13.4M7.1 21l2.1-3.2"/></svg></span></button>
         <button type="button" data-hero-scene="library" aria-controls="hero-library" aria-expanded="false" title="Paper library" aria-label="Paper library"><span class="h-mark h-brand-mark"><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5.5A2.5 2.5 0 0 1 7.5 3H19v18H7a2 2 0 0 1-2-2V5.5ZM5 19a2 2 0 0 1 2-2h12M8.5 13.3h6.2M12.6 3v6.9l2.2-1.6L17 9.9V3"/></svg></span></button>
@@ -77,22 +81,77 @@
       </div>
     </div>
     <div class="h-chat-body"><div class="h-thread">
-      <div class="h-question">I have a collection of papers. How can I go from reading and taking notes to making a figure?</div>
+      <div class="h-question">Hi! Introduce yourself—what can Jadense Science help me with in my research?</div>
       <div class="h-answer">
-        <p>Drag your PDFs into the paper library and open the paper you want to read first.</p>
-        <ol>
-          <li><strong>Read.</strong> Switch to reading mode, highlight a passage, and take notes.</li>
-          <li><strong>Check a citation.</strong> Open a source to jump to the original passage.<br>
-            <button type="button" class="h-citation" data-hero-cite aria-expanded="false" aria-controls="hero-reader" title="Read the source on page 1"><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h10l4 4v14H5zM15 3v5h4M8 12h8m-8 3h7"/></svg><span>Quantum Exciton Dynamics</span><b>p.1</b><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button></li>
-          <li><strong>Make a figure.</strong> Arrange the layers, adjust labels, and export the finished artwork.</li>
-        </ol>
+        <img class="h-avatar" src="../logo.svg" alt="" width="22" height="22">
+        <div class="h-answer-body">
+          <p>Hi, I’m <strong>Jadense Science</strong>, your local research workbench inside DeepSeek Harness. With no coding or setup required, I help carry a project from literature search to defense:</p>
+          <ol>
+            <li><strong>25-source search &amp; dual libraries:</strong> Query 25 scholarly sources—including CNKI and Web of Science—with <code>/jds-search</code>, and organize PDFs, BibTeX, or RIS in six-level personal and project folders that sync originals, notes, and highlights.</li>
+            <li><strong>Reflow reading &amp; traceable citations:</strong> Reflow two-column PDFs into a single column with four-color highlights; every literature claim links to its source passage, and scanned pages without text are flagged.<br>
+              <button type="button" class="h-citation" data-hero-cite aria-expanded="false" aria-controls="hero-reader" title="Read the source on page 1"><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h10l4 4v14H5zM15 3v5h4M8 12h8m-8 3h7"/></svg><span>Quantum Exciton Dynamics</span><b>p.1</b><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button></li>
+            <li><strong>Manuscript audit &amp; offline Word:</strong> Thirteen paper skills cover ideation, drafting, term and citation checks, simulated peer review, and rebuttals, plus offline <code>/jds-docx</code> export with editable equations and tables.</li>
+            <li><strong>Layered figures &amp; defense slides:</strong> Combine vector art, plots, AI images, and code on a 183 mm journal canvas via <code>/jds-figure</code>, or build editable-equation slides with the file your university supplied for this presentation via <code>/jds-slides</code>.</li>
+            <li><strong>Open skills &amp; local-first boundaries:</strong> Switch check presets by stage or install open-source skills from Research Workshop. Core work runs offline, coding projects stay at 0 B prompt overhead, and Jadense accounts or BYOK keys remain optional.</li>
+          </ol>
+          <p class="h-answer-outro">Click the citation above to verify the passage, or preview the <button type="button" class="h-inline-link" data-hero-scene="library" aria-expanded="false" aria-controls="hero-library">Paper library</button>, <button type="button" class="h-inline-link" data-hero-scene="plot" aria-expanded="false" aria-controls="hero-plot">Figure editor</button>, or <button type="button" class="h-inline-link" data-hero-scene="workshop" aria-expanded="false" aria-controls="hero-workshop">Research workshop</button>.</p>
+        </div>
       </div>
     </div></div>
     <div class="h-input"><span>Describe what to build, / for commands, @ for files or chats</span>
-      <div class="h-composer"><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14m-7-7h14"/></svg><span class="h-mode"><i></i>Research · On</span>
-        <button type="button" data-hero-scene="plot" aria-controls="hero-plot" aria-expanded="false" title="Figure editor" aria-label="Figure editor"><span class="h-mark h-brand-mark"><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12a3 3 0 0 1 3 3v11a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3v-11a3 3 0 0 1 3-3ZM6.5 7h4.6v4.6H6.5zM6.8 15.2h4m.3-5.9h2.7a2 2 0 0 1 2 2v1.3m.0 0a2.2 2.2 0 1 0 .01 0"/></svg></span></button><small>DeepSeek-V4.1-Flash</small><span class="h-send"><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></span>
+      <div class="h-composer"><span class="h-attach" aria-hidden="true"><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14m-7-7h14"/></svg></span><span class="h-mode-wrap" data-hero-mode-wrap>
+    <button type="button" class="h-mode-btn is-active" data-hero-mode-trigger data-mode="on" data-active="true"
+      data-tip-auto="Research mode: Auto-detect (active for this project)" data-tip-on="Research mode: On (research Harness enabled in this session)" data-tip-off="Research mode: Off (research Harness disabled in this session)"
+      aria-label="Switch Jadense Science research mode"
+      aria-haspopup="menu" aria-expanded="false" aria-controls="hero-mode-menu" title="Research mode: On (research Harness enabled in this session)">
+      <svg class="h-mode-logo h-mode-logo--brand" viewBox="22 22 468 468" width="17" height="17" aria-hidden="true" focusable="false">
+    <defs><linearGradient id="hero-mode-jade" gradientUnits="userSpaceOnUse" x1="44" y1="360" x2="468" y2="152"><stop stop-color="#2FCF9E"/><stop offset="1" stop-color="#6CF3B4"/></linearGradient></defs>
+    <g fill="url(#hero-mode-jade)">
+      <path class="h-whale-body" d="M 278.5 58.5 C 221.7 71.3 195 147.9 223.4 217 C 224.6 220 226.3 223.8 227.2 225.5 C 229.6 230.2 229.6 230.2 228.4 230.7 C 213.4 236.9 198.3 245.1 194.1 249.3 C 187 256.4 189.2 266.7 198.3 269.2 C 208.9 272.2 225.8 265.6 245.9 250.8 L 247.5 249.6 256.4 254 C 280.1 265.8 290.4 269.8 297.3 269.8 C 305.4 269.8 311 265.4 311 259 C 311 248.5 285 233.8 260.1 230.1 C 257.7 229.8 255.8 229.3 255.7 228.9 C 255.3 228 259.6 218.8 261.9 215.4 C 264.7 211.3 266.7 209 271.3 204.8 C 323.4 156.2 340.5 125.5 333.2 93.9 C 329.2 76.7 317.1 63.2 301.8 58.9 C 297.6 57.8 283 57.5 278.5 58.5 Z"/>
+      <rect class="h-whale-eye" x="264.8" y="95.1" width="17.6" height="40.3" rx="8.8" transform="rotate(-22.1 273.6 115.2)"/>
+      <rect class="h-whale-eye" x="292.8" y="83.6" width="16.0" height="36.1" rx="8.0" transform="rotate(-22.1 300.8 101.6)"/>
+      <path class="h-whale-body" d="M 310 287.7 C 302.5 295.7 297 318.9 298.5 336.5 C 299 343.3 298.8 344.8 297.4 343.9 C 296.2 343.2 284.1 343.8 280.5 344.8 C 271.2 347.4 260 355 260 358.8 C 260 362.8 275 369.5 281.7 368.5 C 282.3 368.4 284.1 368.2 285.8 368 C 289.6 367.6 297.3 365.3 303.3 362.7 C 308.8 360.3 308.5 360.3 311.3 364.9 C 322.2 383 349.5 414.4 366.8 428.7 C 392.8 450.3 420.6 458.9 439.7 451.2 C 455.4 444.9 467.6 427.9 469.4 409.6 C 474 364.8 415.4 315.6 362.9 320.3 C 350.2 321.4 341.8 324.1 330.6 330.7 C 328.6 331.9 326.8 332.7 326.6 332.6 C 326.5 332.4 326.6 328.6 327 324 C 328.4 306.5 325.9 296.6 318.3 289 C 314.3 285 312.8 284.7 310 287.7 Z"/>
+      <rect class="h-whale-eye" x="396.2" y="373.1" width="17.9" height="40.7" rx="9.0" transform="rotate(-9.9 405.1 393.4)"/>
+      <rect class="h-whale-eye" x="426.2" y="370.1" width="16.1" height="36.6" rx="8.1" transform="rotate(-9.9 434.2 388.4)"/>
+      <path class="h-whale-body" d="M 188.2 289.4 C 180.3 297.8 178.5 309.1 182.2 326 C 182.8 328.9 183.1 331.3 182.9 331.3 C 182.7 331.3 180.3 329.8 177.6 328 C 145.3 306.7 100.7 313.6 67.2 345.3 C 39.2 371.9 34.2 407.4 54.6 435 C 81.6 471.5 134.1 452.6 182.6 388.8 C 187.1 382.8 195.6 370.6 197.7 367 C 200.4 362.4 200.3 362.4 204.8 364.7 C 217.6 371 226.8 371.6 236.5 366.5 C 244.1 362.5 244.1 359.4 236.4 353.7 C 228.2 347.6 222.3 345.6 213.3 345.8 L 207.3 346 207.4 344.2 C 209 320.8 206.7 306.7 199.2 293.4 C 194.9 285.9 192.5 285 188.2 289.4 Z"/>
+      <rect class="h-whale-eye" x="70.2" y="367.2" width="15.9" height="36.6" rx="8.0" transform="rotate(12.0 78.1 385.5)"/>
+      <rect class="h-whale-eye" x="98.4" y="371.3" width="17.6" height="40.4" rx="8.8" transform="rotate(12.0 107.2 391.5)"/>
+    </g>
+  </svg><svg class="h-mode-logo h-mode-logo--ring" viewBox="0 0 128 128" width="17" height="17" aria-hidden="true" focusable="false">
+    <defs><linearGradient id="hero-mode-ring-jade" gradientUnits="userSpaceOnUse" x1="12" y1="96" x2="116" y2="32"><stop stop-color="#2FCF9E"/><stop offset="1" stop-color="#6CF3B4"/></linearGradient></defs>
+    <g fill="url(#hero-mode-ring-jade)"><g transform="rotate(60 64 64)"><path class="h-whale-body" d="M 96.6,36.6 C 104.4,30.1 99.1,16.9 88.6,13.5 C 68.2,6.8 55.5,18.8 38.6,26.4 C 35.0,28.0 20.3,26.9 23.7,30.2 C 27.0,33.4 32.0,31.9 33.9,33.9 C 35.9,36.0 35.2,44.2 39.5,42.7 C 44.1,41.3 38.8,33.8 42.3,31.8 C 54.4,24.8 64.7,29.6 77.2,36.9 C 86.8,42.4 89.3,42.8 96.6,36.6 Z"/><rect class="h-whale-eye" x="80.1" y="18.8" width="5.3" height="12.0" rx="2.65" transform="rotate(31 82.7 24.8)"/><rect class="h-whale-eye" x="86.7" y="24.8" width="4.8" height="10.6" rx="2.4" transform="rotate(31 89.1 30.1)"/></g><g transform="rotate(180 64 64)"><path class="h-whale-body" d="M 96.6,36.6 C 104.4,30.1 99.1,16.9 88.6,13.5 C 68.2,6.8 55.5,18.8 38.6,26.4 C 35.0,28.0 20.3,26.9 23.7,30.2 C 27.0,33.4 32.0,31.9 33.9,33.9 C 35.9,36.0 35.2,44.2 39.5,42.7 C 44.1,41.3 38.8,33.8 42.3,31.8 C 54.4,24.8 64.7,29.6 77.2,36.9 C 86.8,42.4 89.3,42.8 96.6,36.6 Z"/><rect class="h-whale-eye" x="80.1" y="18.8" width="5.3" height="12.0" rx="2.65" transform="rotate(31 82.7 24.8)"/><rect class="h-whale-eye" x="86.7" y="24.8" width="4.8" height="10.6" rx="2.4" transform="rotate(31 89.1 30.1)"/></g><g transform="rotate(300 64 64)"><path class="h-whale-body" d="M 96.6,36.6 C 104.4,30.1 99.1,16.9 88.6,13.5 C 68.2,6.8 55.5,18.8 38.6,26.4 C 35.0,28.0 20.3,26.9 23.7,30.2 C 27.0,33.4 32.0,31.9 33.9,33.9 C 35.9,36.0 35.2,44.2 39.5,42.7 C 44.1,41.3 38.8,33.8 42.3,31.8 C 54.4,24.8 64.7,29.6 77.2,36.9 C 86.8,42.4 89.3,42.8 96.6,36.6 Z"/><rect class="h-whale-eye" x="80.1" y="18.8" width="5.3" height="12.0" rx="2.65" transform="rotate(31 82.7 24.8)"/><rect class="h-whale-eye" x="86.7" y="24.8" width="4.8" height="10.6" rx="2.4" transform="rotate(31 89.1 30.1)"/></g></g>
+  </svg>
+    </button>
+    <div class="h-mode-popover" id="hero-mode-menu" data-hero-mode-popover hidden>
+      <div class="h-mode-pop-head">
+        <span id="hero-mode-title" class="h-mode-pop-title">Research mode</span>
+        <a class="h-mode-help" href="guide.html#modes" aria-label="Research mode help" title="Read about research mode"><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM9.6 9.3a2.5 2.5 0 0 1 4.8.85c0 1.55-2.4 2.05-2.4 3.45m0 3.25h.01"/></svg></a>
+      </div>
+      <div class="h-mode-menu" role="menu" aria-labelledby="hero-mode-title">
+        <button type="button" role="menuitemradio" class="h-mode-option" data-hero-mode-option="auto" aria-checked="false">
+          <span class="h-mode-option-copy">
+            <span class="h-mode-option-row"><span class="h-mode-option-title">Auto-detect</span><span class="h-mode-state-pill" data-hero-auto-pill hidden>Active</span></span>
+            <span class="h-mode-option-desc">Enable research Harness in projects with libraries; stay idle elsewhere</span>
+          </span>
+          <span class="h-mode-option-check" aria-hidden="true"><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5.5 12.6 4.3 4.3L18.5 7.6"/></svg></span>
+        </button><button type="button" role="menuitemradio" class="h-mode-option is-selected" data-hero-mode-option="on" aria-checked="true">
+          <span class="h-mode-option-copy">
+            <span class="h-mode-option-row"><span class="h-mode-option-title">On</span></span>
+            <span class="h-mode-option-desc">Enable research Harness in this session</span>
+          </span>
+          <span class="h-mode-option-check" aria-hidden="true"><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5.5 12.6 4.3 4.3L18.5 7.6"/></svg></span>
+        </button><button type="button" role="menuitemradio" class="h-mode-option" data-hero-mode-option="off" aria-checked="false">
+          <span class="h-mode-option-copy">
+            <span class="h-mode-option-row"><span class="h-mode-option-title">Off</span></span>
+            <span class="h-mode-option-desc">Turn off research Harness in this session</span>
+          </span>
+          <span class="h-mode-option-check" aria-hidden="true"><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5.5 12.6 4.3 4.3L18.5 7.6"/></svg></span>
+        </button>
+      </div>
+    </div>
+  </span><small>DeepSeek-V4.1-Flash</small><span class="h-send"><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></span>
       </div></div>
-  </div><div class="h-right">
+  </div><div class="h-right" inert>
         <div class="h-pane" data-hero-pane="reader" id="hero-reader" hidden><div class="h-pane-tab"><span class="h-mark h-brand-mark"><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h10l4 4v14H5zM15 3v5h4M8 12h8m-8 3h7"/></svg></span><b class="h-pane-title" tabindex="-1">Quantum Exciton Dynamics</b>
     <button type="button" data-hero-view="chat" title="Close pane and return to chat" aria-label="Close pane and return to chat"><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div>
     <div class="h-pane-tools"><b>Original</b><span>Reading mode</span><i></i><span>Notes</span><span>Info</span><span>@Cite</span></div>
@@ -115,8 +174,8 @@
     <div class="h-work-tabs"><b>Skills</b><span>Cloud files</span><span>Account</span></div>
     <div class="h-work-subtabs"><span>Home</span><b>Open source</b></div>
     <div class="h-skill-list"><h3>Open research skills</h3>
-      <div class="h-skill"><div><span class="h-mark"><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 8 9-5 9 5-9 5-9-5Zm0 4.5 9 5 9-5m-18 4.5 9 5 9-5"/></svg></span><b>PPT Master</b><small>GitHub</small><small>ϟ CDN</small></div>
-      <p>Organize research material into editable presentations.</p>
+      <div class="h-skill"><div><span class="h-mark"><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 8 9-5 9 5-9 5-9-5Zm0 4.5 9 5 9-5m-18 4.5 9 5 9-5"/></svg></span><b>Open source projects</b><small>GitHub</small><small>ϟ CDN</small></div>
+      <p>Browse open research skills and project descriptions.</p>
       <a href="guide.html#workshop">Direct download ⌄</a> <a href="guide.html#workshop">Download with AI ⌄</a></div></div>
     </div><div class="h-pane" data-hero-pane="library" id="hero-library" hidden><div class="h-pane-tab"><span class="h-mark h-brand-mark"><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5.5A2.5 2.5 0 0 1 7.5 3H19v18H7a2 2 0 0 1-2-2V5.5ZM5 19a2 2 0 0 1 2-2h12M8.5 13.3h6.2M12.6 3v6.9l2.2-1.6L17 9.9V3"/></svg></span><b class="h-pane-title" tabindex="-1">Paper library</b>
     <button type="button" data-hero-view="chat" title="Close pane and return to chat" aria-label="Close pane and return to chat"><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div>
@@ -128,31 +187,54 @@
       </div>
     </div></section>
 <section class="showcase" data-showcase aria-labelledby="showcase-heading">
-    <header class="showcase-heading" data-reveal><h2 id="showcase-heading">Your research toolkit</h2>
+    <header class="showcase-heading" data-reveal><h2 id="showcase-heading">From reading to defense, ready to use</h2>
       <a class="showcase-more" href="features.html">All features <svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a></header>
-    <div><div class="showcase-shelf" data-reveal><ul class="showcase-track" id="showcase-track" tabindex="0" aria-label="Feature previews"><li><a class="showcase-story" href="guide.html#figures">
-      <figure><div class="showcase-art showcase-art--artwork"><div class="showcase-window"><img src="../samples/en/strategy-atlas.svg" width="1120" height="542" alt="" loading="lazy"></div></div>
-      <figcaption>Edit a scientific figure layer by layer <svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></figcaption></figure>
-    </a></li><li><a class="showcase-story" href="guide.html#reader">
-      <figure><div class="showcase-art showcase-art--reading-mode"><div class="showcase-window"><img src="../screenshots/reading-mode.png" width="1998" height="1764" alt="" loading="lazy"></div></div>
-      <figcaption>Read a two-column paper in a single column <svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></figcaption></figure>
+    <div><div class="showcase-shelf" data-reveal><ul class="showcase-track" id="showcase-track" tabindex="0" aria-label="Research task previews"><li><a class="showcase-story" href="#compare-title">
+      <figure><div class="showcase-art showcase-art--sources" aria-hidden="true"><div class="showcase-window"><div class="sw-bar"><strong><svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>Academic search</strong><span>25 sources</span></div><div class="source-index">
+    <div class="sw-query"><span>Web of Science query</span><code>TS=("self-attention" <b>AND</b> translation)</code></div>
+    <div class="sw-search-panes">
+      <dl><div><dt>Open indexes</dt><dd>OpenAlex · arXiv</dd></div><div><dt>Personal keys</dt><dd>Scopus · Springer</dd></div><div><dt>Local browser</dt><dd>CNKI · Web of Science</dd></div></dl>
+      <div class="sw-hit"><small>Sample record</small><strong lang="en">Attention Is All You Need</strong><span>Vaswani et al. · 2017</span><code>arXiv:1706.03762</code></div>
+    </div>
+  </div></div></div>
+      <figcaption>Search 25 sources, including CNKI and WoS <svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></figcaption></figure>
     </a></li><li><a class="showcase-story" href="guide.html#library">
-      <figure><div class="showcase-art showcase-art--paper-library"><div class="showcase-window"><img src="../screenshots/paper-library.png" width="2720" height="1760" alt="" loading="lazy"></div></div>
-      <figcaption>Organize papers and PDFs by project <svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></figcaption></figure>
+      <figure><div class="showcase-art showcase-art--library" aria-hidden="true"><div class="showcase-window"><div class="sw-bar"><strong><svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4.5c3-1 6-.5 9 1.5 3-2 6-2.5 9-1.5v14c-3-1-6-.5-9 1.5-3-2-6-2.5-9-1.5zM12 6v14"/></svg>Paper library</strong><span>PDF · BibTeX · RIS</span></div><div class="library-specimen">
+    <div class="sw-tree"><b>Project folders</b><span class="folder-branch"><svg viewBox="0 0 24 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65"><path d="M2 6V3h7l3 3h10v12H2Z"/><path d="M2 8h20"/></svg>Sequence models</span><span class="folder-branch sw-nested"><svg viewBox="0 0 24 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65"><path d="M2 6V3h7l3 3h10v12H2Z"/><path d="M2 8h20"/></svg>Attention</span></div>
+    <div class="sw-record"><div class="sw-record-head"><svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h9l5 5v13H5zM14 3v6h5M8 13h8M8 17h5"/></svg> PDF</div>
+      <strong lang="en">Attention Is All You Need</strong><p>Vaswani et al.</p><p>NeurIPS · 2017</p>
+      <div class="sw-record-footer"><svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 5 5L20 6"/></svg>PDF attached</div>
+    </div>
+  </div></div></div>
+      <figcaption>File papers by project, keep every note <svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></figcaption></figure>
     </a></li><li><a class="showcase-story" href="guide.html#reader">
-      <figure><div class="showcase-art showcase-art--citations"><div class="showcase-window"><img src="../screenshots/citations.png" width="2720" height="1760" alt="" loading="lazy"></div></div>
-      <figcaption>Jump from a citation to its source passage <svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></figcaption></figure>
-    </a></li><li><a class="showcase-story" href="guide.html#workshop">
-      <figure><div class="showcase-art showcase-art--skills"><div class="showcase-window"><img src="../screenshots/skills.png" width="2720" height="1760" alt="" loading="lazy"></div></div>
-      <figcaption>Add research skills to your workspace <svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></figcaption></figure>
-    </a></li><li><a class="showcase-story" href="guide.html#workshop">
-      <figure><div class="showcase-art showcase-art--favorites"><div class="showcase-window"><img src="../screenshots/favorites.png" width="719" height="822" alt="" loading="lazy"></div></div>
-      <figcaption>Bring saved papers into your local library <svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></figcaption></figure>
+      <figure><div class="showcase-art showcase-art--reading-mode" aria-hidden="true"><div class="showcase-window"><div class="sw-bar"><strong><svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4.5c3-1 6-.5 9 1.5 3-2 6-2.5 9-1.5v14c-3-1-6-.5-9 1.5-3-2-6-2.5-9-1.5zM12 6v14"/></svg>Paper reader</strong><span>Single column</span></div><div class="sw-reader-layout">
+    <div class="sw-pages"><div><i></i><span>6</span></div><div class="sw-selected"><i></i><span>7</span></div><div><i></i><span>8</span></div></div>
+    <div class="reading-specimen" lang="en"><small>Vaswani et al. · 2017 · p. 7</small><cite>Attention Is All You Need</cite>
+      <b>5.2　Hardware and Schedule</b><blockquote cite="https://arxiv.org/pdf/1706.03762v7#page=7">“We trained the base models for a total of <mark>100,000 steps or 12 hours</mark>.”</blockquote>
+      <div class="sw-highlighters"><i></i><i></i><i></i><i></i></div>
+    </div></div></div></div>
+      <figcaption>Single-column reading, verifiable quotes <svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></figcaption></figure>
+    </a></li><li><a class="showcase-story" href="#manuscript-story">
+      <figure><div class="showcase-art showcase-art--manuscript" aria-hidden="true"><div class="showcase-window"><div class="sw-bar"><strong><svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h9l5 5v13H5zM14 3v6h5M8 13h8M8 17h5"/></svg>methods.docx</strong><span>Offline Word preview</span></div><div class="sw-word-layout">
+    <div class="word-specimen"><strong>2.1　Measurement methods</strong><div class="word-equation"><i>A = πr²</i><span>(1)</span></div>
+      <table><caption>Table 2. Geometry</caption><thead><tr><th>Parameter</th><th>Setting</th></tr></thead><tbody><tr><td>Radius</td><td>35 mm</td></tr></tbody></table>
+    </div><div class="sw-margin"><strong><svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 5 5L20 6"/></svg>Draft audit</strong><span>Match length units</span><code><s>3.5 cm</s><br>35 mm</code><small>GB/T 7714</small></div>
+    </div></div></div>
+      <figcaption>Catch draft errors, export clean Word <svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></figcaption></figure>
+    </a></li><li><a class="showcase-story" href="guide.html#figures">
+      <figure><div class="showcase-art showcase-art--artwork" aria-hidden="true"><div class="showcase-window"><div class="sw-bar"><strong><svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m3 7 9-5 9 5-9 5zM3 12l9 5 9-5M3 17l9 5 9-5"/></svg>Figure editor</strong><span>183 mm · SVG</span></div><div class="sw-drawing">
+    <div class="sw-tools"><svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><path d="m4 2 11 9-5 .6 2.5 5-2.8 1.2-2.3-5.3L4 16Z"/></svg><svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M10 2v16M2 10h16M7 5l3-3 3 3m-6 10 3 3 3-3M5 7l-3 3 3 3m10-6 3 3-3 3"/></svg><svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m3 7 9-5 9 5-9 5zM3 12l9 5 9-5M3 17l9 5 9-5"/></svg></div>
+    <div class="sw-desk"><div class="sw-ruler"><span>0</span><span>50</span><span>100</span><span>150</span></div>
+      <div class="sw-selection"><img src="../samples/en/strategy-atlas.svg" width="1120" height="542" alt="" loading="lazy"><i></i><i></i><i></i><i></i></div>
+      <div class="sw-fig-layer"><svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m3 7 9-5 9 5-9 5zM3 12l9 5 9-5M3 17l9 5 9-5"/></svg>Figure selected</div>
+    </div></div></div></div>
+      <figcaption>Layered figures that survive data updates <svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></figcaption></figure>
     </a></li></ul></div>
     <div class="showcase-controls" data-reveal hidden>
       <button type="button" data-step="-1" aria-controls="showcase-track" aria-label="Previous feature"><svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button>
       <button type="button" data-step="1" aria-controls="showcase-track" aria-label="Next feature"><svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button>
-      <span class="showcase-position" aria-hidden="true" style="--mark-count:6"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+      <span class="showcase-position" aria-hidden="true" style="--mark-count:5"><i></i><i></i><i></i><i></i><i></i></span>
       <span class="showcase-status" role="status" aria-atomic="true"></span>
     </div>
     </div>
@@ -160,8 +242,8 @@
 <section id="compare-title" class="evidence-feature" aria-labelledby="evidence-title">
     <div class="trace-layout">
       <div class="trace-copy">
-        <h2 id="evidence-title" data-reveal>Research answers you can verify</h2>
-        <ul class="trace-capabilities" data-reveal><li><svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><span>Search across scholarly sources</span></li><li><svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4.5c3-1 6-.5 9 1.5 3-2 6-2.5 9-1.5v14c-3-1-6-.5-9 1.5-3-2-6-2.5-9-1.5zM12 6v14"/></svg><span>Read passages from local PDFs</span></li><li><svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h6v7H6c0 2-1.5 3.5-3 4M14 7h6v7h-4c0 2-1.5 3.5-3 4"/></svg><span>Follow citations back to the evidence</span></li></ul>
+        <h2 id="evidence-title" data-reveal>Search and read, verify every claim</h2>
+        <ul class="trace-capabilities" data-reveal><li><svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><div><strong>Search 25 databases in one place</strong><p>Query open indexes alongside CNKI and Web of Science with your existing campus access, so key papers don’t slip through.</p></div></li><li><svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4.5c3-1 6-.5 9 1.5 3-2 6-2.5 9-1.5v14c-3-1-6-.5-9 1.5-3-2-6-2.5-9-1.5zM12 6v14"/></svg><div><strong>Reuse papers without losing notes</strong><p>File PDFs and citations by project; reusing a paper brings its original file, highlights, and notes along.</p></div></li><li><svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h6v7H6c0 2-1.5 3.5-3 4M14 7h6v7h-4c0 2-1.5 3.5-3 4"/></svg><div><strong>Verify every claim at the source</strong><p>Jump from any cited answer straight to the original passage—and get alerted on unreadable scanned pages instead of guesswork.</p></div></li></ul>
         <a class="inline-action" href="guide.html#reader" data-reveal>Using citations in the reader <svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a>
       </div>
       <div class="trace-desk" data-reveal>
@@ -173,7 +255,7 @@
                 <a class="trace-cite" href="https://arxiv.org/pdf/1706.03762v7#page=7" aria-label="View the passage on page 7" target="_blank" rel="noopener"><svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h6v7H6c0 2-1.5 3.5-3 4M14 7h6v7h-4c0 2-1.5 3.5-3 4"/></svg>p. 7</a></p>
             </div>
           </div>
-          <div class="trace-excerpt" id="evidence-training" role="region" aria-labelledby="evidence-paper-title" hidden>
+          <div class="trace-excerpt" id="evidence-training" role="region" aria-labelledby="evidence-paper-title">
             <div class="trace-clip"><div class="trace-paper">
               <blockquote lang="en">“We trained the base models for a total of <mark>100,000 steps or 12 hours</mark>.”</blockquote>
               <div class="trace-attribution">
@@ -187,9 +269,57 @@
       </div>
     </div>
   </section>
+<section id="manuscript-story" class="manuscript-feature" aria-labelledby="manuscript-title">
+    <div class="manuscript-layout">
+      <div class="manuscript-copy">
+        <h2 id="manuscript-title" data-reveal>Cleaner drafts, submission-ready Word</h2>
+        <p>From close reading through revision, terminology, numbers, and citations stay consistent across the entire manuscript.</p>
+        <dl class="manuscript-workflow"><div><dt>Evidence-backed, filler-free drafts</dt><dd>Move from study design to section drafts with claims tied to sources, consistent terms, and stock phrases stripped out.</dd></div><div><dt>Catch flaws early, track every revision</dt><dd>Spot mixed units, broken DOIs, and blind-review leaks locally; simulate peer review and match every reply to its change.</dd></div><div><dt>Submission-ready Word, offline</dt><dd>Export directly with editable equations, three-line tables, formatted citations, and your university cover intact—no manual reformatting.</dd></div></dl>
+        <a class="inline-action" href="features.html#research-mode">Explore research mode <svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a>
+      </div>
+      <div class="manuscript-stage" data-feature-tabs>
+        <div data-tab-list hidden aria-label="Manuscript workbench examples">
+          <button type="button" id="manuscript-audit-tab" data-tab-target="manuscript-audit" data-default>Submission checks</button>
+          <button type="button" id="manuscript-word-tab" data-tab-target="manuscript-word">Offline Word export</button>
+        </div>
+        <div data-tab-panel id="manuscript-audit">
+          <div class="manuscript-folio"><span><svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h9l5 5v13H5zM14 3v6h5M8 13h8M8 17h5"/></svg> manuscript.md</span><span>Example manuscript</span></div>
+          <article class="manuscript-leaf">
+            <h3>Soil water retention under mulch</h3>
+            <p class="manuscript-inspection">3 items to review</p>
+            <ol class="manuscript-findings"><li>
+              <div class="manuscript-line"><span>Line 14</span><p>Sensors were placed <mark>3.5 cm</mark> below the surface (Table 2).</p></div>
+              <p class="manuscript-note"><strong>Align units</strong> Table 2 gives 35 mm for the same depth. Use mm in both places.</p>
+            </li><li>
+              <div class="manuscript-line"><span>Line 22</span><p>Water content was measured following <mark>[14]</mark>.</p></div>
+              <p class="manuscript-note"><strong>Verify the reference</strong> The DOI resolves to a different paper. Check the original title and DOI.</p>
+            </li><li>
+              <div class="manuscript-line"><span>Line 29</span><p>This work was supported by <mark>Grant No. DEMO-24</mark>.</p></div>
+              <p class="manuscript-note"><strong>Check anonymity</strong> The grant number could identify the authors. Remove it from the copy for blind review.</p>
+            </li></ol>
+            <div class="manuscript-tools"><code>/jds-audit</code><code>/jds-refs</code><code>/jds-check</code></div>
+          </article>
+        </div>
+        <div data-tab-panel id="manuscript-word">
+          <div class="manuscript-folio"><span><svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h9l5 5v13H5zM14 3v6h5M8 13h8M8 17h5"/></svg> manuscript.docx</span><span>Typeset example</span></div>
+          <article class="manuscript-leaf manuscript-typeset">
+            <h3>Soil water retention under mulch</h3><p>Equation (1) gives volumetric water content. Table 2 lists the depth of each sensor.</p>
+            <div class="manuscript-equation"><span class="formula-title">Editable equation</span>
+              <math display="block" aria-label="Volumetric water content equals the volume of water divided by total soil volume."><mi>θ</mi><mo>=</mo><mfrac><msub><mi>V</mi><mi>w</mi></msub><msub><mi>V</mi><mi>t</mi></msub></mfrac></math><span>(1)</span>
+            </div>
+            <table><caption>Table 2. Sensor placement</caption><thead><tr><th scope="col">Location</th><th scope="col">Depth (mm)</th></tr></thead>
+              <tbody><tr><td>Upper</td><td>35</td></tr><tr><td>Lower</td><td>70</td></tr></tbody></table>
+            <p class="manuscript-styles">Citation styles <b>GB/T 7714</b> · Nature · IEEE · APA</p>
+            <div class="manuscript-tools"><code>/jds-docx</code></div>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
 <section id="figure-story" class="figure-feature" aria-labelledby="figure-feature-title"><div class="figure-feature-inner">
-    <header class="figure-feature-heading"><h2 id="figure-feature-title">Editable scientific figures</h2>
+    <header class="figure-feature-heading"><h2 id="figure-feature-title">Journal figures you never redraw</h2>
       <a class="inline-action" href="guide.html#figures">Read the figure guide <svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a></header>
+    <p class="figure-feature-intro">Combine data plots, vector diagrams, and AI artwork into one journal-width plate. Refresh data curves without disturbing labels or column layout, fine-tune any detail by hand, and export print-ready SVG, PDF, or PNG.</p>
     <div class="figure-flow"><svg class="figure-defs" width="0" height="0" aria-hidden="true"><defs>
     <clipPath id="plate-map-clip"><rect width="160" height="100"/></clipPath>
     <path id="plate-band-0" pathLength="1" fill-rule="evenodd" d="M60.0,-7.2L57.9,-6.0L56.0,-5.2L52.0,-4.3L49.5,-2.0L48.0,-1.1L44.9,2.0L44.0,3.6L41.0,6.0L41.1,10.0L40.0,12.5L38.8,14.0L36.0,16.9L32.0,16.0L28.2,18.0L28.0,18.1L24.0,19.7L20.0,19.2L16.0,20.8L14.4,22.0L12.0,23.0L8.0,22.7L4.9,26.0L4.0,27.3L0.5,30.0L0.0,30.5L-4.0,32.5L-5.8,34.0L-8.0,36.3L-8.3,38.0L-9.0,42.0L-9.3,46.0L-8.8,50.0L-8.3,54.0L-8.0,55.0L-4.0,56.0L0.0,55.6L3.6,58.0L4.0,58.8L8.0,61.4L8.5,62.0L8.0,64.4L7.6,66.0L5.6,70.0L4.5,74.0L4.9,78.0L6.7,82.0L8.0,83.6L10.4,86.0L12.0,88.8L16.0,88.2L17.9,90.0L20.0,92.9L20.6,94.0L23.4,98.0L24.0,98.8L28.0,98.3L30.3,98.0L32.0,97.8L32.2,98.0L36.0,100.8L40.0,98.3L44.0,99.2L48.0,100.1L51.0,98.0L52.0,97.6L56.0,97.6L60.0,97.6L64.0,94.7L66.6,94.0L68.0,93.7L72.0,93.5L76.0,93.6L80.0,92.2L84.0,90.2L84.6,90.0L88.0,89.4L92.0,88.6L96.0,86.6L96.8,86.0L100.0,84.9L104.0,85.1L106.0,86.0L108.0,86.9L112.0,88.5L116.0,88.2L120.0,88.0L122.6,90.0L124.0,90.6L125.5,90.0L128.0,89.0L132.0,86.6L132.6,86.0L136.0,82.8L138.1,82.0L140.0,81.4L143.6,78.0L144.0,77.2L146.1,74.0L148.0,71.8L152.0,72.0L153.2,70.0L156.0,66.4L156.3,66.0L159.8,62.0L160.0,61.7L164.0,59.0L165.3,58.0L168.0,54.5L168.1,54.0L168.5,50.0L168.6,46.0L168.0,42.2L167.7,42.0L164.0,40.5L160.6,38.0L160.0,37.5L156.0,36.2L152.0,35.9L148.0,34.6L147.4,34.0L144.0,31.5L140.5,30.0L140.0,29.5L138.5,26.0L136.0,22.6L134.7,22.0L132.0,20.7L129.9,18.0L128.0,15.1L127.1,14.0L124.0,11.3L122.2,10.0L120.0,8.4L117.4,6.0L116.0,4.4L113.6,2.0L112.0,0.0L108.0,0.5L104.0,-1.3L102.8,-2.0L100.0,-4.3L96.5,-2.0L96.0,-1.8L95.5,-2.0L92.0,-3.6L88.0,-4.5L84.0,-2.1L83.8,-2.0L80.0,-0.8L78.5,-2.0L76.0,-4.0L72.0,-3.5L68.0,-5.3L67.0,-6.0L64.0,-8.2Z"/><path id="plate-band-1" pathLength="1" fill-rule="evenodd" d="M64.0,5.6L62.1,6.0L60.0,6.5L56.0,7.1L52.7,10.0L52.6,14.0L52.0,16.1L51.3,18.0L48.0,20.9L46.1,22.0L44.0,22.7L40.0,25.8L39.7,26.0L36.0,28.3L32.0,28.3L29.5,30.0L28.0,31.4L24.0,33.3L20.0,33.2L19.3,34.0L16.0,37.9L15.9,38.0L13.6,42.0L14.3,46.0L16.0,47.9L17.3,50.0L19.5,54.0L20.0,54.5L22.1,58.0L20.0,61.3L19.6,62.0L17.0,66.0L17.3,70.0L19.0,74.0L20.0,75.7L21.3,78.0L24.0,79.9L28.0,80.2L31.1,82.0L32.0,83.0L36.0,84.6L40.0,83.1L44.0,83.7L46.4,86.0L48.0,87.3L51.5,86.0L52.0,85.9L56.0,84.1L60.0,84.1L64.0,83.0L68.0,83.5L72.0,82.6L73.5,82.0L76.0,79.8L80.0,79.6L84.0,78.3L84.5,78.0L88.0,75.7L90.5,74.0L92.0,73.3L95.9,70.0L96.0,69.9L100.0,68.6L103.5,70.0L104.0,70.2L108.0,70.8L111.5,70.0L112.0,69.9L112.1,70.0L116.0,72.9L120.0,72.2L123.4,70.0L124.0,69.6L125.0,70.0L128.0,71.2L129.4,70.0L132.0,66.8L134.9,66.0L136.0,65.6L140.0,64.6L141.6,62.0L144.0,58.6L144.6,58.0L145.9,54.0L144.6,50.0L144.0,49.1L141.8,46.0L140.0,45.0L136.0,42.5L135.5,42.0L132.0,38.2L131.7,38.0L128.0,34.6L127.7,34.0L124.0,30.2L123.7,30.0L122.1,26.0L121.4,22.0L120.0,20.7L116.6,18.0L116.0,17.4L113.7,14.0L112.0,12.2L108.0,12.9L104.0,13.5L100.0,11.0L96.0,11.1L92.0,12.4L89.0,14.0L88.0,14.5L84.0,14.1L81.8,14.0L80.0,12.4L76.0,11.2L72.0,10.4L69.6,10.0L68.0,8.8L65.2,6.0Z"/><path id="plate-band-2" pathLength="1" fill-rule="evenodd" d="M60.0,16.2L58.4,18.0L56.0,20.3L54.4,22.0L52.0,24.4L49.9,26.0L48.0,27.8L44.0,28.0L41.1,30.0L40.0,30.7L36.0,33.1L32.0,32.4L30.4,34.0L28.0,37.1L26.5,38.0L24.0,40.5L22.2,42.0L21.6,46.0L23.5,50.0L24.0,50.9L26.4,54.0L27.2,58.0L25.9,62.0L26.8,66.0L25.3,70.0L28.0,73.1L32.0,73.4L34.5,74.0L36.0,76.0L40.0,77.6L44.0,77.6L48.0,76.2L52.0,74.9L53.6,74.0L56.0,73.7L60.0,72.9L61.6,74.0L64.0,75.7L68.0,75.5L72.0,74.9L73.4,74.0L76.0,72.8L80.0,71.3L82.2,70.0L84.0,68.6L86.6,66.0L88.0,62.7L90.4,66.0L92.0,67.0L92.9,66.0L96.0,62.0L96.0,62.0L99.3,58.0L100.0,57.7L100.2,58.0L102.8,62.0L104.0,63.2L106.9,62.0L108.0,61.6L108.6,62.0L112.0,64.3L115.5,66.0L116.0,66.3L116.6,66.0L120.0,64.0L124.0,62.1L128.0,63.9L129.3,62.0L132.0,58.9L132.8,58.0L134.5,54.0L134.2,50.0L132.0,47.1L131.4,46.0L128.3,42.0L128.0,41.7L124.0,38.6L123.4,38.0L121.3,34.0L120.0,33.0L116.3,30.0L117.6,26.0L116.0,23.7L112.0,22.1L111.8,22.0L109.8,18.0L108.0,16.9L105.4,18.0L104.0,18.6L100.0,19.1L96.0,21.2L94.5,22.0L92.0,22.8L88.0,22.9L84.0,24.6L82.9,22.0L80.0,19.7L76.0,19.1L72.0,18.1L71.8,18.0L68.0,14.5L64.0,14.5ZM68.0,69.5L66.9,70.0L68.0,70.6L68.6,70.0Z"/><path id="plate-band-3" pathLength="1" fill-rule="evenodd" d="M72.0,21.9L71.7,22.0L68.0,22.8L64.0,24.5L62.3,26.0L60.0,26.8L56.0,26.4L52.0,28.7L50.7,30.0L48.0,32.2L44.0,31.8L40.1,34.0L40.0,34.0L36.0,36.4L32.0,36.6L31.0,38.0L28.0,42.0L28.0,42.0L26.7,46.0L28.0,49.2L28.4,50.0L31.0,54.0L30.5,58.0L32.0,61.0L33.0,62.0L32.0,65.6L31.9,66.0L32.0,66.4L36.0,69.5L38.3,70.0L40.0,70.9L42.8,74.0L44.0,74.5L45.1,74.0L48.0,72.3L52.0,71.5L56.0,70.8L57.3,70.0L60.0,68.5L64.0,66.1L64.1,66.0L68.0,64.1L70.6,62.0L72.0,60.8L75.6,58.0L76.0,57.7L76.9,58.0L80.0,60.5L81.8,58.0L84.0,56.2L88.0,54.2L92.0,55.4L93.2,54.0L96.0,52.2L100.0,53.2L101.3,54.0L104.0,57.4L108.0,56.8L110.3,58.0L112.0,59.3L115.5,62.0L116.0,62.3L116.4,62.0L120.0,58.5L124.0,58.0L125.2,58.0L128.0,57.7L129.7,54.0L128.8,50.0L128.0,48.5L127.0,46.0L124.0,42.4L123.6,42.0L120.0,38.8L119.2,38.0L116.0,34.3L115.2,34.0L113.5,30.0L112.4,26.0L112.0,25.8L108.0,23.8L104.0,22.7L100.0,24.6L96.0,25.1L92.0,25.7L90.8,26.0L88.0,28.4L84.0,29.6L83.1,30.0L80.0,32.0L76.0,30.7L75.4,30.0L75.2,26.0L72.3,22.0Z"/><path id="plate-band-4" pathLength="1" fill-rule="evenodd" d="M68.0,25.9L67.8,26.0L64.4,30.0L64.0,30.8L60.0,33.3L56.0,31.4L52.4,34.0L52.0,34.3L48.0,35.6L44.0,35.1L40.0,37.8L39.6,38.0L36.0,39.9L32.7,42.0L32.0,44.0L31.5,46.0L32.0,47.0L33.5,50.0L35.2,54.0L35.0,58.0L36.0,59.0L38.4,62.0L36.0,65.5L35.7,66.0L36.0,66.2L40.0,67.4L44.0,67.6L47.9,66.0L48.0,66.0L48.1,66.0L52.0,67.7L55.0,66.0L56.0,65.7L60.0,65.8L64.0,62.3L64.7,62.0L68.0,60.9L71.4,58.0L72.0,57.1L76.0,54.1L76.7,54.0L80.0,53.6L84.0,51.2L87.1,50.0L88.0,49.7L92.0,48.9L96.0,48.8L99.9,50.0L100.0,50.0L104.0,52.6L108.0,53.7L108.9,54.0L112.0,55.7L115.7,58.0L116.0,58.2L116.2,58.0L120.0,55.2L123.9,54.0L124.0,53.9L125.2,50.0L124.0,47.0L123.7,46.0L120.0,42.4L119.4,42.0L116.0,38.5L115.7,38.0L112.0,35.3L109.8,34.0L110.7,30.0L108.0,27.7L104.0,27.2L100.0,29.1L96.8,30.0L96.0,30.2L92.0,32.4L90.4,34.0L88.0,37.0L86.1,38.0L84.0,39.5L80.3,38.0L80.0,37.9L78.7,38.0L76.0,38.3L74.2,38.0L72.0,37.6L70.6,34.0L71.0,30.0L69.5,26.0Z"/><path id="plate-band-5" pathLength="1" fill-rule="evenodd" d="M68.0,29.1L67.2,30.0L68.0,33.7L68.7,30.0ZM104.0,29.2L102.6,30.0L100.0,31.3L96.0,32.3L93.6,34.0L92.0,35.5L89.9,38.0L88.8,42.0L92.0,44.8L95.4,46.0L96.0,46.1L100.0,47.7L104.0,49.7L104.7,50.0L108.0,51.3L112.0,52.6L114.4,54.0L116.0,55.0L117.4,54.0L120.0,51.7L121.7,50.0L120.7,46.0L120.0,45.3L116.0,42.2L115.7,42.0L113.0,38.0L112.0,37.3L108.0,35.8L105.4,34.0L107.2,30.0ZM44.0,37.8L43.7,38.0L40.0,41.3L38.8,42.0L36.0,45.8L35.9,46.0L36.0,46.3L37.4,50.0L38.1,54.0L40.0,56.3L42.2,58.0L42.9,62.0L44.0,63.4L48.0,64.6L52.0,64.2L56.0,62.7L56.9,62.0L60.0,59.9L63.6,58.0L64.0,57.8L68.0,58.0L71.0,54.0L72.0,52.3L74.6,50.0L76.0,48.1L80.0,48.1L82.7,46.0L80.0,44.2L76.0,44.5L72.0,42.8L71.3,42.0L68.4,38.0L68.0,34.8L64.0,35.9L60.0,37.0L56.0,34.6L52.0,37.9L51.5,38.0L48.0,38.5L45.2,38.0Z"/><path id="plate-band-6" pathLength="1" fill-rule="evenodd" d="M100.0,33.0L97.1,34.0L96.0,35.0L92.9,38.0L95.6,42.0L96.0,42.2L100.0,44.9L101.1,46.0L104.0,47.4L108.0,48.7L112.0,49.8L112.9,50.0L116.0,50.9L117.0,50.0L117.0,46.0L116.0,45.2L112.0,42.8L111.4,42.0L108.0,39.2L105.3,38.0L104.0,37.1L101.7,34.0ZM56.0,37.3L55.1,38.0L52.0,40.6L48.0,41.1L44.0,41.0L42.9,42.0L40.0,45.5L39.6,46.0L40.0,47.5L40.5,50.0L41.6,54.0L44.0,55.5L46.3,58.0L45.8,62.0L48.0,63.3L51.3,62.0L52.0,61.7L56.0,60.3L59.1,58.0L60.0,57.1L64.0,54.8L68.0,54.1L68.1,54.0L69.9,50.0L69.8,46.0L68.0,43.9L66.0,42.0L64.0,40.5L60.0,40.1L57.1,38.0Z"/><path id="plate-band-7" pathLength="1" fill-rule="evenodd" d="M56.0,40.5L54.1,42.0L52.0,43.1L48.0,43.5L44.0,44.8L43.0,46.0L43.0,50.0L44.0,51.5L46.0,54.0L48.0,56.1L49.1,58.0L52.0,60.2L56.0,58.2L56.2,58.0L60.0,54.5L60.8,54.0L64.0,50.8L65.1,50.0L65.1,46.0L64.0,44.9L60.0,43.0L58.2,42.0ZM104.0,41.4L102.9,42.0L104.0,43.0L107.8,46.0L108.0,46.1L108.6,46.0L108.2,42.0L108.0,41.8Z"/><path id="plate-band-8" pathLength="1" fill-rule="evenodd" d="M48.0,45.9L47.8,46.0L47.0,50.0L48.0,51.5L50.1,54.0L51.0,58.0L52.0,58.7L53.4,58.0L56.0,56.2L58.3,54.0L60.0,50.5L60.5,50.0L60.2,46.0L60.0,45.9L56.0,44.3L52.0,45.3Z"/><path id="plate-band-9" pathLength="1" fill-rule="evenodd" d="M56.0,51.3L55.5,54.0L56.0,54.2L56.2,54.0Z"/><g id="plate-map" clip-path="url(#plate-map-clip)"><rect width="160" height="100" fill="#e3e9db"/><use class="plate-contour" style="--band:0" fill="#d4e3d7" stroke="#f4f6e9" stroke-width=".6" href="#plate-band-0"/><use class="plate-contour" style="--band:1" fill="#bcdbd0" stroke="#f4f6e9" stroke-width=".6" href="#plate-band-1"/><use class="plate-contour" style="--band:2" fill="#a3cbbf" stroke="#f4f6e9" stroke-width=".6" href="#plate-band-2"/><use class="plate-contour" style="--band:3" fill="#82b5ad" stroke="#f4f6e9" stroke-width=".6" href="#plate-band-3"/><use class="plate-contour" style="--band:4" fill="#699e9c" stroke="#f4f6e9" stroke-width=".6" href="#plate-band-4"/><use class="plate-contour" style="--band:5" fill="#548a8d" stroke="#f4f6e9" stroke-width=".6" href="#plate-band-5"/><use class="plate-contour" style="--band:6" fill="#487583" stroke="#f4f6e9" stroke-width=".6" href="#plate-band-6"/><use class="plate-contour" style="--band:7" fill="#386370" stroke="#f4f6e9" stroke-width=".6" href="#plate-band-7"/><use class="plate-contour" style="--band:8" fill="#2e5265" stroke="#f4f6e9" stroke-width=".6" href="#plate-band-8"/><use class="plate-contour" style="--band:9" fill="#263f55" stroke="#f4f6e9" stroke-width=".6" href="#plate-band-9"/></g>
@@ -278,57 +408,119 @@
       </div>
     </div>
   </div></section>
+<section id="slides-story" class="slides-feature" aria-labelledby="slides-title"><div class="home-width">
+    <h2 id="slides-title" data-reveal>Create presentation files in chat</h2><p>Use <code>/jds-slides</code> to describe your audience, time limit and material. You can supply a university or competition PowerPoint file so the AI can read its requirements and use specific slides or layouts. The editable PPTX and optional PDF are saved to your workspace.</p>
+  </div></section>
 <section id="research-workflow" class="skills-feature" aria-labelledby="skills-feature-title">
     <div class="skills-layout">
-      <header class="skills-intro" data-reveal>
-        <h2 id="skills-feature-title"><span>Research skills,</span> <span>one click to install</span></h2>
-        <p>Find the skill by name in Workshop → Skills. Choose the current project, then Direct download → GitHub. In a new conversation, enter its slash command to use it.</p>
-        <a href="guide.html#workshop">Read the skill installation guide <svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a>
-      </header>
-      <div class="skills-folder" data-reveal>
-        <div class="skills-folder-tab">Current project<code>.dsh/skills/</code></div>
-        <div class="skills-index">
-    <details class="skills-entry" name="skill-task" open>
-      <summary>Screen papers for a review<span class="skills-disclosure" aria-hidden="true"></span></summary>
-      <div class="skills-description"><code>/literature-review</code><p>Screen titles and abstracts against your review question, then record the methods and findings of the papers you keep.</p></div>
+      <div class="skills-lead">
+        <header class="skills-intro" data-reveal>
+          <h2 id="skills-feature-title">Light for edits, strict for submission</h2>
+          <p>Keep quick sentence edits fast, then turn on full terminology, citation, and statistics checks before submission—configured independently per project.</p><p>Unpublished drafts stay on your machine, and non-research workspaces remain completely untouched.</p>
+          <a class="inline-action" href="guide.html#modes">Explore research mode settings <svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a>
+        </header>
+        <div class="harness-policy" data-reveal>
+          <div class="harness-presets" data-feature-tabs>
+    <div class="harness-presets-head">
+      <h3 id="harness-presets-title">Manuscript check presets</h3>
+      <div data-tab-list aria-labelledby="harness-presets-title" hidden><button type="button" id="choose-preset-lean" data-tab-target="preset-lean">Light</button><button type="button" id="choose-preset-balanced" data-tab-target="preset-balanced" data-default>Balanced</button><button type="button" id="choose-preset-submission" data-tab-target="preset-submission">Rigorous</button></div>
+    </div><div id="preset-lean" class="harness-preset" data-tab-panel>
+      <h4 class="harness-static-label">Light</h4>
+      <p class="harness-context">Tighten a sentence or paragraph without extra overhead.</p><dl class="harness-checks"><div class="harness-check"><dt>Concise wording</dt><dd data-check-state="on">On</dd></div><div class="harness-check"><dt>Paragraph structure</dt><dd data-check-state="off">Off</dd></div><div class="harness-check"><dt>Terms, units and values</dt><dd data-check-state="off">Off</dd></div><div class="harness-check"><dt>Online reference checks</dt><dd data-check-state="off">Off</dd></div><div class="harness-check"><dt>Figures and statistics</dt><dd data-check-state="off">Off</dd></div><div class="harness-check"><dt>Reviewer perspectives</dt><dd data-check-state="off">Off</dd></div></dl>
+    </div><div id="preset-balanced" class="harness-preset" data-tab-panel>
+      <h4 class="harness-static-label">Balanced</h4>
+      <p class="harness-context">Bring in extra checks as a draft needs them.</p><dl class="harness-checks"><div class="harness-check"><dt>Concise wording</dt><dd data-check-state="on">On</dd></div><div class="harness-check"><dt>Paragraph structure</dt><dd data-check-state="auto">As needed</dd></div><div class="harness-check"><dt>Terms, units and values</dt><dd data-check-state="auto">As needed</dd></div><div class="harness-check"><dt>Online reference checks</dt><dd data-check-state="auto">As needed</dd></div><div class="harness-check"><dt>Figures and statistics</dt><dd data-check-state="auto">As needed</dd></div><div class="harness-check"><dt>Reviewer perspectives</dt><dd data-check-state="auto">As needed</dd></div></dl>
+    </div><div id="preset-submission" class="harness-preset" data-tab-panel>
+      <h4 class="harness-static-label">Rigorous</h4>
+      <p class="harness-context">Run all six checks for submission or major revisions.</p><dl class="harness-checks"><div class="harness-check"><dt>Concise wording</dt><dd data-check-state="on">On</dd></div><div class="harness-check"><dt>Paragraph structure</dt><dd data-check-state="on">On</dd></div><div class="harness-check"><dt>Terms, units and values</dt><dd data-check-state="on">On</dd></div><div class="harness-check"><dt>Online reference checks</dt><dd data-check-state="on">On</dd></div><div class="harness-check"><dt>Figures and statistics</dt><dd data-check-state="on">On</dd></div><div class="harness-check"><dt>Reviewer perspectives</dt><dd data-check-state="on">On</dd></div></dl>
+    </div>
+  </div>
+          <div class="harness-rules">
+            <h4><svg aria-hidden="true" class="site-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4.5 6v5.5c0 4.2 2.6 7.3 7.5 9.5 4.9-2.2 7.5-5.3 7.5-9.5V6z"/><path d="m8.7 11.6 2.3 2.3 4.4-4.5"/></svg>Always in effect</h4>
+            <ul><li>No invented data or citations</li><li>Unpublished drafts protected</li><li>Read-only originals</li><li>Your explicit instructions take priority</li></ul>
+          </div>
+        </div>
+      </div>
+      <div class="harness-desk" data-reveal>
+        <div class="harness-stages">
+          <div class="skills-directory-title"><h3>Find skills by research stage</h3><span>17 built-in skills</span></div>
+          <details name="harness-stage" class="skills-entry" open>
+      <summary><span class="skills-stage-name">Literature search, filing and close reading</span><span class="skills-stage-meta"><span class="skills-count" aria-hidden="true">5</span><span class="skills-disclosure" aria-hidden="true"></span></span></summary>
+      <div class="skills-description"><p>Find and file key papers, unpack equation derivations, and turn reading into structured notes.</p>
+        <ul><li><code>/jds-search</code></li><li><code>/jds-library</code></li><li><code>/jds-xray</code></li><li><code>/jds-card</code></li><li><code>/jds-exemplar</code></li></ul>
+      </div>
+    </details><details name="harness-stage" class="skills-entry">
+      <summary><span class="skills-stage-name">Research questions and study design</span><span class="skills-stage-meta"><span class="skills-count" aria-hidden="true">2</span><span class="skills-disclosure" aria-hidden="true"></span></span></summary>
+      <div class="skills-description"><p>Weigh candidate research questions and turn them into testable hypotheses and experimental plans.</p>
+        <ul><li><code>/jds-ideate</code></li><li><code>/jds-proposal</code></li></ul>
+      </div>
+    </details><details name="harness-stage" class="skills-entry">
+      <summary><span class="skills-stage-name">Drafting, editing and typesetting</span><span class="skills-stage-meta"><span class="skills-count" aria-hidden="true">3</span><span class="skills-disclosure" aria-hidden="true"></span></span></summary>
+      <div class="skills-description"><p>Draft evidence-backed sections, tighten wording, and export a formatted Word file offline.</p>
+        <ul><li><code>/jds-write</code></li><li><code>/jds-polish</code></li><li><code>/jds-docx</code></li></ul>
+      </div>
+    </details><details name="harness-stage" class="skills-entry">
+      <summary><span class="skills-stage-name">Checks, peer review and revisions</span><span class="skills-stage-meta"><span class="skills-count" aria-hidden="true">5</span><span class="skills-disclosure" aria-hidden="true"></span></span></summary>
+      <div class="skills-description"><p>Catch citation and statistical issues early, simulate peer review, and organize point-by-point replies.</p>
+        <ul><li><code>/jds-refs</code></li><li><code>/jds-audit</code></li><li><code>/jds-review</code></li><li><code>/jds-check</code></li><li><code>/jds-rebuttal</code></li></ul>
+      </div>
+    </details><details name="harness-stage" class="skills-entry">
+      <summary><span class="skills-stage-name">Scientific figures and presentations</span><span class="skills-stage-meta"><span class="skills-count" aria-hidden="true">2</span><span class="skills-disclosure" aria-hidden="true"></span></span></summary>
+      <div class="skills-description"><p>Edit scientific figures or use /jds-slides in chat to generate presentation files.</p>
+        <ul><li><code>/jds-figure</code></li><li><code>/jds-slides</code></li></ul>
+      </div>
     </details>
-    <details class="skills-entry" name="skill-task">
-      <summary>Analyze experimental data<span class="skills-disclosure" aria-hidden="true"></span></summary>
-      <div class="skills-description"><code>/statistical-analysis</code><p>Choose a test for your study design, check its assumptions, calculate effect sizes and report your results.</p></div>
-    </details>
-    <details class="skills-entry" name="skill-task">
-      <summary>Review a manuscript before submission<span class="skills-disclosure" aria-hidden="true"></span></summary>
-      <div class="skills-description"><code>/peer-review</code><p>Check the evidence behind each claim, the reproducibility of the methods and the figure captions. Identify revisions before submission.</p></div>
-    </details></div>
+        </div>
+        <p class="skills-extensions"><a href="guide.html#workshop">Install a skill from GitHub</a> in your project’s <code>.dsh/skills/</code> folder.</p>
       </div>
     </div>
   </section>
 <section class="home-block panorama" aria-labelledby="overview-title"><div class="home-width">
-    <div class="home-title-row" data-reveal><h2 id="overview-title">From the first paper to the final figure</h2><a class="inline-action" href="features.html">All features <svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a></div>
+    <div class="home-title-row" data-reveal><h2 id="overview-title">Local-first, with cloud when you need it</h2><a class="inline-action" href="features.html">All features <svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a></div>
     <div class="home-features"><article class="home-feature" data-reveal>
-        <div class="feature-copy"><svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4.5c3-1 6-.5 9 1.5 3-2 6-2.5 9-1.5v14c-3-1-6-.5-9 1.5-3-2-6-2.5-9-1.5zM12 6v14"/></svg><h3>A personal library and a project library</h3><p>Drop in PDFs, BibTeX, RIS and CSL-JSON together. Keep shared reading in your personal library and project sources alongside your work. The same highlights and Markdown notes follow a paper into its reflowed view.</p><a class="inline-action" href="guide.html#reader">Reading and notes <svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a></div>
-        <a class="feature-image feature-image--reading-mode" href="../screenshots/reading-mode.png" data-lightbox data-caption="A personal library and a project library"><img src="../screenshots/reading-mode.png" alt="A two-column paper in the reflowed reader view" width="1998" height="1764" loading="lazy"></a>
+        <div class="feature-copy"><svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4.5c3-1 6-.5 9 1.5 3-2 6-2.5 9-1.5v14c-3-1-6-.5-9 1.5-3-2-6-2.5-9-1.5zM12 6v14"/></svg><h3>Papers and notes right beside your draft</h3><p>Keep personal references and project libraries clearly separated. Open any PDF, highlight, or note in the side pane without switching apps.</p><a class="inline-action" href="guide.html#library">Using the library <svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a></div>
+        <a class="feature-image feature-image--paper-library" href="../screenshots/paper-library.png" data-lightbox data-caption="Papers, bibliographic details and the selected PDF in the host library"><img src="../screenshots/paper-library.png" alt="Papers, bibliographic details and the selected PDF in the host library" width="2720" height="1760" loading="lazy"></a>
       </article><article class="home-feature" data-reveal>
-        <div class="feature-copy"><svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m3 7 9-5 9 5-9 5zM3 12l9 5 9-5M3 17l9 5 9-5"/></svg><h3>A layered canvas in the conversation</h3><p>Ask AI to draft a multi-panel figure, then move a label, edit its text or replace a curve by hand. Each figure has its own editing lock and can be reopened in another session.</p><a class="inline-action" href="guide.html#figures">Figure editing <svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a></div>
-        <a class="feature-image feature-image--figure-editor" href="../screenshots/figure-editor.png" data-lightbox data-caption="A layered canvas in the conversation"><img src="../screenshots/figure-editor.png" alt="The figure editor with its layer controls" width="2720" height="1760" loading="lazy"></a>
+        <div class="feature-copy"><svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m3 7 9-5 9 5-9 5zM3 12l9 5 9-5M3 17l9 5 9-5"/></svg><h3>Edit figures in parallel, bring any image model</h3><p>Refine multiple figures side by side in separate tabs. Use Jadense models or your own OpenAI Images, Seedream, or Gemini key—no lock-in.</p><a class="inline-action" href="guide.html#figures">Using the figure editor <svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a></div>
+        <a class="feature-image feature-image--figure-editor" href="../screenshots/figure-editor.png" data-lightbox data-caption="A multi-panel scientific figure open in the figure editor"><img src="../screenshots/figure-editor.png" alt="A multi-panel scientific figure open in the figure editor" width="2720" height="1760" loading="lazy"></a>
       </article><article class="home-feature" data-reveal>
-        <div class="feature-copy"><svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><h3>Literature search and skills</h3><p>Search six scholarly sources over your own network, import the records you need and add an open-source skill from GitHub to the same workspace.</p><a class="inline-action" href="guide.html#workshop">Research workshop <svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a></div>
-        <a class="feature-image feature-image--skills" href="../screenshots/skills.png" data-lightbox data-caption="Literature search and skills"><img src="../screenshots/skills.png" alt="The workspace skill catalog in Research Workshop" width="2720" height="1760" loading="lazy"></a>
+        <div class="feature-copy"><svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><h3>Extend your workflow with open-source skills</h3><p>Install community research skills from GitHub straight into a project, and tailor academic search sources to the access you have.</p><a class="inline-action" href="guide.html#workshop">Using Research Workshop <svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a></div>
+        <a class="feature-image feature-image--skills" href="../screenshots/skills.png" data-lightbox data-caption="Research Workshop showing downloadable GitHub skills and installation options"><img src="../screenshots/skills.png" alt="Research Workshop showing downloadable GitHub skills and installation options" width="2720" height="1760" loading="lazy"></a>
       </article><article class="home-feature" data-reveal>
-        <div class="feature-copy"><svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18a4.5 4.5 0 0 1-.7-8.9A6.7 6.7 0 0 1 18 8.7 4.7 4.7 0 0 1 18.5 18z"/></svg><h3>Models and project transfers</h3><p>Connect a Jadense China account to sync available models and favorites, or restore a cloud project to a folder you choose. Large downloads can resume, and project memory is backed up locally.</p><a class="inline-action" href="guide.html#migration">Project transfers <svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a></div>
-        <a class="feature-image feature-image--connected" href="../screenshots/connected.png" data-lightbox data-caption="Models and project transfers"><img src="../screenshots/connected.png" alt="The account connection settings after signing in to Jadense" width="640" height="800" loading="lazy"></a>
+        <div class="feature-copy"><svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18a4.5 4.5 0 0 1-.7-8.9A6.7 6.7 0 0 1 18 8.7 4.7 4.7 0 0 1 18.5 18z"/></svg><h3>Bring cloud projects home intact</h3><p>Optionally link a Jadense account to sync saved papers and models, then restore large cloud projects locally with resumable transfers and full context.</p><a class="inline-action" href="guide.html#migration">Transferring a project <svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a></div>
+        <a class="feature-image feature-image--connected" href="../screenshots/connected.png" data-lightbox data-caption="A connected Jadense account and the entry point for project transfers"><img src="../screenshots/connected.png" alt="A connected Jadense account and the entry point for project transfers" width="640" height="800" loading="lazy"></a>
       </article></div>
   </div></section>
-<section class="home-start" aria-labelledby="start-title"><div class="home-width">
+<section class="home-start" id="start" aria-labelledby="start-title"><div class="home-width">
     <header data-reveal><img src="../logo.svg" alt="" width="80" height="80" loading="lazy"><h2 id="start-title">Turn your DeepSeek Harness into a research workspace</h2></header>
-    <ol class="home-steps"><li data-reveal><span class="step-index" aria-hidden="true">1</span><div><h3>Download the plugin</h3><p>Download the Jadense Science .tgz file and copy its full path in Windows File Explorer.</p></div></li><li data-reveal><span class="step-index" aria-hidden="true">2</span><div><h3>Add and enable the plugin</h3><p>In the sidebar, open Plugins → Add plugin. Paste the path into “Package name or address” and remove any surrounding quotes. Click Install, then Enable now.</p></div></li><li data-reveal><span class="step-index" aria-hidden="true">3</span><div><h3>Start a conversation</h3><p>Open a new session, turn on research mode in the message box and ask “Which reviews of sodium-ion batteries came out in the past three years?”</p></div></li></ol>
+    <div class="start-switcher" data-start-switcher>
+      <div class="start-tabs" role="tablist" aria-label="Installation method" data-start-tabs data-reveal hidden>
+        <button type="button" role="tab" id="start-tab-npm" aria-selected="true" aria-controls="start-panel-npm" data-start-tab="npm">Via npm</button>
+        <button type="button" role="tab" id="start-tab-archive" aria-selected="false" aria-controls="start-panel-archive" tabindex="-1" data-start-tab="archive">Via archive</button>
+      </div>
+      <div class="start-panel" id="start-panel-npm" role="tabpanel" aria-labelledby="start-tab-npm" data-start-panel="npm">
+        <p class="start-method-label">Via npm</p>
+        <ol class="home-steps"><li data-reveal><span class="step-index" aria-hidden="true">1</span><div><h3>Copy the package name</h3><p>Copy <code data-pkg-code>@jadense/dsh-science</code>—no archive download or unpacking needed.</p></div></li><li data-reveal><span class="step-index" aria-hidden="true">2</span><div><h3>Add and enable the plugin</h3><p>In the sidebar, open Plugins → Add plugin and paste the package name into “Package name or address”. Click Install, then Enable now.</p></div></li><li data-reveal><span class="step-index" aria-hidden="true">3</span><div><h3>Start a conversation</h3><p>Open a new session, turn on research mode in the message box and ask “Which reviews of sodium-ion batteries came out in the past three years?”</p></div></li></ol>
+        <div class="home-actions" data-reveal>
+          <button type="button" class="site-primary home-copy-pkg" data-copy-pkg="@jadense/dsh-science" data-done="Copied @jadense/dsh-science" data-fallback="Package name selected—copy with your keyboard" hidden><span class="copy-icon-default"><svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="11" height="12" rx="2"/><path d="M15 8V4H4v12h4"/></svg></span><span class="copy-icon-done" hidden><svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 5 5L20 6"/></svg></span><span data-copy-label aria-live="polite">Copy @jadense/dsh-science</span></button>
+          <a class="site-primary home-noscript-npm" href="https://www.npmjs.com/package/@jadense/dsh-science">View on npm <svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+          <a class="site-secondary" href="install.html">Installation guide <svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a>
+        </div>
+      </div>
+      <div class="start-panel" id="start-panel-archive" role="tabpanel" aria-labelledby="start-tab-archive" data-start-panel="archive">
+        <p class="start-method-label">Via archive</p>
+        <ol class="home-steps"><li><span class="step-index" aria-hidden="true">1</span><div><h3>Download the archive</h3><p>Download the Jadense Science <code>.tgz</code> archive (leave it packed) and copy its full path in File Explorer.</p></div></li><li><span class="step-index" aria-hidden="true">2</span><div><h3>Add and enable the plugin</h3><p>In the sidebar, open Plugins → Add plugin. Paste the path into “Package name or address” and remove any surrounding quotes. Click Install, then Enable now.</p></div></li><li><span class="step-index" aria-hidden="true">3</span><div><h3>Start a conversation</h3><p>Open a new session, turn on research mode in the message box and ask “Which reviews of sodium-ion batteries came out in the past three years?”</p></div></li></ol>
+        <div class="home-actions">
+          <a class="site-primary" href="https://github.com/jadense-ai/dsh-science/releases/download/v1.0.3/jadense-dsh-science-1.0.3.tgz"><svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Download .tgz v1.0.3</a>
+          <a class="site-secondary" href="install.html#archive">Installation guide <svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a>
+        </div>
+      </div>
+    </div>
     <p class="storage-note" data-reveal>Your global library and figures stay on this machine <code>$DSH_HOME/jadense/</code>. PDF parsing, annotations and canvas export work offline. <a href="guide.html#faq">Find the local folders</a></p>
-    <div class="home-actions" data-reveal><a class="site-primary" href="https://github.com/jadense-ai/dsh-science/releases/download/v1.0.2/jadense-dsh-science-1.0.2.tgz">Download the plugin v1.0.2 <svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
-      <a class="site-secondary" href="install.html">Installation guide</a></div>
   </div></section></main>
 <footer class="site-footer"><div class="site-footer-inner" data-reveal>
-<div><a class="site-brand" href="index.html"><img src="../logo.svg" width="37" height="37" alt=""><span>Jadense Science</span></a><small>@jadense/dsh-science · v1.0.2</small></div>
-<nav aria-label="Project resources"><a href="https://github.com/jadense-ai/dsh-science">GitHub</a><a href="https://github.com/jadense-ai/dsh-science/releases/tag/v1.0.2">Release notes</a><a href="https://github.com/jadense-ai/dsh-science/issues">Report an issue</a><a href="https://github.com/jadense-ai/dsh-science/blob/main/LICENSE">AGPL-3.0-only</a><a href="https://github.com/jadense-ai/dsh-science/blob/main/BRAND.md">Brand policy</a></nav>
+<div><a class="site-brand" href="index.html"><img src="../logo.svg" width="37" height="37" alt=""><span>Jadense Science</span></a><small>@jadense/dsh-science · v1.0.3</small></div>
+<nav aria-label="Project resources"><a href="https://github.com/jadense-ai/dsh-science">GitHub</a><a href="https://github.com/jadense-ai/dsh-science/releases/tag/v1.0.3">Release notes</a><a href="https://github.com/jadense-ai/dsh-science/issues">Report an issue</a><a href="https://github.com/jadense-ai/dsh-science/blob/main/LICENSE">AGPL-3.0-only</a><a href="https://github.com/jadense-ai/dsh-science/blob/main/BRAND.md">Brand policy</a></nav>
 </div></footer>
 <dialog id="image-viewer" class="site-viewer" aria-label="Image preview">
 <div class="viewer-toolbar"><p id="image-caption"></p><a data-original href="../logo.svg" target="_blank" rel="noopener">Open original<svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a><button type="button" aria-label="Close preview"><svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>

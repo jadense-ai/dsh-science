@@ -330,6 +330,51 @@ export function resolveOoxmlColor(fillOrColorParent, themeColors = {}, colorMap 
   return { hex: rgbToHex({ r, g, b }), alpha }
 }
 
+export function parseShapeFillAndStroke(spPr, themeColors, colorMap) {
+  const result = { fill: null, stroke: null, strokeWidthPx: 0, geom: 'rect' }
+  if (!spPr) return result
+  const prstGeom = firstChildElement(spPr, 'prstGeom')
+  if (prstGeom) result.geom = getAttr(prstGeom, 'prst') || 'rect'
+
+  const solid = firstChildElement(spPr, 'solidFill')
+  if (solid) {
+    const col = resolveOoxmlColor(solid, themeColors, colorMap)
+    if (col) result.fill = { kind: 'solid', color: col.hex, alpha: col.alpha }
+  }
+  const grad = firstChildElement(spPr, 'gradFill')
+  if (grad) {
+    const gsLst = firstChildElement(grad, 'gsLst')
+    const stops = childElements(gsLst, 'gs').map(gs => {
+      const pos = parseInt(getAttr(gs, 'pos'), 10)
+      const col = resolveOoxmlColor(gs, themeColors, colorMap)
+      return {
+        offset: Number.isFinite(pos) ? Number((pos / 100000).toFixed(3)) : 0,
+        color: col?.hex || '#FFFFFF',
+        alpha: col?.alpha ?? 1,
+      }
+    }).sort((a, b) => a.offset - b.offset)
+    const lin = firstChildElement(grad, 'lin')
+    const ang = parseInt(getAttr(lin, 'ang'), 10)
+    result.fill = {
+      kind: 'gradient',
+      angleDeg: Number.isFinite(ang) ? Number((ang / 60000).toFixed(1)) : 0,
+      stops,
+    }
+  }
+  const ln = firstChildElement(spPr, 'ln')
+  if (ln && !firstChildElement(ln, 'noFill')) {
+    const lnSolid = firstChildElement(ln, 'solidFill')
+    const col = lnSolid ? resolveOoxmlColor(lnSolid, themeColors, colorMap) : null
+    const wEmu = parseInt(getAttr(ln, 'w'), 10)
+    if (col) {
+      result.stroke = col.hex
+      result.strokeAlpha = col.alpha
+      result.strokeWidthPx = Number.isFinite(wEmu) ? Math.max(0.75, Number((wEmu / EMU_PER_PX).toFixed(2))) : 1.25
+    }
+  }
+  return result
+}
+
 export function emuToPxX(emu, slideSize) {
   const cx = slideSize?.cx || 12192000
   const w = slideSize?.widthPx || 1280

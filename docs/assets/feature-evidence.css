@@ -1,13 +1,14 @@
 /* 对话与原文共用一块稳定的阅读区。页码先响应选择，再随回答上移，空出中央阅读位置。 */
-.evidence-feature { padding-block: clamp(68px, 8vw, 120px); background: var(--bg-canvas); }
+.evidence-feature { padding-block: clamp(3rem, 5vw, 5rem); }
 .trace-layout {
-  width: var(--site-width); margin-inline: auto; display: grid; align-items: start;
+  width: var(--site-width); margin-inline: auto; display: grid; align-items: center;
   grid-template-columns: minmax(0, .83fr) minmax(0, 1.17fr); gap: clamp(32px, 5vw, 80px);
 }
 .trace-copy h2 { font-size: var(--site-section-size); line-height: 1.23; letter-spacing: -.025em; font-weight: 650; }
-.trace-capabilities { display: grid; gap: 12px; padding: 0; margin: 24px 0; list-style: none; }
-.trace-capabilities li { display: flex; align-items: center; gap: 12px; color: var(--ink-secondary); }
-.trace-capabilities svg { color: #34634d; }
+.trace-capabilities { display: grid; gap: 1rem; padding: 0; margin: 1.5rem 0 1rem; list-style: none; }
+.trace-capabilities li { display: flex; align-items: start; gap: .75rem; }
+.trace-capabilities p { margin-top: .16rem; color: var(--ink-secondary); font-size: .95rem; line-height: 1.6; }
+.trace-capabilities svg { color: #34634d; margin-top: .2rem; }
 .trace-copy .inline-action { min-height: 38px; }
 .trace-desk {
   --trace-highlight: #d8ebbc;
@@ -83,38 +84,45 @@ html[data-theme="dark"] .trace-section-title { color: #afc0b6; }
 @media screen and (prefers-reduced-motion: no-preference) {
   .home-motion .trace-capabilities[data-reveal] { --entry-delay: 48ms; }
   .home-motion .trace-desk[data-reveal] { --entry-rise: 12px; --entry-duration: 460ms; }
-  .home-motion .trace-desk.is-revealed .trace-cite::after {
+  .trace-cite[aria-expanded="true"]::after {
     content: ''; position: absolute; inset: -1px; border: 1px solid #40885e; border-radius: inherit;
-    pointer-events: none; opacity: 0; animation: trace-citation-hint 720ms ease 240ms 1;
+    pointer-events: none; opacity: 0; animation: trace-citation-hint 360ms ease-out 1;
   }
-  .trace-ready { --trace-ease: cubic-bezier(.25,.7,.27,1); }
+  .trace-ready {
+    --trace-travel-time: 240ms;
+    --trace-travel-ease: ease-out;
+  }
+  .trace-ready.is-open {
+    --trace-travel-time: 960ms;
+    --trace-travel-ease: cubic-bezier(.38,.06,.24,1);
+  }
   .trace-cite { transition: background-color 75ms, border-color 75ms, color 75ms; }
-  .trace-thread { transition: transform 260ms var(--trace-ease); }
-  .is-open .trace-thread { transition-delay: 80ms; }
+  .trace-ready .trace-thread { transition: transform var(--trace-travel-time) var(--trace-travel-ease); }
   .trace-question { transition: opacity 150ms ease-out 75ms; }
-  .is-open .trace-question { transition: opacity 105ms ease-in 80ms; }
+  .is-open .trace-question { transition: opacity 340ms ease-in; }
   .trace-excerpt { transition: visibility 0s; }
-  .trace-excerpt[inert] { transition-delay: 260ms; }
-  .trace-clip {
+  .trace-excerpt[inert] { transition-delay: var(--trace-travel-time); }
+  .trace-ready .trace-clip {
     clip-path: inset(0 0 0 0 round 8px);
-    transition: transform 260ms var(--trace-ease) 80ms, clip-path 260ms var(--trace-ease) 80ms;
+    transition: transform var(--trace-travel-time) var(--trace-travel-ease),
+                clip-path var(--trace-travel-time) var(--trace-travel-ease);
   }
   .trace-excerpt[inert] .trace-clip {
     transform: translateY(var(--trace-travel));
     clip-path: inset(0 var(--trace-right) 100% var(--trace-left) round 6px);
-    transition-delay: 0s;
   }
   .trace-paper mark {
     background: linear-gradient(var(--trace-highlight), var(--trace-highlight)) no-repeat 0 50% / 100% 100%;
-    transition: background-size 170ms ease-out 340ms;
+    /* 原文展开到位后留出阅读停顿，再开始划重点。 */
+    transition: background-size 660ms ease-in-out calc(var(--trace-travel-time) + 700ms);
   }
   .trace-excerpt[inert] mark { background-size: 0% 100%; transition: none; }
 }
 @keyframes trace-citation-hint { 45% { opacity: 1; } }
 @media (max-width: 760px) {
-  .evidence-feature { padding-block: clamp(1.5rem, 6svh, 4.25rem); }
+  .evidence-feature { padding-block: 3rem; }
   .trace-layout { grid-template-columns: minmax(0, 1fr); gap: 24px; }
-  .trace-capabilities { gap: 8px; margin: 18px 0 12px; }
+  .trace-capabilities { gap: .85rem; margin: 18px 0 12px; }
   .trace-question { width: 100%; max-width: none; padding: 10px 14px; }
   .trace-answer { margin-top: 16px; }
   .trace-paper { padding: 15px; }

@@ -1,6 +1,6 @@
 // 验证确定性学术/竞赛质检引擎：Ghost Deck 行动标题、数值溯源（含中文万/亿与科学计数法）、
 // open_ledger 拦截、preserve_asset SHA-256 校验、CJK 溢出与反省略号、Safe Content Rect 碰撞、
-// Appendix 双向跳转、双语语速估算及 3 轮 needsHuman 熔断器。
+// Appendix 双向跳转、双语语速估算及可重试的反馈。
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { createThemeShellProfile } from '../src/slides-template.js'
@@ -44,14 +44,14 @@ test('Stage-1 大纲门禁：拦截空白 Thank You 结尾、泛化标题过多�
   assert.ok(res.blockers.some(b => b.code === 'EMPTY_THANK_YOU_ENDING'), '空白 Thank You 结尾应被拦截')
 })
 
-test('数值溯源 sourceCheck、preserve_asset SHA-256 锁、Safe Rect 碰撞、备注 Prompt 泄漏与 3 轮熔断器', () => {
+test('数值溯源 sourceCheck、preserve_asset SHA-256 锁、Safe Rect 碰撞、备注 Prompt 泄漏与重复验证', () => {
   const nums = extractNumericTokens('吞吐提升 1.2万 次/秒，光强达到 3.0×10⁴ W/cm²，准确率 94.6%，p<0.01，于 2026 年发表')
   assert.ok(nums.includes('1.2万'))
   assert.ok(nums.includes('94.6%'))
   assert.ok(nums.some(n => n.includes('10')))
   assert.ok(!nums.includes('2026'), '年份不应误报为实验指标')
 
-  const profile = createThemeShellProfile({ themeId: 'academic-clean' })
+  const profile = createThemeShellProfile()
   const deck = {
     id: 'deck-qa-1',
     scenario: 'defense',
@@ -113,7 +113,6 @@ test('数值溯源 sourceCheck、preserve_asset SHA-256 锁、Safe Rect 碰撞�
     qaAttempt: 1,
   })
   assert.equal(attempt1.ok, false)
-  assert.equal(attempt1.needsHuman, false, '第 1 轮尚未触发 3 轮熔断')
   assert.ok(attempt1.blockers.some(b => b.code === 'SAFE_RECT_OVERFLOW'))
   assert.ok(attempt1.blockers.some(b => b.code === 'PRESERVE_ASSET_HASH_MISMATCH'))
   assert.ok(attempt1.blockers.some(b => b.code === 'SPEAKER_NOTES_PROMPT_LEAK'))
@@ -127,6 +126,5 @@ test('数值溯源 sourceCheck、preserve_asset SHA-256 锁、Safe Rect 碰撞�
     assetHashes: { a1b2c3d4e5f6: 'tampered-hash-999' },
     qaAttempt: 3,
   })
-  assert.equal(attempt3.needsHuman, true, '第 3 轮仍有阻断项应触发 needsHuman 熔断')
-  assert.equal(attempt3.qaReceipt.status, 'needs_human')
+  assert.equal(attempt3.qaReceipt.status, 'retry_needed')
 })

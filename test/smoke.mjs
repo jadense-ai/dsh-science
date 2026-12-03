@@ -10,6 +10,7 @@ import { dirname, join, relative, isAbsolute, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { zipSync, strToU8 } from 'fflate'
 import { chromium } from 'playwright-core'
+import { SCIENCE_COMMANDS } from '../src/science-commands.js'
 import { createSampleAcademicPdf } from './pdf-fixture.js'
 import { decodePngRgba, encodePngRgba } from '../src/plotfig-pixels.js'
 import { replyToPreview, verifyPlotfigPreview } from './plotfig-preview-browser.mjs'
@@ -628,18 +629,18 @@ async function verifyTabColors(panel, png, theme) {
     const topInset = pixel(mid, parent.top - 2)
     const topCorner = pixel(parent.left + 1, parent.top)
     const seam = [-1, 0, 1].map(dy => pixel(mid, parent.bottom + dy))
-    const isWhaleBlue = ([r, g, b]) => b - r > 45 && b - g > 25
+    const isAccentGreen = ([r, g, b]) => g - r > 45 && g - b > 25
     const underlines = [...lists[1].querySelectorAll('[role="tab"]')].map(tab => {
       const r = tab.getBoundingClientRect()
       const y = r.bottom - 5
       let width = 0
       for (let x = Math.ceil(r.left); x < r.right; x++) {
-        if (isWhaleBlue(pixel(x, y))) width++
+        if (isAccentGreen(pixel(x, y))) width++
       }
       const center = r.left + r.width / 2
       let height = 0
       for (let markY = r.bottom - 9; markY < r.bottom; markY++) {
-        if (isWhaleBlue(pixel(center, markY))) height++
+        if (isAccentGreen(pixel(center, markY))) height++
       }
       const labelWidth = tab.querySelector('.jds-sub-label').getBoundingClientRect().width
       return { selected: tab.getAttribute('aria-selected') === 'true', width, height, labelWidth }
@@ -912,6 +913,47 @@ async function verifyMixedLibraryDrop(page) {
   console.log('侧栏已显示失败文件名，并导入同一批次中后续的 RIS 文献。')
 }
 
+async function verifyScienceCommandCatalog(page) {
+  const project = await mkdtemp(join(process.env.DSH_HOME, 'command-project-'))
+  const listFor = cwd => page.evaluate(async directory => {
+    async function call(method, request) {
+      const response = await fetch('/api/' + method, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ type: 'client-request', method, rpcId: crypto.randomUUID(), payload: { args: { request } } }),
+      })
+      const { result } = await response.json()
+      if (!result?.ok) throw new Error(method + ' failed: ' + JSON.stringify(result?.error))
+      return result.value
+    }
+    const { sessionId } = await call('session/create', { cwd: directory })
+    const { skills } = await call('skills/list', { sessionId })
+    return skills
+  }, cwd)
+
+  const clean = await listFor(project)
+  const expected = SCIENCE_COMMANDS.map(command => command.name).sort()
+  assert.deepEqual(clean.filter(skill => skill.name.startsWith('jds-')).map(skill => skill.name).sort(), expected)
+  assert.ok(SCIENCE_COMMANDS.every(command => clean.every(skill => !command.legacyNames.includes(skill.name))))
+
+  const upgraded = await mkdtemp(join(process.env.DSH_HOME, 'command-upgrade-'))
+  const configDir = join(upgraded, '.jadense', 'paper-harness')
+  const thirdPartyDir = join(upgraded, '.dsh', 'skills', 'paper-review')
+  await mkdir(configDir, { recursive: true })
+  await mkdir(thirdPartyDir, { recursive: true })
+  await writeFile(join(configDir, 'config.json'), JSON.stringify({
+    version: 1, skills: { 'paper-card': { enabled: false }, 'paper-write': { invocationMode: 'manual' } },
+  }))
+  await writeFile(join(thirdPartyDir, 'SKILL.md'),
+    '---\nname: paper-review\ndescription: Workspace review fixture\n---\nExternal review workflow.\n')
+
+  const afterUpgrade = await listFor(upgraded)
+  assert.ok(!afterUpgrade.some(skill => skill.name === 'jds-card'))
+  assert.equal(afterUpgrade.find(skill => skill.name === 'jds-write')?.modelInvocable, false)
+  assert.ok(afterUpgrade.some(skill => skill.name === 'jds-review'))
+  assert.equal(afterUpgrade.find(skill => skill.name === 'paper-review')?.description, 'Workspace review fixture')
+}
+
 // 在原版 DSH 的导航中验证四个设置入口，并从磁盘重新读取一次本地偏好。
 async function verifyScienceSettings(page) {
   const dialog = page.getByRole('dialog', { name: '设置', exact: true })
@@ -952,11 +994,11 @@ async function verifyScienceSettings(page) {
   await dialog.getByRole('button', { name: '保存路径', exact: true }).click()
   await page.getByText('全局个人文献库路径已生效', { exact: true }).first().waitFor()
   await go('工具管理')
-  await dialog.locator('[data-tool-card="plotfig-sci"]').click()
+  await dialog.getByRole('button', { name: /\/jds-figure\b/ }).click()
   const plotModal = page.getByRole('dialog', { name: '科研绘图', exact: true })
   await plotModal.getByText('默认图像模型', { exact: true }).waitFor()
   await plotModal.getByRole('button', { name: '关闭', exact: true }).click()
-  await dialog.locator('[data-tool-card="scholar-search"]').click()
+  await dialog.getByRole('button', { name: /\/jds-search\b/ }).click()
   const scholarModal = page.getByRole('dialog', { name: '文献检索', exact: true })
   const pubmedRow = scholarModal.locator('[data-source-id="pubmed"]')
   await pubmedRow.getByRole('button', { name: '填写 Token', exact: true }).click()
@@ -1105,7 +1147,7 @@ async function checkPanelAndWorkbench(page) {
   deferBrowser = false
   await reopen.click()
   await page.getByRole('dialog', { name: '设置', exact: true }).getByText(/128/).first().waitFor({ timeout: 8000 })
-  await page.getByText('在 DSH 对话输入框的模型菜单中可选择已同步的攻玉文本模型。', { exact: true }).waitFor()
+  await page.getByRole('region', { name: '账号连接' }).getByText('已连接', { exact: true }).waitFor()
   await page.locator('[data-jds-toast-id]').first().waitFor({ state: 'hidden' })
   await page.getByRole('dialog', { name: '设置', exact: true }).screenshot({
     path: join(screenshots, 'science-settings-connected.png'), animations: 'disabled',
@@ -1442,7 +1484,7 @@ async function checkPanelAndWorkbench(page) {
   await modeToggle.waitFor()
   assert.equal(await modeToggle.getAttribute('data-mode'), 'auto')
   assert.equal(await modeToggle.getAttribute('data-active'), 'false')
-  assert.equal(await modeToggle.locator('svg.jds-brand-logo').count(), 1)
+  assert.equal(await modeToggle.locator('svg.jds-auto-ring-logo').count(), 1)
   assert.equal(await page.getByRole('button', { name: '科研项目', exact: true }).count(), 0, '项目直接复用原生 DSH Workspace，不应重复挂载独立科研项目导航')
 
   // 2. 打开左侧栏「文献库」全局主视图，核验无冗余「返回对话」按钮、上传解析双页学术 PDF、详情栏隐藏/展示切换与只读/编辑分离详情
@@ -1948,7 +1990,10 @@ try {
     return response.ok && (await response.json()).result?.ok === true
   })
   assert.equal(coreSettings, true, 'Desktop welcome settings/describe must work alongside the plugin')
-  if (process.argv.includes('--core-only')) {
+  if (process.argv.includes('--science-commands-only')) {
+    await verifyScienceCommandCatalog(page)
+    console.log('原生技能目录中的 17 个 /jds- 指令、旧课题配置和同名第三方技能通过。')
+  } else if (process.argv.includes('--core-only')) {
     console.log('官方欢迎页 settings/describe 正常。')
   } else {
     try {

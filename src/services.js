@@ -18,8 +18,9 @@ import { PaperManuscriptStore, VALID_EXEMPLAR_DIMENSIONS } from './paper-manuscr
 import { PlotfigService } from './plotfig-service.js'
 import { PLOTFIG_TEMPLATES } from './plotfig-templates.js'
 import { ProjectMigrationService } from './project-migration.js'
+import { attachSlidePreview, renderSlideToolResult } from './slides-vision.js'
 import { SlidesService } from './slides-service.js'
-import { SLIDES_SCENARIOS, SLIDES_THEMES } from './slides-theme.js'
+import { SLIDES_SCENARIOS } from './slides-theme.js'
 import { pluginDataRoot } from './storage.js'
 
 export const sidebarMethods = [
@@ -40,14 +41,11 @@ export const sidebarMethods = [
   'saveLiteratureConfig',
   'paperHarnessConfig',
   'savePaperHarnessConfig',
-  'slidesConfig',
-  'saveSlidesConfig',
   'mode',
   'papers',
   'paperManuscript',
   'paperAudit',
   'plotfig',
-  'slides',
   'projectMigration',
 ]
 
@@ -111,15 +109,7 @@ export class Services {
       authorizeWorkspacePath: (rawPath, session) => this.authorizeWorkspacePath(rawPath, session),
       fetchFn: (url, init) => (this.account?.request ? this.account.request(url, init) : fetch(url, init)),
     })
-    this.slides = new SlidesService({
-      ctx,
-      account,
-      dshHome: resolvedHome,
-      dataRoot: resolvedDataRoot,
-      paperStore: this.paperStore,
-      plotfig: this.plotfig,
-      authorizeWorkspacePath: (rawPath, session) => this.authorizeWorkspacePath(rawPath, session),
-    })
+    this.slides = new SlidesService({ ctx, dshHome: resolvedHome, dataRoot: resolvedDataRoot, plotfig: this.plotfig })
     this.projectMigration = new ProjectMigrationService({
       ctx,
       account: this.account,
@@ -916,7 +906,6 @@ export class Services {
     if (method === 'mode') return this.handleMode(input, session, signal)
     if (method === 'papers') return this.handlePapers(input, session, signal, exec)
     if (method === 'plotfig') return this.plotfig.handle(input, session, signal, exec)
-    if (method === 'slides') return this.slides.handle(input, session, signal, exec)
     if (method === 'projectMigration') return this.projectMigration.handle(input, session, signal, exec)
 
     if (method === 'scholarConfig') return this.scholar.getConfig()
@@ -926,8 +915,6 @@ export class Services {
     if (method === 'saveLiteratureConfig') return this.literature.saveConfig(input)
     if (method === 'paperHarnessConfig') return this.paperHarness.getConfig(input, session)
     if (method === 'savePaperHarnessConfig') return this.paperHarness.saveConfig(input, session)
-    if (method === 'slidesConfig') return this.slides.getConfig()
-    if (method === 'saveSlidesConfig') return this.slides.saveConfig(input)
     if (method === 'paperManuscript') return this.paperManuscript.handle(input, session, signal, exec)
     if (method === 'paperAudit') return this.paperAudit.handle(input, session, signal, exec)
     if (method === 'searchKeys') return this.scholar.readConfiguredKeys()
@@ -1165,7 +1152,7 @@ export function registerTools(ctx, services) {
     ],
     [
       'jadense_paper_library',
-      '管理本地结构化文献库（全局个人文献库 scope="global" 或当前工作区文献库 scope="project"）。支持：① 条目与树形收藏夹全组织（list/search/get/list_collections/create_collection/rename_collection/move_collection/delete_collection/set_paper_collections，删收藏夹仅解绑目录绝不删论文与 PDF，严禁删论文条目）；② 多格式导入生成文献（import 单篇/PDF/公开 pdfUrl、import_file 导入工作区或全局库 .pdf/.bib/.ris/.json/.csv/.tsv/.txt、import_data 导入题录文本或结构化 entries 数组、scan 扫描存量 PDF、recognize 重识别补全）；③ 为已有条目补充 PDF 原件（attach_pdf，支持本地 pdfPath 或公开 pdfUrl，默认不覆写已有原件）；④ 将全局文献或整棵收藏夹复制到当前项目（copy_to_project，含 papers/ 原件、笔记、批注、可选镜像收藏夹树及可选拷贝到 targetDir 并导出 .bib，亦支持 copy_to_global）与导出引用（export_citations）。注：若用户在「工具管理 → 文献管理」关闭了对 Agent 自动开放，访问全局库需先由用户输入 @文献管理 或 /literature-manage 解锁本会话。',
+      '管理本地结构化文献库（全局个人文献库 scope="global" 或当前工作区文献库 scope="project"）。支持：① 条目与树形收藏夹全组织（list/search/get/list_collections/create_collection/rename_collection/move_collection/delete_collection/set_paper_collections，删收藏夹仅解绑目录绝不删论文与 PDF，严禁删论文条目）；② 多格式导入生成文献（import 单篇/PDF/公开 pdfUrl、import_file 导入工作区或全局库 .pdf/.bib/.ris/.json/.csv/.tsv/.txt、import_data 导入题录文本或结构化 entries 数组、scan 扫描存量 PDF、recognize 重识别补全）；③ 为已有条目补充 PDF 原件（attach_pdf，支持本地 pdfPath 或公开 pdfUrl，默认不覆写已有原件）；④ 将全局文献或整棵收藏夹复制到当前项目（copy_to_project，含 papers/ 原件、笔记、批注、可选镜像收藏夹树及可选拷贝到 targetDir 并导出 .bib，亦支持 copy_to_global）与导出引用（export_citations）。注：若用户在「工具管理 → 文献管理」关闭了对 Agent 自动开放，访问全局库需先由用户输入 @文献管理 或 /jds-library 解锁本会话。',
       {
         action: {
           type: 'string',
@@ -1324,39 +1311,45 @@ export function registerTools(ctx, services) {
       'plotfigGenerate',
     ],
     [
-      'jadense_slides_template',
-      '管理高校、重点实验室或赛事官方 .pptx/.potx 演示母版模板与内置原创主题。list_templates 列出已导入模板与 4 套内置主题；import_template 导入工作区内的 .pptx/.potx 母版并自动识别 layout-native/slide-clone 模式、配色字体与 Safe Content Rect 安全内容区；inspect_template 检视模板详情并返回可供 read_image 查看的安全区样张 PNG。',
-      {
-        action: { type: 'string', enum: ['list_templates', 'import_template', 'inspect_template', 'set_default_template'] },
-        filePath: { type: 'string', description: 'import_template 的工作区内 .pptx/.potx 相对或绝对路径。' },
-        name: { type: 'string', description: '模板展示名称（如「华中科技大学·武汉光电国家研究中心」）。' },
-        templateId: { type: 'string', description: '目标模板 ID。' },
-        setDefault: { type: 'boolean', description: '导入后是否设为默认演示模板。' },
-      },
-      ['action'],
-      'slidesTemplate',
-    ],
-    [
       'jadense_slides_deck',
-      '100% 本地离线编排、质检、预览与导出科研/竞赛演示文稿。ingest_source 解析工作区 .docx/.tex/.bib；create_deck 按高校模板或内置主题创建演示工程并校验大纲；upsert_slide 逐页写入行动标题、要点、三线表、原生可编辑图表、离线 OMML 数学/化学公式、插图与演讲备注；attach_plotfig 无损挂入绘图库插图；bind_template 一键切换套用其他高校模板；preview 生成单页或 2×2 接触表 PNG 供 read_image 视觉复核；validate 运行确定性学术与版式 QA；export 导出原生可编辑 .pptx/.pdf/.html。',
+      '科研 PPT 智能体工作流。先 inspect_source 读样页与原生版式，用 preview_source 看实际图片并核对背景和对象，再 plan_design 保存视觉和逐页方案。upsert_slide 按方案页 id 制作，preview 用于看样张与整稿；validate 检查内容与结构，export 交付工作区 PPTX 或 PDF。只读原稿不创建演示工程。',
       {
         action: {
           type: 'string',
-          enum: ['list', 'inspect', 'ingest_source', 'create_deck', 'upsert_slide', 'reorder_slides', 'remove_slide', 'bind_template', 'attach_plotfig', 'import_image', 'preview', 'validate', 'export'],
+          enum: ['list', 'inspect', 'inspect_source', 'preview_source', 'ingest_source', 'plan_design', 'upsert_slide', 'reorder_slides', 'remove_slide', 'attach_plotfig', 'import_image', 'preview', 'validate', 'export'],
         },
         deckId: s,
         title: s,
         scenario: { type: 'string', enum: Object.keys(SLIDES_SCENARIOS) },
         durationMin: { type: 'number' },
-        templateId: s,
-        themeId: { type: 'string', enum: SLIDES_THEMES.map(t => t.id) },
+        kind: { type: 'string', enum: ['slides', 'layouts', 'masters'], description: 'inspect_source 或 preview_source 的对象类型；默认 slides。' },
+        startIndex: { type: 'integer', description: 'inspect_source 的起始序号从 1 开始。成稿接触表 preview 从 0 开始。' },
+        pageSize: { type: 'integer', minimum: 1, maximum: 50, description: '每次读取条数，默认目录 20 条，详情 1 条。' },
+        detail: { type: 'boolean', description: '返回指定原稿对象、文字、位置与图片引用。' },
         brandHex: { type: 'string', description: '可选的学校/机构主色 hex（如 #004B8D），自动经 OKLCH/WCAG/APCA 安全衍生。' },
         aspect: { type: 'string', enum: ['16:9', '4:3'] },
-        slides: { type: 'array', items: { type: 'object' } },
-        slide: { type: 'object' },
+        index: { type: 'integer', minimum: 1, description: 'preview_source 的原稿项序号。' },
+        designPlan: {
+          type: 'object',
+          properties: {
+            brief: { type: 'string', description: '观众、目的及适用约束。' },
+            visualDirection: { type: 'string', description: '整稿的视觉层级、背景留白、字体配色和证据展示策略。' },
+            sourceViews: {
+              type: 'array', description: '使用原件时列出实际查看的画面及具体观察。',
+              items: { type: 'object', properties: { kind: { type: 'string', enum: ['slides', 'layouts', 'masters'] }, index: { type: 'integer', minimum: 1 }, observation: s }, required: ['kind', 'index', 'observation'] },
+            },
+            pages: { type: 'array', items: {
+              type: 'object', properties: {
+                id: s, message: s, composition: s,
+                templateSource: { type: 'object', properties: { slideIndex: { type: 'integer', minimum: 1 }, layoutPath: s }, description: '指定一个样页或一个原生版式。' },
+              }, required: ['id', 'message', 'composition'],
+            } },
+          },
+          required: ['brief', 'visualDirection', 'pages'],
+        },
+        slide: { type: 'object', description: '带方案页 id 提交页面内容，自动沿用方案的 templateSource。templateSource 取 {slideIndex: 原稿页码，从 1 开始} 或 {layoutPath: inspect_source 返回的原生版式路径}。选样页用 keepShapeIds 指定要沿用的原页对象编号，用 slotFills 按 shapeId 填写文本框，使用原生版式时用 title、body、bullets 或 elements 编排。' },
         slideId: s,
-        slideIndex: { type: 'integer' },
-        insertAt: { type: 'integer' },
+        slideIndex: { type: 'integer', description: 'preview_source 与 templateSource 使用从 1 开始的原稿页码；输出稿 inspect/preview 使用从 0 开始的索引。' },
         slideIds: { type: 'array', items: s },
         expectedRevision: { type: 'integer' },
         evidenceLedger: { type: 'array', items: { type: 'object' } },
@@ -1365,11 +1358,10 @@ export function registerTools(ctx, services) {
         figureId: s,
         caption: s,
         contactSheet: { type: 'boolean' },
-        startIndex: { type: 'integer' },
         slideIndices: { type: 'array', items: { type: 'integer' } },
         showSafeRect: { type: 'boolean' },
         sourceTexts: { type: 'array', items: s },
-        format: { type: 'string', enum: ['pptx', 'pdf', 'html'] },
+        format: { type: 'string', enum: ['pptx', 'pdf'] },
         filename: s,
         saveToWorkspace: { type: 'boolean' },
         outputPath: s,
@@ -1470,7 +1462,7 @@ export function registerTools(ctx, services) {
       parameters: { type: 'object', properties, required },
       output: {
         schema: { type: 'object' },
-        render: (_args, value) => [{ type: 'text', text: JSON.stringify(value) }],
+        render: method === 'slidesDeck' ? renderSlideToolResult : (_args, value) => [{ type: 'text', text: JSON.stringify(value) }],
       },
       execute: (args, exec) => {
         // 仅传递安装位置和来源选项。下载地址、覆盖授权和会话身份均由宿主决定。
@@ -1486,8 +1478,9 @@ export function registerTools(ctx, services) {
         if (method === 'plotfigGenerate') {
           return services.run('plotfig', { ...args, action: 'generate', requestId: exec?.callId }, exec?.agent?.session, exec?.signal, exec)
         }
-        if (method === 'slidesTemplate' || method === 'slidesDeck') {
-          return services.run('slides', { ...args, requestId: exec?.callId }, exec?.agent?.session, exec?.signal, exec)
+        if (method === 'slidesDeck') {
+          const result = services.slides.handle(args, exec?.agent?.session, exec?.signal, exec)
+          return ['preview_source', 'preview'].includes(args.action) ? result.then(value => attachSlidePreview(ctx, exec, value)) : result
         }
         return services.run(method, input, exec?.agent?.session, exec?.signal, exec)
       },

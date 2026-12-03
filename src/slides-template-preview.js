@@ -1,25 +1,23 @@
 // 模板底图重建（Backdrop SVG）、Deck IR 统一版式布局求解器与整页矢量 SVG 合成器。
-// 零 Node 专属依赖，Host 离屏 resvg-wasm Worker 与浏览器右侧保活「科研演示」舞台共用同一套渲染逻辑，保证 100% 所见即所得。
+// 离屏预览与 PowerPoint 导出共用页面选择和布局。
 
-import { getBuiltinTheme, normalizeHex, resolveLayoutSlots } from './slides-theme.js'
+import { escapeXml, renderFillAttr, renderSourceLayerText } from './slides-svg.js'
+export { renderFillAttr } from './slides-svg.js'
+import { getSlideDefaults, normalizeHex, resolveLayoutSlots, SLIDES_LAYOUT_REGISTRY } from './slides-theme.js'
 import { PT_TO_PX, resolveSlideFonts, wrapTextKinsoku } from './slides-typography.js'
 
-function escapeXml(str) {
-  return String(str ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&apos;')
+const DEFAULT_LAYOUT_BY_ROLE = {
+  cover: 'cover',
+  section: 'section-divider',
+  ending: 'conclusions-qa',
+  appendix: 'appendix-backup',
+  content: 'bullets-visual',
 }
 
 /** 根据幻灯片角色（cover/section/ending/content/appendix）取出模板对应的角色版式配置 */
 export function resolveRoleLayout(profile, role = 'content') {
   const rl = profile?.roleLayouts || {}
-  if (role === 'cover') return rl.cover || rl.content
-  if (role === 'section') return rl.section || rl.content
-  if (role === 'ending') return rl.ending || rl.content
-  return rl.content || rl.cover || {
+  return rl[role] || rl.content || rl.cover || {
     role: 'content',
     bg: { kind: 'solid', color: '#FFFFFF', alpha: 1 },
     chrome: [],
@@ -34,9 +32,96 @@ export function resolveRoleLayout(profile, role = 'content') {
   }
 }
 
-export function resolveDeckPalette(deck, profile) {
-  if (profile?.theme?.derivedPalette) return profile.theme.derivedPalette
-  return getBuiltinTheme(deck?.themeId || 'academic-clean', deck?.brandHex || null).palette
+export function resolveSlideRole(slide) {
+  return slide?.role || SLIDES_LAYOUT_REGISTRY[slide?.layout]?.role || 'content'
+}
+
+/** 模板页码取 PowerPoint 实际播放顺序；原生版式路径单独寻址，不能代入使用它的样页。 */
+export function resolveTemplateSource(profile, source) {
+  if (!source || typeof source !== 'object' || Array.isArray(source) ||
+      Object.hasOwn(source, 'slideIndex') === Object.hasOwn(source, 'layoutPath')) {
+    throw new Error('templateSource 必须指定 slideIndex 或 layoutPath 中的一项。')
+  }
+  if (Object.hasOwn(source, 'layoutPath')) {
+    const layout = profile?.nativeLayouts?.find(item => item.layoutPath === source.layoutPath)
+    if (!layout || typeof source.layoutPath !== 'string' || !source.layoutPath) {
+      throw new Error(`模板中找不到原生版式 layoutPath：${source.layoutPath}`)
+    }
+    return layout
+  }
+  if (!Number.isSafeInteger(source.slideIndex) || source.slideIndex < 1) {
+    throw new Error('templateSource.slideIndex 必须是从 1 开始的原稿页码。')
+  }
+  const sample = profile?.sampleSlides?.find(page => page.slideIndex === source.slideIndex)
+  const layout = sample && profile.roleLayoutVariants?.[sample.inferredRole]?.find(item => item.sampleSlidePath === sample.path)
+  if (!layout) throw new Error(`模板中找不到原稿第 ${source.slideIndex} 页。`)
+  const inheritedChrome = sample.hideMasterShapes ? [] : profile.nativeLayouts?.find(item => item.layoutPath === sample.layoutPath)?.chrome || []
+  return { ...layout, cloneSample: true, textSlots: sample.textSlots, sourceLayers: sample.sourceLayers, inheritedChrome }
+}
+
+export function resolveSlideTemplateLayout(deck, slide, profile) {
+  const keeps = slide?.keepShapeIds
+  if (keeps != null && (!Array.isArray(keeps) || !slide?.templateSource?.slideIndex)) {
+    throw new Error('keepShapeIds 必须是通过 templateSource.slideIndex 所选原稿页的顶层对象 ID 数组。')
+  }
+  if (slide?.templateSource == null && !deck?.templateId && slide?.slotFills != null &&
+      (typeof slide.slotFills !== 'object' || Array.isArray(slide.slotFills) || Object.keys(slide.slotFills).length)) {
+    throw new Error('slotFills 需要通过 templateSource.slideIndex 选择原稿页。')
+  }
+  if (slide?.templateSource != null) {
+    const selected = resolveTemplateSource(profile, slide.templateSource)
+    const fills = slide.slotFills ?? {}
+    if (typeof fills !== 'object' || Array.isArray(fills)) throw new Error('slotFills 必须是 shapeId 到文本的映射。')
+    const ids = Object.keys(fills)
+    if (ids.length && !selected.sampleSlidePath) throw new Error('slotFills 需要通过 templateSource.slideIndex 选择原稿页。')
+    const filledSlots = (selected.textSlots || []).filter(slot => Object.hasOwn(fills, slot.shapeId))
+    if (filledSlots.length !== ids.length) throw new Error('slotFills 含有所选原稿页中不可填写的 shapeId。')
+    if (ids.some(id => typeof fills[id] !== 'string')) throw new Error('slotFills 中的值必须是文本。')
+    if (keeps == null && (!ids.length || !selected.sourceLayers)) return { ...selected, filledSlots }
+    const layers = selected.sourceLayers || []
+    const availableIds = new Set(layers.map(layer => layer.shapeId))
+    for (const id of keeps || []) {
+      if (!((typeof id === 'string' && /^\d+$/.test(id)) || Number.isSafeInteger(id)) || !availableIds.has(String(id))) {
+        throw new Error('keepShapeIds 含有所选原稿页中不存在的顶层 shapeId。')
+      }
+    }
+    const sampleChromeShapeIds = keeps == null ? selected.sampleChromeShapeIds : keeps.map(String)
+    const retained = new Set([...sampleChromeShapeIds, ...ids])
+    return { ...selected, filledSlots, chrome: selected.inheritedChrome, sampleChromeShapeIds,
+      keptSourceLayers: layers.filter(layer => retained.has(layer.shapeId)),
+    }
+  }
+  const role = resolveSlideRole(slide)
+  if (deck?.sourceId) {
+    // A source-backed draft stays plain until the model chooses an actual page or layout.
+    const { fonts, palette } = getSlideDefaults(deck.brandHex)
+    const { widthPx = 1280, heightPx = 720 } = profile?.slideSize || {}
+    return {
+      role, bg: { kind: 'solid', color: palette.surface }, chrome: [],
+      theme: { fonts, derivedPalette: palette },
+      safeRect: { x: 56, y: 118, w: widthPx - 112, h: heightPx - 166 },
+    }
+  }
+  const variants = profile?.roleLayoutVariants
+  // 没有专用附录版式时，附录按正文页的出现次序继续使用正文版式。
+  const variantRole = r => r === 'appendix' && !variants?.appendix?.length ? 'content' : r
+  const key = variantRole(role)
+  const candidates = variants?.[key]
+  if (!candidates?.length) return resolveRoleLayout(profile, key)
+  if (candidates.length === 1) return candidates[0]
+
+  let occurrence = 0
+  for (const page of deck?.slides || []) {
+    if (page === slide || (slide?.id && page?.id === slide.id)) return candidates[occurrence % candidates.length]
+    if (variantRole(resolveSlideRole(page)) === key) occurrence++
+  }
+  return candidates[0]
+}
+
+export function resolveDeckPalette(deck, profile, roleLayout) {
+  const palette = roleLayout?.theme?.derivedPalette || profile?.theme?.derivedPalette
+  if (palette) return palette
+  return getSlideDefaults(deck?.brandHex || null).palette
 }
 
 /**
@@ -46,54 +131,67 @@ export function resolveDeckPalette(deck, profile) {
  */
 export function resolveSlideRenderModel(deck, slide, profile) {
   const slideSize = profile?.slideSize || { cx: 12192000, cy: 6858000, widthPx: 1280, heightPx: 720, aspect: '16:9' }
-  const layoutId = slide?.layout || (slide?.role === 'cover' ? 'cover' : 'bullets-visual')
-  const role = slide?.role || (
-    layoutId === 'cover' ? 'cover'
-      : layoutId === 'section-divider' ? 'section'
-        : layoutId === 'conclusions-qa' ? 'ending'
-          : layoutId === 'appendix-backup' ? 'appendix'
-            : 'content'
-  )
-  const roleLayout = resolveRoleLayout(profile, role)
-  const palette = resolveDeckPalette(deck, profile)
+  const role = resolveSlideRole(slide)
+  // 旧版 upsert 可能给章节页写入正文版式，章节标题仍需要 section-divider 的槽位。
+  const layoutId = role === 'section' ? 'section-divider' : (slide?.layout || DEFAULT_LAYOUT_BY_ROLE[role] || 'bullets-visual')
+  const roleLayout = resolveSlideTemplateLayout(deck, slide, profile)
+  const palette = resolveDeckPalette(deck, profile, roleLayout)
+  const fonts = roleLayout.theme?.fonts || profile?.theme?.fonts || {}
   const safeRect = roleLayout.safeRect || { x: 56, y: 118, w: slideSize.widthPx - 112, h: slideSize.heightPx - 166 }
   const { slots } = resolveLayoutSlots(layoutId, safeRect)
 
-  // 1. 标题解析：封面/章节页标题放入画布主体，常规内容页严格绑定模板原生标题占位符
+  // 原生封面与节标题也按母版占位符定位。显式编排的封面/章节仍由 elements 自行绘制。
+  const hasExplicit = Array.isArray(slide?.elements) && slide.elements.length > 0
+  const hasSlotContent = Boolean(roleLayout.filledSlots?.length)
   const tplTitle = roleLayout.titlePlaceholder
-  const titleBlock = (role === 'cover' || role === 'section')
+  const nativeLayout = profile?.mode === 'layout-native' || roleLayout.cloneSample === false
+  const intro = role === 'cover' || role === 'section'
+  const titleBlock = hasSlotContent || (intro && (hasExplicit || !nativeLayout || !tplTitle?.box))
     ? null
     : {
-        text: String(slide?.title || '').trim(),
+        text: String(slide?.title || (role === 'cover' ? deck?.title || '科研汇报演示文稿' : '')).trim(),
         box: tplTitle?.box || { x: safeRect.x, y: Math.max(24, safeRect.y - 76), w: safeRect.w, h: 58 },
         fontSizePt: tplTitle?.fontSizePt || 26,
         color: tplTitle?.color || palette.accentDark,
         align: tplTitle?.align || 'left',
+        valign: tplTitle?.valign || 'top',
         bold: tplTitle?.bold !== false,
+        fontLatin: tplTitle?.fontLatin || fonts.majorLatin,
+        fontEa: tplTitle?.fontEa || fonts.majorEa,
         phType: tplTitle?.phType || 'title',
         phIdx: tplTitle?.phIdx ?? '0',
-        useNativePlaceholder: Boolean(tplTitle && profile?.mode === 'layout-native'),
+        useNativePlaceholder: Boolean(tplTitle && nativeLayout),
       }
+  const coverMeta = Array.isArray(slide?.meta) ? slide.meta : [slide?.meta]
+  const tplSubtitle = role === 'cover' ? roleLayout.subtitlePlaceholder : roleLayout.bodyPlaceholder
+  const subtitleBlock = intro && !hasExplicit && nativeLayout && tplSubtitle?.box ? {
+    ...tplSubtitle,
+    text: (role === 'cover' ? [slide?.subtitle, ...coverMeta] : [slide?.sectionLabel, slide?.subtitle]).filter(Boolean).join('\n'),
+    fontSizePt: tplSubtitle.fontSizePt || 18,
+    fontLatin: tplSubtitle.fontLatin || fonts.minorLatin,
+    fontEa: tplSubtitle.fontEa || fonts.minorEa,
+    color: tplSubtitle.color || palette.textSecondary,
+    useNativePlaceholder: true,
+  } : null
 
   const elements = []
   let autoIdx = 0
   const nextId = prefix => `${slide?.id || 's'}-${prefix}-${++autoIdx}`
 
   // 2. 若幻灯片提供高阶结构化字段且未完全由 elements 接管，则按声明式版式自动排布进 Safe Content Rect
-  const hasExplicit = Array.isArray(slide?.elements) && slide.elements.length > 0
   if (!hasExplicit) {
     if (role === 'cover') {
       const tSlot = slots.title || { x: safeRect.x + 24, y: safeRect.y + 60, w: safeRect.w - 48, h: 150 }
       const subSlot = slots.subtitle || { x: tSlot.x, y: tSlot.y + tSlot.h + 14, w: tSlot.w, h: 72 }
       const metaSlot = slots.meta || { x: tSlot.x, y: subSlot.y + subSlot.h + 28, w: tSlot.w, h: 110 }
-      elements.push({
+      if (!titleBlock && !hasSlotContent) elements.push({
         id: nextId('cover-title'), kind: 'text', role: 'cover-title',
         x: tSlot.x, y: tSlot.y, w: tSlot.w, h: tSlot.h,
         text: String(slide?.title || deck?.title || '科研汇报演示文稿'),
         fontSizePt: 36, bold: true, color: tplTitle?.color || palette.accentDark,
         align: tplTitle?.align || 'left', valign: 'middle',
       })
-      if (slide?.subtitle) {
+      if (slide?.subtitle && !subtitleBlock) {
         elements.push({
           id: nextId('cover-sub'), kind: 'text', role: 'subtitle',
           x: subSlot.x, y: subSlot.y, w: subSlot.w, h: subSlot.h,
@@ -102,14 +200,11 @@ export function resolveSlideRenderModel(deck, slide, profile) {
           align: tplTitle?.align || 'left', valign: 'top',
         })
       }
-      const metaLines = Array.isArray(slide?.meta)
-        ? slide.meta.filter(Boolean)
-        : (slide?.meta ? [String(slide.meta)] : [])
-      if (metaLines.length) {
+      if (!subtitleBlock && coverMeta.some(Boolean)) {
         elements.push({
           id: nextId('cover-meta'), kind: 'text', role: 'meta',
           x: metaSlot.x, y: metaSlot.y, w: metaSlot.w, h: metaSlot.h,
-          text: metaLines.join('\n'),
+          text: coverMeta.filter(Boolean).join('\n'),
           fontSizePt: 16, bold: false, color: palette.textMuted,
           align: tplTitle?.align || 'left', valign: 'top',
         })
@@ -118,7 +213,7 @@ export function resolveSlideRenderModel(deck, slide, profile) {
       const badge = slots.badge
       const heading = slots.heading
       const summary = slots.summary
-      if (slide?.sectionLabel) {
+      if (slide?.sectionLabel && !subtitleBlock) {
         elements.push({
           id: nextId('sec-badge'), kind: 'shape', shape: 'roundRect',
           x: badge.x, y: badge.y, w: Math.min(220, badge.w), h: 42,
@@ -126,12 +221,12 @@ export function resolveSlideRenderModel(deck, slide, profile) {
           text: String(slide.sectionLabel), fontSizePt: 16, bold: true, color: palette.accentText, align: 'center',
         })
       }
-      elements.push({
+      if (!titleBlock && !hasSlotContent) elements.push({
         id: nextId('sec-title'), kind: 'text', role: 'section-title',
         x: heading.x, y: heading.y, w: heading.w, h: heading.h,
         text: String(slide?.title || ''), fontSizePt: 34, bold: true, color: palette.accentDark, align: 'left',
       })
-      if (slide?.subtitle) {
+      if (slide?.subtitle && !subtitleBlock) {
         elements.push({
           id: nextId('sec-desc'), kind: 'text', role: 'body',
           x: summary.x, y: summary.y, w: summary.w, h: summary.h,
@@ -225,11 +320,11 @@ export function resolveSlideRenderModel(deck, slide, profile) {
         if (col.heading) {
           elements.push({
             id: nextId('col-hd'), kind: 'text', role: 'subheading',
-            x: slot.x + 18, y: slot.y + 14, w: slot.w - 36, h: 38,
+            x: slot.x + 18, y: slot.y + 14, w: slot.w - 36, h: 50,
             text: String(col.heading), fontSizePt: 20, bold: true, color: palette.accentDark,
           })
         }
-        const topOff = col.heading ? 58 : 18
+        const topOff = col.heading ? 68 : 18
         elements.push({
           id: nextId('col-body'), kind: 'text', role: 'body',
           x: slot.x + 18, y: slot.y + topOff, w: slot.w - 36, h: slot.h - topOff - 16,
@@ -285,7 +380,7 @@ export function resolveSlideRenderModel(deck, slide, profile) {
       if (slide?.chart) {
         elements.push({ id: nextId('abl-chart'), kind: 'chart', ...slots.chart, ...slide.chart })
       }
-    } else if (layoutId === 'conclusions-qa') {
+    } else if (layoutId === 'conclusions-qa' && !hasSlotContent) {
       const cSlot = slots.conclusions
       const qSlot = slots.qaBox
       elements.push({
@@ -319,13 +414,15 @@ export function resolveSlideRenderModel(deck, slide, profile) {
 
       if (slide?.bullets?.length || slide?.body) {
         const useFull = !hasVisual && (layoutId === 'bullets-visual' || layoutId === 'figure-left-notes-right')
-        const target = useFull ? safeRect : bodySlot
+        const placeholder = slide.templateSource?.layoutPath && !hasVisual && useFull ? roleLayout.bodyPlaceholder : null
+        const target = placeholder?.box || (useFull ? safeRect : bodySlot)
         elements.push({
           id: nextId('body'), kind: 'text', role: 'body',
           x: target.x, y: target.y, w: target.w, h: target.h,
           ...(slide.bullets?.length ? { bullets: slide.bullets } : { text: String(slide.body || '') }),
-          fontSizePt: layoutId === 'references' ? 13 : 18,
-          color: palette.textPrimary,
+          fontSizePt: placeholder?.fontSizePt || (layoutId === 'references' ? 13 : 18),
+          color: placeholder?.color || palette.textPrimary,
+          ...(placeholder?.box ? { nativePlaceholder: placeholder, align: placeholder.align, valign: placeholder.valign } : {}),
         })
       }
       if (slide?.image) {
@@ -392,39 +489,22 @@ export function resolveSlideRenderModel(deck, slide, profile) {
     layoutId,
     roleLayout,
     palette,
+    fonts,
     safeRect,
     titleBlock,
+    subtitleBlock,
     elements,
     footerBlock,
   }
 }
 
-function renderFillAttr(fill, gradId, defs) {
-  if (!fill) return 'none'
-  if (fill.kind === 'solid') return escapeXml(fill.color || '#FFFFFF')
-  if (fill.kind === 'gradient' && Array.isArray(fill.stops) && fill.stops.length) {
-    const rad = ((Number(fill.angleDeg) || 0) * Math.PI) / 180
-    const x1 = Number((50 - Math.cos(rad) * 50).toFixed(1))
-    const y1 = Number((50 - Math.sin(rad) * 50).toFixed(1))
-    const x2 = Number((50 + Math.cos(rad) * 50).toFixed(1))
-    const y2 = Number((50 + Math.sin(rad) * 50).toFixed(1))
-    const stopXml = fill.stops
-      .map(s => `<stop offset="${Math.round((s.offset || 0) * 100)}%" stop-color="${escapeXml(s.color)}" stop-opacity="${s.alpha ?? 1}" />`)
-      .join('')
-    defs.push(`<linearGradient id="${gradId}" x1="${x1}%" y1="${y1}%" x2="${x2}%" y2="${y2}%">${stopXml}</linearGradient>`)
-    return `url(#${gradId})`
-  }
-  return 'none'
-}
-
 /**
  * 将高校/机构模板的锁定机构外壳（底色/渐变/横幅图/校徽/水印/分隔线）重建为可叠底的 SVG 片段与 defs。
  */
-export function buildTemplateBackdropParts(profile, role = 'content', mediaUrlByPath = {}) {
+export function buildTemplateBackdropParts(profile, role = 'content', mediaUrlByPath = {}, roleLayout = resolveRoleLayout(profile, role)) {
   const slideSize = profile?.slideSize || { widthPx: 1280, heightPx: 720 }
   const W = slideSize.widthPx
   const H = slideSize.heightPx
-  const roleLayout = resolveRoleLayout(profile, role)
   const defs = []
   const layers = []
   let gradSeq = 0
@@ -487,7 +567,7 @@ export function buildTemplateBackdropSvg(profile, role = 'content', mediaUrlByPa
   ].join('\n')
 }
 
-function renderSvgTextBlock({ x, y, w, h, text, bullets, fontSizePt = 18, bold = false, color = '#15202B', align = 'left', fontStack }) {
+function renderSvgTextBlock({ x, y, w, h, text, bullets, fontSizePt = 18, bold = false, color = '#15202B', align = 'left', valign = 'top', fontStack }) {
   const fontSizePx = Math.max(9, Number(fontSizePt) * PT_TO_PX)
   const lineHeight = fontSizePx * 1.36
   const padX = 8
@@ -510,8 +590,10 @@ function renderSvgTextBlock({ x, y, w, h, text, bullets, fontSizePt = 18, bold =
 
   const maxVisibleLines = Math.max(1, Math.floor((h - padY * 2 + fontSizePx * 0.3) / lineHeight))
   const clipped = lines.slice(0, maxVisibleLines)
+  const extraHeight = Math.max(0, h - 2 * padY - fontSizePx - (clipped.length - 1) * lineHeight)
+  const offsetY = valign === 'bottom' ? extraHeight : valign === 'middle' ? extraHeight / 2 : 0
   const tspans = clipped.map((line, i) => {
-    const cy = Math.round(y + padY + fontSizePx * 0.92 + i * lineHeight)
+    const cy = Math.round(y + padY + offsetY + fontSizePx * 0.92 + i * lineHeight)
     return `<tspan x="${Math.round(tx)}" y="${cy}">${escapeXml(line || ' ')}</tspan>`
   }).join('')
 
@@ -663,10 +745,16 @@ export function renderSlideToSvg(deck, slide, {
   showSafeRect = false,
   slideNumber = null,
   totalSlides = null,
+  warnings,
 } = {}) {
   const model = resolveSlideRenderModel(deck, slide, profile)
-  const { widthPx, heightPx, defs, layers } = buildTemplateBackdropParts(profile, model.role, mediaUrlByPath)
-  const resolvedFonts = resolveSlideFonts(profile?.theme?.fonts || {})
+  const selected = model.roleLayout
+  const filledSlots = selected.filledSlots || []
+  const slotChrome = (selected.keptSourceLayers ? [] : filledSlots).filter(slot => !selected.sampleChromeShapeIds?.includes(slot.shapeId))
+    .map(slot => ({ ...slot, kind: 'sp' }))
+  const backdrop = slotChrome.length ? { ...selected, chrome: [...selected.chrome, ...slotChrome] } : selected
+  const { widthPx, heightPx, defs, layers } = buildTemplateBackdropParts(profile, model.role, mediaUrlByPath, backdrop)
+  const resolvedFonts = resolveSlideFonts(model.fonts)
   const headingFont = resolvedFonts.preview.headingStack
   const bodyFont = resolvedFonts.preview.bodyStack
   const palette = model.palette
@@ -674,14 +762,43 @@ export function renderSlideToSvg(deck, slide, {
   let markerSeq = 0
   const content = []
 
+  const renderFilledSlot = slot => {
+    if (!slot.box) return ''
+    const style = slot.style || {}
+    const fontStack = resolveSlideFonts({ minorLatin: style.fontLatin || model.fonts.minorLatin, minorEa: style.fontEa || model.fonts.minorEa }).preview.bodyStack
+    return renderSvgTextBlock({
+      ...slot.box, ...style, text: slide.slotFills[slot.shapeId],
+      fontSizePt: slot.fontSizePt || 18, color: style.color || palette.textPrimary, fontStack,
+    })
+  }
+  if (selected.keptSourceLayers) {
+    const media = new Map(Object.entries(mediaUrlByPath).map(([path, url]) => [escapeXml(path), url]))
+    const embedMedia = svg => svg.replace(/\bhref="([^"]*)"/g, (_, path) => `href="${escapeXml(media.get(path) || '')}"`)
+    const slots = new Map(filledSlots.map(slot => [slot.shapeId, slot]))
+    for (const layer of selected.keptSourceLayers) {
+      for (const warning of layer.warnings) warnings?.add(`原稿第 ${slide.templateSource.slideIndex} 页对象 ${layer.shapeId}：${warning}`)
+      defs.push(...layer.defs.map(embedMedia))
+      const slot = slots.get(layer.shapeId)
+      if (slot) {
+        const replacement = layer.textStyle ? renderSourceLayerText(layer, slide.slotFills[slot.shapeId]) : renderFilledSlot(slot)
+        content.push(embedMedia(layer.shapeSvg ?? layer.svg), replacement)
+      } else {
+        content.push(embedMedia(layer.svg))
+      }
+    }
+  } else {
+    content.push(...filledSlots.map(renderFilledSlot))
+  }
+
   // 1. 标题层
-  if (model.titleBlock && model.titleBlock.text) {
-    const tb = model.titleBlock
+  for (const tb of [model.titleBlock, model.subtitleBlock]) {
+    if (!tb?.text) continue
+    const fontStack = resolveSlideFonts({ majorLatin: tb.fontLatin, majorEa: tb.fontEa }).preview.headingStack
     content.push(
       renderSvgTextBlock({
         x: tb.box.x, y: tb.box.y, w: tb.box.w, h: tb.box.h,
         text: tb.text, fontSizePt: tb.fontSizePt, bold: tb.bold,
-        color: tb.color, align: tb.align, fontStack: headingFont,
+        color: tb.color, align: tb.align, valign: tb.valign, fontStack,
       }),
     )
   }
@@ -723,7 +840,7 @@ export function renderSlideToSvg(deck, slide, {
         x: el.x, y: el.y, w: el.w, h: el.h,
         text: el.text, bullets: el.bullets,
         fontSizePt: el.fontSizePt || 18, bold: Boolean(el.bold),
-        color: el.color || palette.textPrimary, align: el.align || 'left',
+        color: el.color || palette.textPrimary, align: el.align || 'left', valign: el.valign,
         fontStack: el.role === 'cover-title' || el.role === 'section-title' || el.role === 'subheading' ? headingFont : bodyFont,
       }))
     } else if (el.kind === 'table') {

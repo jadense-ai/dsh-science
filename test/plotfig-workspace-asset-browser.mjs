@@ -24,7 +24,7 @@ export function replyToWorkspaceFigure(payload, res, typography = false) {
   const redraw = JSON.stringify(prompt.content).includes(redrawPrompt)
   const publication = JSON.stringify(prompt.content).includes(publicationPrompt)
   assert.ok(JSON.stringify(payload.messages).includes('攻玉可编辑科研插图准则'),
-    redraw || publication ? '通过 /plotfig-sci 激活后的后续轮次应继续保持科研绘图上下文' : '/plotfig-sci 首轮应向模型注入科研绘图准则')
+    redraw || publication ? '通过 /jds-figure 激活后的后续轮次应继续保持科研绘图上下文' : '/jds-figure 首轮应向模型注入科研绘图准则')
   const results = payload.messages.slice(payload.messages.indexOf(prompt) + 1).filter(m => m.role === 'tool')
   const tools = payload.tools.map(t => t.function)
   const registered = name => tools.some(t => t.name === name)
@@ -100,7 +100,7 @@ async function drag(page, handle, dx, dy) {
 /** 用户在画布上摆好 B 面板，第二轮对话后直接核对同一图层的形变和下载文件中的新数据。 */
 export async function verifyWorkspaceFigure(page, composer, screenshots, typography = false) {
   assert.equal(await page.locator('.jds-pf-composer-wrap').count(), 0, '会话输入框不应再常驻科研绘图按钮')
-  await composer.fill('/plotfig-sci ' + firstPrompt)
+  await composer.fill('/jds-figure ' + firstPrompt)
   await composer.press('Enter')
   await page.getByText('Created panel B.', { exact: true }).first().waitFor({ timeout: 60000 })
   await page.getByRole('button', { name: '科研绘图侧栏', exact: true }).last().click()

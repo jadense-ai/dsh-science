@@ -837,7 +837,7 @@ async function fetchCrossrefByDoi(doi, fetchFn, signal) {
   const timeout = AbortSignal.timeout(15000)
   const combined = signal ? AbortSignal.any([signal, timeout]) : timeout
   const resp = await fetchFn(url, {
-    headers: { Accept: 'application/json', 'User-Agent': 'jadense-dsh-science/1.0.2' },
+    headers: { Accept: 'application/json', 'User-Agent': 'jadense-dsh-science/1.0.3' },
     signal: combined,
     redirect: 'error',
   })

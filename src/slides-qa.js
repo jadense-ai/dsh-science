@@ -1,8 +1,7 @@
-// 确定性零 LLM 科研与竞赛质检引擎 + SHA-256 证据防篡改账本 + 3 轮 needs_human 熔断器：
+// 确定性零 LLM 科研与竞赛质检引擎 + SHA-256 证据防篡改账本：
 // 1. Stage-1 大纲学术实质门禁：Ghost Deck 行动标题核验、open_ledger 防越界、结论驻留页/参考文献页/竞赛要素、版式节奏；
 // 2. 成稿硬核校验：数值溯源（含中文万/亿与科学计数法）、preserve_asset SHA-256 原图锁与纵横比误差 < 1%、
 //    Safe Content Rect 碰撞检测、CJK 视觉溢出与反省略号检测、字号底线、水印前景对比度、Q&A 双向回跳与双语语速估算；
-// 3. 连续 3 轮仍有阻断项时触发熔断（needsHuman: true），交由用户在右侧面板精调。
 
 import { createHash } from 'node:crypto'
 import { estimateFormulaExtent } from './slides-omml.js'
@@ -53,6 +52,7 @@ function normalizeNumForLookup(tok) {
 
 function collectSlidePlainText(slide) {
   const parts = [slide?.title || '', slide?.subtitle || '', slide?.body || '', slide?.takeaway || '']
+  if (slide?.slotFills) parts.push(...Object.values(slide.slotFills))
   if (Array.isArray(slide?.bullets)) {
     for (const b of slide.bullets) parts.push(typeof b === 'string' ? b : (b?.text || ''))
   }
@@ -95,6 +95,7 @@ export function validateDeckOutline(deck) {
   const warnings = []
   const slides = Array.isArray(deck?.slides) ? deck.slides : []
   const scenario = getScenarioPreset(deck?.scenario || 'defense')
+  const followsSource = slides.some(s => s.templateSource != null)
 
   if (!slides.length) {
     blockers.push({ code: 'EMPTY_DECK', message: '演示文稿尚未包含任何幻灯片。' })
@@ -104,6 +105,7 @@ export function validateDeckOutline(deck) {
   // 1. Ghost Deck Test：检查常规内容页标题是否为完整陈述结论的行动标题
   let genericTitleCount = 0
   slides.forEach((s, idx) => {
+    if (s.templateSource != null) return
     const role = s.role || (s.layout === 'cover' ? 'cover' : s.layout === 'section-divider' ? 'section' : 'content')
     const layout = s.layout || ''
     if (['cover', 'section', 'appendix'].includes(role) || ['toc', 'references', 'section-divider', 'cover'].includes(layout)) return
@@ -137,20 +139,20 @@ export function validateDeckOutline(deck) {
     !(lastMainSlide.bullets?.length >= 2) &&
     !(lastMainSlide.elements?.length >= 3)
 
-  if (isEmptyThankYouEnding) {
+  if (isEmptyThankYouEnding && lastMainSlide.templateSource == null) {
     blockers.push({
       code: 'EMPTY_THANK_YOU_ENDING',
       slideId: lastMainSlide.id,
       message: '禁止以空白 “Thank You / 谢谢” 页作为答辩收尾，请改为结论驻留页（conclusions-qa）保留 3 条核心结论供评委提问核对。',
     })
-  } else if (scenario.requireConclusionsQa && !hasConclusionsQa) {
+  } else if (!followsSource && scenario.requireConclusionsQa && !hasConclusionsQa) {
     warnings.push({
       code: 'MISSING_CONCLUSIONS_QA',
       message: `当前场景（${scenario.label}）建议包含结论驻留与 Q&A 页（layout: "conclusions-qa"）。`,
     })
   }
 
-  if (scenario.requireReferences) {
+  if (!followsSource && scenario.requireReferences) {
     const hasRefs = slides.some(s => s.layout === 'references' || /参考文献|references/i.test(String(s.title || '')))
     if (!hasRefs) {
       warnings.push({
@@ -183,7 +185,7 @@ export function validateDeckOutline(deck) {
   }
 
   // 4. 竞赛 / 基金申报场景核心议题覆盖校验
-  if (Array.isArray(scenario.requiredTopics) && scenario.requiredTopics.length) {
+  if (!followsSource && Array.isArray(scenario.requiredTopics) && scenario.requiredTopics.length) {
     const fullOutlineText = slides.map(collectSlidePlainText).join('\n')
     const missing = scenario.requiredTopics.filter(topic => !fullOutlineText.includes(topic))
     if (missing.length > 0) {
@@ -199,7 +201,8 @@ export function validateDeckOutline(deck) {
   for (let i = 1; i < slides.length; i++) {
     const prev = slides[i - 1].layout || 'bullets-visual'
     const cur = slides[i].layout || 'bullets-visual'
-    if (cur === prev && !['appendix-backup', 'section-divider'].includes(cur)) {
+    if (slides[i].templateSource == null && slides[i - 1].templateSource == null &&
+        cur === prev && !['appendix-backup', 'section-divider'].includes(cur)) {
       streak += 1
       if (streak === 3) {
         warnings.push({
@@ -218,7 +221,7 @@ export function validateDeckOutline(deck) {
 }
 
 /**
- * 完整成稿确定性硬核质检 + SHA-256 证据账本 + 3 轮熔断器。
+ * 校验整份演示稿并生成 SHA-256 证据账本。
  */
 export function validateDeck(deck, {
   profile = null,
@@ -462,9 +465,8 @@ export function validateDeck(deck, {
     })
   }
 
-  // H. SHA-256 防篡改证据账本与 3 轮熔断器
+  // H. 计算本轮证据账本的 SHA-256 摘要
   const attempt = Math.max(1, Number(qaAttempt) || 1)
-  const needsHuman = blockers.length > 0 && attempt >= 3
   const ledgerDigest = createHash('sha256')
     .update(JSON.stringify({
       deckId: deck?.id || '',
@@ -477,7 +479,6 @@ export function validateDeck(deck, {
 
   return {
     ok: blockers.length === 0,
-    needsHuman,
     qaAttempt: attempt,
     blockers,
     warnings,
@@ -494,7 +495,7 @@ export function validateDeck(deck, {
       verifiedAt: new Date().toISOString(),
       ledgerSha256: ledgerDigest,
       templateMode: profile?.mode || 'theme-shell',
-      status: blockers.length === 0 ? 'passed' : (needsHuman ? 'needs_human' : 'retry_needed'),
+      status: blockers.length === 0 ? 'passed' : 'retry_needed',
     },
   }
 }

@@ -1,14 +1,14 @@
 // 验证原生可编辑 .pptx 编译器（layout-native 模板无损装配、slide-clone 外壳克隆、theme-shell 从零生成）、
-// 11 项 OOXML 安全自检（正向通过与负向故障拦截）、离线多页 .pdf 与单文件 .html 演讲台导出。
+// 11 项 OOXML 安全自检（正向通过与负向故障拦截）、离线多页 .pdf 导出。
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { unzipSync, zipSync, strFromU8, strToU8 } from 'fflate'
 import { createSolidPng } from '../src/plotfig-pixels.js'
-import { buildMultiPagePdfFromPngs, buildOfflinePresenterHtml } from '../src/slides-pdf-export.js'
+import { buildMultiPagePdfFromPngs } from '../src/slides-pdf-export.js'
 import { compileDeckToPptx, validatePptxPackage } from '../src/slides-pptx-compiler.js'
 import { analyzeTemplatePackage, createThemeShellProfile } from '../src/slides-template.js'
 import { renderSlideToSvg } from '../src/slides-template-preview.js'
-import { buildLayoutNativeFixture, buildSlideCloneFixture } from './fixtures/slides-fixtures.js'
+import { buildChineseMasterOnlyFixture, buildLayoutNativeFixture, buildMultiThemeFixture, buildSlideCloneFixture } from './fixtures/slides-fixtures.js'
 
 test('layout-native 模板无损导出 .pptx：100% 字节保真母版与媒体、.potx 类型改写、真实标题占位符、内嵌 .xlsx 图表与离线 OMML', () => {
   const { bytes: tplBytes, bannerPng, watermarkPng } = buildLayoutNativeFixture({ potx: true })
@@ -144,7 +144,8 @@ test('layout-native 模板无损导出 .pptx：100% 字节保真母版与媒体�
 })
 
 test('slide-clone 页面层装饰型模板导出：保留原锁定外壳 shapeId 并彻底清理旧样例页与孤立关系', () => {
-  const tplBytes = buildSlideCloneFixture()
+  const colors = ['9E4311', '1B52AC', '31854E']
+  const tplBytes = buildSlideCloneFixture({ bannerColors: colors })
   const profile = analyzeTemplatePackage(tplBytes, { filename: 'college-nav.pptx' })
   assert.equal(profile.mode, 'slide-clone')
 
@@ -154,6 +155,8 @@ test('slide-clone 页面层装饰型模板导出：保留原锁定外壳 shapeId
     slides: [
       { id: 's1', role: 'cover', layout: 'cover', title: '开题报告：智能显微成像' },
       { id: 's2', layout: 'bullets-visual', title: '单帧相位恢复加速 5.2 倍', bullets: ['保留顶部导航栏与左侧目录条', '正文内容严格落于右侧安全区'] },
+      { id: 's2b', layout: 'bullets-visual', title: '不同波段测量结果', bullets: ['对比采集波段'] },
+      { id: 's2c', layout: 'bullets-visual', title: '测量精度', bullets: ['对比重复测量结果'] },
       { id: 's3', role: 'ending', layout: 'conclusions-qa', title: '阶段结论与答辩 Q&A', bullets: ['成像帧率 60 FPS', '重建 PSNR 38.4 dB'] },
     ],
   }
@@ -163,6 +166,13 @@ test('slide-clone 页面层装饰型模板导出：保留原锁定外壳 shapeId
   assert.equal(qa.ok, true, `slide-clone 导出校验应通过: ${qa.errors.join('; ')}`)
 
   const outFiles = unzipSync(pptx)
+  for (const [i, color] of [colors[0], colors[1], colors[2], colors[1]].entries()) {
+    const svg = renderSlideToSvg(deck, deck.slides[i], { profile })
+    assert.ok(svg.includes(`fill="#${color}"`), `第 ${i + 1} 页预览应使用横幅颜色 ${color}`)
+    const xml = strFromU8(outFiles[`ppt/slides/slide${i + 1}.xml`])
+    assert.doesNotMatch(xml, /原样页标题/)
+    assert.ok(xml.includes(`<a:srgbClr val="${color}"/>`), `第 ${i + 1} 页 PPTX 应使用同样的横幅`)
+  }
   const slide2Xml = strFromU8(outFiles['ppt/slides/slide2.xml'])
   assert.match(slide2Xml, /name="Top Nav Bar"/, '必须原样保留顶部导航栏外壳')
   assert.match(slide2Xml, /name="Left Sidebar Chrome"/, '必须原样保留左侧边栏外壳')
@@ -170,8 +180,65 @@ test('slide-clone 页面层装饰型模板导出：保留原锁定外壳 shapeId
   assert.doesNotMatch(slide2Xml, /示例正文内容/, '旧示例正文形状必须已被清理')
 })
 
+test('多主题 PPTX 导出按每一页的实际版式关联母版，并保留原生版式上的样本页背景', () => {
+  const templateBytes = buildMultiThemeFixture()
+  const profile = analyzeTemplatePackage(templateBytes)
+  const deck = { slides: [
+    { id: 'cover', layout: 'cover', title: '封面' },
+    { id: 'a', layout: 'bullets-visual', title: '结果 A', bullets: ['结论一'] },
+    { id: 'section', layout: 'section-divider', title: '第二章' },
+    { id: 'b', layout: 'bullets-visual', title: '结果 B', bullets: ['结论二'] },
+    { id: 'c', layout: 'bullets-visual', title: '结果 C', bullets: ['结论三'] },
+  ] }
+  const pptx = compileDeckToPptx(deck, { profile, templateBytes })
+  const qa = validatePptxPackage(pptx)
+  assert.ok(qa.ok, qa.errors.join('\n'))
+  const files = unzipSync(pptx)
+  for (const [i, layout] of [1, 3, 4, 2, 3].entries()) {
+    const rels = strFromU8(files[`ppt/slides/_rels/slide${i + 1}.xml.rels`])
+    assert.ok(rels.includes(`Target="../slideLayouts/slideLayout${layout}.xml"`), `第 ${i + 1} 页应引用版式 ${layout}`)
+    const xml = strFromU8(files[`ppt/slides/slide${i + 1}.xml`])
+    if (layout === 3) {
+      assert.match(xml, /<p:bg>[\s\S]*?<a:schemeClr val="lt2"\/>[\s\S]*?<\/p:bg>/)
+      assert.match(xml, /<a:latin typeface="Georgia"/)
+      assert.match(xml, /<a:latin typeface="Verdana"/)
+    } else if (layout === 2) {
+      assert.match(xml, /<a:latin typeface="Calibri"/)
+      assert.doesNotMatch(xml, /Verdana|<p:bg>[\s\S]*?<a:schemeClr val="lt2"/)
+    }
+    assert.doesNotMatch(xml, /单击此处添加标题/)
+  }
+})
+
+test('学校封面与章节页将标题、副标题和汇报信息写入原生占位符', () => {
+  const source = unzipSync(buildChineseMasterOnlyFixture())
+  const coverPath = 'ppt/slideLayouts/slideLayout5.xml'
+  const subtitle = `<p:sp>
+    <p:nvSpPr><p:cNvPr id="50" name="副标题"/><p:cNvSpPr/><p:nvPr><p:ph type="subTitle" idx="1"/></p:nvPr></p:nvSpPr>
+    <p:spPr><a:xfrm><a:off x="1828800" y="3886200"/><a:ext cx="8534400" cy="1752600"/></a:xfrm></p:spPr>
+    <p:txBody><a:bodyPr/><a:lstStyle/><a:p/></p:txBody>
+  </p:sp>`
+  source[coverPath] = strToU8(strFromU8(source[coverPath]).replace('</p:spTree>', subtitle + '</p:spTree>'))
+  const templateBytes = zipSync(source)
+  const profile = analyzeTemplatePackage(templateBytes)
+  const deck = { slides: [
+    { layout: 'cover', title: '研究汇报', subtitle: '答辩报告', meta: ['光学组'] },
+    { layout: 'section-divider', title: '实验设计', sectionLabel: '第一章', subtitle: '测量方法' },
+  ] }
+  const files = unzipSync(compileDeckToPptx(deck, { templateBytes, profile }))
+  for (const [i, [phType, line1, line2]] of [['subTitle', '答辩报告', '光学组'], ['body', '第一章', '测量方法']].entries()) {
+    const xml = strFromU8(files[`ppt/slides/slide${i + 1}.xml`])
+    const shapes = xml.match(/<p:sp>[\s\S]*?<\/p:sp>/g)
+    assert.equal(shapes.length, 2)
+    assert.match(shapes[0], /<p:ph type="title"/)
+    assert.ok(shapes[0].includes(`<a:t>${deck.slides[i].title}</a:t>`))
+    assert.ok(shapes[1].includes(`<p:ph type="${phType}" idx="1"`))
+    for (const line of [line1, line2]) assert.ok(shapes[1].includes(`<a:t>${line}</a:t>`))
+  }
+})
+
 test('validatePptxPackage 负向检测：精准捕获越界旋转角、关系断链、ns0:Types 与未替换占位词', () => {
-  const profile = createThemeShellProfile({ themeId: 'defense-navy' })
+  const profile = createThemeShellProfile()
   const deck = {
     id: 'deck-neg',
     title: '校验测试',
@@ -203,7 +270,7 @@ test('validatePptxPackage 负向检测：精准捕获越界旋转角、关系断
   assert.ok(badCheck.errors.some(e => e.includes('关系断链')))
 })
 
-test('纯本地离线多页 .pdf 与单文件离线 .html 演讲台导出有效', () => {
+test('纯本地离线多页 .pdf 导出有效', () => {
   const p1 = createSolidPng(320, 180, [255, 255, 255, 255])
   const p2 = createSolidPng(320, 180, [240, 248, 255, 255])
   const pdfBytes = buildMultiPagePdfFromPngs([p1, p2], { title: '科研汇报 PDF' })
@@ -213,18 +280,4 @@ test('纯本地离线多页 .pdf 与单文件离线 .html 演讲台导出有效'
   assert.match(pdfFull, /\/Count 2\b/)
   assert.match(pdfFull, /%%EOF/)
 
-  const profile = createThemeShellProfile({ themeId: 'grant-crimson' })
-  const deck = {
-    id: 'deck-html',
-    title: '国自然答辩演示',
-    durationMin: 15,
-    slides: [
-      { id: 's1', role: 'cover', layout: 'cover', title: '国家自然科学基金项目汇报', notes: '开场致意并说明科学问题' },
-    ],
-  }
-  const svg = renderSlideToSvg(deck, deck.slides[0], { profile, slideNumber: 1, totalSlides: 1 })
-  const html = buildOfflinePresenterHtml(deck, [svg], { profile })
-  assert.match(html, /<!DOCTYPE html>/)
-  assert.match(html, /演讲者提词台/)
-  assert.match(html, /国家自然科学基金项目汇报/)
 })

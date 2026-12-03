@@ -1,8 +1,10 @@
 // 攻玉科研「文献管理」工具核心策略服务（LiteratureService）：
 // 1. 持久化「对 Agent 自动开放」开关（<dataRoot>/literature-config.json，默认开启）；
-// 2. 通过 DSH ctx.skills 注册内置 /literature-manage 技能（userInvocable 恒为 true，modelInvocable 跟随 autoOpen）；
-// 3. 经 agent/pre-step 同时识别直接用户输入中的 @文献管理、@literature-manage 与 /literature-manage，显式解锁当前会话并经 system-prompt/assemble 注入多轮续期上下文；
+// 2. 通过 DSH ctx.skills 注册内置 /jds-library 技能（userInvocable 恒为 true，modelInvocable 跟随 autoOpen）；
+// 3. 经 agent/pre-step 同时识别直接用户输入中的 @文献管理、@jds-library 与 /jds-library，显式解锁当前会话并经 system-prompt/assemble 注入多轮续期上下文；
 // 4. 为全局文献库操作提供访问策略闸门（autoOpen 关闭且未显式激活时返回 LITERATURE_AUTO_OPEN_DISABLED）与防 SSRF 公开 PDF URL 安全下载器。
+import { SCIENCE_COMMAND_BY_ID } from './science-commands.js'
+import { hasScienceCommandGesture, ScienceCommandTurns } from './science-gestures.js'
 import { randomUUID } from 'node:crypto'
 import { lookup as dnsLookup } from 'node:dns/promises'
 import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
@@ -10,53 +12,31 @@ import { isIP } from 'node:net'
 import { basename, join, resolve } from 'node:path'
 import { getSvc } from './research-mode.js'
 
-export const LITERATURE_SKILL_NAME = 'literature-manage'
-export const LITERATURE_SKILL_PROVIDER = 'jadense-literature'
+const LITERATURE_COMMAND = SCIENCE_COMMAND_BY_ID['literature-manage']
+export const LITERATURE_SKILL_NAME = LITERATURE_COMMAND.name
+export const LITERATURE_SKILL_PROVIDER = LITERATURE_COMMAND.provider
 export const LITERATURE_SKILL_SOURCE = 'bundled'
 export const LITERATURE_SKILL_RANK = 600
 export const LITERATURE_MENTION_LABEL = '@文献管理'
-export const LITERATURE_SLASH_LABEL = `/${LITERATURE_SKILL_NAME}`
+export const LITERATURE_SLASH_LABEL = LITERATURE_COMMAND.slashTrigger
 export const LITERATURE_SKILL_DESCRIPTION =
   '文献管理：快捷取用、组织与管理全局文献库条目和树形收藏夹，支持多格式导入、为条目补充 PDF，以及将全局文献与收藏夹复制到当前项目'
 
 export const MAX_REMOTE_PDF_BYTES = 80 * 1024 * 1024
 const REMOTE_PDF_TIMEOUT_MS = 45000
 
-const SLASH_GESTURE = /(^|\s)\/([a-z0-9]+(?:-[a-z0-9]+)*)(?=\s|$)/gi
-const MENTION_GESTURE = /(?:^|[\s(（【「《,，。.:：;；])@(文献管理|literature-manage)(?=$|[\s)）】」》,，。.:：;；!！?？、])/gi
-
 /**
  * 仅识别直接用户输入（source.kind === 'user'）中的显式文献管理唤起词元：
- * - DSH 原生斜杠命令：/literature-manage
- * - 对话显式 @ 提及：@文献管理、@literature-manage
+ * - DSH 原生斜杠命令：/jds-library
+ * - 对话显式 @ 提及：@文献管理、@jds-library
  * 防止工具返回、文件路径或邮箱地址伪造解锁。
  */
 export function hasLiteratureGesture(messages, skillName = LITERATURE_SKILL_NAME) {
-  if (!Array.isArray(messages) || !messages.length) return false
-  const targetSkill = String(skillName || LITERATURE_SKILL_NAME).toLowerCase()
-  for (const msg of messages) {
-    if (!msg || msg.role !== 'user') continue
-    if (msg.source?.kind !== 'user') continue
-    const blocks = typeof msg.content === 'string'
-      ? [{ type: 'text', text: msg.content }]
-      : (Array.isArray(msg.content) ? msg.content : [])
-    for (const block of blocks) {
-      if (block?.type !== 'text' || typeof block.text !== 'string') continue
-      const text = block.text
-      SLASH_GESTURE.lastIndex = 0
-      let match
-      while ((match = SLASH_GESTURE.exec(text)) !== null) {
-        if (String(match[2] || '').toLowerCase() === targetSkill) return true
-      }
-      MENTION_GESTURE.lastIndex = 0
-      if (MENTION_GESTURE.test(text)) return true
-    }
-  }
-  return false
+  return hasScienceCommandGesture(messages, LITERATURE_COMMAND, skillName)
 }
 
 export const LITERATURE_SKILL_POLICY = [
-  '# 全局文献库管理工具准则（@文献管理 / /literature-manage）',
+  '# 全局文献库管理工具准则（@文献管理 / /jds-library）',
   '',
   '面向用户本机的**全局个人文献库**（`scope="global"`）与当前项目文献库（`scope="project"`）的统一组织、多格式建库、PDF 原件补全、结构化精读与跨库同步。',
   '',
@@ -326,6 +306,7 @@ export class LiteratureService {
     }
     this.sessionActivated = new Set()
     this.promptCache = new WeakMap()
+    this.commandTurns = new ScienceCommandTurns(LITERATURE_COMMAND)
     this.skillInvalidators = new Set()
   }
 
@@ -454,13 +435,13 @@ export class LiteratureService {
   }
 
   isSessionActivated(session) {
-    return Boolean(session?.id && this.sessionActivated.has(session.id))
+    return Boolean(session?.id && this.sessionActivated.has(session.id) && !this.commandTurns.shadowed.has(session))
   }
 
   /**
    * 校验当前 Agent 会话是否被允许访问全局文献库：
    * - 当「对 Agent 自动开放」开启时直接放行；
-   * - 当关闭时，仅对已通过 @文献管理 / /literature-manage 显式解锁的会话放行，否则返回结构化策略引导。
+   * - 当关闭时，仅对已通过 @文献管理 / /jds-library 显式解锁的会话放行，否则返回结构化策略引导。
    */
   async checkGlobalAccess(session) {
     await this.ensureLoaded()
@@ -657,7 +638,7 @@ export class LiteratureService {
       'agent/pre-step',
       async (payload, next) => {
         const session = payload?.agent?.session
-        if (session && hasLiteratureGesture(payload?.messages)) {
+        if (session && await this.commandTurns.shouldActivate(scopeCtx, payload)) {
           this.activateSession(session)
         }
         return next()

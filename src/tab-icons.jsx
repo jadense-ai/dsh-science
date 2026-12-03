@@ -81,23 +81,6 @@ function renderPlotfigPaths(tone, active) {
   )
 }
 
-/**
- * 渲染「科研演示」母版路径：16:9 学术投影画屏、顶部页眉条、玉绿柱状数据图与底部支架，与文献库和绘图板几何鲜明区隔。
- */
-function renderSlidesPaths(tone, active) {
-  const p = resolvePalette(tone, active)
-  return (
-    <>
-      <rect x="2.8" y="3.8" width="18.4" height="12.6" rx="2.4" fill={p.surfaceFill} stroke={p.ink} />
-      <path d="M5.8 7.4h5.6" stroke={p.ink} />
-      <path d="M5.8 10.6h3.8" stroke={p.ink} />
-      <rect x="12.6" y="9.8" width="2.1" height="4.1" rx="0.5" fill={p.accentFill} stroke={p.accent} />
-      <rect x="15.8" y="7.6" width="2.1" height="6.3" rx="0.5" fill={p.strongAccentFill} stroke={p.accent} />
-      <path d="M12 16.4v3.4M8.6 19.8h6.8" stroke={p.ink} />
-    </>
-  )
-}
-
 // 「科研工坊」以倾斜镜筒、镜臂和载物台组成一台显微镜。
 function renderWorkshopPaths(tone, active) {
   const p = resolvePalette(tone, active)
@@ -209,11 +192,50 @@ const WHALE_RIGHT_PATH = 'M 310 287.7 C 302.5 295.7 297 318.9 298.5 336.5 C 299 
 const WHALE_LEFT_PATH = 'M 188.2 289.4 C 180.3 297.8 178.5 309.1 182.2 326 C 182.8 328.9 183.1 331.3 182.9 331.3 C 182.7 331.3 180.3 329.8 177.6 328 C 145.3 306.7 100.7 313.6 67.2 345.3 C 39.2 371.9 34.2 407.4 54.6 435 C 81.6 471.5 134.1 452.6 182.6 388.8 C 187.1 382.8 195.6 370.6 197.7 367 C 200.4 362.4 200.3 362.4 204.8 364.7 C 217.6 371 226.8 371.6 236.5 366.5 C 244.1 362.5 244.1 359.4 236.4 353.7 C 228.2 347.6 222.3 345.6 213.3 345.8 L 207.3 346 207.4 344.2 C 209 320.8 206.7 306.7 199.2 293.4 C 194.9 285.9 192.5 285 188.2 289.4 Z'
 const WHALE_JADE_START = '#2FCF9E'
 const WHALE_JADE_END = '#6CF3B4'
+const AUTO_RING_FISH_PATH = 'M 96.6,36.6 C 104.4,30.1 99.1,16.9 88.6,13.5 C 68.2,6.8 55.5,18.8 38.6,26.4 C 35.0,28.0 20.3,26.9 23.7,30.2 C 27.0,33.4 32.0,31.9 33.9,33.9 C 35.9,36.0 35.2,44.2 39.5,42.7 C 44.1,41.3 38.8,33.8 42.3,31.8 C 54.4,24.8 64.7,29.6 77.2,36.9 C 86.8,42.4 89.3,42.8 96.6,36.6 Z'
 let whaleJadeGradSeq = 0
 
 function nextWhaleJadeGradId() {
   whaleJadeGradSeq += 1
   return `jds-whale-jade-${whaleJadeGradSeq}`
+}
+
+/**
+ * 科研模式「自动感知」三鱼回旋图标：三只与品牌母标同源的圆润小鲸（配双竖圆角胶囊眸与柔和尾鳍）
+ * 沿 120° 旋转对称轨迹首尾成环，激活态呈攻玉玉绿渐变（#2FCF9E → #6CF3B4），休眠态呈单色中性轮廓。
+ */
+export function JadenseAutoRingIcon({ size = 17, className, monochrome = false }) {
+  const gradId = monochrome ? null : nextWhaleJadeGradId()
+  const bodyFill = monochrome ? 'currentColor' : `url(#${gradId})`
+  const eyeFill = monochrome ? 'var(--jds-logo-eye-cutout, light-dark(#ffffff, #181c19))' : '#FFFFFF'
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 128 128"
+      className={joinIconClass('jds-icon-svg jds-auto-ring-logo', className)}
+      aria-hidden="true"
+      focusable="false"
+    >
+      {!monochrome && (
+        <defs>
+          <linearGradient id={gradId} gradientUnits="userSpaceOnUse" x1="12" y1="96" x2="116" y2="32">
+            <stop stopColor={WHALE_JADE_START} />
+            <stop offset="1" stopColor={WHALE_JADE_END} />
+          </linearGradient>
+        </defs>
+      )}
+      <g fill={bodyFill} stroke="none">
+        {[60, 180, 300].map(angle => (
+          <g key={angle} transform={`rotate(${angle} 64 64)`}>
+            <path d={AUTO_RING_FISH_PATH} />
+            <rect x="80.1" y="18.8" width="5.3" height="12.0" rx="2.65" fill={eyeFill} transform="rotate(31 82.7 24.8)" />
+            <rect x="86.7" y="24.8" width="4.8" height="10.6" rx="2.4" fill={eyeFill} transform="rotate(31 89.1 30.1)" />
+          </g>
+        ))}
+      </g>
+    </svg>
+  )
 }
 
 /**
@@ -391,40 +413,6 @@ export function PlotfigGuideIcon({ size = 22, className }) {
 
 export function PlotfigTabIcon({ size = 15, className }) {
   return <PlotfigNavIcon size={size} tone="tab" className={className} branded />
-}
-
-export function SlidesNavIcon({ size = 16, spinning = false, active = false, tone = 'chrome', className, branded = true }) {
-  if (spinning) {
-    return (
-      <svg
-        width={size}
-        height={size}
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.9"
-        strokeLinecap="round"
-        className={joinIconClass('jds-icon-svg jds-pf-spin', className)}
-        aria-hidden="true"
-        focusable="false"
-      >
-        <path d="M12 3a9 9 0 1 1-6.36 2.64" />
-      </svg>
-    )
-  }
-  return (
-    <FeatureIcon size={size} branded={branded} className={className}>
-      {renderSlidesPaths(tone, active)}
-    </FeatureIcon>
-  )
-}
-
-export function SlidesGuideIcon({ size = 22, className }) {
-  return <SlidesNavIcon size={size} tone="guide" className={className} branded />
-}
-
-export function SlidesTabIcon({ size = 15, className }) {
-  return <SlidesNavIcon size={size} tone="tab" className={className} branded />
 }
 
 export function ResearchWorkshopIcon({ size = 16, tone = 'chrome', className }) {

@@ -2,7 +2,7 @@
 // 1. 普通代码目录未激活会话严格保持 0 B 系统提示词注入；
 // 2. 13 项内置技能注册、停用隐藏、invocationMode (auto vs manual) 切换与防工具消息伪造触发；
 // 3. 多轮对话切换新论文技能时自动收敛至最新主责角色防跨轮串味；
-// 4. dist/client.js「设置 → 工具管理」5 大科研阶段分组、17 张工具卡片、顶部偏好台与科研演示弹窗渲染契约。
+// 4. dist/client.js「设置 → 工具管理」5 大科研阶段分组、16 张工具卡片与顶部偏好台渲染契约。
 
 import assert from 'node:assert/strict'
 import test from 'node:test'
@@ -13,9 +13,57 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { PAPER_SKILLS, TOOL_STAGE_GROUPS } from '../src/paper-harness-catalog.js'
 import { extractLatestUserPaperGestures } from '../src/paper-harness-service.js'
+import { SCIENCE_COMMANDS, resolveScienceGestureNames, scienceCommandForName } from '../src/science-commands.js'
 import { registerTools, Services } from '../src/services.js'
 
-test('手势识别安全边界：支持 13 项 /paper-* 与 @中文唤起词，严格忽略工具返回与 assistant 消息防注入', () => {
+test('17 项公开指令使用唯一前缀，新旧手势映射到相同配置 ID', () => {
+  assert.equal(SCIENCE_COMMANDS.length, 17)
+  assert.equal(new Set(SCIENCE_COMMANDS.map(spec => spec.name)).size, 17)
+  for (const spec of SCIENCE_COMMANDS) {
+    assert.match(spec.name, /^jds-[a-z0-9]+(?:-[a-z0-9]+)*$/)
+    assert.equal(scienceCommandForName(spec.name), spec)
+    assert.equal(scienceCommandForName(spec.id), spec)
+  }
+  assert.equal(scienceCommandForName('jds-unknown'), undefined)
+})
+
+test('同一轮按实际 Agent 预设与工作目录读取一次技能目录，只在完整快照中认领旧名', async () => {
+  const agent = { session: { id: 'session', cwd: '/fallback' } }
+  const skills = ['jds-review', 'jds-write'].map(name => ({ name, provider: 'jadense-paper-harness' }))
+  let reads = 0
+  let complete = true
+  const scoped = {
+    async snapshot(lookup) {
+      assert.equal(lookup.scope, agent)
+      assert.equal(lookup.cwd, '/project')
+      reads++
+      return { skills, complete }
+    },
+  }
+  const ctx = {
+    agentPresets: { serviceFor: (live, key) => live === agent && key === 'skills' ? scoped : undefined },
+    skills: { snapshot: () => { throw new Error('Root registry should not be used') } },
+    workingDirectory: { ensure: live => live === agent ? '/project' : undefined },
+  }
+  const names = ['paper-review', 'jds-write']
+  assert.deepEqual(await resolveScienceGestureNames(ctx, agent, names), ['paper-review', 'paper-write'])
+  assert.equal(reads, 1)
+  complete = false
+  assert.deepEqual(await resolveScienceGestureNames(ctx, agent, names), [undefined, 'paper-write'])
+  delete scoped.snapshot
+  scoped.list = () => skills
+  assert.deepEqual(await resolveScienceGestureNames(ctx, agent, names), [undefined, 'paper-write'])
+})
+
+test('手势识别安全边界：支持 13 项公开指令、旧指令与 @中文唤起词，忽略工具返回与 assistant 消息', () => {
+  for (const spec of PAPER_SKILLS) {
+    assert.deepEqual(extractLatestUserPaperGestures([
+      { role: 'user', source: { kind: 'user' }, content: `${spec.slashTrigger}， /${spec.id} ${spec.mentionTrigger}` },
+    ]), [spec.id])
+  }
+  assert.deepEqual(extractLatestUserPaperGestures([
+    { role: 'user', source: { kind: 'user' }, content: 'tmp/jds-write /jds-write-more /jds-write/file /jds-search' },
+  ]), [])
   assert.deepEqual(
     extractLatestUserPaperGestures([
       { role: 'user', source: { kind: 'user' }, content: '/paper-xray 请拆解这篇论文的公式与消融' },
@@ -61,9 +109,16 @@ test('Services 集成：普通代码会话 0 B 注入、13 项技能动态开关
   const contexts = []
   const listeners = new Map()
   const registeredTools = new Map()
+  let externalSkills = []
 
   const ctx = {
     skills: {
+      async snapshot(lookup) {
+        assert.equal(lookup.scope.session.cwd, codingDir)
+        assert.equal(lookup.cwd, codingDir)
+        const paper = providers.find(p => p.provider.name === 'jadense-paper-harness')
+        return { skills: [...externalSkills, ...await paper.provider.list(lookup)], complete: true }
+      },
       registerProvider(factory) {
         let invalidated = 0
         const provider = factory({ invalidate: () => { invalidated++ } })
@@ -107,9 +162,16 @@ test('Services 集成：普通代码会话 0 B 注入、13 项技能动态开关
   assert.ok(paperProvEntry)
   const initialList = await paperProvEntry.provider.list({ cwd: codingDir })
   assert.equal(initialList.length, 13)
-  const polishSkill = initialList.find(s => s.name === 'paper-polish')
+  assert.deepEqual(initialList.map(s => s.name), PAPER_SKILLS.map(s => s.name))
+  for (const spec of PAPER_SKILLS) {
+    const definition = await paperProvEntry.provider.get(spec.name, { cwd: codingDir })
+    assert.equal(definition.name, spec.name)
+    assert.ok(definition.content.includes(spec.slashTrigger))
+    assert.equal(await paperProvEntry.provider.get(spec.id, { cwd: codingDir }), undefined)
+  }
+  const polishSkill = initialList.find(s => s.name === 'jds-polish')
   assert.equal(polishSkill.invocation.modelInvocable, true)
-  const reviewSkill = initialList.find(s => s.name === 'paper-review')
+  const reviewSkill = initialList.find(s => s.name === 'jds-review')
   assert.equal(reviewSkill.invocation.modelInvocable, false) // 默认仅指令唤起
 
   // 3. 验证普通代码工程会话未激活时系统提示词注入严格为 0 B
@@ -134,17 +196,32 @@ test('Services 集成：普通代码会话 0 B 注入、13 项技能动态开关
     '普通代码会话未显式唤起论文技能时必须保持 0 B 提示词污染',
   )
 
-  // 4. 用户显式发送 /paper-review 后，激活当前会话并在 systemPrompt 注入只审不改准则
+  // 4. 第三方占用旧名或新名时均尊重宿主；无冲突时兼容早期会话输入。
   const preStepChain = listeners.get('agent/pre-step') || []
-  for (const fn of preStepChain) {
-    await fn(
-      {
-        agent: { session: codeSession },
-        messages: [{ role: 'user', source: { kind: 'user' }, content: '/paper-review 请评审当前草稿' }],
-      },
-      async () => {},
-    )
+  const send = async content => {
+    for (const fn of preStepChain) {
+      await fn(
+        { agent: { session: codeSession }, messages: [{ role: 'user', source: { kind: 'user' }, content }] },
+        async () => {},
+      )
+    }
   }
+  externalSkills = [{ provider: 'external', name: 'paper-review' }]
+  await send('/paper-review')
+  assert.deepEqual(services.paperHarness.getActivatedSkills(codeSession), [])
+  externalSkills = [{ provider: 'external', name: 'jds-review' }]
+  await send('/jds-review')
+  assert.deepEqual(services.paperHarness.getActivatedSkills(codeSession), [])
+  externalSkills = []
+  await send('/jds-polish')
+  assert.deepEqual(services.paperHarness.getActivatedSkills(codeSession), ['paper-polish'])
+  externalSkills = [{ provider: 'external', name: 'paper-review' }]
+  await send('/paper-review')
+  assert.deepEqual(services.paperHarness.getActivatedSkills(codeSession), [])
+  assembly = { sections: [], contexts: [] }
+  assert.equal((await runAssemble(codeSession)).sections.some(s => s.name === 'jadense:paper-harness-policy'), false)
+  externalSkills = []
+  await send('/paper-review 请评审当前草稿')
   assembly = { sections: [], contexts: [] }
   const assembledActive = await runAssemble(codeSession)
   const policySec = assembledActive.sections.find(s => s.name === 'jadense:paper-harness-policy')
@@ -159,20 +236,18 @@ test('Services 集成：普通代码会话 0 B 注入、13 项技能动态开关
   assert.ok(paperProvEntry.getInvalidated() >= 1)
   const afterDisableList = await paperProvEntry.provider.list({ cwd: codingDir })
   assert.equal(afterDisableList.length, 12)
-  assert.equal(await paperProvEntry.provider.get('paper-review', { cwd: codingDir }), undefined)
+  assert.equal(await paperProvEntry.provider.get('jds-review', { cwd: codingDir }), undefined)
 
   assembly = { sections: [], contexts: [] }
   const assembledAfterDisable = await runAssemble(codeSession)
   assert.equal(assembledAfterDisable.sections.some(s => s.name === 'jadense:paper-harness-policy'), false)
 
-  // 6. 验证 slidesConfig RPC 启停 /slides-sci 同样实时联动技能目录
+  // 科研演示由对话指令启用。
   const slidesProvEntry = providers.find(p => p.provider.name === 'jadense-slides')
   assert.equal((await slidesProvEntry.provider.list()).length, 1)
-  await services.run('saveSlidesConfig', { skillEnabled: false })
-  assert.equal((await slidesProvEntry.provider.list()).length, 0)
 })
 
-test('客户端构建产物（dist/client.js）：「工具管理」完整呈现 5 大科研阶段分组、17 张工具卡片、偏好配置台与科研演示弹窗', async () => {
+test('客户端构建产物（dist/client.js）：「工具管理」完整呈现 5 大科研阶段分组、16 张工具卡片与偏好配置台', async () => {
   const bundlePath = fileURLToPath(new URL('../dist/client.js', import.meta.url))
   const code = await readFile(bundlePath, 'utf8')
 
@@ -252,21 +327,21 @@ test('客户端构建产物（dist/client.js）：「工具管理」完整呈现
   assert.ok(toolsSlot)
   const tree = expandTree(toolsSlot.component(toolsSlot.spec.inject()))
 
-  // 1. 验证全部 17 张工具卡片均已渲染（已有 4 项 + 新增 13 项论文技能）
+  // 1. 验证全部 16 张工具卡片均已渲染
   const cards = findNodes(tree, n => Boolean(n.props?.['data-tool-card']))
   const cardIds = cards.map(c => c.props['data-tool-card'])
-  assert.equal(cardIds.length, 17)
+  assert.equal(cardIds.length, 16)
+  assert.ok(!cardIds.includes('slides-sci'))
   for (const expectedId of [
     'scholar-search',
     'literature-manage',
     'plotfig-sci',
-    'slides-sci',
     ...PAPER_SKILLS.map(s => s.id),
   ]) {
     assert.ok(cardIds.includes(expectedId), `缺少内置工具卡片: ${expectedId}`)
   }
 
-  // 2. 验证 5 大分组标题（无冗余分组副标题）、精简后的高级配置检查项、结果待填与科研PPT完整呈现
+  // 2. 验证 5 大分组标题（无冗余分组副标题）、精简后的高级配置检查项、结果待填完整呈现
   const groupDescs = findNodes(tree, n => n.props?.className === 'jds-tools-group-desc')
   assert.equal(groupDescs.length, 0, '每个工具分组下方不应再渲染冗余 description')
 
@@ -283,7 +358,7 @@ test('客户端构建产物（dist/client.js）：「工具管理」完整呈现
   assert.match(fullText, /精简空话与套话/)
   assert.match(fullText, /术语、单位与数值一致性/)
   assert.match(fullText, /允许「结果待填」初稿/)
-  assert.match(fullText, /科研PPT/)
+  assert.doesNotMatch(fullText, /科研PPT/)
   assert.doesNotMatch(fullText, /术语账本与 12 轴一致性清扫/)
   assert.doesNotMatch(fullText, /底层不可关闭安全护栏/)
   assert.doesNotMatch(fullText, /p 值/i)

@@ -1,9 +1,8 @@
 /* 四份制图小样共用一张排版台，右侧纸面上的等高线、切线和剖面依序落位。 */
 .figure-feature {
   --selection-blue: #356779;
-  padding-block: clamp(62px, 7vw, 102px);
+  padding-block: clamp(3rem, 5vw, 5rem);
   color: var(--ink-primary);
-  background: #f4f3ec;
 }
 .figure-feature-inner { width: var(--site-width); margin-inline: auto; }
 .figure-feature-heading {
@@ -11,6 +10,8 @@
 }
 .figure-feature-heading h2 { font-size: var(--site-section-size); line-height: 1.2; font-weight: 650; letter-spacing: -.025em; }
 .figure-feature-heading .inline-action { min-height: 40px; }
+.figure-feature-intro { margin-top: .6rem; max-width: 72ch; color: var(--ink-secondary); }
+.figure-feature-intro code { color: var(--ink-primary); font-size: .9em; }
 .figure-flow {
   position: relative; display: grid; align-items: center;
   grid-template-columns: minmax(0, .53fr) minmax(0, 1fr); gap: clamp(25px, 3.6vw, 56px);
@@ -56,7 +57,7 @@
 .figure-sheet:has(.figure-terrain-slot.is-ready) .plate-relief-fallback { visibility: hidden; }
 
 /* 暗色排版台用浅色线条区分曲线、控制点与测量点。高程色带与地形照明沿用原图。 */
-html[data-theme="dark"] .figure-feature { --selection-blue: #a5d1d5; background: #1c2428; }
+html[data-theme="dark"] .figure-feature { --selection-blue: #a5d1d5; }
 html[data-theme="dark"] .figure-flow { border-color: #455251; }
 html[data-theme="dark"] .figure-sheet { background: #283438; }
 html[data-theme="dark"] :is(.plate-title, .plate-label) { fill: #e8efea; }

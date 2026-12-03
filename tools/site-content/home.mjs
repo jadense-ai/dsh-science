@@ -1,27 +1,19 @@
-// 首页的功能橱窗用真实绘图和界面截图链接到相应手册章节。
-import { icon, releasePackage } from './shared.mjs'
+// 横向橱窗展示任务样张，文末的实机图可放大查阅。
+import { icon, npmPackage, npmPackageUrl, releasePackage } from './shared.mjs'
 import { renderHero } from './hero.mjs'
+import { showcaseScenes } from './showcase-scenes.mjs'
 import { renderEvidenceFeature } from './feature-evidence.mjs'
+import { renderManuscriptFeature } from './feature-manuscript.mjs'
 import { renderFigureFeature } from './feature-figure.mjs'
+import { renderSlidesFeature } from './feature-slides.mjs'
 import { renderSkillsFeature } from './feature-skills.mjs'
 
-const screenshots = [
-  ['reading-mode', 'reader', 1998, 1764],
-  ['paper-library', 'library', 2720, 1760],
-  ['citations', 'reader', 2720, 1760],
-  ['skills', 'workshop', 2720, 1760],
-  ['favorites', 'workshop', 719, 822],
-]
-
-function renderShowcase({lang, root, copy: c, catalog}) {
-  const figure = catalog.find(item => item.id === 'strategy-atlas')
-  const previews = [
-    ['artwork', 'figures', figure[lang].svg, figure.width, figure.height],
-    ...screenshots.map(([id, chapter, width, height]) => [id, chapter, `screenshots/${id}.png`, width, height]),
-  ]
-  const slides = previews.map(([id, chapter, path, width, height], index) =>
-    `<li><a class="showcase-story" href="guide.html#${chapter}">
-      <figure><div class="showcase-art showcase-art--${id}"><div class="showcase-window"><img src="${root}${path}" width="${width}" height="${height}" alt="" loading="lazy"></div></div>
+function renderShowcase(context) {
+  const c = context.copy
+  const previews = showcaseScenes(context)
+  const slides = previews.map(([id, href, art], index) =>
+    `<li><a class="showcase-story" href="${href}">
+      <figure><div class="showcase-art showcase-art--${id}" aria-hidden="true"><div class="showcase-window">${art}</div></div>
       <figcaption>${c.showcaseTitles[index]} ${icon('arrow')}</figcaption></figure>
     </a></li>`).join('')
   return `<section class="showcase" data-showcase aria-labelledby="showcase-heading">
@@ -38,10 +30,9 @@ function renderShowcase({lang, root, copy: c, catalog}) {
   </section>`
 }
 
-// 恢复四张带说明和手册入口的能力卡；实机图片可放大查看完整界面。
 function renderPanorama({root, copy: c}) {
   const cards = [
-    ['reader', 'book', 'reading-mode', 1998, 1764],
+    ['library', 'book', 'paper-library', 2720, 1760],
     ['figures', 'layers', 'figure-editor', 2720, 1760],
     ['workshop', 'search', 'skills', 2720, 1760],
     ['migration', 'cloud', 'connected', 640, 800],
@@ -53,23 +44,49 @@ function renderPanorama({root, copy: c}) {
       const image = `${root}screenshots/${shot}.png`
       return `<article class="home-feature" data-reveal>
         <div class="feature-copy">${icon(symbol)}<h3>${title}</h3><p>${desc}</p><a class="inline-action" href="guide.html#${target}">${link} ${icon('arrow')}</a></div>
-        <a class="feature-image feature-image--${shot}" href="${image}" data-lightbox data-caption="${title}"><img src="${image}" alt="${c.cardImages[i]}" width="${width}" height="${height}" loading="lazy"></a>
+        <a class="feature-image feature-image--${shot}" href="${image}" data-lightbox data-caption="${c.cardImages[i]}"><img src="${image}" alt="${c.cardImages[i]}" width="${width}" height="${height}" loading="lazy"></a>
       </article>`
     }).join('')}</div>
   </div></section>`
 }
 
+function renderSteps(steps, reveal = true) {
+  const attr = reveal ? ' data-reveal' : ''
+  return `<ol class="home-steps">${steps.map(([title, desc], i) => `<li${attr}><span class="step-index" aria-hidden="true">${i + 1}</span><div><h3>${title}</h3><p>${desc}</p></div></li>`).join('')}</ol>`
+}
+
 function renderStart({lang, version, root, copy: c}) {
-  return `<section class="home-start" aria-labelledby="start-title"><div class="home-width">
+  const {npm, archive} = c.methods
+  return `<section class="home-start" id="start" aria-labelledby="start-title"><div class="home-width">
     <header data-reveal><img src="${root}logo.svg" alt="" width="80" height="80" loading="lazy"><h2 id="start-title">${c.start}</h2></header>
-    <ol class="home-steps">${c.steps.map(([title, desc], i) => `<li data-reveal><span class="step-index" aria-hidden="true">${i + 1}</span><div><h3>${title}</h3><p>${desc}</p></div></li>`).join('')}</ol>
+    <div class="start-switcher" data-start-switcher>
+      <div class="start-tabs" role="tablist" aria-label="${c.installMethodLabel}" data-start-tabs data-reveal hidden>
+        <button type="button" role="tab" id="start-tab-npm" aria-selected="true" aria-controls="start-panel-npm" data-start-tab="npm">${npm.tab}</button>
+        <button type="button" role="tab" id="start-tab-archive" aria-selected="false" aria-controls="start-panel-archive" tabindex="-1" data-start-tab="archive">${archive.tab}</button>
+      </div>
+      <div class="start-panel" id="start-panel-npm" role="tabpanel" aria-labelledby="start-tab-npm" data-start-panel="npm">
+        <p class="start-method-label">${npm.tab}</p>
+        ${renderSteps(npm.steps, true)}
+        <div class="home-actions" data-reveal>
+          <button type="button" class="site-primary home-copy-pkg" data-copy-pkg="${npmPackage}" data-done="${npm.copiedPkg}" data-fallback="${npm.selectPkg}" hidden><span class="copy-icon-default">${icon('copy')}</span><span class="copy-icon-done" hidden>${icon('check')}</span><span data-copy-label aria-live="polite">${npm.copyPkg}</span></button>
+          <a class="site-primary home-noscript-npm" href="${npmPackageUrl}">${npm.npmLink} ${icon('external')}</a>
+          <a class="site-secondary" href="install.html">${c.installPlugin} ${icon('arrow')}</a>
+        </div>
+      </div>
+      <div class="start-panel" id="start-panel-archive" role="tabpanel" aria-labelledby="start-tab-archive" data-start-panel="archive">
+        <p class="start-method-label">${archive.tab}</p>
+        ${renderSteps(archive.steps, false)}
+        <div class="home-actions">
+          <a class="site-primary" href="${releasePackage(version)}">${icon('download')}${c.download} v${version}</a>
+          <a class="site-secondary" href="install.html#archive">${c.installPlugin} ${icon('arrow')}</a>
+        </div>
+      </div>
+    </div>
     <p class="storage-note" data-reveal>${c.storage} <code>$DSH_HOME/jadense/</code>${lang === 'zh' ? '。' : '. '}${c.storageNote} <a href="guide.html#faq">${c.storageLink}</a></p>
-    <div class="home-actions" data-reveal><a class="site-primary" href="${releasePackage(version)}">${c.download} v${version} ${icon('external')}</a>
-      <a class="site-secondary" href="install.html">${c.installPlugin}</a></div>
   </div></section>`
 }
 
 export function renderHome(context) {
-  return [renderHero, renderShowcase, renderEvidenceFeature, renderFigureFeature, renderSkillsFeature, renderPanorama, renderStart]
+  return [renderHero, renderShowcase, renderEvidenceFeature, renderManuscriptFeature, renderFigureFeature, renderSlidesFeature, renderSkillsFeature, renderPanorama, renderStart]
     .map(render => render(context)).join('\n')
 }

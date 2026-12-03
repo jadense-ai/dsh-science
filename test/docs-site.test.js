@@ -86,7 +86,7 @@ test('Bilingual HTML is complete, public, linked symmetrically and independent o
   }
 })
 
-// 首页的三个特征均能直接阅读；现有书签、工具箱、图例与安装入口继续可用。
+// 两种语言使用相同的章节与样张。未增强的 HTML 也应包含每一份内容。
 for (const prefix of editions) {
   test(`The ${prefix || 'zh/'} home page retains its feature explanations and getting-started path`, async () => {
     const doc = parse(await source(prefix + 'index.html'), 'text/html')
@@ -100,33 +100,41 @@ for (const prefix of editions) {
 
     const toolbox = all.find(el => el.hasAttribute('data-showcase'))
     assert.ok(toolbox, 'Missing the research toolbox')
-    const previews = elements(toolbox, 'li')
-    assert.equal(previews.length, 6, 'Six feature previews')
-    for (const preview of previews) {
-      assert.ok(elements(preview, 'img').length)
-      assert.ok(hrefs(preview).some(href => href.startsWith('guide.html#')))
-    }
+    const track = doc.getElementById('showcase-track')
+    const previews = Array.from(track.childNodes).filter(el => el.localName === 'li')
+    assert.deepEqual(previews.flatMap(hrefs), [
+      '#compare-title', 'guide.html#library', 'guide.html#reader',
+      '#manuscript-story', 'guide.html#figures',
+    ])
+    assert.ok(previews.every(card => elements(card, 'figcaption')[0]?.textContent.trim()))
+    assert.ok(previews.every(card => card.getElementsByClassName('showcase-window').length === 1))
 
     for (const retired of ['showcase-jumps', 'home-compare', 'fs-story', 'feature-spread', 'spread-item', 'spread-art']) {
       assert.equal(doc.getElementsByClassName(retired).length, 0, 'Retired home content: ' + retired)
     }
 
     const featureChapters = [
-      ['compare-title', 'reader', '科研问答，依据可查', /research answers/i],
-      ['figure-story', 'figures', '可编辑科研绘图', /figure/i],
-      ['research-workflow', 'workshop', '科研技能库，一键安装所需', /skill/i],
+      ['compare-title', /检索.*有据可查/, /search.*verify/i],
+      ['manuscript-story', /论文写作.*Word/, /draft.*Word/i],
+      ['figure-story', /科研绘图.*不重画/, /figures.*redraw/i],
+      ['slides-story', /在对话中制作演示稿/, /presentation files in chat/i],
+      ['research-workflow', /科研模式.*严谨/, /edits.*submission/i],
     ]
     const main = elements(doc, 'main')[0]
-    for (const [bookmark, chapter, chineseTitle, englishTopic] of featureChapters) {
+    const homeSections = Array.from(main.childNodes).filter(el => el.localName === 'section')
+    assert.deepEqual(homeSections, [
+      sectionOf(doc.getElementById('hero-title')), toolbox,
+      ...featureChapters.map(([bookmark]) => doc.getElementById(bookmark)),
+      sectionOf(doc.getElementById('overview-title')), doc.getElementById('start'),
+    ])
+    for (const [bookmark, chineseTopic, englishTopic] of featureChapters) {
       const feature = doc.getElementById(bookmark)
       assert.equal(feature?.localName, 'section', 'Bookmark should identify an independent section: ' + bookmark)
       assert.equal(feature.parentNode, main, 'Feature should be a top-level chapter: ' + bookmark)
       const headings = elements(feature, 'h2')
       assert.equal(headings.length, 1, 'Each chapter has its own heading: ' + bookmark)
       const title = headings[0].textContent.trim()
-      if (prefix) assert.match(title, englishTopic)
-      else assert.equal(title.replace(/\s+/g, ''), chineseTitle)
-      assert.ok(hrefs(feature).includes('guide.html#' + chapter), 'Feature guide: ' + chapter)
+      assert.match(title, prefix ? englishTopic : chineseTopic)
     }
 
     const evidenceChapter = doc.getElementById('compare-title')
@@ -139,6 +147,33 @@ for (const prefix of editions) {
     const reply = answer.getElementsByClassName('trace-reply')[0]
     assert.deepEqual(hrefs(reply), [originalPage], 'Without scripting, the inline citation opens the original page')
     assert.ok(hrefs(excerpts[0].parentNode).includes(originalPage), 'Read the original paper from the expanded passage')
+    assert.ok(!doc.getElementById('evidence-training').hasAttribute('hidden'), 'The printed passage is readable offline without JavaScript')
+    assert.match(evidenceChapter.textContent, /CNKI/)
+    assert.match(evidenceChapter.textContent, /Web of Science/)
+
+    function samplePanels(bookmark, count) {
+      const section = doc.getElementById(bookmark)
+      const controls = elements(section, '*').find(el => el.hasAttribute('data-tab-list'))
+      assert.ok(controls.hasAttribute('hidden'), 'Only reveal tabs after progressive enhancement')
+      const tabs = elements(controls, 'button')
+      assert.equal(tabs.length, count)
+      assert.equal(tabs.filter(tab => tab.hasAttribute('data-default')).length, 1)
+      return tabs.map(tab => {
+        assert.ok(tab.getAttribute('id') && tab.textContent.trim())
+        const panel = doc.getElementById(tab.getAttribute('data-tab-target'))
+        assert.equal(sectionOf(panel), section)
+        assert.ok(panel.hasAttribute('data-tab-panel') && !panel.hasAttribute('hidden'))
+        return panel
+      })
+    }
+    const [audit, word] = samplePanels('manuscript-story', 2)
+    for (const item of ['14', '22', '29', '3.5 cm', '35 mm', 'DOI']) assert.ok(audit.textContent.includes(item))
+    assert.ok(elements(word, 'table').length && word.textContent.includes('(1)'))
+    for (const style of ['GB/T 7714', 'Nature']) assert.ok(word.textContent.includes(style))
+    const slideChapter = doc.getElementById('slides-story')
+    assert.ok(slideChapter.textContent.includes('/jds-slides'))
+    for (const ext of ['pptx', 'pdf']) assert.ok(slideChapter.textContent.toLowerCase().includes(ext))
+    for (const tag of ['button', 'input', 'a']) assert.equal(elements(slideChapter, tag).length, 0)
 
     const figureChapter = doc.getElementById('figure-story')
     const methods = prefix ? ['Vector drawing', 'Data charts', 'AI image generation', 'Code-based drawing'] : ['矢量绘图', '数据图表', 'AI 生图', '代码绘图']
@@ -152,12 +187,31 @@ for (const prefix of editions) {
     assert.equal(elements(figureChapter, 'input').length, 0, 'The workflow is readable without editing a sample')
 
     const skillsChapter = doc.getElementById('research-workflow')
+    const presets = samplePanels('research-workflow', 3)
+    assert.deepEqual(presets.map(panel =>
+      elements(panel, 'dd').map(check => check.getAttribute('data-check-state'))), [
+      ['on', 'off', 'off', 'off', 'off', 'off'],
+      ['on', 'auto', 'auto', 'auto', 'auto', 'auto'],
+      ['on', 'on', 'on', 'on', 'on', 'on'],
+    ])
+    const defaultPreset = elements(skillsChapter, 'button').find(tab => tab.hasAttribute('data-default'))
+    assert.equal(defaultPreset.getAttribute('data-tab-target'), presets[1].getAttribute('id'))
+    assert.equal(elements(skillsChapter.getElementsByClassName('harness-rules')[0], 'li').length, 4)
     const skills = elements(skillsChapter, 'details')
-    assert.deepEqual(skills.map(detail => detail.hasAttribute('open')), [true, false, false])
-    for (const [index, command] of ['/literature-review', '/statistical-analysis', '/peer-review'].entries()) {
-      assert.ok(elements(skills[index], 'summary').some(label => label.textContent.trim()), 'Each skill has a keyboard-operable title')
-      assert.ok(skills[index].textContent.includes(command), 'Example command for ' + command)
+    const groups = [
+      ['jds-search', 'jds-library', 'jds-xray', 'jds-card', 'jds-exemplar'],
+      ['jds-ideate', 'jds-proposal'],
+      ['jds-write', 'jds-polish', 'jds-docx'],
+      ['jds-refs', 'jds-audit', 'jds-review', 'jds-check', 'jds-rebuttal'],
+      ['jds-figure', 'jds-slides'],
+    ]
+    assert.equal(skills.length, groups.length)
+    for (const [index, commands] of groups.entries()) {
+      assert.equal(skills[index].getAttribute('name'), 'harness-stage')
+      assert.ok(elements(skills[index], 'summary')[0].textContent.trim())
+      for (const command of commands) assert.ok(skills[index].textContent.includes('/' + command), command)
     }
+    assert.match(skillsChapter.textContent, /\.dsh\/skills\//)
 
     const panorama = doc.getElementsByClassName('home-features')[0]
     assert.ok(panorama, 'Missing the feature panorama')
@@ -166,35 +220,68 @@ for (const prefix of editions) {
     const guideLinks = new Set(cards.flatMap(card => {
       assert.ok(elements(card, 'h3').some(title => title.textContent.trim()), 'Feature title')
       assert.ok(elements(card, 'p').some(body => body.textContent.trim()), 'Feature explanation')
-      assert.ok(elements(card, 'img').length, 'Feature illustration')
+      const lightbox = elements(card, 'a').find(el => el.hasAttribute('data-lightbox'))
+      assert.ok(lightbox, 'Screenshot opens in the viewer')
+      const screenshot = elements(lightbox, 'img')[0]
+      assert.ok(screenshot.getAttribute('alt').trim())
+      assert.equal(lightbox.getAttribute('href'), screenshot.getAttribute('src'))
+      assert.match(lightbox.getAttribute('href'), /screenshots\/[^/]+\.png$/)
+      assert.ok(!elements(toolbox, 'img').some(img => img.getAttribute('src') === lightbox.getAttribute('href')))
       return hrefs(card)
     }))
-    for (const anchor of ['reader', 'figures', 'workshop', 'migration']) {
+    for (const anchor of ['library', 'figures', 'workshop', 'migration']) {
       assert.ok(guideLinks.has('guide.html#' + anchor), 'Missing guide link for ' + anchor)
     }
 
     assert.ok(!doc.getElementById('vector-gallery'), 'The standalone gallery belongs on the features page')
 
-    const steps = doc.getElementsByClassName('home-steps')[0]
-    assert.ok(steps && elements(steps, 'li').length === 3, 'Three installation steps')
-    const start = sectionOf(steps)
+    const start = doc.getElementById('start')
+    assert.equal(start?.localName, 'section', 'Home start section has #start bookmark')
     assert.match(doc.getElementById('start-title').textContent, /DeepSeek Harness/)
-    const [download, install, chat] = elements(steps, 'li')
-    assert.match(download.textContent, /\.tgz/)
-    assert.match(install.textContent, prefix ? /Add plugin.*Enable now/ : /添加插件.*立即启用/)
-    assert.match(chat.textContent, prefix ? /Start a conversation.*research mode/i : /开启对话.*科研模式/)
+    const tabs = elements(start, 'button').filter(btn => btn.getAttribute('role') === 'tab')
+    assert.deepEqual(tabs.map(tab => tab.textContent.trim()), prefix ? ['Via npm', 'Via archive'] : ['通过 npm', '通过压缩包'])
+    assert.deepEqual(tabs.map(tab => tab.getAttribute('aria-selected')), ['true', 'false'])
+
+    const npmPanel = doc.getElementById('start-panel-npm')
+    const archivePanel = doc.getElementById('start-panel-archive')
+    assert.ok(npmPanel && archivePanel, 'Both npm and archive panels exist on home page')
+
+    const npmSteps = elements(npmPanel.getElementsByClassName('home-steps')[0], 'li')
+    assert.equal(npmSteps.length, 3, 'Three npm installation steps')
+    assert.match(npmSteps[0].textContent, /@jadense\/dsh-science/)
+    assert.match(npmSteps[1].textContent, prefix ? /Add plugin.*Enable now/ : /添加插件.*立即启用/)
+    assert.match(npmSteps[2].textContent, prefix ? /Start a conversation.*research mode/i : /开启对话.*科研模式/)
+    const npmActions = hrefs(npmPanel.getElementsByClassName('home-actions')[0])
+    assert.deepEqual(npmActions, ['https://www.npmjs.com/package/@jadense/dsh-science', 'install.html'])
+
+    const archiveSteps = elements(archivePanel.getElementsByClassName('home-steps')[0], 'li')
+    assert.equal(archiveSteps.length, 3, 'Three archive installation steps')
+    assert.match(archiveSteps[0].textContent, /\.tgz/)
+    assert.match(archiveSteps[1].textContent, prefix ? /Add plugin.*Enable now/ : /添加插件.*立即启用/)
+    assert.match(archiveSteps[2].textContent, prefix ? /Start a conversation.*research mode/i : /开启对话.*科研模式/)
+    const archiveActions = hrefs(archivePanel.getElementsByClassName('home-actions')[0])
+    assert.equal(archiveActions.length, 2)
+    assert.match(archiveActions[0], /\/releases\/download\/.*\.tgz$/)
+    assert.equal(archiveActions[1], 'install.html#archive')
+
     assert.doesNotMatch(start.textContent, /PowerShell|dsh plugin|终端/i)
-    const actions = hrefs(start.getElementsByClassName('home-actions')[0])
-    assert.equal(actions.length, 2)
-    assert.match(actions[0], /\/releases\/download\/.*\.tgz$/)
-    assert.equal(actions[1], 'install.html')
     assert.match(start.textContent, /\$DSH_HOME\/jadense\//)
     assert.ok(hrefs(start).includes('guide.html#faq'), 'Link to local storage locations')
 
     const installPage = parse(await source(prefix + 'install.html'), 'text/html')
-    const windowsDesktop = installPage.getElementById('desktop-windows')
-    assert.match(windowsDesktop.textContent, prefix ? /Add plugin/i : /添加插件/)
-    assert.doesNotMatch(windowsDesktop.textContent, /dsh plugin --profile desktop add/)
+    const methodButtons = elements(installPage, 'button').filter(btn => btn.getAttribute('data-choice') === 'method')
+    assert.deepEqual(methodButtons.map(btn => btn.textContent.trim()), prefix ? ['Via npm', 'Via archive'] : ['通过 npm', '通过压缩包'])
+    const windowsNpm = installPage.getElementById('desktop-windows')
+    const windowsArchive = installPage.getElementById('archive-desktop-windows')
+    assert.match(windowsNpm.textContent, prefix ? /Add plugin.*@jadense\/dsh-science/is : /添加插件.*@jadense\/dsh-science/s)
+    assert.doesNotMatch(windowsNpm.textContent, /dsh plugin --profile desktop add/)
+    assert.match(windowsArchive.textContent, prefix ? /\.tgz.*Add plugin/is : /\.tgz.*添加插件/s)
+    assert.doesNotMatch(windowsArchive.textContent, /dsh plugin --profile desktop add/)
+    const macNpm = installPage.getElementById('desktop-macos')
+    const macArchive = installPage.getElementById('archive-desktop-macos')
+    assert.match(macNpm.textContent, /dsh plugin --profile desktop add @jadense\/dsh-science/)
+    assert.doesNotMatch(macNpm.textContent, /\.tgz/)
+    assert.match(macArchive.textContent, /dsh plugin --profile desktop add "\$PWD\/jadense-dsh-science-.*\.tgz"/)
   })
 }
 

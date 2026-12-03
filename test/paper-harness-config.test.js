@@ -24,7 +24,7 @@ test('目录契约：包含 5 大科研阶段分组、13 项职责正交论文�
   for (const sk of PAPER_SKILLS) {
     assert.ok(!seenIds.has(sk.id), `重复技能 ID: ${sk.id}`)
     seenIds.add(sk.id)
-    assert.match(sk.slashTrigger, /^\/paper-[a-z0-9-]+$/)
+    assert.match(sk.slashTrigger, /^\/jds-[a-z0-9-]+$/)
     assert.ok(!seenSlashes.has(sk.slashTrigger))
     seenSlashes.add(sk.slashTrigger)
     assert.ok(sk.mentionTrigger.startsWith('@'))

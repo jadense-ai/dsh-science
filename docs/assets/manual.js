@@ -3,53 +3,75 @@
   const wizard = document.querySelector('[data-install-wizard]');
   if (wizard) {
     const platform = navigator.userAgentData?.platform || navigator.platform || '';
+    let method = 'npm';
     let system = /mac/i.test(platform) ? 'macos' : /linux/i.test(platform) ? 'linux' : 'windows';
     let profile = system === 'linux' ? 'web' : 'desktop';
     const filters = wizard.querySelector('[data-filters]');
     const choices = [...filters.querySelectorAll('button')];
+    const groups = [...wizard.querySelectorAll('[data-method-group]')];
     const variants = [...wizard.querySelectorAll('[data-variant]')];
     const languageLink = document.querySelector('[data-language]');
 
+    function currentHash() {
+      return (method === 'archive' ? 'archive-' : '') + profile + '-' + system;
+    }
+
     function updateSelection() {
       for (const button of choices) {
-        const activeValue = button.dataset.choice === 'profile' ? profile : system;
+        const activeValue = button.dataset.choice === 'method' ? method
+          : button.dataset.choice === 'profile' ? profile : system;
         button.setAttribute('aria-pressed', String(button.value === activeValue));
       }
-      for (const panel of variants) {
-        panel.hidden = panel.dataset.system !== system || panel.dataset.profile !== profile;
+      for (const group of groups) {
+        group.hidden = group.dataset.methodGroup !== method;
       }
-      if (languageLink) languageLink.hash = profile + '-' + system;
+      for (const panel of variants) {
+        panel.hidden = panel.dataset.method !== method || panel.dataset.system !== system || panel.dataset.profile !== profile;
+      }
+      if (languageLink) languageLink.hash = currentHash();
     }
 
     function readInstallAnchor() {
-      const target = variants.find(panel => panel.id && '#' + panel.id === location.hash);
-      if (target) {
-        profile = target.dataset.profile;
-        system = target.dataset.system;
+      const rawHash = location.hash.slice(1);
+      if (rawHash === 'npm' || rawHash === 'archive') {
+        method = rawHash;
+      } else {
+        const target = variants.find(panel => panel.id && panel.id === rawHash);
+        if (target) {
+          method = target.dataset.method || 'npm';
+          profile = target.dataset.profile;
+          system = target.dataset.system;
+        }
       }
       updateSelection();
     }
 
+    wizard.classList.add('is-ready');
     filters.hidden = false;
     for (const button of choices) {
       button.addEventListener('click', () => {
-        if (button.dataset.choice === 'profile') profile = button.value;
+        if (button.dataset.choice === 'method') method = button.value;
+        else if (button.dataset.choice === 'profile') profile = button.value;
         else system = button.value;
-        // An explicit command anchor should still identify the selected combination on reload.
-        if (variants.some(panel => panel.id && '#' + panel.id === location.hash)) {
-          history.replaceState(null, '', '#' + profile + '-' + system);
+        // An explicit command or method anchor should still identify the selected combination on reload.
+        const rawHash = location.hash.slice(1);
+        if (rawHash === 'npm' || rawHash === 'archive' || variants.some(panel => panel.id && panel.id === rawHash)) {
+          history.replaceState(null, '', '#' + currentHash());
         }
         updateSelection();
       });
     }
-    wizard.querySelector('[data-use-web]').addEventListener('click', event => {
-      event.preventDefault();
-      profile = 'web';
-      system = 'linux';
-      history.replaceState(null, '', '#web-linux');
-      updateSelection();
-      choices.find(button => button.value === 'web').focus();
-    });
+    for (const useWebLink of wizard.querySelectorAll('[data-use-web]')) {
+      useWebLink.addEventListener('click', event => {
+        event.preventDefault();
+        method = useWebLink.dataset.useWeb || method;
+        profile = 'web';
+        system = 'linux';
+        history.replaceState(null, '', '#' + currentHash());
+        updateSelection();
+        choices.find(button => button.value === 'web').focus();
+      });
+    }
     readInstallAnchor();
     window.addEventListener('hashchange', readInstallAnchor);
   }

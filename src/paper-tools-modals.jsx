@@ -2,11 +2,9 @@
 // 1. PaperHarnessBanner：轻盈、均衡、硬核预设与高级配置入口；
 // 2. PaperPreferencesModal：精炼管理常规检查项与「结果待填」开关；
 // 3. PaperSkillDetailModal：13 项论文技能各自的详情弹窗；
-// 4. SlidesToolSettingsModal：「科研PPT（/slides-sci）」工具配置弹窗。
 
 import React, { useId, useState } from 'react'
 import { Button, Modal } from '@deepseek-ai/dsh-client-ui-primitives'
-import { ChoiceMenu } from './panel-controls.jsx'
 import {
   PAPER_ENHANCEMENT_MODULES,
   PAPER_HARNESS_PRESETS,
@@ -330,7 +328,7 @@ export function PaperSkillDetailModal({
           <div className="jds-scholar-master-info">
             <div className="jds-scholar-master-title">
               <strong>{skillSpec.title}</strong>
-              <code className="jds-tool-id-pill">{skillSpec.id}</code>
+              <code className="jds-tool-id-pill">{skillSpec.name}</code>
               <span className={skill.enabled ? 'jds-tool-status-pill is-jade' : 'jds-tool-status-pill is-neutral'}>
                 {skill.enabled
                   ? (skill.invocationMode === 'manual' ? '已启用 · 仅指令唤起' : '已启用 · 智能按需')
@@ -466,155 +464,6 @@ export function PaperSkillDetailModal({
               </li>
             ))}
           </ul>
-        </div>
-
-        <div className="jds-actions jds-tool-placeholder-actions">
-          <Button size="sm" variant="outline" onClick={onClose}>
-            关闭
-          </Button>
-        </div>
-      </div>
-    </Modal>
-  )
-}
-
-/**
- * 「科研PPT（/slides-sci）」工具配置弹窗。
- */
-export function SlidesToolSettingsModal({
-  open,
-  onClose,
-  config,
-  busy,
-  onUpdateConfig,
-}) {
-  const [copied, setCopied] = useState(false)
-  const cfg = config || {
-    skillName: 'slides-sci',
-    slashTrigger: '/slides-sci',
-    skillEnabled: true,
-    defaultThemeId: 'academic-clean',
-    defaultTemplateId: '',
-    templates: [],
-    themes: [
-      { id: 'academic-clean', name: '清雅学术（Academic Clean）' },
-      { id: 'defense-navy', name: '学位答辩深蓝（Defense Navy）' },
-      { id: 'competition-swiss', name: '竞赛路演网格（Competition Swiss）' },
-      { id: 'grant-crimson', name: '基金汇报绛红（Grant Crimson）' },
-    ],
-  }
-
-  const enabled = cfg.skillEnabled !== false
-  const templates = Array.isArray(cfg.templates) ? cfg.templates : []
-  const themes = Array.isArray(cfg.themes) ? cfg.themes : []
-
-  const templateOptions = [
-    ['', '不指定（默认使用下方内置主题）'],
-    ...templates.map(t => [t.templateId, `${t.name}（${t.slideSize?.aspect || '16:9'}）`]),
-  ]
-  const themeOptions = themes.map(t => [t.id, t.name])
-
-  async function copyTrigger() {
-    const token = cfg.slashTrigger || '/slides-sci'
-    try {
-      await navigator.clipboard?.writeText(token)
-      setCopied(true)
-      showToast({ id: 'slides-trigger-copy', tone: 'success', text: `已复制 ${token}` })
-      setTimeout(() => setCopied(false), 1800)
-    } catch {
-      showToast({ id: 'slides-trigger-copy', tone: 'info', text: `在对话中输入 ${token} 即可启用` })
-    }
-  }
-
-  return (
-    <Modal
-      open={open}
-      onClose={onClose}
-      title="科研PPT"
-      description="配置 /slides-sci 的技能开关、默认母版与默认主题。"
-      closeLabel="关闭科研PPT设置"
-      className="jds-modal jds-tool-detail-modal jds-slides-tool-modal"
-    >
-      <div className="jds-plotfig-tool-body">
-        <div className="jds-scholar-master-bar">
-          <div className="jds-scholar-master-info">
-            <div className="jds-scholar-master-title">
-              <strong>科研PPT技能</strong>
-              <code className="jds-tool-id-pill">{cfg.skillName || 'slides-sci'}</code>
-              <span className={enabled ? 'jds-tool-status-pill is-jade' : 'jds-tool-status-pill is-neutral'}>
-                {enabled ? '已启用 /slides-sci' : '已停用'}
-              </span>
-            </div>
-            <p className="jds-muted jds-tabular">
-              {templates.length > 0
-                ? `已导入 ${templates.length} 套高校/机构 .pptx 母版 · 内置 ${themes.length} 套主题`
-                : `内置 ${themes.length} 套学术主题（可在对话右侧「科研PPT」面板导入学校 .pptx/.potx 母版）`}
-            </p>
-          </div>
-          <div className="jds-scholar-master-actions">
-            <InlineSwitch
-              checked={enabled}
-              disabled={busy}
-              label="启用科研PPT技能"
-              onChange={next =>
-                void onUpdateConfig(
-                  { skillEnabled: next },
-                  next ? '已启用 /slides-sci 科研PPT技能' : '已停用 /slides-sci 科研PPT技能',
-                )
-              }
-            />
-          </div>
-        </div>
-
-        {templates.length > 0 && (
-          <div className="jds-plotfig-setting-row">
-            <div className="jds-plotfig-setting-copy">
-              <div className="jds-plotfig-setting-label">默认高校/机构母版</div>
-              <p className="jds-muted">新建答辩或组会 PPT 且未指定模板时优先套用此母版，保留校徽与安全内容区。</p>
-            </div>
-            <div className="jds-plotfig-setting-control">
-              <ChoiceMenu
-                label="默认演示母版"
-                value={cfg.defaultTemplateId || ''}
-                options={templateOptions}
-                change={val => void onUpdateConfig({ defaultTemplateId: val }, '已更新默认母版')}
-              />
-            </div>
-          </div>
-        )}
-
-        <div className="jds-plotfig-setting-row">
-          <div className="jds-plotfig-setting-copy">
-            <div className="jds-plotfig-setting-label">默认内置主题</div>
-            <p className="jds-muted">未使用外部 .pptx 母版时采用此学术版式，支持按学校主题色衍生。</p>
-          </div>
-          <div className="jds-plotfig-setting-control">
-            <ChoiceMenu
-              label="默认内置主题"
-              value={cfg.defaultThemeId || 'academic-clean'}
-              options={themeOptions}
-              change={val => void onUpdateConfig({ defaultThemeId: val }, '已更新默认主题')}
-            />
-          </div>
-        </div>
-
-        <div className="jds-lit-guide-box">
-          <div className="jds-lit-guide-head">
-            <span className="jds-plotfig-setting-label">对话中唤起</span>
-            <span className="jds-muted">按需启用</span>
-          </div>
-          <div className="jds-lit-gesture-row">
-            <button
-              type="button"
-              className={copied ? 'jds-lit-gesture-chip is-copied' : 'jds-lit-gesture-chip'}
-              onClick={() => void copyTrigger()}
-            >
-              <code>{cfg.slashTrigger || '/slides-sci'}</code>
-              <span className="jds-lit-gesture-icon">
-                {copied ? <CheckSmallIcon /> : <CopySmallIcon />}
-              </span>
-            </button>
-          </div>
         </div>
 
         <div className="jds-actions jds-tool-placeholder-actions">

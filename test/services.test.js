@@ -10,7 +10,59 @@ import { join } from 'node:path'
 import { zipSync, strToU8 } from 'fflate'
 import { installSkill, transfer } from '../src/files.js'
 import { queryScholar } from '../src/scholar.js'
-import { Services, registerTools } from '../src/services.js'
+import { Services, registerTools, sidebarMethods } from '../src/services.js'
+
+test('旧名兼容不抢占第三方技能，碰撞回合静默后可继续原工作流', async t => {
+  const home = await mkdtemp(join(tmpdir(), 'jds-command-turns-'))
+  t.after(() => rm(home, { recursive: true, force: true }))
+  const session = { id: 'command-turns', cwd: home }
+  const commands = [
+    ['scholar', 'jds-search', 'scholar-search', 'jadense-scholar'],
+    ['literature', 'jds-library', 'literature-manage', 'jadense-literature'],
+    ['plotfig', 'jds-figure', 'plotfig-sci', 'jadense-plotfig'],
+    ['slides', 'jds-slides', 'slides-sci', 'jadense-slides'],
+  ]
+  const canonical = commands.map(([, name, , provider]) => ({ name, provider }))
+  let catalog = canonical
+  const preSteps = []
+  const ctx = {
+    skills: { snapshot: async () => ({ complete: true, skills: catalog }) },
+    on(event, fn) { if (event === 'agent/pre-step') preSteps.push(fn) },
+  }
+  const services = new Services(ctx, {}, home)
+  services.installHarness()
+  await services.literature.saveConfig({ autoOpen: false })
+  const agent = { session }
+  const messages = []
+  async function turn(content) {
+    messages.push({ role: 'user', source: { kind: 'user' }, content })
+    for (const preStep of preSteps) await preStep({ agent, messages }, async () => {})
+  }
+  async function expectWorkflows(active) {
+    for (const [service] of commands) {
+      const { policy, context } = await services[service].buildPromptBlocks(session)
+      assert.equal(Boolean(policy && context), active, service)
+    }
+    assert.equal((await services.literature.checkGlobalAccess(session)).allowed, active)
+  }
+  const oldPrompt = commands.map(([, , oldName]) => '/' + oldName).join(' ')
+  await turn(oldPrompt)
+  await expectWorkflows(true)
+
+  const foreign = commands.map(([, , name]) => ({ name, provider: 'project' }))
+  catalog = canonical.concat(foreign)
+  await turn(oldPrompt)
+  await expectWorkflows(false)
+  assert.equal((await services.plotfig.getSessionPlotfigState(session)).enabled, true)
+  await turn('继续之前的科研工作')
+  await expectWorkflows(true)
+
+  catalog = canonical.map(({ name }) => ({ name, provider: 'project' }))
+  await turn(canonical.map(({ name }) => '/' + name).join(' '))
+  await expectWorkflows(false)
+  await turn('@文献管理 整理收藏夹')
+  assert.equal((await services.literature.checkGlobalAccess(session)).allowed, true)
+})
 
 test('用户侧检索、分页与摘要补全共用用户凭据及网络出口', async (t) => {
   const calls = []
@@ -416,7 +468,7 @@ test('路径穿越与目录连接不能绕过保存根；网络等待期间替�
   assert.deepEqual(await readdir(elsewhere), [])
 })
 
-test('注册 13 项受控核心工具（含论文台账/审计、科研插图与科研演示），且文献库 RPC 严格校验原生 DSH 工作区边界并容忍未知附加字段', async (t) => {
+test('科研演示仅注册 Agent 工具，文献库 RPC 校验工作区边界并容忍未知附加字段', async (t) => {
   const tmp = await realpath(await mkdtemp(join(tmpdir(), 'dsh-slim-guard-')))
   t.after(() => rm(tmp, { recursive: true, force: true }))
   const authorizedWs = join(tmp, 'authorized-ws')
@@ -433,6 +485,7 @@ test('注册 13 项受控核心工具（含论文台账/审计、科研插图与
   }
   const services = new Services(ctx, {}, home)
   registerTools(ctx, services)
+  assert.ok(['slides', 'slidesConfig', 'saveSlidesConfig'].every(method => !sidebarMethods.includes(method)))
 
   assert.deepEqual([...tools.keys()].sort(), [
     'jadense_cloud_files',
@@ -446,7 +499,6 @@ test('注册 13 项受控核心工具（含论文台账/审计、科研插图与
     'jadense_plotfig_generate',
     'jadense_search_skills',
     'jadense_slides_deck',
-    'jadense_slides_template',
     'queryScholar',
   ])
 

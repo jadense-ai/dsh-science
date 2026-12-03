@@ -1,11 +1,13 @@
 // 攻玉论文全流程 Harness 技能目录、分组元数据与四层可控开关契约（纯 JS 零 Node 依赖，供 Host 与前端设置页共用）。
 
+import { SCIENCE_COMMAND_BY_ID } from './science-commands.js'
+
 export const PAPER_SKILL_PROVIDER = 'jadense-paper-harness'
 export const PAPER_SKILL_SOURCE = 'bundled'
 export const PAPER_SKILL_BASE_RANK = 560
 
 /**
- * 「设置 → 工具管理」5 大科研阶段分组（统合全部 17 项内置工具：已有 4 项 + 新增 13 项论文技能）。
+ * 「设置 → 工具管理」5 大科研阶段分组（共 16 项可配置工具）。
  */
 export const TOOL_STAGE_GROUPS = [
   {
@@ -26,7 +28,7 @@ export const TOOL_STAGE_GROUPS = [
   },
   {
     id: 'visuals-slides',
-    title: '科研视觉与演示汇报',
+    title: '科研绘图',
   },
 ]
 
@@ -187,14 +189,13 @@ export const PAPER_PRESET_MAP = Object.freeze(
 )
 
 /**
- * 13 项职责正交的内置论文技能目录（各自拥有独立 /paper-* 指令、@中文唤起词、单一交付契约与关联模块开关）。
+ * 13 项职责正交的内置论文技能目录（各自拥有独立 /jds-* 指令、@中文唤起词、单一交付契约与关联模块开关）。
  */
 export const PAPER_SKILLS = [
   {
     id: 'paper-xray',
     groupId: 'literature-reading',
     title: '论文推理拆解',
-    slashTrigger: '/paper-xray',
     mentionTrigger: '@论文拆解',
     aliases: ['@论文精读', '@X-Ray拆解'],
     defaultEnabled: true,
@@ -211,14 +212,13 @@ export const PAPER_SKILLS = [
       { title: '关键公式数值演算', detail: '用小规模具体数字逐步算出核心公式，直观理解每项含义。' },
       { title: '图表细节与局限核对', detail: '检查误差范围、坐标轴尺度与适用边界，避免过度解读结论。' },
     ],
-    examplePrompt: '/paper-xray 请结合本地文献库精读这篇论文，梳理核心方法、消融实验结论，并用简单数值演算关键公式。',
+    example: '请结合本地文献库精读这篇论文，梳理核心方法、消融实验结论，并用简单数值演算关键公式。',
     keywords: ['论文拆解', '精读', 'xray', 'paper-xray', '公式推导', '消融', '@论文拆解'],
   },
   {
     id: 'paper-card',
     groupId: 'literature-reading',
     title: '精读卡片与双语导读',
-    slashTrigger: '/paper-card',
     mentionTrigger: '@精读卡片',
     aliases: ['@双语导读', '@论文卡片'],
     defaultEnabled: true,
@@ -235,14 +235,13 @@ export const PAPER_SKILLS = [
       { title: '术语统一的双语导读', detail: '保留原始公式与图表编号，全文统一专业术语译法。' },
       { title: '同步保存至文献库', detail: '可将生成的精读卡归档并同步写入对应文献笔记。' },
     ],
-    examplePrompt: '/paper-card 请为这篇论文生成带原页引用的结构化精读卡，并同步保存到文献库笔记。',
+    example: '请为这篇论文生成带原页引用的结构化精读卡，并同步保存到文献库笔记。',
     keywords: ['精读卡片', '双语导读', '全文翻译', '笔记', 'paper-card', 'reader', '@精读卡片'],
   },
   {
     id: 'paper-exemplar',
     groupId: 'literature-reading',
     title: '顶刊写作范式提炼',
-    slashTrigger: '/paper-exemplar',
     mentionTrigger: '@写作范式',
     aliases: ['@范文提炼'],
     defaultEnabled: true,
@@ -258,14 +257,13 @@ export const PAPER_SKILLS = [
       { title: '课题与个人双层收藏', detail: '支持存入当前课题或个人通用范文库，按章节按需检索。' },
       { title: '隔离原句防止照搬', detail: '只总结行文逻辑与常用句型框架，明确排除原文专有表述与成句。' },
     ],
-    examplePrompt: '/paper-exemplar 请分析这篇论文 Introduction 从研究缺口过渡到核心方法的段落写法，提炼为范式卡加入个人范文库。',
+    example: '请分析这篇论文 Introduction 从研究缺口过渡到核心方法的段落写法，提炼为范式卡加入个人范文库。',
     keywords: ['写作范式', '范文', '句式', '模仿结构', 'exemplar', 'paper-exemplar', '@写作范式'],
   },
   {
     id: 'paper-ideate',
     groupId: 'ideation-proposal',
     title: '选题构思与概念评审',
-    slashTrigger: '/paper-ideate',
     mentionTrigger: '@选题构思',
     aliases: ['@选题评审'],
     defaultEnabled: true,
@@ -281,14 +279,13 @@ export const PAPER_SKILLS = [
       { title: '早期评估不苛求完整数据', detail: '针对初步想法重点审视问题价值与方法逻辑，不因尚无实验表简单否定。' },
       { title: '结合文献查新界定边界', detail: '配合多源文献检索排查相近工作，评估现有思路能支撑的结论范围。' },
     ],
-    examplePrompt: '/paper-ideate 请评审以下两个研究选题的新颖性与逻辑自洽性并排序，指出各自最可能被拒的关键问题。',
+    example: '请评审以下两个研究选题的新颖性与逻辑自洽性并排序，指出各自最可能被拒的关键问题。',
     keywords: ['选题', '构思', '创新点', 'idea', 'paper-ideate', '概念评审', '查新', '@选题构思'],
   },
   {
     id: 'paper-proposal',
     groupId: 'ideation-proposal',
     title: '实验设计与开题方案',
-    slashTrigger: '/paper-proposal',
     mentionTrigger: '@实验与开题',
     aliases: ['@开题报告', '@实验设计'],
     defaultEnabled: true,
@@ -304,14 +301,13 @@ export const PAPER_SKILLS = [
       { title: '样本量与统计方案规划', detail: '提前明确独立样本定义、误差指标与统计检验方式。' },
       { title: '结构化开题报告起草', detail: '先梳理研究问题、文献脉络、技术路线与风险预案，再成稿正文。' },
     ],
-    examplePrompt: '/paper-proposal 请根据当前课题的研究假设设计主实验、消融对照与稳健性检验方案，并规划结果表结构（不要虚构实验数值）。',
+    example: '请根据当前课题的研究假设设计主实验、消融对照与稳健性检验方案，并规划结果表结构（不要虚构实验数值）。',
     keywords: ['实验设计', '消融实验', '开题报告', '研究方案', 'proposal', 'paper-proposal', '@实验与开题'],
   },
   {
     id: 'paper-write',
     groupId: 'writing-typesetting',
     title: '论文分节起草',
-    slashTrigger: '/paper-write',
     mentionTrigger: '@论文起草',
     aliases: ['@论文写作'],
     defaultEnabled: true,
@@ -327,14 +323,13 @@ export const PAPER_SKILLS = [
       { title: '正文、图注与补充材料分工', detail: '突出核心发现与关键支撑，将次要稳健性细节合理归入图注或补充材料。' },
       { title: '先写清逻辑再精简篇幅', detail: '优先保证推理链条完整，再按目标期刊字数要求压缩冗余铺垫。' },
     ],
-    examplePrompt: '/paper-write 请基于当前工作区的实验结果与本地文献库，统一关键术语后起草 Introduction 与 Results 核心小节。',
+    example: '请基于当前工作区的实验结果与本地文献库，统一关键术语后起草 Introduction 与 Results 核心小节。',
     keywords: ['论文起草', '论文写作', '写摘要', '写引言', '写讨论', 'writing', 'paper-write', '@论文起草'],
   },
   {
     id: 'paper-polish',
     groupId: 'writing-typesetting',
     title: '学术润色与中译英',
-    slashTrigger: '/paper-polish',
     mentionTrigger: '@论文润色',
     aliases: ['@学术翻译', '@去AI味'],
     defaultEnabled: true,
@@ -350,14 +345,13 @@ export const PAPER_SKILLS = [
       { title: '清理套话与过度铺垫', detail: '删去空洞起手句、生硬连接词与冗余辩解，让论述更直接清晰。' },
       { title: '地道中译英与篇幅压缩', detail: '摆脱逐字直译，按英文期刊行文习惯重组句子，支持按比例压缩字数。' },
     ],
-    examplePrompt: '/paper-polish 请将以下中文方法与实验讨论译为自然流畅的学术英文，保持全部数值、公式与结论分寸不变。',
+    example: '请将以下中文方法与实验讨论译为自然流畅的学术英文，保持全部数值、公式与结论分寸不变。',
     keywords: ['论文润色', '润色', '中译英', '翻译', '去AI味', 'humanization', '降重压缩', 'polish', 'paper-polish', '@论文润色'],
   },
   {
     id: 'paper-docx',
     groupId: 'writing-typesetting',
     title: 'Word 合规排版导出',
-    slashTrigger: '/paper-docx',
     mentionTrigger: '@论文排版',
     aliases: ['@论文转Word'],
     defaultEnabled: true,
@@ -373,14 +367,13 @@ export const PAPER_SKILLS = [
       { title: '学术三线表与高清插图', detail: '自动生成标准学术三线表，嵌入工作区与绘图库插图及题注。' },
       { title: '多套引文格式与高校模板', detail: '内置 GB/T 7714、Nature、IEEE、APA 格式，可保留学校模板封面并写入正文。' },
     ],
-    examplePrompt: '/paper-docx 请将当前工作区的 manuscript.md 与 references.bib 按中文学位论文规范（GB/T 7714 引文 + 三线表 + 原生公式）导出为 Word 文档。',
+    example: '请将当前工作区的 manuscript.md 与 references.bib 按中文学位论文规范（GB/T 7714 引文 + 三线表 + 原生公式）导出为 Word 文档。',
     keywords: ['论文排版', '转Word', 'docx', '学位论文', '三线表', '公式', 'GB/T 7714', 'paper-docx', 'paper2word', '@论文排版'],
   },
   {
     id: 'paper-refs',
     groupId: 'audit-review-rebuttal',
     title: '引文真伪与支撑核查',
-    slashTrigger: '/paper-refs',
     mentionTrigger: '@引文核查',
     aliases: ['@文献校验'],
     defaultEnabled: true,
@@ -396,14 +389,13 @@ export const PAPER_SKILLS = [
       { title: '逐项核对题录细节', detail: '交叉比对作者名单、发表年份、正式发表后的卷期页码及未引用条目。' },
       { title: '核查引文是否支撑论点', detail: '对本地文献库已有全文的引文，进一步核对原文内容是否与正文表述一致。' },
     ],
-    examplePrompt: '/paper-refs 请核查当前工作区 references.bib 与正文引用，排查失效或错配 DOI、作者遗漏和卷期页码偏差，并给出修正后的 BibTeX。',
+    example: '请核查当前工作区 references.bib 与正文引用，排查失效或错配 DOI、作者遗漏和卷期页码偏差，并给出修正后的 BibTeX。',
     keywords: ['引文核查', '参考文献校验', '假DOI', 'bibtex', 'ref-verifier', 'paper-refs', '@引文核查'],
   },
   {
     id: 'paper-audit',
     groupId: 'audit-review-rebuttal',
     title: '统计与一致性核查',
-    slashTrigger: '/paper-audit',
     mentionTrigger: '@统计与一致性',
     aliases: ['@一致性核查', '@统计审查'],
     defaultEnabled: true,
@@ -419,14 +411,13 @@ export const PAPER_SKILLS = [
       { title: '样本量与误差标注检查', detail: '检查样本量是否交代清楚独立实验单元，以及图注是否说明误差棒含义。' },
       { title: '摘要、正文与表格数字核对', detail: '逐项比对摘要数据、正文描述与结果表格中的数值是否完全一致。' },
     ],
-    examplePrompt: '/paper-audit 请对当前手稿进行全文一致性与统计规范检查，核对正文与表格中的小数位、单位、缩略语及样本量说明。',
+    example: '请对当前手稿进行全文一致性与统计规范检查，核对正文与表格中的小数位、单位、缩略语及样本量说明。',
     keywords: ['一致性核查', '统计审查', '伪重复', '样本量', '单位混用', '数值冲突', 'statistics', 'paper-audit', '@统计与一致性'],
   },
   {
     id: 'paper-review',
     groupId: 'audit-review-rebuttal',
     title: '预投稿模拟审稿',
-    slashTrigger: '/paper-review',
     mentionTrigger: '@模拟审稿',
     aliases: ['@论文审稿', '@同行评审'],
     defaultEnabled: true,
@@ -442,14 +433,13 @@ export const PAPER_SKILLS = [
       { title: '多视角独立审视', detail: '分别从研究新颖性、实验与统计方法、跨方向可读性给出具体意见。' },
       { title: '返修稿改进度对比', detail: '复审时区分「上一轮意见是否落实」与「当前稿件整体发表成熟度」。' },
     ],
-    examplePrompt: '/paper-review 请按期刊同行评审标准审阅当前手稿，给出带具体位置编号的 Major / Minor 意见与修改建议。',
+    example: '请按期刊同行评审标准审阅当前手稿，给出带具体位置编号的 Major / Minor 意见与修改建议。',
     keywords: ['模拟审稿', '预投稿评审', '审稿人', '同行评审', 'reviewer', 'paper-review', '@模拟审稿'],
   },
   {
     id: 'paper-check',
     groupId: 'audit-review-rebuttal',
     title: '投稿合规与匿名预检',
-    slashTrigger: '/paper-check',
     mentionTrigger: '@投稿预检',
     aliases: ['@双盲检查', '@合规预检'],
     defaultEnabled: true,
@@ -465,14 +455,13 @@ export const PAPER_SKILLS = [
       { title: '字数、图表与必备声明核对', detail: '统计各部分字数与图表数，检查数据可用性、伦理审批与利益冲突声明。' },
       { title: '断链与待填占位符检查', detail: '排查未闭合的图表公式引用，以及残留的 TODO、TBD 或 [待补充] 标记。' },
     ],
-    examplePrompt: '/paper-check 这篇稿件准备投双盲会议，请做投稿前检查，排查匿名信息残留、待填占位符、必备声明与引用断链。',
+    example: '这篇稿件准备投双盲会议，请做投稿前检查，排查匿名信息残留、待填占位符、必备声明与引用断链。',
     keywords: ['投稿预检', '双盲匿名', '字数检查', '数据可用性', 'Data Availability', 'submission', 'paper-check', '@投稿预检'],
   },
   {
     id: 'paper-rebuttal',
     groupId: 'audit-review-rebuttal',
     title: '审稿回复与返修闭环',
-    slashTrigger: '/paper-rebuttal',
     mentionTrigger: '@审稿回复',
     aliases: ['@返修回复', '@Rebuttal'],
     defaultEnabled: true,
@@ -488,10 +477,19 @@ export const PAPER_SKILLS = [
       { title: '逐条跟进且不编造补实验', detail: '按编号跟踪每条意见进度；尚缺新实验数据时明确标出待补项，绝不虚构结果。' },
       { title: '回复信与修订稿同步核对', detail: '改完正文后自动核对回复信中引用的修改段落、页码与图表编号是否一致。' },
     ],
-    examplePrompt: '/paper-rebuttal 请拆解这封审稿意见邮件，整理逐条返修清单，并为每位审稿人起草逐点回复框架与待补实验列表。',
+    example: '请拆解这封审稿意见邮件，整理逐条返修清单，并为每位审稿人起草逐点回复框架与待补实验列表。',
     keywords: ['审稿回复', '返修', 'rebuttal', 'response letter', 'cover letter', '大修', '小修', 'paper-rebuttal', '@审稿回复'],
   },
-]
+].map(({ example, ...spec }) => {
+  const command = SCIENCE_COMMAND_BY_ID[spec.id]
+  return {
+    ...spec,
+    name: command.name,
+    slashTrigger: command.slashTrigger,
+    examplePrompt: `${command.slashTrigger} ${example}`,
+    keywords: [...spec.keywords, command.name],
+  }
+})
 
 export const PAPER_SKILL_IDS = PAPER_SKILLS.map(s => s.id)
 export const PAPER_SKILL_MAP = Object.freeze(

@@ -112,7 +112,7 @@ function buildModuleDirectives(skillId, effectiveConfig) {
 
 const SKILL_CORE_POLICIES = {
   'paper-xray': [
-    '## 论文推理拆解准则（`/paper-xray` · X-Ray 深度精读）',
+    `## 论文推理拆解准则（\`${PAPER_SKILL_MAP['paper-xray'].slashTrigger}\` · X-Ray 深度精读）`,
     '1. **原文证据先行**：先调用 `jadense_paper_read(mode="overview")` 摸清章节与页码，再用 `pages` / `section` 实读方法、核心公式、消融表与局限小节；未读正文前严禁凭摘要猜测。',
     '2. **穿透教学顺序，还原四层内核**：',
     '   - **真实出发点与研究赌注（The Bet）**：剥离引言背景铺垫，指出前人卡在哪个具体瓶颈、作者押注的核心假设是什么、什么条件下该假设会失效；',
@@ -122,7 +122,7 @@ const SKILL_CORE_POLICIES = {
   ].join('\n'),
 
   'paper-card': [
-    '## 结构化精读卡片与双语导读准则（`/paper-card`）',
+    `## 结构化精读卡片与双语导读准则（\`${PAPER_SKILL_MAP['paper-card'].slashTrigger}\`）`,
     '1. **显式声明三态定位等级（Locator State）**：',
     '   - `page-grounded`：通过 `jadense_paper_read` 获取到真实 PDF 页码与块锚点，每条关键论断必附 `jadense-cite://` 链接；',
     '   - `structure-grounded`：输入为无页码 `.tex`/`.md`/`.docx`，按章节与图表编号精确定位，严禁伪造 `p.X` 页码；',
@@ -133,14 +133,14 @@ const SKILL_CORE_POLICIES = {
   ].join('\n'),
 
   'paper-exemplar': [
-    '## 顶刊写作范式提炼准则（`/paper-exemplar`）',
+    `## 顶刊写作范式提炼准则（\`${PAPER_SKILL_MAP['paper-exemplar'].slashTrigger}\`）`,
     '1. **学骨架不抄皮肉（Structure Over Surface Copy）**：只提炼句子承担的论证功能、段落推进节奏、证据引入方式与通用学术句干，必须显式列出 `doNotCopyPhrases`（原文专有名词、独特比喻与超过 7 词的连续原句禁区）。',
     '2. **八维写作动作拆解**：围绕 `motivation`（问题与紧迫性建立）、`gap_transition`（既有工作局限到本文切入点转折）、`mechanism_walkthrough`（复杂方法/公式直觉化解释）、`experiment_setup`（实验设计合理性交代）、`result_interpretation`（从表格数字提炼科学发现而非报流水账）、`ablation_synthesis`（模块必要性归因）、`limitation_framing`（诚实且不自毁价值的局限收束）、`abstract_compression`（高密度摘要钩子）提取结构化范式卡。',
     '3. **登记入库**：提炼完成后调用 `jadense_paper_manuscript(action="save_exemplar")` 存入当前课题（`scope="project"`）或跨课题个人范式库（`scope="global"`），写明适用章节与写作场景标签，供后续写作检索复用。',
   ].join('\n'),
 
   'paper-ideate': [
-    '## 选题构思打磨与独立概念评审准则（`/paper-ideate`）',
+    `## 选题构思打磨与独立概念评审准则（\`${PAPER_SKILL_MAP['paper-ideate'].slashTrigger}\`）`,
     '1. **严格隔离两种正交姿态（按一行路由坐标明确声明）**：',
     '   - **概念评审姿态（`mode=evaluate`）**：当用户询问“这个想法靠谱吗 / 评审这几个选题”时，扮演严苛领域审稿人，只评判问题重要性、核心洞察新颖性、机制内部自洽性与最致命拒稿点；**默认严禁因尚未跑实验或缺少跑分表扣分**（即使输入是草稿文档也聚焦概念内核），不顺手把半成品想法粉饰成好主意；',
     '   - **思路演化姿态（`mode=optimize`）**：当用户要求“打磨/深化/挽救这个方向”时，沿「具体科学痛点 → 既有方法失效的根本原因（非表面症状）→ 最小核心机制改变 → 删掉它会失去什么 → 主张强度上限」推演 1–2 条有区分度的可证伪路线。',
@@ -148,7 +148,7 @@ const SKILL_CORE_POLICIES = {
   ].join('\n'),
 
   'paper-proposal': [
-    '## 实验设计与开题方案准则（`/paper-proposal`）',
+    `## 实验设计与开题方案准则（\`${PAPER_SKILL_MAP['paper-proposal'].slashTrigger}\`）`,
     '1. **实验围绕“排除替代解释”设计，拒绝机械凑表**：',
     '   - 主实验明确评价指标、公平基线集合与适用边界；',
     '   - 每个消融项（Ablation）与敏感性实验必须写明**“该实验用于验证哪条具体因果假设、若结果无差异说明什么”**；',
@@ -157,7 +157,7 @@ const SKILL_CORE_POLICIES = {
   ].join('\n'),
 
   'paper-write': [
-    '## 论文分节起草与论证重构准则（`/paper-write`）',
+    `## 论文分节起草与论证重构准则（\`${PAPER_SKILL_MAP['paper-write'].slashTrigger}\`）`,
     '1. **动笔前双台账锁定**：起草或大改前，先调用 `jadense_paper_manuscript(action="get_state")` 读取并在必要时通过 `upsert_terms` 与 `upsert_claims` 锁定 **术语账本（Terminology Ledger）**（同一概念、模型、指标、单位全篇唯一名称，首次出现展开缩写，严禁同义词轮换）与 **主张—证据映射表**。',
     '2. **正文篇幅与 Results 8 类结果分流**：',
     '   - 将结果严格归入 8 类：`core_discovery` 与 `necessary_support` 进正文主线；`qualification` 与 `heterogeneity` 精炼入正文或图注；`robustness`、`provenance_detail`、`alternative_inference`、`edge_case` 分流至图注、Methods 或补充材料（SI）；',
@@ -167,7 +167,7 @@ const SKILL_CORE_POLICIES = {
   ].join('\n'),
 
   'paper-polish': [
-    '## 学术润色、中译英与去防御腔准则（`/paper-polish`）',
+    `## 学术润色、中译英与去防御腔准则（\`${PAPER_SKILL_MAP['paper-polish'].slashTrigger}\`）`,
     '1. **铁律：100% 严守原始科学事实与主张边界**：',
     '   - 严禁增删或篡改任何实验数值、小数精度、单位、公式符号、统计显著性与引用键（`\\cite{}` / `[@key]`）；',
     '   - 严禁静默升级或降级结论强度（如不得把 `suggests / may contribute to` 擅自改成 `demonstrates / proves`）；原稿存在事实缺失或逻辑断层时，在文稿外用简短提示卡指出，绝不编造内容填坑。',
@@ -178,7 +178,7 @@ const SKILL_CORE_POLICIES = {
   ].join('\n'),
 
   'paper-docx': [
-    '## 学术 Word 合规编译与模板排版准则（`/paper-docx`）',
+    `## 学术 Word 合规编译与模板排版准则（\`${PAPER_SKILL_MAP['paper-docx'].slashTrigger}\`）`,
     '1. **确定性纯本地编译（严禁手写临时转换脚本）**：统一通过 `jadense_paper_manuscript(action="export_docx")` 将规范化 Markdown 与 `.bib` 离线编译为 `.docx`（内置原生可双击编辑 OMML 数学/化学公式、自动编号三线表、插图题注及 `gb-t-7714` / `nature` / `ieee` / `apa` 四套引文样式）。',
     '2. **导出前规范化输入契约**：',
     '   - 检查标题层级连续不跳级（`#` → `##` → `###`），行内公式用 `$...$`，独立编号公式独占一行写 `$$...$$ {#eq:name}`，引用键写 `[@citeKey]` 并确保在 `.bib` 中存在；',
@@ -187,7 +187,7 @@ const SKILL_CORE_POLICIES = {
   ].join('\n'),
 
   'paper-refs': [
-    '## 参考文献多源真伪与支撑度核查准则（`/paper-refs`）',
+    `## 参考文献多源真伪与支撑度核查准则（\`${PAPER_SKILL_MAP['paper-refs'].slashTrigger}\`）`,
     '1. **确定性核验流水线**：调用 `jadense_paper_audit(action="verify_references")` 对工作区 `.bib` / `.ris` / 手稿文末参考文献及正文引用键执行批量核查：',
     '   - 双向完整性检查：揪出正文引用但题录缺失的未定义键、题录存在但正文未引用的悬空条目、重复文献；',
     '   - Step 2.0 假 DOI 与“张冠李戴”核查：比对多源权威记录（Crossref / OpenAlex / PubMed / arXiv / DBLP），按 🔴 `critical`（DOI 404、DOI 指向另一篇论文、第一作者错误、作者漏人、标题核心词不符、页码大偏差）、🟡 `warning`（Early Access 转正后卷期页更新、上线年与卷年差 1 年、缺期号）、✅ `verified` 分级汇总。',
@@ -196,7 +196,7 @@ const SKILL_CORE_POLICIES = {
   ].join('\n'),
 
   'paper-audit': [
-    '## 全文一致性与统计规范审查准则（`/paper-audit`）',
+    `## 全文一致性与统计规范审查准则（\`${PAPER_SKILL_MAP['paper-audit'].slashTrigger}\`）`,
     '1. **先跑纯 Node 12 轴机械清扫，再做语境复核**：',
     '   - 必须先调用 `jadense_paper_audit(action="consistency_sweep")` 获取掩码保护后的精确 1-based 行号证据（自称词与标准差缩写漂移、术语账本冲突、缩略语未展开即用或重复定义、同一指标跨段落/表格小数位精度不一致、同量异单位混用如 `35 mm` vs `3.5 cm` 且区分 `mM` vs `mm`）；',
     '   - 逐条回到原文上下文复核（排除标题大小写或语法曲折等合理变化），绝不盲目批量替换。',
@@ -207,7 +207,7 @@ const SKILL_CORE_POLICIES = {
   ].join('\n'),
 
   'paper-review': [
-    '## 预投稿模拟审稿与双计分卡复审准则（`/paper-review`）',
+    `## 预投稿模拟审稿与双计分卡复审准则（\`${PAPER_SKILL_MAP['paper-review'].slashTrigger}\`）`,
     '1. **严守“只审不改”独立审稿人红线**：',
     '   - 你的职责是独立诊断而非改稿——严禁直接重写手稿文件，也严禁一边指出漏洞一边替作者找借口开脱；',
     '   - 每条批评必须绑定稳定问题编号（如 `R1-M1`、`R2-m3`）、严重级别（`Major` / `Minor`）及手稿精确章节/行号/图表位置，写明“为何现有证据不足以支撑该主张”及“需要什么最小补充证据才能闭合”。',
@@ -217,7 +217,7 @@ const SKILL_CORE_POLICIES = {
   ].join('\n'),
 
   'paper-check': [
-    '## 投稿合规、双盲匿名与声明预检准则（`/paper-check`）',
+    `## 投稿合规、双盲匿名与声明预检准则（\`${PAPER_SKILL_MAP['paper-check'].slashTrigger}\`）`,
     '1. **调用确定性预检引擎**：首先调用 `jadense_paper_audit(action="check_submission")` 对目标手稿与 `.bib` 执行全量投稿门禁扫描。',
     '2. **五大门禁逐项出清（输出 Go / No-Go 清单）**：',
     '   - **双盲匿名安全（双盲会议/期刊必查）**：排查正文、致谢、脚注、代码链接与图表路径中残留的作者姓名、邮箱、单位简称、基金编号、本机用户名路径，以及暴露身份的自引措辞（如 `In our prior work [12]` 应改为第三人称客观引述）；',
@@ -227,7 +227,7 @@ const SKILL_CORE_POLICIES = {
   ].join('\n'),
 
   'paper-rebuttal': [
-    '## 审稿回复与返修闭环准则（`/paper-rebuttal`）',
+    `## 审稿回复与返修闭环准则（\`${PAPER_SKILL_MAP['paper-rebuttal'].slashTrigger}\`）`,
     '1. **大修 / 小修策略门禁（Decision-Type Gate）**：',
     '   - 若用户未说明编辑裁定类型（`Major Revision` / `Minor Revision` / `Reject & Resubmit` / `Conference Short Rebuttal`）且邮件中无法识别，先完成审稿意见逐条拆解与分类，同时仅对依赖整体尺度的策略部分简要确认裁定类型；',
     '   - **清晰度信号铁律**：凡审稿人问及“文中其实已经写过的内容”，一律判定为原稿位置不醒目或表述不够清晰——礼貌致谢、直接给出答案并优化原稿导引或高亮表述，严禁生硬反驳“我们在第 X 页早就写过了”。',

@@ -1,6 +1,6 @@
 // 攻玉科研文献检索服务（ScholarService）：
 // 1. 持久化管理工具启用态与 25 个文献源的开关配置（绝不落盘明文密钥，所有 Access Token 走宿主加密 ctx.credentials）；
-// 2. 通过 DSH ctx.skills 注册内置 /scholar-search 技能，结合 agent/pre-step 与 system-prompt/assemble 实现多轮会话续期且普通对话 0 字节系统提示词污染；
+// 2. 通过 DSH ctx.skills 注册内置 /jds-search 技能，结合 agent/pre-step 与 system-prompt/assemble 实现多轮会话续期且普通对话 0 字节系统提示词污染；
 // 3. 为中国知网 (CNKI) 与 Web of Science 提供本机双浏览器渠道规划（1. Agent 内置浏览器；2. Agent browser-use 接管用户浏览器，含安全只读本机环境检测）。
 import { execFile } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
@@ -8,6 +8,7 @@ import { access, mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises
 import { join, resolve } from 'node:path'
 import { getSvc } from './research-mode.js'
 import {
+  SCHOLAR_COMMAND,
   buildCnkiSearchPlan,
   buildWosSearchPlan,
   normalizeScholarSourceId,
@@ -24,6 +25,7 @@ import {
   SCHOLAR_TOKEN_BY_REF,
   SEARCH_KEYS,
 } from './scholar-catalog.js'
+import { hasScienceCommandGesture, ScienceCommandTurns } from './science-gestures.js'
 import { queryScholar } from './scholar.js'
 
 export {
@@ -36,30 +38,12 @@ export {
 export const SCHOLAR_SKILL_DESCRIPTION =
   '文献检索：本机直连 23 个全球学术数据库检索与去重排序，并通过本机浏览器会话访问中国知网 (CNKI) 与 Web of Science'
 
-const SKILL_GESTURE = /(^|\s)\/([a-z0-9]+(?:-[a-z0-9]+)*)(?=\s|$)/g
-
 export function hasScholarSkillGesture(messages, skillName = SCHOLAR_SKILL_NAME) {
-  if (!Array.isArray(messages) || !messages.length) return false
-  for (const msg of messages) {
-    if (!msg || msg.role !== 'user') continue
-    if (msg.source?.kind !== 'user') continue
-    const blocks = typeof msg.content === 'string'
-      ? [{ type: 'text', text: msg.content }]
-      : (Array.isArray(msg.content) ? msg.content : [])
-    for (const block of blocks) {
-      if (block?.type !== 'text' || typeof block.text !== 'string') continue
-      SKILL_GESTURE.lastIndex = 0
-      let match
-      while ((match = SKILL_GESTURE.exec(block.text)) !== null) {
-        if (match[2] === skillName) return true
-      }
-    }
-  }
-  return false
+  return hasScienceCommandGesture(messages, SCHOLAR_COMMAND, skillName)
 }
 
 export const SCHOLAR_SKILL_POLICY = [
-  '# 科研文献检索技能（/scholar-search）',
+  '# 科研文献检索技能（/jds-search）',
   '',
   '面向严谨学术调研、开题查新、系统综述与精准引文核验。全部网络请求均从**用户本机**直接发起，绝不经由第三方代理；知网与 Web of Science 严格使用用户本机网络环境或登录后的浏览器会话。',
   '',
@@ -103,8 +87,8 @@ export const SCHOLAR_SKILL_POLICY = [
 ].join('\n')
 
 export const SCHOLAR_SESSION_CONTINUATION_POLICY = [
-  '## 攻玉科研文献检索上下文（已在本会话通过 /scholar-search 激活）',
-  '- 继续遵循 `/scholar-search` 文献检索规范：使用 `queryScholar` 从本机直连已开启的学术数据库，按学科挑选 1–3 个最匹配来源并执行有界检索与跨源去重；严禁凭标题推断实验细节或编造 DOI/PMID/WOS 入藏号。',
+  '## 攻玉科研文献检索上下文（已在本会话通过 /jds-search 激活）',
+  '- 继续遵循 `/jds-search` 文献检索规范：使用 `queryScholar` 从本机直连已开启的学术数据库，按学科挑选 1–3 个最匹配来源并执行有界检索与跨源去重；严禁凭标题推断实验细节或编造 DOI/PMID/WOS 入藏号。',
   '- 若需检索中国知网 (`cnki`) 或 Web of Science (`wos`)，先调用 `queryScholar(action="prepare_browser_query", ...)`，再按「1. Agent 内置浏览器 → 2. 环境核验后的 browser-use 用户浏览器」在用户本机网络/登录态下执行，遇登录或验证码即暂停交由用户完成。',
 ].join('\n')
 
@@ -198,6 +182,7 @@ export class ScholarService {
     }
     this.sessionActivated = new Set()
     this.promptCache = new WeakMap()
+    this.commandTurns = new ScienceCommandTurns(SCHOLAR_COMMAND)
     this.skillInvalidators = new Set()
   }
 
@@ -545,6 +530,7 @@ export class ScholarService {
   }
 
   async buildPromptBlocks(session) {
+    if (this.commandTurns.shadowed.has(session)) return { policy: '', context: '' }
     await this.ensureLoaded()
     if (!session?.id || !this.sessionActivated.has(session.id) || this.state.skillEnabled === false) {
       return { policy: '', context: '' }
@@ -692,7 +678,7 @@ export class ScholarService {
       'agent/pre-step',
       async (payload, next) => {
         const session = payload?.agent?.session
-        if (session && hasScholarSkillGesture(payload?.messages)) {
+        if (session && await this.commandTurns.shouldActivate(scopeCtx, payload)) {
           this.activateSession(session)
         }
         return next()

@@ -3,7 +3,10 @@ import zh from './manual-zh.mjs';
 import en from './manual-en.mjs';
 
 const repository = 'https://github.com/jadense-ai/dsh-science';
+const npmPackage = '@jadense/dsh-science';
+const npmUrl = 'https://www.npmjs.com/package/@jadense/dsh-science';
 const translations = { zh, en };
+const methods = ['npm', 'archive'];
 const platforms = ['windows', 'macos', 'linux'];
 const profiles = ['desktop', 'web'];
 const storagePaths = ['$DSH_HOME/jadense/library/', 'papers/', '.jadense/papers/', '$DSH_HOME/jadense/plotfig/', '.dsh/skills/', '$DSH_HOME/skills/'];
@@ -22,6 +25,7 @@ const iconPaths = {
   copy: '<rect x="8" y="8" width="11" height="12" rx="2"/><path d="M15 8V4H4v12h4"/>',
   zoom: '<path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6"/>',
   check: '<path d="m4 12 5 5L20 6"/>',
+  external: '<path d="M6 18 18 6M7 6h11v11"/>',
 };
 function icon(name) {
   return `<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${iconPaths[name]}</svg>`;
@@ -61,25 +65,38 @@ export function renderGuide({lang, root}) {
     <article class="manual-article"><p class="manual-evidence">${t.evidence}</p>${t.chapters.map(chapter => guideSection(chapter, t, root)).join('')}</article></div></div>`;
 }
 function filterOptions(kind, values, t) {
-  return `<fieldset class="manual-filter"><legend>${kind === 'profile' ? t.host : t.system}</legend><div>${values.map(value => `<button type="button" data-choice="${kind}" value="${value}" aria-pressed="false">${t[value]}</button>`).join('')}</div></fieldset>`;
+  const legend = kind === 'method' ? t.method : kind === 'profile' ? t.host : t.system;
+  return `<fieldset class="manual-filter manual-filter--${kind}"><legend>${legend}</legend><div>${values.map(value => `<button type="button" data-choice="${kind}" value="${value}" aria-pressed="false">${t[value]}</button>`).join('')}</div></fieldset>`;
 }
-function installVariant(profile, platform, file, t) {
-  const label = `${t[profile]} · ${t[platform]}`;
-  const variant = `data-variant data-profile="${profile}" data-system="${platform}"`;
+function installVariant(method, profile, platform, file, release, t) {
+  const label = `${t[method]} · ${t[profile]} · ${t[platform]}`;
+  const prefix = method === 'archive' ? 'archive-' : '';
+  const id = `${prefix}${profile}-${platform}`;
+  const variant = `data-variant data-method="${method}" data-profile="${profile}" data-system="${platform}"`;
   if (profile === 'desktop' && platform === 'linux') {
-    return `<section class="manual-variant" id="desktop-linux" ${variant}><h3 class="manual-variant-label">${label}</h3><p>${t.linuxDesktop}</p><a class="manual-inline-link" data-use-web href="#web-linux">${t.useWeb} ${icon('arrow')}</a></section>`;
+    return `<section class="manual-variant" id="${id}" ${variant}><h3 class="manual-variant-label">${label}</h3><p>${t.linuxDesktop}</p><a class="manual-inline-link" data-use-web="${method}" href="#${prefix}web-linux">${t.useWeb} ${icon('arrow')}</a></section>`;
   }
   if (profile === 'desktop' && platform === 'windows') {
-    return `<section class="manual-variant" id="desktop-windows" ${variant}><h3 class="manual-variant-label">${label}</h3>
-      <ol class="manual-steps">${t.windowsDesktopSteps.map(([title, body]) => `<li><strong>${title}</strong><p>${body}</p></li>`).join('')}</ol></section>`;
+    if (method === 'npm') {
+      const [openStep, npmStep, chatStep] = t.windowsNpmSteps;
+      return `<section class="manual-variant" id="${id}" ${variant}><h3 class="manual-variant-label">${label}</h3>
+        <ol class="manual-steps"><li><strong>${openStep[0]}</strong><p>${openStep[1]}</p></li>
+        <li><strong>${npmStep[0]}</strong><p>${npmStep[1]}</p>${command(t.npmPkgLabel, npmPackage, t)}</li>
+        <li><strong>${chatStep[0]}</strong><p>${chatStep[1]}</p></li></ol></section>`;
+    }
+    const archiveSteps = t.windowsArchiveSteps(`${release}/${file}`, file);
+    return `<section class="manual-variant" id="${id}" ${variant}><h3 class="manual-variant-label">${label}</h3>
+      <ol class="manual-steps">${archiveSteps.map(([title, body]) => `<li><strong>${title}</strong><p>${body}</p></li>`).join('')}</ol></section>`;
   }
   const isDesktop = profile === 'desktop';
   const isWindows = platform === 'windows';
-  const archive = isWindows ? `(Resolve-Path .\\${file}).Path` : `"$PWD/${file}"`;
+  const target = method === 'npm' ? npmPackage : (isWindows ? `(Resolve-Path .\\${file}).Path` : `"$PWD/${file}"`);
   const shell = isWindows ? 'Windows PowerShell' : t[platform] + ' · Shell';
-  return `<section class="manual-variant" id="${profile}-${platform}" ${variant}><h3 class="manual-variant-label">${label}</h3>
+  const addTitle = method === 'npm' ? t.addNpm : t.add;
+  const addBody = method === 'npm' ? t.addNpmText : t.addArchiveText(`${release}/${file}`, file);
+  return `<section class="manual-variant" id="${id}" ${variant}><h3 class="manual-variant-label">${label}</h3>
     <ol class="manual-steps"><li><strong>${t.prep}</strong><p>${isDesktop ? t.macPrep : t.webPrep}</p></li>
-    <li><strong>${t.add}</strong><p>${t.addText}</p>${command(shell, `dsh plugin --profile ${profile} add ${archive}`, t)}</li>
+    <li><strong>${addTitle}</strong><p>${addBody}</p>${command(shell, `dsh plugin --profile ${profile} add ${target}`, t)}</li>
     <li><strong>${t.restart}</strong><p>${isDesktop ? t.deskRestart : t.webRestart}</p>${isDesktop ? '' : `<details class="manual-fold"><summary>npx · Web Host</summary><p>${t.npx}</p>${command('Web Host', 'npx @deepseek-ai/dsh@0.2.2-rc.5 web', t)}</details>`}</li></ol></section>`;
 }
 export function renderInstall({lang, root, version}) {
@@ -89,12 +106,12 @@ export function renderInstall({lang, root, version}) {
   const hashCommands = [`(Get-FileHash -Algorithm SHA256 .\\${file}).Hash`, 'shasum -a 256 -c SHA256SUMS', 'sha256sum -c SHA256SUMS'];
   return `<div class="manual-page manual-install" id="install">
     <header class="manual-intro manual-install-intro"><div><h1>${t.installTitle}</h1><p>${t.installIntro}</p>
-    <div class="manual-actions"><a class="manual-download" href="${release}/${file}">${icon('down')}${t.download}</a><a class="manual-outline" href="${release}/SHA256SUMS">SHA256SUMS</a></div></div>
-    <div class="manual-release"><div class="manual-release-name"><span class="manual-file-icon">${icon('file')}</span><div><strong>${t.pkg} v${version}</strong><code>@jadense/dsh-science</code></div></div>
+    <div class="manual-actions"><a class="manual-outline" href="${npmUrl}">npm · ${npmPackage} ${icon('external')}</a><a class="manual-outline" href="${release}/${file}">${icon('down')}${t.download}</a><a class="manual-outline" href="${release}/SHA256SUMS">SHA256SUMS</a></div></div>
+    <div class="manual-release"><div class="manual-release-name"><span class="manual-file-icon">${icon('file')}</span><div><strong>${t.pkg} v${version}</strong><code>${npmPackage}</code></div></div>
     <dl><div><dt>${t.compatibility}</dt><dd><code>^0.2.2-rc.3</code></dd></div><div><dt>${t.tested}</dt><dd><code>0.2.2-rc.5</code></dd></div></dl></div></header>
-    <section class="manual-wizard" data-install-wizard><div class="manual-config"><h2>${t.wizard}</h2><p>${t.wizardIntro}</p><div data-filters hidden>${filterOptions('profile', profiles, t)}${filterOptions('system', platforms, t)}</div>
+    <section class="manual-wizard" data-install-wizard><div class="manual-config"><h2>${t.wizard}</h2><p>${t.wizardIntro}</p><div data-filters hidden>${filterOptions('method', methods, t)}${filterOptions('profile', profiles, t)}${filterOptions('system', platforms, t)}</div>
     <div class="manual-host-links"><strong>${t.getHost}</strong><a href="https://www.deepseek.com/harness/">${t.hostLink} ${icon('arrow')}</a><a href="https://github.com/deepseek-ai/deepseek-harness#run">${t.webLink} ${icon('arrow')}</a></div></div>
-    <div class="manual-variants">${profiles.map(profile => platforms.map(platform => installVariant(profile, platform, file, t)).join('')).join('')}</div></section>
+    <div class="manual-variants">${methods.map(method => `<div class="manual-method-group" id="${method}" data-method-group="${method}"><p class="manual-method-heading">${t[method]}</p>${profiles.map(profile => platforms.map(platform => installVariant(method, profile, platform, file, release, t)).join('')).join('')}</div>`).join('')}</div></section>
     <div class="manual-install-content"><section><h2>${t.verify}</h2>
     <details class="manual-fold"><summary>${t.hash}</summary><p>${t.hashBody}</p>${platforms.map((platform, i) => command(t[platform], hashCommands[i], t)).join('')}</details>
     <details class="manual-fold"><summary>${t.migrate}</summary><p>${t.migrateBody}</p>${profiles.map(profile => command(t[profile], `dsh plugin --profile ${profile} remove jadense-in-dsh`, t)).join('')}</details></section>

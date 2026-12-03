@@ -1,6 +1,6 @@
 {
   "name": "@jadense/dsh-science",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "icon": "./assets/logo.svg",
   "description": "Jadense Science（攻玉科研）：面向 DeepSeek Harness 的开源科研工作台，提供双模科研模式、结构化文献库与保活学术阅读器、绘图库与可编辑科研插图、攻玉文本与生图模型算力接入",
   "license": "AGPL-3.0-only",
