@@ -8,7 +8,7 @@ import { icon } from './shared.mjs'
 
 const copy = {
   zh: {
-    groups: { 'visuals-slides': '科研绘图与演示文件' },
+    groups: { 'visuals-slides': '科研绘图与演示稿规划' },
     title: '<span>科研模式，</span><span>日常轻快、投稿严谨</span>',
     intro: '改句时快速润色，投稿前全面核查——各课题独立设定深浅，速度与严谨兼得。',
     idle: '未发表手稿留在本地处理，不向外泄露正文；切回普通项目时自动静默，不打扰日常对话。',
@@ -25,7 +25,7 @@ const copy = {
       'ideation-proposal': '评估选题可行性，把初步想法落成可验证的假设与实验方案。',
       'writing-typesetting': '紧扣证据起草与润色正文，定稿后直接离线排成规范 Word。',
       'audit-review-rebuttal': '投稿前查清引文与统计隐患，模拟审稿并逐条理顺返修回复。',
-      'visuals-slides': '在画板制作期刊插图，或在对话中用 /jds-slides 生成演示文件。',
+      'visuals-slides': '在画板制作期刊插图，用 /jds-slides 规划汇报结构并核对每页论据。',
     },
     extensions: '还可<a href="guide.html#workshop">从 GitHub 安装开源技能</a>到本课题的 <code>.dsh/skills/</code>。',
   },
@@ -57,7 +57,7 @@ const copy = {
       'ideation-proposal': 'Weigh candidate research questions and turn them into testable hypotheses and experimental plans.',
       'writing-typesetting': 'Draft evidence-backed sections, tighten wording, and export a formatted Word file offline.',
       'audit-review-rebuttal': 'Catch citation and statistical issues early, simulate peer review, and organize point-by-point replies.',
-      'visuals-slides': 'Edit scientific figures or use /jds-slides in chat to generate presentation files.',
+      'visuals-slides': 'Edit scientific figures or use /jds-slides to structure a talk and check the evidence on each slide.',
     },
     extensions: '<a href="guide.html#workshop">Install a skill from GitHub</a> in your project’s <code>.dsh/skills/</code> folder.',
   },

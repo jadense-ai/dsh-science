@@ -6,8 +6,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { compileMarkdownToDocxBytes } from '../src/paper-docx-exporter.js'
 import { PaperManuscriptStore } from '../src/paper-manuscript-store.js'
-import { parseDocxBytes } from '../src/slides-ingest.js'
-import { strFromU8, unzipSync } from '../src/slides-ooxml.js'
+import { parseDocxBytes } from '../src/paper-ingest.js'
+import { strFromU8, unzipSync } from '../src/paper-ooxml.js'
 
 // 1x1 有效透明 PNG
 const TINY_PNG = Buffer.from(
@@ -126,6 +126,20 @@ test('过程台账原地更新、返修 AUTHOR_INPUT_NEEDED 硬保护与全局/�
   const summaryLines = await store.summarizeForPrompt(workspacePath)
   assert.ok(summaryLines.some(l => l.includes('scRNA-seq')))
   assert.ok(summaryLines.some(l => l.includes('待作者补充数据 1 条')))
+})
+
+test('论文工具读取 TeX 文稿时排除已注释的草稿图', async t => {
+  const workspacePath = await mkdtemp(join(tmpdir(), 'jadense-tex-'))
+  t.after(() => rm(workspacePath, { recursive: true, force: true }))
+  await writeFile(join(workspacePath, 'paper.tex'), [
+    '\\section{Results}',
+    '% \\includegraphics{draft.png}',
+    '\\includegraphics[width=4cm]{published.png}',
+  ].join('\n'))
+  const store = new PaperManuscriptStore({ ctx: {}, dshHome: workspacePath })
+  const manuscript = await store.handle({ action: 'ingest_manuscript', workspacePath, filePath: 'paper.tex' })
+  assert.equal(manuscript.format, 'tex')
+  assert.deepEqual(manuscript.graphicsWhitelist, ['published.png'])
 })
 
 test('纯 Node 学术 Markdown + BibTeX 编译为原生 OMML .docx、4 套引文样式、高校母版注入与安全边界拦截', async t => {

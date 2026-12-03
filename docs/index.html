@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>攻玉科研 · DeepSeek Harness 本地科研工作台</title>
-<meta name="description" content="在 DeepSeek Harness 本地工作台检索 25 个学术来源，核对 PDF 原句、审查手稿、分层绘制期刊插图，并离线导出含可编辑公式的 Word 与答辩 PPT。">
+<meta name="description" content="在 DeepSeek Harness 本地工作台检索 25 个学术来源，核对 PDF 原句、审查手稿、分层绘制期刊插图，离线导出含可编辑公式的 Word 文档，并规划答辩演示稿。">
 <meta name="color-scheme" content="light dark">
 <script src="assets/theme.js"></script>
 <link rel="icon" type="image/svg+xml" href="logo.svg">
@@ -15,7 +15,7 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://jadense-ai.github.io/dsh-science/">
 <meta property="og:title" content="攻玉科研 · DeepSeek Harness 本地科研工作台">
-<meta property="og:description" content="在 DeepSeek Harness 本地工作台检索 25 个学术来源，核对 PDF 原句、审查手稿、分层绘制期刊插图，并离线导出含可编辑公式的 Word 与答辩 PPT。">
+<meta property="og:description" content="在 DeepSeek Harness 本地工作台检索 25 个学术来源，核对 PDF 原句、审查手稿、分层绘制期刊插图，离线导出含可编辑公式的 Word 文档，并规划答辩演示稿。">
 <meta property="og:image" content="https://jadense-ai.github.io/dsh-science/screenshots/citations.png">
 <meta property="og:locale" content="zh_CN">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Jadense Science","alternateName":"攻玉科研","applicationCategory":"ScienceApplication","operatingSystem":"Windows, macOS, Linux","softwareVersion":"1.0.3","inLanguage":"zh-CN","url":"https://jadense-ai.github.io/dsh-science/","codeRepository":"https://github.com/jadense-ai/dsh-science","license":"https://github.com/jadense-ai/dsh-science/blob/main/LICENSE","downloadUrl":"https://github.com/jadense-ai/dsh-science/releases/tag/v1.0.3"}</script>
@@ -91,7 +91,7 @@
             <li><strong>重排精读与引用溯源：</strong>双栏论文自动重排为单栏并支持四色高亮；文献回答直连原页段落，扫描缺字页会如实提醒。<br>
               <button type="button" class="h-citation" data-hero-cite aria-expanded="false" aria-controls="hero-reader" title="查看第 1 页原文"><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h10l4 4v14H5zM15 3v5h4M8 12h8m-8 3h7"/></svg><span>Quantum Exciton Dynamics</span><b>p.1</b><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button></li>
             <li><strong>手稿全流程与离线 Word：</strong>13 项论文技能覆盖开题、写作、术语与引文核查、模拟审稿及返修，并用 <code>/jds-docx</code> 离线导出含可编辑公式与三线表的 Word。</li>
-            <li><strong>分层科研绘图与答辩 PPT：</strong>用 <code>/jds-figure</code> 组合矢量、图表、AI 生图与代码绘图，按 183 mm 期刊栏宽逐层编辑；用 <code>/jds-slides</code> 按本次提供的学校原件制作公式可编辑的答辩 PPT。</li>
+            <li><strong>分层科研绘图与答辩 PPT：</strong>用 <code>/jds-figure</code> 组合矢量、图表、AI 生图与代码绘图，按 183 mm 期刊栏宽逐层编辑；用 <code>/jds-slides</code> 按学校模板要求规划答辩结构、安排图表并核对逐页证据。</li>
             <li><strong>科研工坊与本地优先：</strong>可按阶段切换检查档位或安装开源技能；核心读写、核查与导出均在本机离线完成，普通代码项目自动静默（0 B 注入），按需再连攻玉账号或自有生图密钥。</li>
           </ol>
           <p class="h-answer-outro">点上方页码可核对原文，或打开 <button type="button" class="h-inline-link" data-hero-scene="library" aria-expanded="false" aria-controls="hero-library">文献库</button>、<button type="button" class="h-inline-link" data-hero-scene="plot" aria-expanded="false" aria-controls="hero-plot">科研绘图</button> 与 <button type="button" class="h-inline-link" data-hero-scene="workshop" aria-expanded="false" aria-controls="hero-workshop">科研工坊</button> 预览工作台。</p>
@@ -409,7 +409,7 @@
     </div>
   </div></section>
 <section id="slides-story" class="slides-feature" aria-labelledby="slides-title"><div class="home-width">
-    <h2 id="slides-title" data-reveal>在对话中制作演示稿</h2><p>在对话中输入 <code>/jds-slides</code>，说明听众、汇报时长和材料。可以附上学校或主办方的 PowerPoint 原件，让 AI 阅读其中的要求，选择指定样页或版式。可编辑的 PPTX 和按需导出的 PDF 保存在工作区。</p>
+    <h2 id="slides-title" data-reveal>在对话中规划答辩与竞赛演示稿</h2><p>向 <code>/jds-slides</code> 说明听众、时长和模板要求。技能会帮你梳理汇报提纲、为每页选择图表和版式，再对照来源核实结论。制作 PowerPoint 文件时，DSH 可调用内置的 <code>office-pptx</code> 技能。生成 PPTX、预览页面和导出 PDF 取决于当前会话启用的本地工具。</p>
   </div></section>
 <section id="research-workflow" class="skills-feature" aria-labelledby="skills-feature-title">
     <div class="skills-layout">
@@ -465,8 +465,8 @@
         <ul><li><code>/jds-refs</code></li><li><code>/jds-audit</code></li><li><code>/jds-review</code></li><li><code>/jds-check</code></li><li><code>/jds-rebuttal</code></li></ul>
       </div>
     </details><details name="harness-stage" class="skills-entry">
-      <summary><span class="skills-stage-name">科研绘图与演示文件</span><span class="skills-stage-meta"><span class="skills-count" aria-hidden="true">2 项</span><span class="skills-disclosure" aria-hidden="true"></span></span></summary>
-      <div class="skills-description"><p>在画板制作期刊插图，或在对话中用 /jds-slides 生成演示文件。</p>
+      <summary><span class="skills-stage-name">科研绘图与演示稿规划</span><span class="skills-stage-meta"><span class="skills-count" aria-hidden="true">2 项</span><span class="skills-disclosure" aria-hidden="true"></span></span></summary>
+      <div class="skills-description"><p>在画板制作期刊插图，用 /jds-slides 规划汇报结构并核对每页论据。</p>
         <ul><li><code>/jds-figure</code></li><li><code>/jds-slides</code></li></ul>
       </div>
     </details>

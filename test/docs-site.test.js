@@ -117,7 +117,7 @@ for (const prefix of editions) {
       ['compare-title', /检索.*有据可查/, /search.*verify/i],
       ['manuscript-story', /论文写作.*Word/, /draft.*Word/i],
       ['figure-story', /科研绘图.*不重画/, /figures.*redraw/i],
-      ['slides-story', /在对话中制作演示稿/, /presentation files in chat/i],
+      ['slides-story', /在对话中规划.*演示稿/, /plan a research presentation in chat/i],
       ['research-workflow', /科研模式.*严谨/, /edits.*submission/i],
     ]
     const main = elements(doc, 'main')[0]
@@ -172,6 +172,7 @@ for (const prefix of editions) {
     for (const style of ['GB/T 7714', 'Nature']) assert.ok(word.textContent.includes(style))
     const slideChapter = doc.getElementById('slides-story')
     assert.ok(slideChapter.textContent.includes('/jds-slides'))
+    assert.match(slideChapter.textContent, prefix ? /local tools/i : /本地工具/)
     for (const ext of ['pptx', 'pdf']) assert.ok(slideChapter.textContent.toLowerCase().includes(ext))
     for (const tag of ['button', 'input', 'a']) assert.equal(elements(slideChapter, tag).length, 0)
 
@@ -357,6 +358,7 @@ test('npm packing includes the built plugin and excludes local archives and site
   const packedPaths = npmPackPaths(repo)
   assert.ok(packedPaths.includes('src/host.js'))
   assert.ok(packedPaths.includes('dist/client.js'))
+  assert.deepEqual(packedPaths.filter(file => /^(?:src|dist)\/slides-/.test(file)), ['src/slides-skill.js'])
   assert.deepEqual(packedPaths.filter(file => file.startsWith('dist/')).sort(), runtimeFiles.sort())
   assert.ok(packedPaths.every(file => !/^(?:docs|tools|test|test-results|dev)\//.test(file)))
 

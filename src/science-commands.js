@@ -1,11 +1,11 @@
 // IDs persist in settings and workspaces. Only names and slashTrigger are public commands.
-function command(id, suffix, provider) {
+function command(id, suffix, provider, legacyNames = [id]) {
   const name = `jds-${suffix}`
   return Object.freeze({
     id,
     name,
     slashTrigger: `/${name}`,
-    legacyNames: Object.freeze([id]),
+    legacyNames: Object.freeze(legacyNames),
     provider,
   })
 }
@@ -19,7 +19,7 @@ export const SCIENCE_COMMANDS = Object.freeze([
   command('scholar-search', 'search', 'jadense-scholar'),
   command('literature-manage', 'library', 'jadense-literature'),
   command('plotfig-sci', 'figure', 'jadense-plotfig'),
-  command('slides-sci', 'slides', 'jadense-slides'),
+  command('slides-sci', 'slides', 'jadense-slides', []),
   ...paperSuffixes.map(suffix => command(`paper-${suffix}`, suffix, 'jadense-paper-harness')),
 ])
 

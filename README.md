@@ -59,7 +59,7 @@
 - **公开学术检索与开源科研技能**：直接通过本机网络检索 arXiv、PubMed、Crossref、OpenAlex、Semantic Scholar 与 Google Scholar，搜到的论文可一键收入文献库；无需登录即可从 GitHub 安装文献综述筛选、统计检验、投稿前自查等开源科研技能。[科研工坊指南 →](https://jadense-ai.github.io/dsh-science/guide.html#workshop)
 - **可选连接云端算力与课题迁移**：需要时可在设置中连接[攻玉中国站](https://jadense.cn)账号，直接使用账号下的对话与生图模型、个人云盘与论文收藏，或将云端研究课题完整下载到本地电脑继续推进（支持大文件断点续传）。不连接账号完全不影响所有本地功能。[课题迁移指南 →](https://jadense-ai.github.io/dsh-science/guide.html#migration) · [完整功能介绍 →](https://jadense-ai.github.io/dsh-science/features.html)
 
-在对话中输入 `/jds-slides`，提供汇报材料、时长，以及学校或赛事要求使用的 PowerPoint 原件（如有）。AI 会读取原生版式，查看背景、标识和留白，先写下逐页视觉方案，再制作代表页、预览全稿。可编辑的 PPTX 和按需生成的 PDF 会保存到工作区。
+在对话中输入 `/jds-slides`，说明听众、时长和主要结果。技能会帮你安排讲述顺序，为每页选择论据和图表，并按学校或赛事的模板要求检查版式与可读性。制作 PowerPoint 文件时，DSH 可调用宿主内置的 `office-pptx` 技能。读取模板、制作可编辑的 PPTX、预览页面或导出 PDF 取决于当前会话启用的本地工具。
 
 ---
 

@@ -98,7 +98,7 @@ export const HELP_DSH_HABITS = [
   {
     id: 'slash-commands',
     title: '善用斜杠命令与 @显式启用：/plan · /jds-* · /jds-search · /jds-library · /jds-figure · /jds-slides · /model',
-    body: '输入框开头键入 / 可唤出原生命令：/plan 开启「先规划再执行」模式，让 AI 先列出分步方案经你确认后再动手；/jds-xray、/jds-card、/jds-exemplar、/jds-ideate、/jds-proposal、/jds-write、/jds-polish、/jds-docx、/jds-refs、/jds-audit、/jds-review、/jds-check、/jds-rebuttal 覆盖从论文精读拆解、选题开题、正文写作润色、纯本地 Word 合规排版到引文核查、模拟审稿与返修回复的 13 项正交论文工作流（可在「设置 → 工具管理 → 科研模式偏好」一键切换轻盈/均衡/硬核全局预设）；/jds-search 启动多源文献检索技能，本机直连 23 个学术库并支持通过本机浏览器访问知网与 Web of Science；@文献管理 或 /jds-library 可显式启用全局文献管理工具（可在「设置 → 工具管理 → 文献管理」设置是否对 Agent 自动开放）；/jds-figure 启用当前会话科研绘图工作流并加载可编辑期刊插图准则；/jds-slides 启用科研与竞赛 PPT 演示工作流，可按本次提供的 PowerPoint 原件选页并离线导出可编辑 .pptx；/model 切换当前会话模型；/技能名 可点名调用已安装的科研技能。',
+    body: '输入框开头键入 / 可唤出原生命令：/plan 开启「先规划再执行」模式，让 AI 先列出分步方案经你确认后再动手；/jds-xray、/jds-card、/jds-exemplar、/jds-ideate、/jds-proposal、/jds-write、/jds-polish、/jds-docx、/jds-refs、/jds-audit、/jds-review、/jds-check、/jds-rebuttal 覆盖从论文精读拆解、选题开题、正文写作润色、纯本地 Word 合规排版到引文核查、模拟审稿与返修回复的 13 项正交论文工作流（可在「设置 → 工具管理 → 科研模式偏好」一键切换轻盈/均衡/硬核全局预设）；/jds-search 启动多源文献检索技能，本机直连 23 个学术库并支持通过本机浏览器访问知网与 Web of Science；@文献管理 或 /jds-library 可显式启用全局文献管理工具（可在「设置 → 工具管理 → 文献管理」设置是否对 Agent 自动开放）；/jds-figure 启用当前会话科研绘图工作流并加载可编辑期刊插图准则；/jds-slides 帮助规划科研汇报结构、按模板选择版式并核对逐页论据；/model 切换当前会话模型；/技能名 可点名调用已安装的科研技能。',
     example: '/plan 请先梳理阅读当前目录内光谱数据并提取特征峰的分析步骤，等我确认后再执行。',
     exampleButtonLabel: '复制 /plan 示例',
   },
@@ -140,8 +140,8 @@ export const HELP_PLUGIN_CAPABILITIES = [
   },
   {
     id: 'slides-sci',
-    title: '用本次答辩或赛事的原稿制作科研 PPT（/jds-slides）',
-    body: '在对话输入 /jds-slides，说明汇报主题、时长和交付格式。可以附上学校或赛事的 .pptx / .potx 原件，请 AI 查阅样页、选择版式，结合论文与科研插图制作演示稿。AI 会把可编辑的 PPTX 和按需导出的 PDF 保存到工作区。',
+    title: '规划答辩或竞赛演示稿（/jds-slides）',
+    body: '在对话输入 /jds-slides，说明听众、时长和模板要求。技能会帮你安排每页要讲的结论、对应的图表与证据，并检查字号、对比度和来源标注。DSH 可调用内置的 office-pptx 技能处理 PowerPoint 文件。制作 PPTX、预览页面和导出 PDF 取决于当前会话启用的本地工具。',
   },
   {
     id: 'paper-harness',

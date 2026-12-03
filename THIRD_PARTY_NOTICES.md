@@ -10,7 +10,6 @@ Official build artifacts (`dist/`) include the following open-source components 
 | `pdfjs-dist` (`4.10.38`, Mozilla Foundation) | Apache-2.0 | `dist/client.js`, `dist/pdf-node.js` | `dist/LICENSE-pdfjs-dist.txt` |
 | `fflate` (Arjun Barrett) | MIT | `dist/zip.js`, `dist/client.js` | `dist/LICENSE-fflate.txt` |
 | `@xmldom/xmldom` | MIT | `dist/scholar.js`, `dist/xmldom.js` | `dist/LICENSE-xmldom.txt` |
-| `mathjax-full` (`3.2.2`, Apache-2.0 TeX→SVG offline subset) | Apache-2.0 | `dist/slides-math-svg.js` | `dist/LICENSE-mathjax-full.txt` |
 | [resvg-js 2.6.2](https://github.com/thx/resvg-js/tree/9ca058462ac529120c8cc84ddcd6fef644cc5406) (unmodified WASM) | MPL-2.0 | Offline SVG renderer | `dist/LICENSE-resvg.txt` |
 | `@jsquash/webp` and libwebp | Apache-2.0 and BSD-3-Clause | WebP decoder | `dist/LICENSE-jsquash-webp.txt`, `dist/LICENSE-libwebp.txt` |
 | Noto Sans Hans (Adobe and Google) | SIL OFL-1.1 | Offline preview fonts | `dist/LICENSE-noto.txt` |

@@ -67,6 +67,7 @@
 - **输入栏科研模式纯图标开关（`conversation.input.left`）与 `/jds-figure` 原生技能激发**：
   - **科研模式纯图标开关**（[src/mode-toggle.jsx](./src/mode-toggle.jsx) `ResearchModeToggle`）：输入栏左侧仅保留这 1 枚 `28×28px` 纯图标按钮，不常驻额外科研绘图按钮、右上状态点或外圈绿光——以图标形态与色彩直接区分三态：**自动感知**呈 120° 旋转对称的「三鱼成环」图标（科研项目激活呈 `#2FCF9E → #6CF3B4` 品牌玉绿渐变，普通项目休眠呈中性单色），**开启**呈品牌玉绿渐变三鲸玉玦 Logo，**关闭**呈柔和暗化的单色三鲸 Logo；点击弹出顶部带「科研模式」标签与右侧圆框问号帮助按钮的紧凑菜单，聚焦「自动感知 / 开启 / 关闭」三项科研 Harness 切换；
   - **科研绘图 `/jds-figure` 原生技能与生命周期钩子**（[src/plotfig-service.js](./src/plotfig-service.js)）：通过 DSH 原生 `ctx.skills` 注册内置用户可调用技能 `/jds-figure`（`userInvocable: true, modelInvocable: false`，普通会话零提示词与目录污染），用户输入 `/jds-figure` 即可当轮注入防 AI slop 科研插图准则，同时由 `agent/pre-step` 与 `system-prompt/assemble` 钩子自动激活当前会话的动态画布上下文（后续多轮迭代无需重复输入 `/jds-figure`）；图像模型供应商与攻玉账号生图目录在「设置 → 图像模型」管理，默认生图模型在「设置 → 工具管理 → 科研绘图」设定，画面风格与画幅由 AI 结合图件内容自主决策或遵循用户显式要求。
+- **对话中的 `/jds-slides`**：在斜杠命令和帮助面板中提供答辩、竞赛与科研汇报指导，围绕听众、时长、模板约束、逐页论据与视觉检查组织对话。读取模板、制作 PPTX、预览页面或导出 PDF 所需的文件操作由 DSH 当前启用且支持相应操作的本地工具完成。
 - **左侧栏全局入口（`sidebar.panellist` & `main`）**：并排注册「文献库」（`jadense-library`）与「绘图库」（`jadense-plotfig`）两个独立资产管理主视图，左侧均遵守 `--dsh-frame-leading-clearance` 避让窄窗折叠控制栏；会话切换直接遵循宿主原生左侧导航栏，不在独立界面右上角放置冗余的「返回对话」按钮。
 - **全局寿命胶囊 Toast 提示体系（`shell.overlay` & [src/toast.jsx](./src/toast.jsx)）**：借用 DeepSeek Harness 原生 `--dsw-alias-toast-*` 高对比度色彩与阴影令牌，在宿主根级 `shell.overlay` 挂载基于原生 Popover Top Layer（`popover="manual"`）的 `border-radius: 999px` 悬浮圆角胶囊提示（`ToastViewport`），支持分级停留寿命、悬停/聚焦暂停倒计时、同 ID 原位刷新及可配置语义动作按钮组。
 

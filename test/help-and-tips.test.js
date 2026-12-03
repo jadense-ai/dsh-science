@@ -54,7 +54,7 @@ test('帮助文档完整覆盖 DSH 工作台与攻玉插件五大模块，所有
 
   const validTabs = new Set(['技能库', '云存储', '账号信息'])
   const validMainPanels = new Set(['jadense-library', 'jadense-plotfig'])
-  const validRightTabs = new Set(['jadense-library', 'jadense-plotfig', 'jadense-slides', 'jadense-research', 'jadense-help'])
+  const validRightTabs = new Set(['jadense-library', 'jadense-plotfig', 'jadense-research', 'jadense-help'])
   const actions = [
     ...HELP_QUICKSTART_STEPS.map((s) => s.action).filter(Boolean),
     ...HELP_PLUGIN_CAPABILITIES.map((c) => c.action).filter(Boolean),

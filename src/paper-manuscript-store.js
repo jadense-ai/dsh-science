@@ -9,7 +9,7 @@ import { dirname, extname, isAbsolute, join, relative, resolve, sep } from 'node
 import { locations } from './files.js'
 import { atomicWriteDocxFile, compileMarkdownToDocxBytes } from './paper-docx-exporter.js'
 import { resolveSessionWorkspace } from './research-mode.js'
-import { ingestLocalFile } from './slides-ingest.js'
+import { ingestLocalFile } from './paper-ingest.js'
 
 async function atomicWriteJson(filePath, data) {
   await mkdir(dirname(filePath), { recursive: true })

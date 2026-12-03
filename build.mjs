@@ -14,7 +14,7 @@ await build({
   footer: { js: 'return module.exports;}});' },
 })
 
-// 随宿主交付固定源码的 MIT 检索核心、解包器、XML 解析器与离线 PDF/公式/预览引擎，使插件安装无需再联网解析 npm 包。
+// 随宿主交付固定源码的 MIT 检索核心、解包器、XML 解析器与离线 PDF 和绘图预览引擎，使插件安装无需再联网解析 npm 包。
 await build({
   entryPoints: {
     scholar: 'vendor/scholar/src/index.ts',
@@ -22,8 +22,6 @@ await build({
     xmldom: 'vendor/xmldom-esm.js',
     'pdf-node': 'vendor/pdf-runtime-node.js',
     'plotfig-preview-worker': 'vendor/plotfig-preview-worker.js',
-    'slides-preview-worker': 'vendor/slides-preview-worker.js',
-    'slides-math-svg': 'vendor/slides-math-svg.js',
   },
   outdir: 'dist',
   format: 'esm',
@@ -33,7 +31,7 @@ await build({
 })
 
 // 发布包随附已打包第三方依赖的许可声明。
-await Promise.all(['fflate', '@xmldom/xmldom', 'pdfjs-dist', 'mathjax-full'].map(name =>
+await Promise.all(['fflate', '@xmldom/xmldom', 'pdfjs-dist'].map(name =>
   copyFile('node_modules/' + name + '/LICENSE', 'dist/LICENSE-' + name.split('/').pop() + '.txt')))
 
 // 看图预览在独立 Node Worker 中离线运行，携带解码器和中英文字体。

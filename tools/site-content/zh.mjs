@@ -4,7 +4,7 @@ export default {
   nav: {home: '首页', features: '功能介绍', install: '安装教程', guide: '使用指南'},
   titles: {home: '攻玉科研 · DeepSeek Harness 本地科研工作台', features: '功能介绍 · 攻玉科研', install: '安装教程 · 攻玉科研', guide: '使用指南 · 攻玉科研'},
   descriptions: {
-    home: '在 DeepSeek Harness 本地工作台检索 25 个学术来源，核对 PDF 原句、审查手稿、分层绘制期刊插图，并离线导出含可编辑公式的 Word 与答辩 PPT。',
+    home: '在 DeepSeek Harness 本地工作台检索 25 个学术来源，核对 PDF 原句、审查手稿、分层绘制期刊插图，离线导出含可编辑公式的 Word 文档，并规划答辩演示稿。',
     features: '了解科研模式、结构化文献、证据溯源、八类分层科研插图，以及本地、攻玉账号和自有密钥的能力边界。',
     install: '在 DeepSeek Harness 桌面端或本机 Web Host 中通过 npm 或 .tgz 压缩包安装攻玉科研，查看各系统步骤、校验发行包或迁移旧内测版。',
     guide: '从第一篇论文开始，在九章图文指南中查阅文献、阅读、批注、绘图、科研工坊与项目迁移的操作方法。',

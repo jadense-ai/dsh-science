@@ -4,7 +4,7 @@ export default {
   nav: {home: 'Home', features: 'Features', install: 'Install', guide: 'Guide'},
   titles: {home: 'Jadense Science · A local research workspace for DeepSeek Harness', features: 'Features · Jadense Science', install: 'Install · Jadense Science', guide: 'User guide · Jadense Science'},
   descriptions: {
-    home: 'Search 25 academic sources, trace citations to the page, audit manuscripts and edit scientific figures in DeepSeek Harness. Export Word documents and research slides offline with editable equations.',
+    home: 'Search 25 academic sources, trace citations to the page, audit manuscripts and edit scientific figures in DeepSeek Harness. Export Word documents with editable equations offline and plan a research presentation.',
     features: 'Explore research mode, structured papers, traceable citations and eight layered figures. See which features run locally, use a Jadense account or accept your own image API key.',
     install: 'Install Jadense Science in DeepSeek Harness Desktop or Web Host via npm or the .tgz archive. Choose your platform, verify checksums and migrate from the beta.',
     guide: 'Follow nine illustrated chapters covering a first paper, research mode, reading, notes, figures, workshop tools and project transfers.',

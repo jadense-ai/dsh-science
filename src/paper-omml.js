@@ -1,11 +1,6 @@
-// 纯 Node.js 离线 LaTeX / mhchem 化学式 → 原生可编辑 OOXML OMML (m:oMath / m:oMathPara) 编译器。
-// 净室实现：零 TeX Live、零 Python、零外网请求，支持 PowerPoint 原生双击编辑并封装 <mc:AlternateContent> 双保险回退。
-
+// 将论文中的 LaTeX 和 mhchem 公式编译成 Word 可编辑的 OMML。
 const W_NS = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main'
 const M_NS = 'http://schemas.openxmlformats.org/officeDocument/2006/math'
-const A_NS = 'http://schemas.openxmlformats.org/drawingml/2006/main'
-const A14_NS = 'http://schemas.microsoft.com/office/drawing/2010/main'
-const MC_NS = 'http://schemas.openxmlformats.org/markup-compatibility/2006'
 
 const MAX_LATEX_LENGTH = 8000
 
@@ -113,7 +108,6 @@ const ALLOWED_OMML_TAGS = new Set([
   'm:m', 'm:mPr', 'm:mr', 'm:mcs', 'm:mc', 'm:mcPr', 'm:count', 'm:mcJc',
   'm:func', 'm:funcPr', 'm:fName', 'm:ctrlPr',
   'm:limLow', 'm:limLowPr', 'm:limUpp', 'm:limUppPr', 'm:lim',
-  'a:rPr', 'a:solidFill', 'a:srgbClr', 'a:latin', 'a:ea', 'a:cs',
   'w:rPr', 'w:rFonts', 'w:sz', 'w:szCs', 'w:color',
 ])
 
@@ -525,13 +519,11 @@ function parseLatexAst(src) {
   return parseSequence()
 }
 
-function buildRunRpr({ szHundredths, colorHex, host = 'pptx' }) {
+function buildRunRpr(fontSizePt, colorHex) {
   const cleanHex = String(colorHex || '#15202B').replace(/^#/, '').toUpperCase().slice(0, 6)
-  if (host === 'docx') {
-    const halfPt = Math.max(12, Math.round(szHundredths / 50))
-    return `<w:rPr><w:rFonts w:ascii="Cambria Math" w:hAnsi="Cambria Math" w:cs="Cambria Math"/><w:color w:val="${cleanHex}"/><w:sz w:val="${halfPt}"/><w:szCs w:val="${halfPt}"/></w:rPr>`
-  }
-  return `<a:rPr lang="en-US" sz="${szHundredths}" noProof="1"><a:solidFill><a:srgbClr val="${cleanHex}"/></a:solidFill><a:latin typeface="Cambria Math"/></a:rPr>`
+  const hundredths = Math.round(Math.max(8, Number(fontSizePt) || 20) * 100)
+  const halfPt = Math.round(hundredths / 50)
+  return `<w:rPr><w:rFonts w:ascii="Cambria Math" w:hAnsi="Cambria Math" w:cs="Cambria Math"/><w:color w:val="${cleanHex}"/><w:sz w:val="${halfPt}"/><w:szCs w:val="${halfPt}"/></w:rPr>`
 }
 
 function serializeAstNodes(nodes, ctx, inheritedStyle = null) {
@@ -646,49 +638,19 @@ export function validateOmmlXml(xml) {
   return { valid: errors.length === 0, errors }
 }
 
-/** 估算公式真实纵高与宽度包络（分式/根号/求和积分/矩阵按结构倍率放大），用于排版碰撞检查 */
-export function estimateFormulaExtent(latex, fontSizePt = 20) {
-  const expanded = expandMhchem(String(latex || ''))
-  const fontPx = Math.max(10, Number(fontSizePt) * (96 / 72))
-  const hasMatrix = /\\begin\{(?:p|b|B|v|V)?matrix\}|\\begin\{cases\}|\\begin\{aligned\}/.test(expanded)
-  const matrixRows = hasMatrix ? Math.max(2, (expanded.match(/\\\\/g) || []).length + 1) : 1
-  const hasFrac = /\\(?:d|t|c)?frac\b|\\binom\b/.test(expanded)
-  const hasNary = /\\(?:sum|prod|int|iint|iiint|oint|bigcup|bigcap)\b/.test(expanded)
-  const hasSqrt = /\\sqrt\b/.test(expanded)
-
-  let lineScale = 1.25
-  if (hasMatrix) lineScale = Math.max(lineScale, matrixRows * 1.15 + 0.35)
-  if (hasFrac) lineScale = Math.max(lineScale, 2.2)
-  if (hasNary) lineScale = Math.max(lineScale, 2.15)
-  if (hasSqrt) lineScale = Math.max(lineScale, 1.55)
-
-  const stripped = expanded
-    .replace(/\\(?:begin|end)\{[^}]+\}/g, '')
-    .replace(/\\[a-zA-Z]+/g, 'x')
-    .replace(/[{}^_\s]/g, '')
-  const approxCols = Math.max(3, hasMatrix ? Math.ceil(stripped.length / matrixRows) + 2 : stripped.length)
-  const widthPx = Math.round(approxCols * fontPx * 0.62 + 24)
-  const heightPx = Math.round(fontPx * lineScale + 12)
-  return { widthPx, heightPx, lineScale: Number(lineScale.toFixed(2)) }
-}
-
 /**
  * 将 LaTeX 或 mhchem 化学式离线编译为原生可编辑 OMML XML。
  */
-export function compileLatexToOmml(latex, { display = true, fontSizePt = 20, colorHex = '#15202B', host = 'pptx' } = {}) {
+export function compileLatexToOmml(latex, { display = true, fontSizePt = 20, colorHex = '#15202B' } = {}) {
   assertSafeLatexInput(latex)
   const trimmed = latex.trim().replace(/^\$\$|\$\$$/g, '').replace(/^\$|\$$/g, '').trim()
   if (!trimmed) throw new Error('公式内容不能为空。')
 
   const expanded = expandMhchem(trimmed)
   const ast = parseLatexAst(expanded)
-  const szHundredths = Math.round(Math.max(8, Number(fontSizePt) || 20) * 100)
-  const rPr = buildRunRpr({ szHundredths, colorHex, host })
-  const inner = serializeAstNodes(ast, { rPr, szHundredths, colorHex })
-
-  const nsAttrs = host === 'docx'
-    ? `xmlns:m="${M_NS}" xmlns:w="${W_NS}"`
-    : `xmlns:m="${M_NS}" xmlns:a="${A_NS}"`
+  const rPr = buildRunRpr(fontSizePt, colorHex)
+  const inner = serializeAstNodes(ast, { rPr })
+  const nsAttrs = `xmlns:m="${M_NS}" xmlns:w="${W_NS}"`
   const oMath = `<m:oMath ${nsAttrs}>${inner}</m:oMath>`
   const ommlXml = display
     ? `<m:oMathPara ${nsAttrs}><m:oMathParaPr><m:jc m:val="center"/></m:oMathParaPr>${oMath}</m:oMathPara>`
@@ -704,27 +666,5 @@ export function compileLatexToOmml(latex, { display = true, fontSizePt = 20, col
     expandedLatex: expanded,
     display,
     ommlXml,
-    extent: estimateFormulaExtent(expanded, fontSizePt),
   }
-}
-
-/**
- * 封装 <mc:AlternateContent> 双保险结构：
- * - mode='paragraph'：用于文本框 <a:p> 内，PowerPoint 走 <mc:Choice Requires="a14"><a14:m> 原生编辑，旧阅读器走纯文本 Fallback；
- * - mode='shape'：用于幻灯片 <p:spTree> 级，PowerPoint 走含 OMML 的 <p:sp>，WPS/Keynote/LibreOffice 走离线矢量/高分图像 <p:pic> Fallback。
- */
-export function buildAlternateContentMathXml({
-  ommlXml,
-  fallbackXml = '',
-  fallbackText = '',
-  mode = 'paragraph',
-  choiceXml = '',
-} = {}) {
-  if (mode === 'shape') {
-    if (!choiceXml) throw new Error('shape 级 AlternateContent 需要提供 choiceXml。')
-    const fb = fallbackXml || choiceXml
-    return `<mc:AlternateContent xmlns:mc="${MC_NS}"><mc:Choice xmlns:a14="${A14_NS}" Requires="a14">${choiceXml}</mc:Choice><mc:Fallback>${fb}</mc:Fallback></mc:AlternateContent>`
-  }
-  const fbRun = fallbackXml || `<a:r><a:rPr lang="en-US" sz="2000" noProof="1"/><a:t>${escapeXml(fallbackText || 'Formula')}</a:t></a:r>`
-  return `<mc:AlternateContent xmlns:mc="${MC_NS}"><mc:Choice xmlns:a14="${A14_NS}" Requires="a14"><a14:m>${ommlXml}</a14:m></mc:Choice><mc:Fallback>${fbRun}</mc:Fallback></mc:AlternateContent>`
 }

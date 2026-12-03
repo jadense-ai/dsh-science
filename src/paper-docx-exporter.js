@@ -1,6 +1,6 @@
 // 攻玉论文全流程 Harness 纯 Node 原生可编辑 Word（.docx）合规编译器（零 Python、零 Pandoc、零外网依赖）：
 // 1. 支持 zh-academic（中文期刊/学位论文标准）与 en-journal（英文顶刊标准）双预设；
-// 2. 复用 slides-omml.js (host="docx") 将行内 $...$ 与行间编号 $$...$$ {#eq:id} 公式编译为 Word 可双击编辑的原生 <m:oMath>；
+// 2. 复用 paper-omml.js 将行内 $...$ 与行间编号 $$...$$ {#eq:id} 公式编译为 Word 可双击编辑的原生 <m:oMath>；
 // 3. 原生生成学术三线表（顶底 1.5pt 粗线、表头下 0.75pt 细线、无竖线）、高清插图嵌入与题注、式/图/表交叉引用；
 // 4. 内置 GB/T 7714、Nature、IEEE、APA 四套标准引文与文末参考文献表渲染；
 // 5. 支持 baseTemplatePath 高校/机构 .docx 母版无损保留封面与前置页注入正文，并内置导出前 Blocker / Warning 双门禁与原子文件写入。
@@ -9,7 +9,7 @@ import { randomUUID } from 'node:crypto'
 import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { dirname, isAbsolute, resolve } from 'node:path'
 import { normalizeAuthorNames, parseBibliographyText } from './bibtex.js'
-import { compileLatexToOmml } from './slides-omml.js'
+import { compileLatexToOmml } from './paper-omml.js'
 import {
   childElements,
   descendantElements,
@@ -23,7 +23,7 @@ import {
   strToU8,
   unzipSync,
   zipSync,
-} from './slides-ooxml.js'
+} from './paper-ooxml.js'
 
 const W_NS = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main'
 const R_NS = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'
@@ -316,7 +316,6 @@ function compileInlineElements(lineText, lineNo, ctx) {
           display: false,
           fontSizePt: (runOpts.sizeHalfPt || preset.bodySizeHalfPt) / 2,
           colorHex: '#000000',
-          host: 'docx',
         })
         xmlParts.push(stripOuterMathNamespace(compiled.ommlXml))
       } catch (err) {
@@ -903,7 +902,6 @@ export async function compileMarkdownToDocxBytes({
           display: false,
           fontSizePt: preset.bodySizeHalfPt / 2,
           colorHex: '#000000',
-          host: 'docx',
         })
         const cleanMath = stripOuterMathNamespace(compiled.ommlXml)
         const numText = preset.lang === 'zh' ? `（${eqRenderIdx}）` : `(${eqRenderIdx})`

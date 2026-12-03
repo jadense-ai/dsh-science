@@ -13,7 +13,7 @@ import {
   normalizeDoi,
   parseBibliographyText,
 } from './bibtex.js'
-import { ingestLocalFile } from './slides-ingest.js'
+import { ingestLocalFile } from './paper-ingest.js'
 
 const DEFAULT_TERM_GROUPS = {
   'en-self-reference': ['this study', 'this work', 'this paper', 'this article'],

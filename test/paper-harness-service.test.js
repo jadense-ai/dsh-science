@@ -22,8 +22,9 @@ test('17 项公开指令使用唯一前缀，新旧手势映射到相同配置 I
   for (const spec of SCIENCE_COMMANDS) {
     assert.match(spec.name, /^jds-[a-z0-9]+(?:-[a-z0-9]+)*$/)
     assert.equal(scienceCommandForName(spec.name), spec)
-    assert.equal(scienceCommandForName(spec.id), spec)
+    for (const legacyName of spec.legacyNames) assert.equal(scienceCommandForName(legacyName), spec)
   }
+  assert.equal(scienceCommandForName('slides-sci'), undefined)
   assert.equal(scienceCommandForName('jds-unknown'), undefined)
 })
 
@@ -105,6 +106,7 @@ test('Services 集成：普通代码会话 0 B 注入、13 项技能动态开关
   t.after(() => rm(root, { recursive: true, force: true }))
 
   const providers = []
+  const bundledSkills = new Map()
   const sections = []
   const contexts = []
   const listeners = new Map()
@@ -113,11 +115,15 @@ test('Services 集成：普通代码会话 0 B 注入、13 项技能动态开关
 
   const ctx = {
     skills: {
+      register(skill) {
+        bundledSkills.set(skill.name, skill)
+        return () => bundledSkills.delete(skill.name)
+      },
       async snapshot(lookup) {
         assert.equal(lookup.scope.session.cwd, codingDir)
         assert.equal(lookup.cwd, codingDir)
         const paper = providers.find(p => p.provider.name === 'jadense-paper-harness')
-        return { skills: [...externalSkills, ...await paper.provider.list(lookup)], complete: true }
+        return { skills: [...externalSkills, ...bundledSkills.values(), ...await paper.provider.list(lookup)], complete: true }
       },
       registerProvider(factory) {
         let invalidated = 0
@@ -242,9 +248,17 @@ test('Services 集成：普通代码会话 0 B 注入、13 项技能动态开关
   const assembledAfterDisable = await runAssemble(codeSession)
   assert.equal(assembledAfterDisable.sections.some(s => s.name === 'jadense:paper-harness-policy'), false)
 
-  // 科研演示由对话指令启用。
-  const slidesProvEntry = providers.find(p => p.provider.name === 'jadense-slides')
-  assert.equal((await slidesProvEntry.provider.list()).length, 1)
+  // DSH 直接提供静态演示指导，使用者显式调用，无需会话提示词或演示工程。
+  const guide = bundledSkills.get('jds-slides')
+  assert.equal(guide.provider, 'jadense-slides')
+  assert.deepEqual(guide.invocation, { userInvocable: true, modelInvocable: false })
+  assert.equal(bundledSkills.has('slides-sci'), false)
+  assert.match(guide.content, /模板/)
+  assert.match(guide.content, /证据|来源/)
+  assert.match(guide.content, /逐页|每页/)
+  assert.match(guide.content, /office-pptx/)
+  assert.doesNotMatch(guide.content, /jadense_slides_deck|plan_design|inspect_source|upsert_slide/)
+  assert.ok([...sections, ...contexts].every(entry => !entry.name.startsWith('jadense:slides-')))
 })
 
 test('客户端构建产物（dist/client.js）：「工具管理」完整呈现 5 大科研阶段分组、16 张工具卡片与偏好配置台', async () => {

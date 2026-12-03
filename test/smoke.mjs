@@ -935,6 +935,8 @@ async function verifyScienceCommandCatalog(page) {
   const expected = SCIENCE_COMMANDS.map(command => command.name).sort()
   assert.deepEqual(clean.filter(skill => skill.name.startsWith('jds-')).map(skill => skill.name).sort(), expected)
   assert.ok(SCIENCE_COMMANDS.every(command => clean.every(skill => !command.legacyNames.includes(skill.name))))
+  assert.equal(clean.find(skill => skill.name === 'jds-slides').modelInvocable, false)
+  assert.ok(!clean.some(skill => skill.name === 'slides-sci'))
 
   const upgraded = await mkdtemp(join(process.env.DSH_HOME, 'command-upgrade-'))
   const configDir = join(upgraded, '.jadense', 'paper-harness')

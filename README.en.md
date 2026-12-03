@@ -59,7 +59,7 @@
 - **Built-in Literature Search & Open Skills**: Search arXiv, PubMed, Crossref, OpenAlex, Semantic Scholar, and Google Scholar directly from your machine and save papers in one click. Install open-source skills from GitHub for systematic literature screening, statistical analysis, and pre-submission checks without signing in. [Research workshop guide →](https://jadense-ai.github.io/dsh-science/en/guide.html#workshop)
 - **Optional Cloud Sync & Project Download**: Connect a [Jadense China](https://jadense.cn) account whenever you want to use account chat/image models, personal cloud files, saved papers, or download existing cloud research projects to your computer with resumable file transfers. Leaving it disconnected has zero impact on local features. [Project migration guide →](https://jadense-ai.github.io/dsh-science/en/guide.html#migration) · [Full feature overview →](https://jadense-ai.github.io/dsh-science/en/features.html)
 
-Use `/jds-slides` in chat with your material, time limit, and any PowerPoint file supplied by your university or event. The AI inspects its native layouts and previews its backgrounds, logos, and available space. It plans the composition of each slide, builds representative pages, and reviews the full deck. The editable PPTX and optional PDF are saved to your workspace.
+Use `/jds-slides` in chat with your audience, time limit, and main findings. The skill helps you structure the talk, choose evidence and figures for each slide, and check readability against your university or event template. DSH can use its built-in `office-pptx` skill to work with PowerPoint files. The local tools enabled in your session determine whether you can read a template, create an editable PPTX, preview slides, or export a PDF.
 
 ---
 

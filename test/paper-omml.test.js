@@ -1,15 +1,11 @@
-// 验证纯 Node 离线 LaTeX / mhchem 化学式 → 原生可编辑 OOXML OMML 编译器、
-// 纵高包络估算、XXE 防护、<mc:AlternateContent> 双保险封装与 dist/slides-math-svg.js 纯路径 SVG 渲染。
+// 验证学术 Word 文档中可编辑的数学与化学公式。
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
-  buildAlternateContentMathXml,
   compileLatexToOmml,
-  estimateFormulaExtent,
   expandMhchem,
   validateOmmlXml,
-} from '../src/slides-omml.js'
-import { renderLatexToSvg } from '../dist/slides-math-svg.js'
+} from '../src/paper-omml.js'
 
 test('LaTeX 分式、根号、求和积分限、矩阵、cases 与希腊字母离线编译为合法原生 OMML', () => {
   const cases = [
@@ -24,7 +20,7 @@ test('LaTeX 分式、根号、求和积分限、矩阵、cases 与希腊字母�
     const res = compileLatexToOmml(tex, { display: true, fontSizePt: 22, colorHex: '#14365D' })
     assert.match(res.ommlXml, /<m:oMathPara\b/)
     assert.match(res.ommlXml, /Cambria Math/)
-    assert.match(res.ommlXml, /noProof="1"/)
+    assert.match(res.ommlXml, /<w:sz w:val="44"\/>/)
     const check = validateOmmlXml(res.ommlXml)
     assert.equal(check.valid, true, `公式 ${tex} OMML 校验应通过: ${check.errors.join('; ')}`)
   }
@@ -53,37 +49,10 @@ test('mhchem 化学式离线展开与编译（水分子、酸碱反应与带电�
   assert.match(omml.ommlXml, /<m:sSup>/)
 })
 
-test('公式纵高包络估算、XXE 安全阻断与 <mc:AlternateContent> 双分支结构完整', () => {
-  const simple = estimateFormulaExtent('a + b = c', 20)
-  const tall = estimateFormulaExtent(String.raw`\begin{pmatrix} 1 & 2 \\ 3 & 4 \\ 5 & 6 \end{pmatrix}`, 20)
-  assert.ok(tall.heightPx > simple.heightPx * 2, '三行矩阵纵高包络应显著高于单行公式')
-
+test('Word 公式拒绝 DTD 和脚本', () => {
   assert.throws(
     () => compileLatexToOmml('<!DOCTYPE foo [<!ENTITY xxe "bar">]> x^2'),
     /XXE 防护/,
   )
   assert.equal(validateOmmlXml('<m:oMath><script>alert(1)</script></m:oMath>').valid, false)
-
-  const compiled = compileLatexToOmml(String.raw`\frac{1}{2}`)
-  const alt = buildAlternateContentMathXml({ ommlXml: compiled.ommlXml, fallbackText: '1/2' })
-  assert.match(alt, /<mc:AlternateContent\b/)
-  assert.match(alt, /<mc:Choice[^>]+Requires="a14">/)
-  assert.match(alt, /<a14:m>/)
-  assert.match(alt, /<mc:Fallback>/)
-})
-
-test('静态打包的 dist/slides-math-svg.js 可纯离线渲染数学与化学式为自包含纯路径 SVG', () => {
-  const mathSvg = renderLatexToSvg(String.raw`\int_0^\infty e^{-x^2}\,dx = \frac{\sqrt{\pi}}{2}`, {
-    display: true,
-    color: '#0B6E5B',
-    fontSizePx: 24,
-  })
-  assert.equal(mathSvg.error, null)
-  assert.match(mathSvg.svg, /^<svg\b/)
-  assert.match(mathSvg.svg, /#0B6E5B/)
-  assert.ok(mathSvg.widthPx > 40 && mathSvg.heightPx > 16)
-
-  const chemSvg = renderLatexToSvg(String.raw`\ce{CO2 + H2O -> H2CO3}`, { display: true })
-  assert.equal(chemSvg.error, null)
-  assert.match(chemSvg.svg, /<path\b/)
 })

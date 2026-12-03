@@ -1,5 +1,4 @@
-// 纯 Node.js 本地科研素材结构化读取（.docx 学位论文/文稿、.tex/.bib 论文工程与 plotfig 绘图库桥接）：
-// 全部本机离线运行，未发表论文文字、表格、公式与原图不离开用户电脑。
+// 读取本地 Word、LaTeX 和 BibTeX 文件的正文、题录与插图。
 
 import { createHash } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
@@ -12,9 +11,8 @@ import {
   inspectMediaBytes,
   localNameOf,
   parseXmlStrict,
-  strFromU8,
   unzipSync,
-} from './slides-ooxml.js'
+} from './paper-ooxml.js'
 
 /** 将 Word <m:oMath> XML 树转换为简洁可读的 LaTeX 风格表达式 */
 function wordOmathToLatex(node) {

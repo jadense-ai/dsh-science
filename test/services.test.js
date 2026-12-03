@@ -20,7 +20,6 @@ test('旧名兼容不抢占第三方技能，碰撞回合静默后可继续原�
     ['scholar', 'jds-search', 'scholar-search', 'jadense-scholar'],
     ['literature', 'jds-library', 'literature-manage', 'jadense-literature'],
     ['plotfig', 'jds-figure', 'plotfig-sci', 'jadense-plotfig'],
-    ['slides', 'jds-slides', 'slides-sci', 'jadense-slides'],
   ]
   const canonical = commands.map(([, name, , provider]) => ({ name, provider }))
   let catalog = canonical
@@ -468,7 +467,7 @@ test('路径穿越与目录连接不能绕过保存根；网络等待期间替�
   assert.deepEqual(await readdir(elsewhere), [])
 })
 
-test('科研演示仅注册 Agent 工具，文献库 RPC 校验工作区边界并容忍未知附加字段', async (t) => {
+test('科研演示只提供技能指导，文献库 RPC 校验工作区边界并容忍未知附加字段', async (t) => {
   const tmp = await realpath(await mkdtemp(join(tmpdir(), 'dsh-slim-guard-')))
   t.after(() => rm(tmp, { recursive: true, force: true }))
   const authorizedWs = join(tmp, 'authorized-ws')
@@ -498,7 +497,6 @@ test('科研演示仅注册 Agent 工具，文献库 RPC 校验工作区边界�
     'jadense_plotfig_canvas',
     'jadense_plotfig_generate',
     'jadense_search_skills',
-    'jadense_slides_deck',
     'queryScholar',
   ])
 
