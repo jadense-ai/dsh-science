@@ -18,7 +18,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/jadense-ai/jadense-science/releases/download/v1.0.3/jadense-dsh-science-1.0.3.tgz"><strong>⬇️ 下载 v1.0.3 插件包 (.tgz)</strong></a> ·
+  <a href="https://github.com/jadense-ai/jadense-science/releases/download/v1.0.4/jadense-science-1.0.4.tgz"><strong>⬇️ 下载 v1.0.4 插件包 (.tgz)</strong></a> ·
   <a href="https://jadense-ai.github.io/jadense-science/">🌐 在线演示</a> ·
   <a href="#quick-start">⚡ 3 分钟上手</a> ·
   <a href="#可编辑论文图例">🎨 8 幅可编辑论文图例</a> ·
@@ -76,11 +76,11 @@
 
 ### 第一步：安装插件（桌面端 Desktop）
 
-源码包已更名为 `@jadense/science`。当前公开发行版 v1.0.3 仍通过 `@jadense/dsh-science` 提供，下面的安装步骤适用于这一版。
+v1.0.4 的 npm 包名为 `@jadense/science`。如果装过旧包 `@jadense/dsh-science`，先按[升级步骤](https://jadense-ai.github.io/jadense-science/install.html#upgrade)移除旧包，再安装新版。
 
-通过 npm 安装公开发行版时，在 Windows 桌面端的「插件 → 添加插件」中输入 `@jadense/dsh-science@1.0.3`，安装后点「立即启用」。使用终端时，退出宿主后运行 `dsh plugin --profile desktop add @jadense/dsh-science@1.0.3`，完成后重新打开宿主。
+通过 npm 安装公开发行版时，在 Windows 桌面端的「插件 → 添加插件」中输入 `@jadense/science@1.0.4`，安装后点「立即启用」。使用终端时，退出宿主后运行 `dsh plugin --profile desktop add @jadense/science@1.0.4`，完成后重新打开宿主。
 
-也可下载安装包，保留原文件名，直接按下方步骤安装。[下载 jadense-dsh-science-1.0.3.tgz](https://github.com/jadense-ai/jadense-science/releases/download/v1.0.3/jadense-dsh-science-1.0.3.tgz)
+也可下载安装包，保留原文件名，直接按下方步骤安装。[下载 jadense-science-1.0.4.tgz](https://github.com/jadense-ai/jadense-science/releases/download/v1.0.4/jadense-science-1.0.4.tgz)
 
 **Windows 桌面端**
 
@@ -93,22 +93,23 @@
 **Windows PowerShell**
 
 ```powershell
-dsh plugin --profile desktop add (Resolve-Path .\jadense-dsh-science-1.0.3.tgz).Path
+dsh plugin --profile desktop add (Resolve-Path .\jadense-science-1.0.4.tgz).Path
 ```
 
 **macOS 终端**
 
 ```sh
-dsh plugin --profile desktop add "$PWD/jadense-dsh-science-1.0.3.tgz"
+dsh plugin --profile desktop add "$PWD/jadense-science-1.0.4.tgz"
 ```
 
 <details>
-<summary><strong>使用本机 Web 版 · PowerShell 提示找不到 dsh · 从旧内测版升级 · 文件校验（点击展开）</strong></summary>
+<summary><strong>使用本机 Web 版 · PowerShell 提示找不到 dsh · 从旧版升级 · 文件校验（点击展开）</strong></summary>
 
 - **安装到本机 Web Host（Windows / macOS / Linux）**：下载同一个 `.tgz` 包，先停止正在运行的 Web Host，把上面命令里的 `--profile desktop` 改成 `--profile web` 执行，等命令结束后再重启 Web Host。如果平时用 `npx` 启动，请把命令开头的 `dsh` 换成 `npx @deepseek-ai/dsh@0.2.2-rc.5`。
 - **Windows PowerShell 提示找不到 `dsh`？**：桌面版的命令行工具位于软件安装目录下的 `resources\runtime\cli\bin\dsh.cmd`。把命令开头的 `dsh` 换成 `& "C:\你的安装路径\resources\runtime\cli\bin\dsh.cmd"`，后面的参数保持不变即可。
+- **从 `@jadense/dsh-science` 升级**：退出宿主，运行 `dsh plugin --profile desktop remove @jadense/dsh-science`（Web Host 改用 `--profile web`）。在原来的配置中安装并启用新版，继续使用原来的 `DSH_HOME`、个人文献库和工作区目录。
 - **从早期内测版 `jadense-in-dsh` 升级**：如果之前装过旧版内测包，先运行 `dsh plugin --profile desktop remove jadense-in-dsh`（Web 版把 `desktop` 改为 `web`），再安装新版 `.tgz`。原有的文献库、高亮批注、画板和对话记录都会完整保留。
-- **校验安装包完整性（SHA-256）**：把 [SHA256SUMS](https://github.com/jadense-ai/jadense-science/releases/download/v1.0.3/SHA256SUMS) 下载到同一目录。Windows PowerShell 运行 `(Get-FileHash -Algorithm SHA256 .\jadense-dsh-science-1.0.3.tgz).Hash` 比对结果；macOS 运行 `shasum -a 256 -c SHA256SUMS`；Linux 运行 `sha256sum -c SHA256SUMS`。也可打开 **[在线安装向导](https://jadense-ai.github.io/jadense-science/install.html)** 按系统一键复制命令。
+- **校验安装包完整性（SHA-256）**：把 [SHA256SUMS](https://github.com/jadense-ai/jadense-science/releases/download/v1.0.4/SHA256SUMS) 下载到同一目录。Windows PowerShell 运行 `(Get-FileHash -Algorithm SHA256 .\jadense-science-1.0.4.tgz).Hash` 比对结果；macOS 运行 `shasum -a 256 -c SHA256SUMS`；Linux 运行 `sha256sum -c SHA256SUMS`。也可打开 **[在线安装向导](https://jadense-ai.github.io/jadense-science/install.html)** 按系统一键复制命令。
 
 </details>
 
@@ -210,10 +211,10 @@ npm test
 npm pack
 ```
 
-- `npm pack` 会在根目录生成可直接用 `dsh plugin add` 安装的 `jadense-science-1.0.3.tgz`。
+- `npm pack` 会在根目录生成可直接用 `dsh plugin add` 安装的 `jadense-science-1.0.4.tgz`。
 - 新版 npm 包和 GitHub Release 附件都可下载后，更新 [官网公开发行配置](./tools/site-content/shared.mjs) 并运行 `npm run docs:build`，同步安装入口。
 - 生成双语图文指南站（GitHub Pages `/docs`）可运行 `npm run docs:build`；更新 README 插图可运行 `node tools/build-readme-assets.mjs`。
-- 在安装了 DSH Desktop 与 Microsoft Edge 的 Windows 电脑上设置 `DSH_DESKTOP_EXE` 后，可运行 `node test/smoke.mjs --package ./jadense-science-1.0.3.tgz --browser --transfers` 执行隔离环境端到端验收；运行 `node tools/export-journal-samples.mjs ./journal-samples` 可导出全部 8 套图例。
+- 在安装了 DSH Desktop 与 Microsoft Edge 的 Windows 电脑上设置 `DSH_DESKTOP_EXE` 后，可运行 `node test/smoke.mjs --package ./jadense-science-1.0.4.tgz --browser --transfers` 执行隔离环境端到端验收；运行 `node tools/export-journal-samples.mjs ./journal-samples` 可导出全部 8 套图例。
 
 <details>
 <summary><strong>面向插件开发者的架构设计与 10 项受控 Agent 工具边界（点击展开）</strong></summary>
