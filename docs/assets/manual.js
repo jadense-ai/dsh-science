@@ -28,7 +28,7 @@
       for (const panel of variants) {
         panel.hidden = panel.dataset.method !== method || panel.dataset.system !== system || panel.dataset.profile !== profile;
       }
-      if (languageLink) languageLink.hash = currentHash();
+      if (languageLink) languageLink.hash = location.hash === '#upgrade' ? location.hash : currentHash();
     }
 
     function readInstallAnchor() {

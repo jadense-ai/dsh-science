@@ -16,9 +16,9 @@ const repo = dirname(dirname(fileURLToPath(import.meta.url)))
 const docs = join(repo, 'docs')
 const baseUrl = 'https://jadense-ai.github.io/jadense-science/'
 const basePath = new URL(baseUrl).pathname
-const publicNpmSpec = '@jadense/dsh-science@1.0.3'
-const publicArchive = 'jadense-dsh-science-1.0.3.tgz'
-const publicDownloads = 'https://github.com/jadense-ai/jadense-science/releases/download/v1.0.3'
+const publicNpmSpec = '@jadense/science@1.0.4'
+const publicArchive = 'jadense-science-1.0.4.tgz'
+const publicDownloads = 'https://github.com/jadense-ai/jadense-science/releases/download/v1.0.4'
 const editions = ['', 'en/']
 const pages = editions.flatMap(prefix => ['index','features','install','guide'].map(page => `${prefix}${page}.html`))
 const chapters = ['modes','search','library','reader','manuscript','figures','slides','workshop','account','migration','faq']
@@ -279,7 +279,7 @@ for (const prefix of editions) {
     assert.match(npmSteps[1].textContent, prefix ? /Add plugin.*Enable now/ : /添加插件.*立即启用/)
     assert.match(npmSteps[2].textContent, prefix ? /Start a conversation.*research mode/i : /开启对话.*科研模式/)
     const npmActions = hrefs(npmPanel.getElementsByClassName('home-actions')[0])
-    assert.deepEqual(npmActions, ['https://www.npmjs.com/package/@jadense/dsh-science', 'install.html'])
+    assert.deepEqual(npmActions, ['https://www.npmjs.com/package/@jadense/science', 'install.html'])
 
     const archiveSteps = elements(archivePanel.getElementsByClassName('home-steps')[0], 'li')
     assert.equal(archiveSteps.length, 3, 'Three archive installation steps')
@@ -311,6 +311,13 @@ for (const prefix of editions) {
     assert.doesNotMatch(macNpm.textContent, /\.tgz/)
     assert.ok(macArchive.textContent.includes(`dsh plugin --profile desktop add "$PWD/${publicArchive}"`))
     assert.ok(hrefs(installPage).includes(`${publicDownloads}/SHA256SUMS`))
+    assert.ok(hrefs(installPage).includes('#upgrade'))
+    const upgrade = installPage.getElementById('upgrade')
+    assert.ok(upgrade.hasAttribute('open'))
+    assert.deepEqual(elements(upgrade, 'pre').map(command => command.textContent), [
+      'dsh plugin --profile desktop remove @jadense/dsh-science',
+      'dsh plugin --profile web remove @jadense/dsh-science',
+    ])
   })
 }
 

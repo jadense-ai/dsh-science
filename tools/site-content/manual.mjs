@@ -155,7 +155,7 @@ export function renderInstall({ lang, root }) {
   const { version, archiveName: file, archiveUrl, checksumUrl, npmPackage, npmUrl } = publishedRelease
   const hashCommands = [`(Get-FileHash -Algorithm SHA256 .\\${file}).Hash`, 'shasum -a 256 -c SHA256SUMS', 'sha256sum -c SHA256SUMS']
   return `<div class="manual-page manual-install" id="install">
-    <header class="manual-intro manual-install-intro"><div><h1>${escapeHtml(t.installTitle)}</h1><p>${escapeHtml(t.installIntro)}</p>
+    <header class="manual-intro manual-install-intro"><div><h1>${escapeHtml(t.installTitle)}</h1><p>${escapeHtml(t.installIntro)} <a href="#upgrade">${escapeHtml(t.upgradeLink)}</a></p>
     <div class="manual-actions"><a class="manual-outline" href="${npmUrl}">npm · ${npmPackage} ${icon('external')}</a><a class="manual-outline" href="${archiveUrl}">${icon('down')}${escapeHtml(t.download)}</a><a class="manual-outline" href="${checksumUrl}">SHA256SUMS</a></div></div>
     <div class="manual-release"><div class="manual-release-name"><span class="manual-file-icon">${icon('file')}</span><div><strong>${escapeHtml(t.pkg)} v${version}</strong><code>${npmPackage}</code></div></div>
     <dl><div><dt>${escapeHtml(t.compatibility)}</dt><dd><code>^0.2.2-rc.3</code></dd></div><div><dt>${escapeHtml(t.tested)}</dt><dd><code>0.2.2-rc.5</code></dd></div></dl></div></header>
@@ -164,6 +164,7 @@ export function renderInstall({ lang, root }) {
     <div class="manual-variants">${methods.map(method => `<div class="manual-method-group" id="${method}" data-method-group="${method}"><p class="manual-method-heading">${escapeHtml(t[method])}</p>${profiles.map(profile => platforms.map(platform => installVariant(method, profile, platform, t)).join('')).join('')}</div>`).join('')}</div></section>
     <div class="manual-install-content"><section><h2>${escapeHtml(t.verify)}</h2>
     <details class="manual-fold"><summary>${escapeHtml(t.hash)}</summary><p>${t.hashBody}</p>${platforms.map((platform, i) => command(t[platform], hashCommands[i], t)).join('')}</details>
+    <details class="manual-fold" id="upgrade" open><summary>${escapeHtml(t.upgrade)}</summary><p>${t.upgradeBody}</p>${profiles.map(profile => command(t[profile], `dsh plugin --profile ${profile} remove @jadense/dsh-science`, t)).join('')}</details>
     <details class="manual-fold"><summary>${escapeHtml(t.migrate)}</summary><p>${t.migrateBody}</p>${profiles.map(profile => command(t[profile], `dsh plugin --profile ${profile} remove jadense-in-dsh`, t)).join('')}</details></section>
     <section><h2>${escapeHtml(t.check)}</h2><ul class="manual-checks">${t.checks.map(check => `<li>${icon('check')}<span>${check}</span></li>`).join('')}</ul>${shots(['host-download'], root, t)}</section>
     <section><h2>${escapeHtml(t.source)}</h2><p>${t.sourceBody}</p>${command('npm', 'npm ci\nnpm test\nnpm pack', t)}</section>

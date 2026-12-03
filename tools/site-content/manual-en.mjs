@@ -1,4 +1,4 @@
-// English installation and visual user-guide copy aligned with Jadense Science v1.0.3.
+// English installation and visual user-guide copy for Jadense Science.
 import { publishedRelease, repository } from './shared.mjs'
 
 export default {
@@ -30,7 +30,10 @@ export default {
   webRestart: 'Wait for the terminal prompt to return, then restart the Web Host using your usual command.',
   npx: 'If you normally start the host with npx, replace dsh at the start of the install command with <code>npx @deepseek-ai/dsh@0.2.2-rc.5</code>. To start the tested version, run the following command.',
   verify: 'Verify or upgrade', hash: 'Verify the archive SHA-256 checksum', hashBody: 'When installing from the .tgz archive, save SHA256SUMS from the same release alongside it. On Windows, compare the printed hash with the entry for your filename. On macOS and Linux, check the manifest directly.',
-  migrate: 'Upgrade from the preview package', migrateBody: 'Only use the removal command if this profile already has jadense-in-dsh installed. Then install the new package. Reuse your existing DSH_HOME, library and workspace directories to reopen your papers, figures and conversations.',
+  upgradeLink: 'Upgrading from v1.0.3 or earlier?',
+  upgrade: 'Switch to the new package name',
+  upgradeBody: 'If you installed <code>@jadense/dsh-science</code>, quit Desktop or stop the Web Host. Run the removal command for your existing profile, then follow the npm or archive steps above to install the new release. Keep your existing <code>DSH_HOME</code>, personal library and workspace directories.',
+  migrate: 'Upgrade from the early preview package', migrateBody: 'If this profile has the <code>jadense-in-dsh</code> preview package, run the matching removal command, then install the new release. Keep your existing <code>DSH_HOME</code>, personal library and workspace directories.',
   check: 'Check the installation',
   checks: [
     'Paper Library and Figure Library appear in the left navigation, and four triple-whale icon buttons (Workshop, Library, Figure Editor, Help) appear in the conversation header.',

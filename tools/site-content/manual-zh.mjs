@@ -1,4 +1,4 @@
-// 安装教程与使用指南的中文文案。全部界面名称、指令与存储路径与 v1.0.3 插件源码一致。
+// 安装教程与使用指南的中文文案。界面名称、指令与存储路径跟随插件源码。
 import { publishedRelease, repository } from './shared.mjs'
 
 export default {
@@ -30,7 +30,10 @@ export default {
   webRestart: '等命令结束、终端提示符重新出现后，使用原来的启动方式重新运行 Web Host。',
   npx: '若平时用 npx 启动宿主，将安装命令开头的 dsh 替换为 <code>npx @deepseek-ai/dsh@0.2.2-rc.5</code>。验证版本的启动命令如下。',
   verify: '校验与升级', hash: '校验压缩包的 SHA-256', hashBody: '通过压缩包安装时，将同一发行版的 SHA256SUMS 放在压缩包旁。Windows 上将输出与校验文件里对应文件名的摘要逐位比对；macOS 和 Linux 可直接校验清单。',
-  migrate: '从旧内测包迁移', migrateBody: '仅在这个 profile 装过 jadense-in-dsh 时，先移除旧包，再安装新版。继续使用原来的 DSH_HOME、个人文献库和工作区，原有论文、画布和会话即可原位打开。',
+  upgradeLink: '从 v1.0.3 或更早版本升级',
+  upgrade: '切换到新包名',
+  upgradeBody: '如果安装过 <code>@jadense/dsh-science</code>，退出桌面端或停止 Web Host，在原来的配置中运行对应的移除命令。然后按上方步骤通过 npm 或压缩包安装新版。继续使用原来的 <code>DSH_HOME</code>、个人文献库和工作区目录。',
+  migrate: '从旧内测包迁移', migrateBody: '如果在当前配置中安装过 <code>jadense-in-dsh</code> 内测包，运行对应命令移除它，再安装新版。继续使用原来的 <code>DSH_HOME</code>、个人文献库和工作区目录。',
   check: '确认插件已启用',
   checks: [
     '左侧导航出现「文献库」和「绘图库」，会话顶栏出现 4 枚带三鲸角标的快捷图标（科研工坊、文献库、科研绘图、帮助文档）。',
