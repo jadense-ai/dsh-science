@@ -1,5 +1,5 @@
 // 横向橱窗展示任务样张，文末的实机图可放大查阅。
-import { icon, npmPackage, npmPackageUrl, releasePackage } from './shared.mjs'
+import { icon, publishedRelease } from './shared.mjs'
 import { renderHero } from './hero.mjs'
 import { showcaseScenes } from './showcase-scenes.mjs'
 import { renderEvidenceFeature } from './feature-evidence.mjs'
@@ -55,8 +55,9 @@ function renderSteps(steps, reveal = true) {
   return `<ol class="home-steps">${steps.map(([title, desc], i) => `<li${attr}><span class="step-index" aria-hidden="true">${i + 1}</span><div><h3>${title}</h3><p>${desc}</p></div></li>`).join('')}</ol>`
 }
 
-function renderStart({lang, version, root, copy: c}) {
+function renderStart({lang, root, copy: c}) {
   const {npm, archive} = c.methods
+  const { version, npmSpec, npmUrl, archiveUrl } = publishedRelease
   return `<section class="home-start" id="start" aria-labelledby="start-title"><div class="home-width">
     <header data-reveal><img src="${root}logo.svg" alt="" width="80" height="80" loading="lazy"><h2 id="start-title">${c.start}</h2></header>
     <div class="start-switcher" data-start-switcher>
@@ -68,8 +69,8 @@ function renderStart({lang, version, root, copy: c}) {
         <p class="start-method-label">${npm.tab}</p>
         ${renderSteps(npm.steps, true)}
         <div class="home-actions" data-reveal>
-          <button type="button" class="site-primary home-copy-pkg" data-copy-pkg="${npmPackage}" data-done="${npm.copiedPkg}" data-fallback="${npm.selectPkg}" hidden><span class="copy-icon-default">${icon('copy')}</span><span class="copy-icon-done" hidden>${icon('check')}</span><span data-copy-label aria-live="polite">${npm.copyPkg}</span></button>
-          <a class="site-primary home-noscript-npm" href="${npmPackageUrl}">${npm.npmLink} ${icon('external')}</a>
+          <button type="button" class="site-primary home-copy-pkg" data-copy-pkg="${npmSpec}" data-done="${npm.copiedPkg}" data-fallback="${npm.selectPkg}" hidden><span class="copy-icon-default">${icon('copy')}</span><span class="copy-icon-done" hidden>${icon('check')}</span><span data-copy-label aria-live="polite">${npm.copyPkg}</span></button>
+          <a class="site-primary home-noscript-npm" href="${npmUrl}">${npm.npmLink} ${icon('external')}</a>
           <a class="site-secondary" href="install.html">${c.installPlugin} ${icon('arrow')}</a>
         </div>
       </div>
@@ -77,7 +78,7 @@ function renderStart({lang, version, root, copy: c}) {
         <p class="start-method-label">${archive.tab}</p>
         ${renderSteps(archive.steps, false)}
         <div class="home-actions">
-          <a class="site-primary" href="${releasePackage(version)}">${icon('download')}${c.download} v${version}</a>
+          <a class="site-primary" href="${archiveUrl}">${icon('download')}${c.download} v${version}</a>
           <a class="site-secondary" href="install.html#archive">${c.installPlugin} ${icon('arrow')}</a>
         </div>
       </div>

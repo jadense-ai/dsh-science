@@ -8,7 +8,7 @@
 
 <p align="center">
   <a href="https://www.deepseek.com/harness/"><img src="https://img.shields.io/badge/DeepSeek_Harness-%5E0.2.2--rc.3-0fa76e" alt="DeepSeek Harness ^0.2.2-rc.3"></a>
-  <a href="https://github.com/jadense-ai/dsh-science/releases/latest"><img src="https://img.shields.io/github/v/release/jadense-ai/dsh-science?color=0fa76e" alt="GitHub Release"></a>
+  <a href="https://github.com/jadense-ai/jadense-science/releases/latest"><img src="https://img.shields.io/github/v/release/jadense-ai/jadense-science?color=0fa76e" alt="GitHub Release"></a>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/License-AGPL--3.0--only-475569" alt="AGPL-3.0-only"></a>
   <a href="#data-and-privacy"><img src="https://img.shields.io/badge/本地优先-免账号可用-0fa76e" alt="本地优先 · 免账号可用"></a>
 </p>
@@ -18,12 +18,12 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/jadense-ai/dsh-science/releases/download/v1.0.3/jadense-dsh-science-1.0.3.tgz"><strong>⬇️ 下载 v1.0.3 插件包 (.tgz)</strong></a> ·
-  <a href="https://jadense-ai.github.io/dsh-science/">🌐 在线演示</a> ·
+  <a href="https://github.com/jadense-ai/jadense-science/releases/download/v1.0.3/jadense-dsh-science-1.0.3.tgz"><strong>⬇️ 下载 v1.0.3 插件包 (.tgz)</strong></a> ·
+  <a href="https://jadense-ai.github.io/jadense-science/">🌐 在线演示</a> ·
   <a href="#quick-start">⚡ 3 分钟上手</a> ·
   <a href="#可编辑论文图例">🎨 8 幅可编辑论文图例</a> ·
-  <a href="https://jadense-ai.github.io/dsh-science/guide.html">📖 图文使用指南</a> ·
-  <a href="https://github.com/jadense-ai/dsh-science/issues">💬 问题反馈</a>
+  <a href="https://jadense-ai.github.io/jadense-science/guide.html">📖 图文使用指南</a> ·
+  <a href="https://github.com/jadense-ai/jadense-science/issues">💬 问题反馈</a>
 </p>
 
 <p align="center">
@@ -51,15 +51,16 @@
 | 日常科研痛点 | 普通网页聊天与拼图工具 | 攻玉科研（DeepSeek Harness 本地工作区） |
 | --- | --- | --- |
 | **核对文献数据** | AI 给出的数字不知道出自哪一页，得回 PDF 里手动搜索，容易漏看错漏 | 回答里的关键结论自带页码引用，悬停可看原句，点击直接跳到 PDF 对应段落；遇到无文字层的扫描页会主动提醒，不瞎编内容 |
-| **修改论文配图** | 生成的是一张合并好的死图，改字号、挪箭头或换一组新测数据就得重画 | 文字、箭头与数据曲线分层独立保存；重跑作图脚本可只更新曲线而不打乱排好的版面，支持按 `183 mm` 双栏设置字号并导出矢量 SVG |
+| **修改论文配图** | 需要改字号、挪箭头或换一组新测数据 | 从回答打开分层 SVG，在编辑器点选标注和几何元素。也可以让 AI 用工作区脚本重画同一路径的源稿 |
 | **兼顾日常写代码** | 全局科研提示词一直挂着，写普通工程代码时也占上下文、干扰回答 | 默认「自动」模式只在包含论文的课题目录中启用，平时写普通代码项目完全不注入额外提示词 |
 
-- **个人总库与课题文献分开整理**：常用文献可放入「个人文献库」跨课题复用，当前项目的文献放入「工作区文献库」随课题归档；支持把 PDF、BibTeX、RIS、CSL-JSON 混合拖入，自动识别标题与作者并合并重复条目。阅读器同时提供 **PDF 原文**与**单栏阅读模式**（把密排的双栏英文论文重排成舒适单栏，保留高清图表与规范三线表），四色划线高亮与 Markdown 读书笔记在两种视图间实时同步。[阅读与批注指南 →](https://jadense-ai.github.io/dsh-science/guide.html#reader)
-- **边聊边改的分层科研配图**：左侧「绘图库」集中管理你的所有配图，右侧「科研绘图」在对话旁按独立标签页修改当前插图。你可以从内置双语图例起步，也可以让 AI 用工作区里的 CSV 数据生成子图；每个标注、箭头和曲线都保留在独立图层上，本地免费导出高清 PNG、分层矢量 SVG（可继续放入 Illustrator / Inkscape 精修）与 PDF。[科研绘图指南 →](https://jadense-ai.github.io/dsh-science/guide.html#figures)
-- **公开学术检索与开源科研技能**：直接通过本机网络检索 arXiv、PubMed、Crossref、OpenAlex、Semantic Scholar 与 Google Scholar，搜到的论文可一键收入文献库；无需登录即可从 GitHub 安装文献综述筛选、统计检验、投稿前自查等开源科研技能。[科研工坊指南 →](https://jadense-ai.github.io/dsh-science/guide.html#workshop)
-- **可选连接云端算力与课题迁移**：需要时可在设置中连接[攻玉中国站](https://jadense.cn)账号，直接使用账号下的对话与生图模型、个人云盘与论文收藏，或将云端研究课题完整下载到本地电脑继续推进（支持大文件断点续传）。不连接账号完全不影响所有本地功能。[课题迁移指南 →](https://jadense-ai.github.io/dsh-science/guide.html#migration) · [完整功能介绍 →](https://jadense-ai.github.io/dsh-science/features.html)
+- **个人总库与课题文献分开整理（6 级树形收藏夹与 AI 文献管理）**：常用文献可放入「全局文献库」跨课题复用，当前项目的文献放入「项目文献库」随课题归档；支持 PDF、BibTeX、RIS、CSL-JSON、CSV/TSV 混合导入、6 级树形收藏夹、双向无损同步与 `/jds-library`（`@文献管理`）AI 批量整理。阅读器同时提供 **PDF 原文**与**单栏阅读模式**（保留高清图表与规范三线表），四色划线高亮与 Markdown 读书笔记实时同步。[文献库指南 →](https://jadense-ai.github.io/jadense-science/guide.html#library) · [阅读与批注指南 →](https://jadense-ai.github.io/jadense-science/guide.html#reader)
+- **论文全流程 13 项技能与零 Python 离线 Word 导出**：在对话输入 `/jds-` 即可调用从精读拆解（`/jds-xray`·`/jds-card`·`/jds-exemplar`）、选题开题（`/jds-ideate`·`/jds-proposal`）、起草润色（`/jds-write`·`/jds-polish`）、确定性核查（`/jds-refs`·`/jds-audit`·`/jds-check`）到模拟审稿与返修（`/jds-review`·`/jds-rebuttal`）的完整工作流；`/jds-docx` 可纯本地离线导出含双击可编辑 OMML 公式、三线表、4 套引文格式与高校封面模板的规范 Word（`.docx`）。[论文全流程指南 →](https://jadense-ai.github.io/jadense-science/guide.html#manuscript)
+- **边聊边改的分层科研配图**　输入 `/jds-figure`，AI 会按图型选择指南，先定栏宽、字体、面板编号和图层，再用工作区的 Python、R、JavaScript 或 SVG 绘图。回复里的「打开插图」直达可编辑资产。可在右侧修改文字和矢量图层，从左侧绘图库重开，或本地导出 PNG、SVG 与 PDF。[科研绘图指南 →](https://jadense-ai.github.io/jadense-science/guide.html#figures)
+- **25 源学术检索（含知网 / WoS）与开源科研技能**：输入 `/jds-search` 通过本机网络直连 19 个免密钥公开库与 4 个个人 Key 学术源，并支持通过本机浏览器复用校园网或登录态检索中国知网（CNKI）与 Web of Science；无需登录即可在「科研工坊」从 GitHub 安装开源科研技能。[25 源检索指南 →](https://jadense-ai.github.io/jadense-science/guide.html#search) · [科研工坊指南 →](https://jadense-ai.github.io/jadense-science/guide.html#workshop)
+- **可选连接云端算力与课题迁移**：需要时可在设置中连接[攻玉中国站](https://jadense.cn)账号，直接使用账号下的对话与生图模型、个人云盘与论文收藏，或将云端研究课题完整下载到本地电脑继续推进（支持大文件断点续传）。不连接账号完全不影响所有本地功能。[课题迁移指南 →](https://jadense-ai.github.io/jadense-science/guide.html#migration) · [完整功能介绍 →](https://jadense-ai.github.io/jadense-science/features.html)
 
-在对话中输入 `/jds-slides`，说明听众、时长和主要结果。技能会帮你安排讲述顺序，为每页选择论据和图表，并按学校或赛事的模板要求检查版式与可读性。制作 PowerPoint 文件时，DSH 可调用宿主内置的 `office-pptx` 技能。读取模板、制作可编辑的 PPTX、预览页面或导出 PDF 取决于当前会话启用的本地工具。
+在对话中输入 `/jds-slides`，说明听众、时长和主要结果。技能会帮你安排讲述顺序，为每页选择论据和图表，并按学校或赛事的模板要求检查版式与可读性。制作 PowerPoint 文件时，DSH 可调用宿主内置的 `office-pptx` 技能。读取模板、制作可编辑的 PPTX、预览页面或导出 PDF 取决于当前会话启用的本地工具。[答辩演示指南 →](https://jadense-ai.github.io/jadense-science/guide.html#slides)
 
 ---
 
@@ -75,9 +76,11 @@
 
 ### 第一步：安装插件（桌面端 Desktop）
 
-通过 npm 安装本版时，在 Windows 桌面端的「插件 → 添加插件」中输入 `@jadense/dsh-science@1.0.3`，安装后点「立即启用」。使用终端时，退出宿主后运行 `dsh plugin --profile desktop add @jadense/dsh-science@1.0.3`，完成后重新打开宿主。
+源码包已更名为 `@jadense/science`。当前公开发行版 v1.0.3 仍通过 `@jadense/dsh-science` 提供，下面的安装步骤适用于这一版。
 
-也可下载安装包，保留原文件名，直接按下方步骤安装。[下载 jadense-dsh-science-1.0.3.tgz](https://github.com/jadense-ai/dsh-science/releases/download/v1.0.3/jadense-dsh-science-1.0.3.tgz)
+通过 npm 安装公开发行版时，在 Windows 桌面端的「插件 → 添加插件」中输入 `@jadense/dsh-science@1.0.3`，安装后点「立即启用」。使用终端时，退出宿主后运行 `dsh plugin --profile desktop add @jadense/dsh-science@1.0.3`，完成后重新打开宿主。
+
+也可下载安装包，保留原文件名，直接按下方步骤安装。[下载 jadense-dsh-science-1.0.3.tgz](https://github.com/jadense-ai/jadense-science/releases/download/v1.0.3/jadense-dsh-science-1.0.3.tgz)
 
 **Windows 桌面端**
 
@@ -105,7 +108,7 @@ dsh plugin --profile desktop add "$PWD/jadense-dsh-science-1.0.3.tgz"
 - **安装到本机 Web Host（Windows / macOS / Linux）**：下载同一个 `.tgz` 包，先停止正在运行的 Web Host，把上面命令里的 `--profile desktop` 改成 `--profile web` 执行，等命令结束后再重启 Web Host。如果平时用 `npx` 启动，请把命令开头的 `dsh` 换成 `npx @deepseek-ai/dsh@0.2.2-rc.5`。
 - **Windows PowerShell 提示找不到 `dsh`？**：桌面版的命令行工具位于软件安装目录下的 `resources\runtime\cli\bin\dsh.cmd`。把命令开头的 `dsh` 换成 `& "C:\你的安装路径\resources\runtime\cli\bin\dsh.cmd"`，后面的参数保持不变即可。
 - **从早期内测版 `jadense-in-dsh` 升级**：如果之前装过旧版内测包，先运行 `dsh plugin --profile desktop remove jadense-in-dsh`（Web 版把 `desktop` 改为 `web`），再安装新版 `.tgz`。原有的文献库、高亮批注、画板和对话记录都会完整保留。
-- **校验安装包完整性（SHA-256）**：把 [SHA256SUMS](https://github.com/jadense-ai/dsh-science/releases/download/v1.0.3/SHA256SUMS) 下载到同一目录。Windows PowerShell 运行 `(Get-FileHash -Algorithm SHA256 .\jadense-dsh-science-1.0.3.tgz).Hash` 比对结果；macOS 运行 `shasum -a 256 -c SHA256SUMS`；Linux 运行 `sha256sum -c SHA256SUMS`。也可打开 **[在线安装向导](https://jadense-ai.github.io/dsh-science/install.html)** 按系统一键复制命令。
+- **校验安装包完整性（SHA-256）**：把 [SHA256SUMS](https://github.com/jadense-ai/jadense-science/releases/download/v1.0.3/SHA256SUMS) 下载到同一目录。Windows PowerShell 运行 `(Get-FileHash -Algorithm SHA256 .\jadense-dsh-science-1.0.3.tgz).Hash` 比对结果；macOS 运行 `shasum -a 256 -c SHA256SUMS`；Linux 运行 `sha256sum -c SHA256SUMS`。也可打开 **[在线安装向导](https://jadense-ai.github.io/jadense-science/install.html)** 按系统一键复制命令。
 
 </details>
 
@@ -118,7 +121,7 @@ dsh plugin --profile desktop add "$PWD/jadense-dsh-science-1.0.3.tgz"
 ### 第三步：做第一幅可编辑论文配图
 
 - **新建空白画板**：在左侧「绘图库」点击「＋新建画板」，即可创建期刊双栏空白画板。空库中的论文图例可用于试用图层编辑与本地导出。
-- **用自己的实验数据画图**：把实验数据 `measurements.csv` 放进当前工作区，在输入框输入 **`/jds-figure`**（或键入 `/` 选择 `jds-figure`）并发送：*“/jds-figure 用这份数据画一条带误差带的均值曲线放到 B 面板，按 183 mm 双栏、7 pt 坐标字号排版。”* 后续在同一对话里微调坐标范围或字号时无需重复输入 `/jds-figure`，直接让 AI 重跑脚本更新曲线即可，你手调好的其他面板和文字位置不会乱。
+- **用自己的实验数据画图**　把 `measurements.csv` 放进工作区，发送「`/jds-figure` 请按 183 mm 双栏画均值曲线和误差带，用 7 pt 坐标字号，输出 `figures/mean.svg`」。在最终回复中点「打开插图」检查图层。同一对话里可以接着要求改轴范围或字号。若已手调，点编辑器的「引用」或在绘图库选择「继续编辑」，让 AI 从当前版本接着改。
 
 ---
 
@@ -130,7 +133,7 @@ dsh plugin --profile desktop add "$PWD/jadense-dsh-science-1.0.3.tgz"
   <img src="./docs/readme/workbench-showcase-zh.png" alt="攻玉科研在 DeepSeek Harness 中的实际界面：点击引用核对原文、修改科研配图、整理课题文献与安装科研技能" width="100%">
 </p>
 
-插件「绘图库」内置了 **8 类中英双语原创论文图例**，统一按学术期刊常见的 `183 mm` 双栏印刷宽度、面板字母 `8 pt`、常规标注 `5–7 pt` 排好版，直线、曲线与文字全部保留为可独立编辑的矢量图层。下面展示其中 4 幅，点击图片可查看清晰矢量原图，也可以去 **[在线图例展厅](https://jadense-ai.github.io/dsh-science/features.html#vector-gallery)** 切换中英文并查看逐面板说明：
+插件「绘图库」内置了 **8 类中英双语原创论文图例**，统一按学术期刊常见的 `183 mm` 双栏印刷宽度、面板字母 `8 pt`、常规标注 `5–7 pt` 排好版，直线、曲线与文字全部保留为可独立编辑的矢量图层。下面展示其中 4 幅，点击图片可查看清晰矢量原图，也可以去 **[在线图例展厅](https://jadense-ai.github.io/jadense-science/features.html#vector-gallery)** 切换中英文并查看逐面板说明：
 
 <table>
   <tr>
@@ -180,7 +183,7 @@ dsh plugin --profile desktop add "$PWD/jadense-dsh-science-1.0.3.tgz"
 | 使用方式 | 需要准备什么 | 数据去向与费用说明 |
 | --- | --- | --- |
 | **纯本地使用（默认）** | 不用注册账号、不用额外配密钥 | PDF 文字解析、单栏重排阅读、高亮批注、读书笔记与 PNG / SVG / PDF 配图导出全部在你自己电脑上离线完成。公开文献检索、在线题录补全与 GitHub 技能下载仅由本机直连对应公开网站。 |
-| **自备生图密钥（BYOK）** | 问答沿用你在 DSH 配好的对话模型；如需 AI 生图，可在「设置 → 绘图配置」填入 OpenAI Images 兼容、火山方舟 Seedream 或 Google Gemini 密钥 | API 密钥加密保存在系统凭据库中，不会明文暴露给界面或大模型；请求由本机直连你填写的服务商结算，且付费生图请求失败后**不会自动重试**，避免重复扣费。 |
+| **自备生图密钥（BYOK）** | 问答沿用你在 DSH 配好的对话模型；如需 AI 生图，可在「设置 → 图像模型」填入 OpenAI Images 兼容、火山方舟 Seedream 或 Google Gemini 密钥（默认模型在「设置 → 工具管理 → 科研绘图」设定） | API 密钥加密保存在系统凭据库中，不会明文暴露给界面或大模型；请求由本机直连你填写的服务商结算，且付费生图请求失败后**不会自动重试**，避免重复扣费。 |
 | **可选连接攻玉账号** | 在「设置 → 连接攻玉」主动授权登录（目前开放[攻玉中国站](https://jadense.cn)） | 按你勾选的权限使用账号下的对话与生图模型、访问个人云盘与论文收藏、使用会员技能高速镜像，或将云端课题断点续传下载到本地。不登录对本地功能没有任何限制。 |
 
 **本地文件默认保存在哪里（纯文本与标准格式，随时可备份迁移）：**
@@ -188,7 +191,8 @@ dsh plugin --profile desktop add "$PWD/jadense-dsh-science-1.0.3.tgz"
 | 内容 | 默认保存目录 |
 | --- | --- |
 | 个人文献总库 | `$DSH_HOME/jadense/library/`（可在「设置 → 常规」改到你习惯的磁盘目录） |
-| 课题目录内的论文与笔记 | `<课题目录>/papers/` 存 PDF 原件，`.jadense/papers/<id>/` 存题录、提取正文、高亮批注与 Markdown 笔记 |
+| 课题目录内的论文、收藏夹与笔记 | `<课题目录>/papers/` 存 PDF 原件，`.jadense/papers/<id>/` 与 `.jadense/collections.json` 存题录、提取正文、高亮批注、Markdown 笔记与 6 级收藏夹 |
+| 课题论文台账与个人范式库 | `<课题目录>/.jadense/paper-harness/` 存术语/证据/返修台账与精读卡，`$DSH_HOME/jadense/paper-harness/exemplars/` 存个人写作范式库 |
 | 科研配图与画板工程 | `$DSH_HOME/jadense/plotfig/` |
 | 已安装的科研技能 | 当前课题 `.dsh/skills/` 或全局 `$DSH_HOME/skills/` |
 
@@ -206,24 +210,26 @@ npm test
 npm pack
 ```
 
-- `npm pack` 会在根目录生成可直接用 `dsh plugin add` 安装的 `jadense-dsh-science-1.0.3.tgz`。
+- `npm pack` 会在根目录生成可直接用 `dsh plugin add` 安装的 `jadense-science-1.0.3.tgz`。
+- 新版 npm 包和 GitHub Release 附件都可下载后，更新 [官网公开发行配置](./tools/site-content/shared.mjs) 并运行 `npm run docs:build`，同步安装入口。
 - 生成双语图文指南站（GitHub Pages `/docs`）可运行 `npm run docs:build`；更新 README 插图可运行 `node tools/build-readme-assets.mjs`。
-- 在安装了 DSH Desktop 与 Microsoft Edge 的 Windows 电脑上设置 `DSH_DESKTOP_EXE` 后，可运行 `node test/smoke.mjs --package ./jadense-dsh-science-1.0.3.tgz --browser --transfers` 执行隔离环境端到端验收；运行 `node tools/export-journal-samples.mjs ./journal-samples` 可导出全部 8 套图例。
+- 在安装了 DSH Desktop 与 Microsoft Edge 的 Windows 电脑上设置 `DSH_DESKTOP_EXE` 后，可运行 `node test/smoke.mjs --package ./jadense-science-1.0.3.tgz --browser --transfers` 执行隔离环境端到端验收；运行 `node tools/export-journal-samples.mjs ./journal-samples` 可导出全部 8 套图例。
 
 <details>
-<summary><strong>面向插件开发者的架构设计与 9 项受控 Agent 工具边界（点击展开）</strong></summary>
+<summary><strong>面向插件开发者的架构设计与 10 项受控 Agent 工具边界（点击展开）</strong></summary>
 
-1. **按需激活与零提示词污染**：科研模式按 `会话手动开关 (on|off) → 工作区含 .jadense/papers → 选用 jadense-research 预设 → 默认自动模式 (auto)` 顺序判定；科研绘图 Harness 通过 DSH 原生 `ctx.skills` 注册为内置 `/jds-figure` 技能（`userInvocable: true, modelInvocable: false`），并由 `agent/pre-step` 与 `system-prompt/assemble` 钩子在用户输入 `/jds-figure`（或从绘图库选择「继续编辑」）后自动激活当前会话的动态画布上下文。未激活时，前置钩子完全剥离科研与绘图提示词（普通代码会话 **`0 B` 注入**）；所有包含论文标题或文件路径的动态提示块均声明 `interpolate: false`，防止标题中的 LaTeX `{{...}}` 触发模板解析错误。
+1. **按需激活科研提示**　科研模式依次检查会话开关、工作区 `.jadense/papers`、`jadense-research` 预设和默认设置。DSH 原生技能 `/jds-figure` 在绘图会话加载总则与分类指南，普通编程会话沿用宿主提示。包含文件路径与论文标题的动态提示使用 `interpolate: false`。
 2. **开放五层本地论文存储**：每篇入库文献在 `.jadense/papers/<paperId>/` 下保存为人类与程序均可直接读取的文件：`meta.json`（标准题录与去重键）、`outline.json`（章节树、带归一化页内坐标的段落块 `blocks` 与三线表矩阵）、`fulltext.md`（按页锚定正文）、`annotations.jsonl`（四色批注）与 `notes.md`。未导入论文的普通文件夹不会生成隐藏目录。
-3. **插图资产隔离与单图并发锁**：每幅插图独立存储于 `plotfig/figures/<figureId>/`，共享内容寻址图像池；AI 编排或付费生图期间登记单图独占锁（并发写入返回 `423 PLOTFIG_FIGURE_BUSY`），并可通过离线 `preview` 合成整图 PNG 供多模态模型自检排版。
+3. **从成品 SVG 建立可编辑资产**　绘图回合完成后，插件按最终回复中的工作区 SVG 登记资产。重复链接打开同一张图，同目录同名 PNG、JPEG 或 WebP 预览也能关联 SVG。每幅图存于 `plotfig/figures/<figureId>/`。更新同一路径会同步重绘结果。编辑器和源稿都有新改动时，插件另存新版，保留手调结果。
 
 | 工具名称 | 核心职责 | 安全与权限边界 |
 | --- | --- | --- |
-| `jadense_paper_library` | 检索本地文献库、导入题录/工作区 PDF、更新标签与笔记、导出引文 | 仅限当前授权工作区或个人文献库；禁止模型删除文献或读取任意系统路径 |
+| `jadense_paper_library` | 检索本地双域文献库、管理 6 级树形收藏夹、多格式导入、补挂 PDF、跨库同步与导出引文 | 仅限当前授权工作区或个人文献库（支持自动开放策略或 `/jds-library` 解锁）；禁止模型删除文献或读取任意系统路径 |
 | `jadense_paper_read` | 按概览、页码范围、章节、全文搜索或批注分页读取论文 | 单次最多返回 8 页，附带 `jadense-cite://` 段落链接与扫描缺字页提示 `missingTextPages` |
-| `queryScholar` | 检索 6 大公开学术数据库并支持一键导入文献库 | 走本机网络直连公开数据源，遵循各数据库自身访问与配额规则 |
-| `jadense_plotfig_canvas` | 查看、新建或修改分层画板，导入工作区脚本生成的子图，设置印刷 `pt` 字号与整图预览 | 仅允许操作当前对话已挂载的插图，受单图独占锁与工作区真实路径校验保护 |
-| `jadense_plotfig_generate` | 调用已选账号模型或 BYOK 接口生成配图、多版本链或透明图层 | 扣费前完成挂载与锁核验，请求参数指纹防重扣，失败零自动重试 |
+| `queryScholar` | 检索 25 个学术来源（含 CNKI / WoS 本机浏览器检索规划与环境检测）并支持一键入库 | 走本机网络、加密个人 Key 或本机浏览器直连数据源，遵循各数据库自身访问与配额规则 |
+| `jadense_paper_manuscript` | 维护课题术语/主张/返修台账、项目与全局写作范式库，并零 Python 离线导出原生公式 Word（`.docx`） | 严格限于当前授权工作区，严禁写入或覆写 `papers/` 目录下的原件 |
+| `jadense_paper_audit` | 执行 12 轴一致性与统计规范扫描、引文与 DOI 核查、双盲匿名与返修三方同步预检 | 纯 Node 本地确定性审计，公网核验可关，不向外发送未发表手稿原文 |
+| `jadense_plotfig_generate` | 调用选定的攻玉账号或 BYOK 图像模型，为工作区生成局部位图素材 | 返回供 SVG 使用的本地素材路径。付费请求失败后由用户决定是否重试 |
 | `jadense_search_skills` | 搜索公开开源科研技能目录与版本信息 | 只读查询公开目录元数据 |
 | `jadense_install_skill` | 将指定技能安装到当前课题目录或全局目录 | 覆盖同名技能须经用户确认；会员高速镜像由服务端核验资格 |
 | `jadense_cloud_files` | 浏览、上传与下载个人攻玉云盘文件 | 须用户主动登录授权，本地读写严格限制在授权工作区内 |
@@ -246,10 +252,10 @@ npm pack
 ## Star 增长趋势
 
 <p align="center">
-  <a href="https://www.star-history.com/#jadense-ai/dsh-science&Date">
+  <a href="https://www.star-history.com/#jadense-ai/jadense-science&Date">
     <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=jadense-ai/dsh-science&amp;type=Date&amp;theme=dark">
-      <img alt="Jadense Science Star 增长趋势图" src="https://api.star-history.com/svg?repos=jadense-ai/dsh-science&amp;type=Date" width="100%">
+      <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=jadense-ai/jadense-science&amp;type=Date&amp;theme=dark">
+      <img alt="Jadense Science Star 增长趋势图" src="https://api.star-history.com/svg?repos=jadense-ai/jadense-science&amp;type=Date" width="100%">
     </picture>
   </a>
 </p>
@@ -257,4 +263,4 @@ npm pack
 ## 开源许可与问题反馈
 
 - **开源协议与品牌说明**：本项目原创客户端代码采用 **[AGPL-3.0-only](./LICENSE)** 开源许可证，随包分发的第三方开源组件遵循各自原有许可（见 **[第三方声明](./THIRD_PARTY_NOTICES.md)**）。「攻玉」「攻玉科研」「Jadense Science」名称及「三鲸玉玦」图形标志受 **[品牌与商标政策](./BRAND.md)** 保护；界面设计规范见 **[DESIGN.md](./DESIGN.md)**。
-- **问题反馈**：遇到安装或使用问题，欢迎前往 **[GitHub Issues](https://github.com/jadense-ai/dsh-science/issues)** 提交反馈，并附上你的操作系统、DSH 版本、插件版本、运行方式（`desktop` 或 `web`）及复现步骤（请勿在公开 Issue 中粘贴个人 API 密钥或未发表论文隐私内容）。
+- **问题反馈**：遇到安装或使用问题，欢迎前往 **[GitHub Issues](https://github.com/jadense-ai/jadense-science/issues)** 提交反馈，并附上你的操作系统、DSH 版本、插件版本、运行方式（`desktop` 或 `web`）及复现步骤（请勿在公开 Issue 中粘贴个人 API 密钥或未发表论文隐私内容）。

@@ -1,6 +1,6 @@
 // 验证可编辑科研插图模块（BYOK 多协议生图、凭据隔离、零自动重试、幂等防重扣、双模零污染、本地像素拆层与 SVG/PDF 导出）。
 import assert from 'node:assert/strict'
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
@@ -79,6 +79,86 @@ function createSyntheticTestPng(width = 48, height = 48) {
   }
   return encodePngRgba(width, height, rgba)
 }
+
+test('图像服务只把素材写入工作目录，同一付费调用重放只生成一个文件', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'jds-figure-file-'))
+  t.after(() => rm(root, { recursive: true, force: true }))
+  const png = createSyntheticTestPng()
+  let paid = 0
+  let moveMaterials = false
+  const materials = join(root, 'figures', 'materials')
+  const session = { id: 'workspace-image', cwd: root }
+  const exec = { agent: { session }, callId: 'material' }
+  const service = new PlotfigService({ ctx: { credentials: createMemoryCredentials() }, dshHome: join(root, 'dsh'),
+    dataRoot: join(root, 'data'), fetchFn: async () => {
+      paid++
+      if (moveMaterials) await rename(materials, materials + '-moved')
+      return Response.json({ data: [{ b64_json: png.toString('base64') }] })
+    } })
+  await service.handle({ action: 'saveProvider', provider: { id: 'image', name: 'Image', protocol: 'openai-images',
+    baseUrl: 'https://example.test/v1', apiKey: 'local-test', models: [{ id: 'material', name: 'Material' }], setAsDefault: true } })
+  const input = { action: 'generateWorkspaceImage', requestId: exec.callId, prompt: 'Render a glass microlens' }
+  const generate = (args = input, current = session) => service.handle(args, current, undefined, exec)
+  await assert.rejects(generate({ ...input, referencePaths: ['asset:abc'] }), /工作区/)
+  await assert.rejects(generate(input, { id: session.id }), /工作目录/)
+  assert.equal(paid, 0)
+  const [first, replay] = await Promise.all([generate(), generate()])
+  assert.equal(first.file_path, replay.file_path)
+  assert.equal(first.file_path, join(root, first.relativePath))
+  assert.ok(first.relativePath.startsWith('figures/materials/'))
+  assert.deepEqual(await readFile(first.file_path), png)
+  assert.equal(first.width, 48)
+  assert.equal(first.height, 48)
+  assert.equal(paid, 1)
+  assert.equal(first.figureId, undefined)
+  assert.equal((await service.getSessionPlotfigState(session)).canvasItemCount, 0)
+  await assert.rejects(generate({ ...input, prompt: 'different prompt' }), /不一致/)
+  assert.equal(paid, 1)
+
+  moveMaterials = true
+  const next = { ...input, requestId: 'material-save-failed' }
+  await assert.rejects(generate(next), /ENOENT/)
+  await rename(materials + '-moved', materials)
+  assert.deepEqual(await readFile((await generate(next)).file_path), png)
+  assert.equal(paid, 2, '恢复本地写入应复用已经付费返回的图片')
+})
+
+test('会话页关闭时宿主仍登记完成回复中的 SVG，跳过普通会话、工具调用和中断回合', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'jds-figure-delivery-hook-'))
+  t.after(() => rm(root, { recursive: true, force: true }))
+  const handlers = new Map()
+  const ctx = { on: (name, fn) => { handlers.set(name, fn) } }
+  const service = new PlotfigService({ ctx, dshHome: join(root, 'dsh'), dataRoot: join(root, 'data') })
+  service.installPromptHooks()
+  const hook = handlers.get('session/event')
+  const session = { id: 'delivery', cwd: root }
+  const filePath = 'native.svg'
+  await writeFile(join(root, filePath), '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="60"><text x="2" y="12">Title</text></svg>')
+  const lookup = messageId => service.handle({ action: 'syncWorkspaceSvg', lookupOnly: true, messageId, filePath }, session)
+  const emit = (type, data) => hook(session, { type, data: { turn: 1, ...data } })
+  const content = [{ type: 'text', text: '[Editable](native.svg)' }]
+  const message = (id, blocks = content) => emit('assistant/message', { message: { id, content: blocks } })
+  const end = kind => emit('turn/end', { reason: { kind } })
+  await message('plain')
+  await end('completed')
+  assert.equal(await lookup('plain'), null)
+  await service.activateSessionFromSkill(session)
+  await message('tool', [...content, { type: 'tool-call', name: 'read' }])
+  await end('completed')
+  await message('interrupted')
+  await end('aborted')
+  assert.equal(await lookup('tool'), null)
+  assert.equal(await lookup('interrupted'), null)
+  await message('delivered')
+  assert.equal(await lookup('delivered'), null)
+  await end('completed')
+  const result = await lookup('delivered')
+  assert.equal(result.filePath, filePath)
+  assert.ok(result.layerCount >= 1)
+  const prompt = await service.buildPromptBlocks(session)
+  assert.ok(prompt.context.includes(filePath))
+  assert.ok(!prompt.context.includes(result.figureId))
+})
 
 test('纯本地 PNG 编解码、白底反解去毛边、选区拆层平滑回填与预乘 Alpha 缩放确定性', () => {
   const pngBuf = createSyntheticTestPng(48, 48)
@@ -341,7 +421,8 @@ test('PlotfigService 双模零污染注入、requestId 幂等防重扣、路径�
     }))
     assert.equal(activeOut.sections[0].interpolate, false, '动态提示词必须显式禁用模板插值防止 {{...}} 报错')
     assert.equal(activeOut.contexts[0].interpolate, false)
-    assert.match(activeOut.contexts[0].text, /Fig \{\{1\}\} Circuit/)
+    assert.match(activeOut.contexts[0].text, /绘图指南目录/)
+    assert.ok(!activeOut.contexts[0].text.includes(gen1.item.id))
 
     // 3. 验证浏览器端禁止读取任意主机路径，Agent 端禁止路径穿越逃逸
     const outsideFile = join(tmpdir(), `outside-secret-${Date.now()}.png`)
@@ -922,7 +1003,10 @@ test('/jds-figure 内置技能注册（userInvocable 零目录污染）、手势
   assert.ok(loadedDef.content.includes(PLOTFIG_HARNESS_POLICY), '技能正文应完整包含科研绘图准则')
   assert.match(loadedDef.content, /GPT Image 1/, '技能正文应动态反映当前默认绘图模型')
   assert.match(loadedDef.content, /Slop|slop/, '技能正文应包含防低质 AI slop 图像指令')
-  assert.match(loadedDef.content, /list_models/, '技能正文应指引 AI 在用户点名模型时调用 list_models 核验')
+  assert.doesNotMatch(loadedDef.content, /list_models|jadense_plotfig_canvas/)
+  assert.deepEqual(loadedDef.resourceBase, candidates[0].resourceBase)
+  assert.equal(loadedDef.resourceBase.kind, 'directory')
+  assert.match(await readFile(join(loadedDef.resourceBase.path, 'references', 'curves.md'), 'utf8'), /曲线/)
   assert.doesNotMatch(loadedDef.content, /默认视觉风格|默认画幅/, '技能正文不应再注入固定的默认视觉风格与默认画幅')
 
   // 3. 验证 agent/pre-step 与 system-prompt/assemble 协同：未输入 /jds-figure 保持 0 字节，输入 /jds-figure 后自动激活多轮上下文
@@ -962,10 +1046,7 @@ test('/jds-figure 内置技能注册（userInvocable 零目录污染）、手势
   assert.equal(followUpPrompt.contexts.length, 1)
   assert.match(followUpPrompt.contexts[0].text, /GPT Image 1/)
 
-  // list 工具应附带当前会话绘图默认配置供首轮查询
-  const listOut = await service.handle({ action: 'list' }, slashSession, undefined, { callId: 'c-list-cfg' })
-  assert.equal(listOut.sessionConfig.modelKey, 'openai-skill-test::gpt-image-1')
-  assert.equal(listOut.sessionConfig.modelName, 'GPT Image 1')
+  assert.match(followUpPrompt.contexts[0].text, /openai-skill-test::gpt-image-1/)
 
   // 4. 验证仅提供 ctx.skills.register 的宿主回退路径与资源释放
   let directSkill = null

@@ -2,8 +2,9 @@
 (() => {
   const routes = {
     install: 'install.html', 'vector-gallery': 'features.html#vector-gallery',
-    modes: 'guide.html#modes', library: 'guide.html#library', reader: 'guide.html#reader',
-    figures: 'guide.html#figures', account: 'guide.html#account', workshop: 'guide.html#workshop',
+    modes: 'guide.html#modes', search: 'guide.html#search', library: 'guide.html#library', reader: 'guide.html#reader',
+    manuscript: 'guide.html#manuscript', figures: 'guide.html#figures', slides: 'guide.html#slides',
+    account: 'guide.html#account', workshop: 'guide.html#workshop',
     migration: 'guide.html#migration', faq: 'guide.html#faq',
   }
   const languageLink = document.querySelector('[data-language]')

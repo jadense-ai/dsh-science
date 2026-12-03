@@ -1,7 +1,8 @@
 // 科研绘图几何连线计算与纯本地零费用四格式导出引擎（PNG / 真矢量分层 SVG / SMask 无损透明 PDF / 工程 JSON）：
 // 上游消费画布 item / artboard 结构与本地资产 URL，完全在客户端离屏生成出版级文件，0 外部服务器依赖。
 import { zlibSync } from 'fflate'
-import { shapePath } from './plotfig-path.js'
+import { pathPaint, shapePath } from './plotfig-path.js'
+import { placeVectorFragment } from './plotfig-svg-document.js'
 import { layerDimension, resolveConnectorPoints } from './plotfig-geometry.js'
 export { resolveConnectorPoints } from './plotfig-geometry.js'
 import { bundledFontFamily, embedPlotfigFonts, figurePrintWidth, hasNativeLabel, plotfigTextStyle, pointsPerUnit, SAMPLE_PRINT_WIDTH_MM } from './plotfig-typography.js'
@@ -114,7 +115,7 @@ export function serializeItemToEditableSvg(item, dataUrlByAsset = {}, options = 
 
   const w = Math.max(1, Math.round(item.width || 1200))
   const h = Math.max(1, Math.round(item.height || 680))
-  const layers = (item.layers || []).filter(l => l && l.visible !== false)
+  const layers = (item.layers || []).filter(l => l && (l.visible !== false || options.editingSource))
   const defs = []
   const body = []
 
@@ -122,7 +123,18 @@ export function serializeItemToEditableSvg(item, dataUrlByAsset = {}, options = 
     body.push(`  <rect id="artboard-background" x="0" y="0" width="${w}" height="${h}" fill="${escapeXml(item.background)}" />`)
   }
 
+  let group = null
+  let editingLayer = false
   layers.forEach((layer, index) => {
+    if (editingLayer) body.push('    </g>')
+    const importedGroup = layer.svgGroupPath && layer.groupId
+    if (group !== importedGroup) {
+      if (group) body.push('  </g>')
+      if (importedGroup) body.push(`  <g id="import-group-${index}" aria-label="${escapeXml(layer.groupName)}">`)
+      group = importedGroup
+    }
+    editingLayer = Boolean(options.editingSource)
+    if (editingLayer) body.push(`    <g aria-label="${escapeXml(layer.name || layer.id)}"${layer.visible === false ? ' display="none"' : ''}>`)
     const opacityAttr = layer.opacity != null && layer.opacity < 1 ? ` opacity="${Number(layer.opacity).toFixed(3)}"` : ''
     const safeId = escapeXml(layer.id || `layer-${index + 1}`)
 
@@ -137,10 +149,12 @@ export function serializeItemToEditableSvg(item, dataUrlByAsset = {}, options = 
       const fill = layer.fill ? escapeXml(layer.fill) : 'none'
       const stroke = layer.stroke ? escapeXml(layer.stroke) : 'none'
       const sw = Number(layer.strokeWidth ?? 2)
-      const dashAttr = layer.dashed ? ` stroke-dasharray="${Math.max(4, sw * 3)} ${Math.max(3, sw * 2)}"` : ''
+      const paint = pathPaint(layer)
+      const dashAttr = (layer.dashed ? ` stroke-dasharray="${escapeXml(layer.svgDasharray || `${Math.max(4, sw * 3)} ${Math.max(3, sw * 2)}`)}"` : '')
+        + (layer.svgPaint ? ` fill-opacity="${escapeXml(paint.fillOpacity)}" stroke-opacity="${escapeXml(paint.strokeOpacity)}" stroke-miterlimit="${escapeXml(paint.strokeMiterlimit)}"` : '')
 
       if (layer.shape === 'path') {
-        body.push(`  <path id="${safeId}" d="${shapePath(layer, lx, ly)}" fill="${fill}" fill-rule="evenodd" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round" stroke-linecap="round"${dashAttr}${opacityAttr}${rotAttr} />`)
+        body.push(`  <path id="${safeId}" d="${shapePath(layer, lx, ly)}" fill="${fill}" fill-rule="${escapeXml(paint.fillRule)}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="${escapeXml(paint.strokeLinejoin)}" stroke-linecap="${escapeXml(paint.strokeLinecap)}"${dashAttr}${opacityAttr}${rotAttr} />`)
       } else if (layer.shape === 'ellipse') {
         body.push(
           `  <g id="${safeId}"${opacityAttr}${rotAttr}>`,
@@ -208,8 +222,13 @@ export function serializeItemToEditableSvg(item, dataUrlByAsset = {}, options = 
       const { fontSize } = plotfigTextStyle(layer)
       const lineHeight = fontSize * 1.38
       const anchor = layer.align === 'center' ? 'middle' : layer.align === 'right' ? 'end' : 'start'
-      const textX = layer.align === 'center' ? lx + lw / 2 : layer.align === 'right' ? lx + lw - 6 : lx + 4
+      const textX = layer.align === 'center' ? lx + lw / 2 : layer.align === 'right' ? lx + lw - (layer.svgBaseline ? 0 : 6) : lx + (layer.svgBaseline ? 0 : 4)
       const lines = String(layer.text || '').split(/\r?\n/)
+
+      if (layer.svgBaseline && lines.length === 1 && !layer.bgFill) {
+        body.push(`  <text id="${safeId}" x="${textX}" y="${ly + fontSize}" text-anchor="${anchor}" ${svgTextStyle(layer)} fill="${escapeXml(layer.color)}"${opacityAttr}${rotAttr}>${escapeXml(lines[0])}</text>`)
+        return
+      }
 
       const guide = shapePath(layer, lx, ly)
       if (guide) {
@@ -221,6 +240,11 @@ export function serializeItemToEditableSvg(item, dataUrlByAsset = {}, options = 
       const bgXml = layer.bgFill
         ? `    <rect x="${lx}" y="${ly}" width="${lw}" height="${lh}" rx="6" fill="${escapeXml(layer.bgFill)}" />\n`
         : ''
+      if (options.editingSource) {
+        const textLines = lines.map((line, i) => `    <text x="${textX}" y="${ly + fontSize + i * lineHeight}" text-anchor="${anchor}" ${svgTextStyle(layer)} fill="${escapeXml(layer.color || '#1e293b')}">${escapeXml(line || ' ')}</text>`)
+        body.push(`  <g id="${safeId}"${opacityAttr}${rotAttr}>`, bgXml, ...textLines, '  </g>')
+        return
+      }
       const tspans = lines
         .map((line, i) => `      <tspan x="${textX}" y="${ly + fontSize + i * lineHeight}">${escapeXml(line || ' ')}</tspan>`)
         .join('\n')
@@ -245,6 +269,13 @@ export function serializeItemToEditableSvg(item, dataUrlByAsset = {}, options = 
       const cx = lx + lw / 2
       const cy = ly + lh / 2
       const rotAttr = layer.rotation ? ` transform="rotate(${Number(layer.rotation)} ${cx} ${cy})"` : ''
+      if ((layer.svgFragment || options.editingSource) && !layer.crop) {
+        const vector = placeVectorFragment(href, `import-${index}-`, lx, ly, lw, lh, layer.naturalWidth, layer.naturalHeight)
+        if (vector) {
+          body.push(`  <g id="${safeId}" aria-label="${escapeXml(layer.name)}"${opacityAttr}${rotAttr}>${vector}</g>`)
+          return
+        }
+      }
       if (layer.crop && layer.crop.width > 0 && layer.crop.height > 0 && layer.naturalWidth && layer.naturalHeight) {
         const clipId = `crop-clip-${index}`
         const sx = lw / Math.max(1, layer.crop.width)
@@ -253,10 +284,11 @@ export function serializeItemToEditableSvg(item, dataUrlByAsset = {}, options = 
         const fullH = layer.naturalHeight * sy
         const imgX = lx - layer.crop.x * sx
         const imgY = ly - layer.crop.y * sy
+        const vector = options.editingSource && placeVectorFragment(href, `import-${index}-`, imgX, imgY, fullW, fullH, layer.naturalWidth, layer.naturalHeight)
         defs.push(`    <clipPath id="${clipId}"><rect x="${lx}" y="${ly}" width="${lw}" height="${lh}" /></clipPath>`)
         body.push(
           `  <g id="${safeId}" clip-path="url(#${clipId})"${opacityAttr}${rotAttr}>`,
-          `    <image href="${escapeXml(href)}" x="${imgX}" y="${imgY}" width="${fullW}" height="${fullH}" preserveAspectRatio="none" />`,
+          vector || `    <image href="${escapeXml(href)}" x="${imgX}" y="${imgY}" width="${fullW}" height="${fullH}" preserveAspectRatio="none" />`,
           `  </g>`,
         )
         return
@@ -268,6 +300,8 @@ export function serializeItemToEditableSvg(item, dataUrlByAsset = {}, options = 
       )
     }
   })
+  if (editingLayer) body.push('    </g>')
+  if (group) body.push('  </g>')
 
   const svgTitle = options.svgTitle ?? (item.sampleTemplateId ? item.title : '')
   const svgDescription = options.svgDescription ?? item.sampleCaption

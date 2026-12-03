@@ -5,6 +5,7 @@ import { AccountLoginDialog } from './account-login.jsx'
 import { ResearchPanel } from './sidebar.jsx'
 import { ToolsSettings } from './tools-settings.jsx'
 import { HelpPanel } from './help-panel.jsx'
+import { flushFigureForEditing, prepareFigureForChat } from './plotfig-continue.js'
 import {
   HelpCircleIcon,
   HelpGuideIcon,
@@ -35,12 +36,14 @@ import {
   publishPaperJump,
 } from './paper-reader.jsx'
 import { installCitationInteractions } from './citation-ui.jsx'
+import { installFigureLinks } from './plotfig-link.js'
 import { LiteratureToolView, ScholarToolView } from './tool-views.jsx'
 import { notifyPlotfigConfigChanged, PlotfigByokSettings } from './plotfig-settings.jsx'
 import {
   PLOTFIG_CANVAS_UPDATED_EVENT,
   PlotfigNavIcon,
   PlotfigToolView,
+  PlotfigTurnAssets,
   publishPlotfigFocus,
 } from './plotfig-composer.jsx'
 import {
@@ -598,6 +601,12 @@ export function apply(ctx) {
    */
   const continueFigure = async ({ figureId, itemId = null, title = '', target = 'new', sessionId = null, element = null } = {}) => {
     if (!figureId) return false
+    try {
+      await flushFigureForEditing(figureId, itemId)
+    } catch (e) {
+      showToast({ id: 'plotfig-continue', tone: 'error', text: e.message })
+      return false
+    }
     if (layoutRef?.panelInfo?.getSnapshot?.()?.activePanelId != null) {
       selectMainPanel(null)
       await new Promise(r => setTimeout(r, 35))
@@ -662,24 +671,14 @@ export function apply(ctx) {
     }
 
     try {
-      const attached = await researchCall('plotfig', {
-        action: 'attachFigure',
-        sessionId: resolvedSessionId,
-        figureId,
-        itemId,
-        focus: true,
-      })
-      await researchCall('plotfig', { action: 'setSessionState', sessionId: resolvedSessionId, enabled: true })
-        .catch(() => {})
+      const { attached, source } = await prepareFigureForChat(researchCall, resolvedSessionId, figureId, itemId)
       publishPlotfigFocus({ canvasId: attached.canvasId, itemId: attached.focusItemId || itemId || figureId, autoFit: true })
       window.dispatchEvent(new CustomEvent(PLOTFIG_CANVAS_UPDATED_EVENT, { detail: { canvasId: attached.canvasId } }))
       openSidebarTab(sidebarRightRef, PLOTFIG_TAB_KIND, element)
       showToast({
         id: 'plotfig-continue',
         tone: 'success',
-        text: attached.alreadyAttached
-          ? `已在对话中打开《${title || '插图'}》`
-          : `已将《${title || '插图'}》关联到${mode === 'new' ? '新' : ''}对话，可继续让 AI 修改`,
+        text: `已在对话中打开《${title || source.title || '插图'}》，续改源稿为 ${source.filePath}`,
       })
       return true
     } catch (e) {
@@ -929,11 +928,33 @@ export function apply(ctx) {
       inject: sessionId => ({
         sessionId,
         toolName: plotToolName,
-        onOpenPlotfigSidebar: (el, target) => openPlotfigTab(sidebarRightRef, el, target),
-        onOpenPlotfigMain: target => openPlotfigMain(target),
+        onOpenPlotfigMain: openPlotfigMain,
       }),
     }, PlotfigToolView))
   }
+
+  ctx.slots.inject('conversation.chat.turnTail', () => ctx.slots.register({
+    name: 'conversation.chat.turnTail',
+    id: 'jadense-in-dsh:figure-assets',
+    order: 40,
+    inject: sessionId => ({ sessionId, researchCall }),
+  }, PlotfigTurnAssets))
+
+  let figureNavigation = 0
+  ctx.effect(() => installFigureLinks(async (figureId, element) => {
+    const request = ++figureNavigation
+    const sessionId = getMountedSessionId()
+    try {
+      const target = await researchCall('plotfig', { action: 'locateFigure', sessionId, figureId })
+      if (request !== figureNavigation || sessionId !== getMountedSessionId()) return
+      if (target.canvasId) openPlotfigTab(sidebarRightRef, element, { ...target, autoFit: true })
+      else openPlotfigMain(target)
+    } catch (error) {
+      if (request === figureNavigation && sessionId === getMountedSessionId()) {
+        showToast({ id: 'plotfig-open', tone: 'error', text: error.message || '无法打开插图。' })
+      }
+    }
+  }))
 
   // 注册原生文档预览器顶栏「学术阅读」一键升维按钮（仅对 .pdf 生效）
   ctx.slots.inject('sidebar.right.tab.document.actions', () => ctx.slots.register({

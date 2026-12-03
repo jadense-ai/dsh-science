@@ -1,6 +1,6 @@
 # Jadense Science（攻玉科研）品牌与界面设计规范
 
-**Jadense Science（攻玉科研）**（npm 包：`@jadense/dsh-science`，公测首发版本 `v1.0.0`，开源许可证 `AGPL-3.0-only`）遵循「原生融合、双模无感切换、纸感学术克制、攻玉玉绿识别」原则。项目与文件目录统一复用原生 DeepSeek Harness（DSH）Workspace，不另建平行项目管理系统；全部组件复用 DSH primitives 与 `--dsw-*` 明暗主题变量，以**攻玉玉绿（`#16CF8C` / `#08774F`）**点缀激活态、证据溯源与品牌标识，绝不覆盖宿主的独占 `sidebar` 或 `main.conversation` 骨架。
+**Jadense Science（攻玉科研）**（npm 包：`@jadense/science`，公测首发版本 `v1.0.0`，开源许可证 `AGPL-3.0-only`）遵循「原生融合、双模无感切换、纸感学术克制、攻玉玉绿识别」原则。项目与文件目录统一复用原生 DeepSeek Harness（DSH）Workspace，不另建平行项目管理系统；全部组件复用 DSH primitives 与 `--dsw-*` 明暗主题变量，以**攻玉玉绿（`#16CF8C` / `#08774F`）**点缀激活态、证据溯源与品牌标识，绝不覆盖宿主的独占 `sidebar` 或 `main.conversation` 骨架。
 
 ---
 
@@ -12,7 +12,7 @@
 | --- | --- |
 | 英文正式名称 | `Jadense Science` |
 | 中文正式名称 | `攻玉科研` |
-| npm 包名 | `@jadense/dsh-science` |
+| npm 包名 | `@jadense/science` |
 | 首发公测版本 | `v1.0.0` |
 | 开源代码许可证 | `AGPL-3.0-only`（见 [LICENSE](./LICENSE) 与 [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md)） |
 | 品牌与商标政策 | 官方名称与标志独立受 [BRAND.md](./BRAND.md) 约束，允许衍生分支如实声明来源，禁止冒充官方发布 |

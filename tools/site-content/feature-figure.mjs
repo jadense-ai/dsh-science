@@ -5,15 +5,15 @@ import { renderFigureTypesetting } from './figure-typesetting.mjs'
 
 const copy = {
   zh: {
-    title: '<span>科研绘图，</span><span>改图不重画</span>', guide: '查看绘图指南', prompt: 'AI 按需组合绘图方式', routes: '绘图方式',
-    intro: '把数据图表、矢量示意与 AI 配图组合成期刊多面板图版。数据更新时只换曲线，标注与排版原封不动；细节随时手调，直接导出印刷级成图。',
+    title: '<span>从科研配图</span><span>到可编辑图层</span>', guide: '查看绘图指南', prompt: 'AI 按需组合绘图方式', routes: '绘图方式',
+    intro: '先按图型规划栏宽、面板与字体，再在工作区生成分层 SVG。从最终回复打开成品，直接改标注或移动部件。数据更新时，让 AI 重跑生成脚本即可。',
     methods: ['矢量绘图', '数据图表', 'AI 生图', '代码绘图'], editing: '用户正在编辑',
     plate: '地表形态与剖面', map: '等高线', relief: '立体地形', section: '沿 A–A′ 的剖面',
     alt: '同一处示意地形的等高线和立体形貌。沿橙色取样线绘出的剖面作为独立图层保留在图版中。',
   },
   en: {
-    title: 'Journal figures you never redraw', guide: 'Read the figure guide', prompt: 'AI combines drawing methods', routes: 'Drawing methods',
-    intro: 'Combine data plots, vector diagrams, and AI artwork into one journal-width plate. Refresh data curves without disturbing labels or column layout, fine-tune any detail by hand, and export print-ready SVG, PDF, or PNG.',
+    title: 'Editable layers in your journal figures', guide: 'Read the figure guide', prompt: 'AI combines drawing methods', routes: 'Drawing methods',
+    intro: 'Plan the column width, panels and type before generating a layered SVG in the workspace. Open the figure from the final reply to edit a label or move a part. Ask the AI to rerun the script when the data changes.',
     methods: ['Vector drawing', 'Data charts', 'AI image generation', 'Code-based drawing'], editing: 'User is editing',
     plate: 'Surface topography', map: 'Contour map', relief: 'Shaded relief', section: 'Section along A–A′',
     alt: 'Contours and shaded relief show one illustrative landform. The editable profile follows the orange transect through the map.',

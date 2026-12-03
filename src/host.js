@@ -164,6 +164,7 @@ export function apply(ctx) {
         let content = bytes
         let csp = "default-src 'none'; sandbox"
         if (renderFonts && mime === 'image/svg+xml') {
+          csp = "default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:; sandbox"
           const svg = bytes.toString('utf8')
           if (svg.toLowerCase().includes(bundledFontFamily.toLowerCase()) && /<text[\s>]/.test(svg)) {
             // img 与导出的内嵌子图都看不到编辑台的 @font-face，资产池内保存的原件仍可重绘。
@@ -171,7 +172,6 @@ export function apply(ctx) {
               const font = await readFile(new URL('../dist/' + file, import.meta.url))
               return 'data:font/otf;base64,' + font.toString('base64')
             })
-            csp = "default-src 'none'; style-src 'unsafe-inline'; font-src data:; sandbox"
           }
         }
         return new Response(content, {

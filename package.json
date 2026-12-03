@@ -1,16 +1,16 @@
 {
-  "name": "@jadense/dsh-science",
+  "name": "@jadense/science",
   "version": "1.0.3",
   "icon": "./assets/logo.svg",
   "description": "Jadense Science（攻玉科研）：面向 DeepSeek Harness 的开源科研工作台，提供双模科研模式、结构化文献库与保活学术阅读器、绘图库与可编辑科研插图、攻玉文本与生图模型算力接入",
   "license": "AGPL-3.0-only",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/jadense-ai/dsh-science.git"
+    "url": "git+https://github.com/jadense-ai/jadense-science.git"
   },
-  "homepage": "https://jadense-ai.github.io/dsh-science/",
+  "homepage": "https://jadense-ai.github.io/jadense-science/",
   "bugs": {
-    "url": "https://github.com/jadense-ai/dsh-science/issues"
+    "url": "https://github.com/jadense-ai/jadense-science/issues"
   },
   "publishConfig": {
     "access": "public"
@@ -23,6 +23,7 @@
   },
   "files": [
     "assets/*.svg",
+    "skills/jds-figure/**/*.md",
     "src/*.js",
     "dist/client.js",
     "dist/scholar.js",
@@ -30,6 +31,10 @@
     "dist/xmldom.js",
     "dist/pdf-node.js",
     "dist/plotfig-preview-worker.js",
+    "dist/plotfig-svg-runtime.js",
+    "dist/plotfig-delivery.js",
+    "dist/LICENSE-marked.txt",
+    "dist/LICENSE-svgpath.txt",
     "dist/resvg.wasm",
     "dist/webp-dec.wasm",
     "dist/NotoSansHans-Regular.otf",
@@ -89,8 +94,10 @@
     "@xmldom/xmldom": "^0.9.12",
     "esbuild": "0.27.3",
     "fflate": "^0.8.3",
+    "marked": "18.4.0",
     "pdfjs-dist": "^4.10.38",
     "playwright-core": "1.62.1",
+    "svgpath": "2.6.0",
     "three": "0.187.0"
   }
 }

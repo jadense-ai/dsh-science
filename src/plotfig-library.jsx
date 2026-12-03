@@ -27,9 +27,9 @@ import { PLOTFIG_CONFIG_EVENT, PlotfigByokSettings } from './plotfig-settings.js
 import { sampleCaptions } from './plotfig-sample-captions.js'
 import { PlotfigSampleGallery } from './plotfig-sample-gallery.jsx'
 import { PLOTFIG_TEMPLATES } from './plotfig-templates.js'
-import { CurvedPlotfigLabel } from './plotfig-curved-label.jsx'
+import { CurvedPlotfigLabel, SvgBaselineLabel } from './plotfig-curved-label.jsx'
 import { plotfigTextStyle } from './plotfig-typography.js'
-import { shapePath } from './plotfig-path.js'
+import { pathPaint, shapePath } from './plotfig-path.js'
 import { PLOTFIG_TARGET_EVENT } from './plotfig-workspace.jsx'
 import { createNavigateAction, showToast } from './toast.jsx'
 
@@ -221,21 +221,22 @@ export function PlotfigRecordThumbnail({ canvasId, item, className = '' }) {
           if (layer.kind === 'shape') {
             const lx = Number(layer.x) || 0
             const ly = Number(layer.y) || 0
-            const lw = Math.max(layer.shape === 'path' ? 0 : 4, Number(layer.width) || 120)
-            const lh = Math.max(layer.shape === 'path' ? 0 : 4, Number(layer.height) || 60)
+            const lw = Math.max(layer.svgPaint || layer.shape === 'path' ? 0 : 4, Number(layer.width) || 120)
+            const lh = Math.max(layer.svgPaint || layer.shape === 'path' ? 0 : 4, Number(layer.height) || 60)
             const cx = lx + lw / 2
             const cy = ly + lh / 2
             const rot = layer.rotation ? `rotate(${Number(layer.rotation)} ${cx} ${cy})` : undefined
             const sw = Number(layer.strokeWidth ?? 2)
-            const dash = layer.dashed ? `${Math.max(4, sw * 3)} ${Math.max(3, sw * 2)}` : undefined
+            const dash = layer.dashed ? layer.svgDasharray || `${Math.max(4, sw * 3)} ${Math.max(3, sw * 2)}` : undefined
             if (layer.shape === 'path') {
               return <path key={layer.id || idx} d={shapePath(layer, lx, ly)} fill={layer.fill || 'none'}
-                fillRule="evenodd" stroke={layer.stroke || 'none'} strokeWidth={sw} strokeLinejoin="round"
-                strokeLinecap="round" strokeDasharray={dash} opacity={op} transform={rot} />
+                {...pathPaint(layer)} stroke={layer.stroke || 'none'} strokeWidth={sw}
+                strokeDasharray={dash} opacity={op} transform={rot} />
             }
             if (layer.shape === 'ellipse') {
               return (
                 <ellipse
+                  {...(layer.svgPaint && pathPaint(layer))}
                   key={layer.id || idx}
                   cx={cx}
                   cy={cy}
@@ -253,6 +254,7 @@ export function PlotfigRecordThumbnail({ canvasId, item, className = '' }) {
             const rx = layer.shape === 'pill' ? Math.min(lw, lh) / 2 : layer.shape === 'rect' ? 0 : Math.max(0, Number(layer.radius ?? 10))
             return (
               <rect
+                {...(layer.svgPaint && pathPaint(layer))}
                 key={layer.id || idx}
                 x={lx}
                 y={ly}
@@ -275,8 +277,8 @@ export function PlotfigRecordThumbnail({ canvasId, item, className = '' }) {
             if (!src) return null
             const lx = Number(layer.x) || 0
             const ly = Number(layer.y) || 0
-            const lw = Math.max(8, Number(layer.width) || 160)
-            const lh = Math.max(8, Number(layer.height) || 120)
+            const lw = Math.max(layer.svgFragment ? 0 : 8, Number(layer.width) || 160)
+            const lh = Math.max(layer.svgFragment ? 0 : 8, Number(layer.height) || 120)
             const rot = layer.rotation ? `rotate(${Number(layer.rotation)} ${lx + lw / 2} ${ly + lh / 2})` : undefined
             if (layer.crop && layer.crop.width > 0 && layer.crop.height > 0 && layer.naturalWidth && layer.naturalHeight) {
               const clipId = `pflib-crop-${uid}-${idx}`
@@ -350,6 +352,10 @@ export function PlotfigRecordThumbnail({ canvasId, item, className = '' }) {
           if (layer.kind === 'text') {
             const lx = Number(layer.x) || 0
             const ly = Number(layer.y) || 0
+            if (layer.svgBaseline) {
+              const rotate = layer.rotation ? `rotate(${layer.rotation} ${lx + layer.width / 2} ${ly + layer.height / 2})` : undefined
+              return <g key={layer.id || idx} opacity={op} transform={rotate}><SvgBaselineLabel layer={layer} x={lx} y={ly} /></g>
+            }
             const lw = Math.max(24, Number(layer.width) || 240)
             const lh = Math.max(18, Number(layer.height) || 36)
             if (layer.pathCommands?.length) {
@@ -465,8 +471,8 @@ export function PlotfigLibrary({
   const detailToggleRef = useRef(null)
 
   const [isWide, setIsWide] = useState(true)
-  const [wideDetailOpen, setWideDetailOpen] = useState(readStoredDetailOpen)
-  const [narrowDetailOpen, setNarrowDetailOpen] = useState(false)
+  const [wideDetailOpen, setWideDetailOpen] = useState(() => Boolean(initialTarget?.itemId) || readStoredDetailOpen())
+  const [narrowDetailOpen, setNarrowDetailOpen] = useState(Boolean(initialTarget?.itemId))
   const [viewMode, setViewMode] = useState(readStoredViewMode)
 
   const [sourceFilter, setSourceFilter] = useState(() =>
@@ -564,7 +570,9 @@ export function PlotfigLibrary({
       if (key) {
         setSourceFilter('all')
         setKindFilter('all')
+        setQuery('')
         setSelectedRecordKey(key)
+        setNarrowDetailOpen(true)
         persistWideDetail(true)
       } else if (detail.canvasId) {
         setSourceFilter(`canvas:${detail.canvasId}`)

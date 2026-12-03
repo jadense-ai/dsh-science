@@ -1,22 +1,22 @@
-// 攻玉科研绘图核心编排服务与 DSH /jds-figure 原生技能 + 生命周期钩子动态挂载：
-// 1. 通过 DSH ctx.skills 注册内置 /jds-figure 技能（userInvocable: true, modelInvocable: false），普通对话 0 字节提示词与目录污染；
-// 2. 结合 agent/pre-step 与 system-prompt/assemble 钩子：用户输入 /jds-figure 即在当轮加载完整绘图准则并自动激活会话级动态画布上下文（后续多轮追问无需重复输入 /jds-figure）；
-// 3. 插图资产（figureId）与会话画布解耦：画布仅挂载插图引用，Agent 只能操作当前会话已挂载的插图；
-// 4. 插图级全局锁：AI 独占锁（付费请求前拒绝并发，PLOTFIG_FIGURE_BUSY）、围栏令牌、人工写入 423 / OCC 409 与仅提示的编辑在场租约；
-// 5. requestId + 参数指纹幂等防重扣与客户端断线后台续存落盘。
+// 科研绘图技能、工作区图像素材生成及用户编辑器的宿主服务。
 import { SCIENCE_COMMAND_BY_ID } from './science-commands.js'
 import { hasScienceCommandGesture, ScienceCommandTurns } from './science-gestures.js'
 import { createHash, randomUUID } from 'node:crypto'
 import { mkdir, readFile, realpath, rename, rm, stat, writeFile } from 'node:fs/promises'
-import { isAbsolute, join, relative, resolve, sep } from 'node:path'
-import { locations } from './files.js'
+import { basename, extname, isAbsolute, join, relative, resolve, sep } from 'node:path'
+import { locations, paperDirectory } from './files.js'
 import { PlotfigAccount } from './plotfig-account.js'
 import { figureOutline, inspectFigure, layerChangeReceipt } from './plotfig-inspect.js'
+import { PLOTFIG_HARNESS_POLICY, PLOTFIG_RESOURCE_BASE } from './plotfig-guides.js'
+import { parseLayeredSvg } from './plotfig-svg-import.js'
+import { extractFigureDelivery } from '../dist/plotfig-delivery.js'
+import { syncDeliveredSvg } from './plotfig-svg-delivery.js'
+import { editingSourceContext, prepareEditingSource } from './plotfig-editing-source.js'
 import { writeFigurePreview } from './plotfig-preview.js'
 import { layerDimension } from './plotfig-geometry.js'
 import { removeFigureLayers } from './plotfig-layer-removal.js'
 import { getPlotfigFonts, listPlotfigFonts, matchFont, missingFont } from './plotfig-font-catalog.js'
-import { applyPrintLayout, imageTypographyTasks, inspectPrintLayout } from './plotfig-print-layout.js'
+import { inspectPrintLayout } from './plotfig-print-layout.js'
 import { isFontPreset } from './plotfig-typography.js'
 import { getSvc, resolveSessionWorkspace } from './research-mode.js'
 import {
@@ -49,7 +49,7 @@ import {
 } from './plotfig-store.js'
 
 import { templateSummary } from './plotfig-templates.js'
-import { inspectWorkspaceArtwork, placeWorkspaceArtwork, readWorkspaceArtwork } from './plotfig-workspace-asset.js'
+import { inspectWorkspaceArtwork, placeWorkspaceArtwork, readWorkspaceArtwork, sessionWorkspace, workspaceArtworkSource } from './plotfig-workspace-asset.js'
 
 const MAX_LOCAL_REF_BYTES = 30 * 1024 * 1024
 const MAX_UPLOAD_DATAURL_BYTES = 25 * 1024 * 1024
@@ -63,7 +63,7 @@ export const PLOTFIG_SKILL_PROVIDER = PLOTFIG_COMMAND.provider
 export const PLOTFIG_SKILL_SOURCE = 'bundled'
 export const PLOTFIG_SKILL_RANK = 600
 export const PLOTFIG_SKILL_DESCRIPTION =
-  '科研绘图：在当前会话启用攻玉可编辑科研插图工作流，按期刊规范创建或编辑分层矢量画板、工作区数据子图与生图素材'
+  '规划科研插图，在工作区编辑绘图脚本或 SVG 源稿，交付可查看、可分层编辑的插图。'
 
 // 与 @deepseek-ai/dsh-tool-skill 的 SKILL_GESTURE 与用户源校验保持一致：
 // 仅识别直接用户输入（source.kind === 'user'）中的独立空白边界 /jds-figure 词元，避免文件路径或工具输出伪造激发。
@@ -71,30 +71,7 @@ export function hasPlotfigSkillGesture(messages, skillName = PLOTFIG_SKILL_NAME)
   return hasScienceCommandGesture(messages, PLOTFIG_COMMAND, skillName)
 }
 
-export const PLOTFIG_HARNESS_POLICY = [
-  '## 攻玉可编辑科研插图准则（已在本会话开启）',
-  '1. **会话挂载多插图标签架构（先列表定位、再单图精读与编辑）**：',
-  '   - 每幅科研插图都是独立的插图资产（`figureId`），各自拥有互不干扰的独立图层栈（`layers`）；当前会话画布只挂载用户关联到本对话的插图，同一插图也可能同时挂载在其他对话中。',
-  '   - 编辑前用 list 定位当前对话的 figureId，再用 inspect 查看该单图的分组与前 20 层索引。可按 groupId、kind、query 查找，传 nextOffset 作为 offset 翻页。传 layerIds 只读目标层的坐标、文字、字体及来源；仅需编辑路径控制点时加 includeGeometry: true。局部修改用 update_layers 的 patch，切勿用分页结果 replace 整幅图。',
-  '   - 只能操作列表中的插图。若用户提到的插图不在列表中，请引导用户在左侧「绘图库」选择该插图并点「在当前对话继续」。若工具返回 `PLOTFIG_FIGURE_BUSY`（插图正被其他对话或任务占用），请如实告知并等待，不要反复重试。',
-  '2. **按图表类型构建原生可编辑图层**：',
-  '   - 用用户数据作定量图或固定视角三维图时，通过宿主工作区工具运行绘图代码。曲线和矢量示意图优先输出自包含 SVG，复杂三维表面可输出透明 PNG。新图先 compose_artboard 建画板，再用 import_asset 传 figureId、filePath，可带 scriptPath、dataPaths 和子层名称 name。保留返回的 layerId。',
-  '   - 原生层按面板、子图或数据系列共用 groupId 与 groupName。密集散点、等值线、色带可通过工作区脚本生成为可重绘的矢量 SVG 子图，再叠加原生标注。修改代码生成的子图时，用 inspect 传 layerIds 读 source 与 sourceStatus，核对工作区和缺失文件，重绘后按原 layerId 调用 import_asset。移动或缩放只需 update_layers。',
-  '   - 投稿排版先 inspect，按图层文字和 publicationRole 定位面板字母、坐标和其他标注。用 list_fonts（可传 query）确认本机字族与字形，再用 set_typography 设置 fontFamily、fontWeight、italic、fontSizePt。整图可省略 layerIds，面板字母等单独传 layerIds，一轮对话可以多次调用。有成品宽度时传 printWidthMm 或沿用图中值，needsPrintWidth 时只询问用户最终栏宽。missingFonts 中的字族保留原字体，向用户列出可用替代，等用户选择。',
-  '   - 全图排版必须继续处理 set_typography 返回的 imageLayers。redraw_script 用宿主工作区工具修改源脚本并重跑；edit_svg 可直接改源 SVG。按 printSize.sourceWidthMm / sourceHeightMm 设置源图物理画幅，或按源图与版位比例反算字号（SVG 的 viewBox 高度乘目标 pt × 25.4 / 72 / sourceHeightMm）。保持长宽比、刻度内容与数据，按原 layerId 调用 import_asset 替换。缺字族时对子图也保留原字族。source_required 的带字位图应按层名和 ID 说明需要源文件。分别汇报改过的原生层、已重新导入的子图及待处理的图层，最后 inspect 和预览核验。固定视角可用工作区已有或按需配置的 Three.js 输出透明 PNG，标注放在原生图层。',
-  '   - 当用户需要**方法架构图、实验流程图、机理框图、消融对照图**时，优先组合 `jadense_plotfig_generate`（局部视觉素材设 `transparentBg: true` 并指定 `figureId` 挂入目标图，或先生成素材）与 `jadense_plotfig_canvas`（新建传 `action: "compose_artboard"`，局部增改已有图传 `action: "update_layers"` + `figureId`），使模块框线、分组容器、连接箭头与中英学术术语全部作为**原生可编辑矢量图层**落入该插图标签。',
-  '   - 当用户需要**期刊封面、TOC 视觉摘要、微观三维场景或完整写实装置插图**时，直接调用 `jadense_plotfig_generate` 生成独立插图标签（每幅新图自动拥有独立底图图层，后续仍可继续追加矢量标注图层）。',
-  '3. **自主决策风格与画幅，严防低质 AI「Slop」图像**：',
-  '   - 画面风格与画幅比例不再套用固定默认值：由你结合学科语境、图件用途与期刊栏位自主决策，或严格遵循用户在对话中的显式要求（如横版总览/流程图选 `16:9`，双栏主图选 `4:3`，方幅微观结构或局部透明素材选 `1:1`，单栏竖向装置/剖面选 `3:4`）。',
-  '   - 严禁生成廉价泛滥的 AI Slop 画风：避免霓虹紫蓝赛博光晕、无意义悬浮光点/镜头光斑、廉价塑料反光、堆砌装饰边框或徽章、低对比花哨渐变背景及失真透视；坚持顶刊学术插图的克制与精确——主次清晰、配色克制且具科学语义、几何与物理/生物结构准确、光照与视角统一；局部配图素材开启 `transparentBg: true` 并要求纯白或透明背景、完整轮廓无裁切。',
-  '   - **位图零文字原则**：生图 `prompt` 中明确要求画面不包含任何文字、字母、数字、公式、标尺刻度或水印（no text, no letters, no numbers, no labels, no watermarks），所有中英文标注、面板字母（a/b/c）、箭头与图例均通过 `jadense_plotfig_canvas` 原生可编辑矢量图层叠加，杜绝位图乱码。',
-  '4. **默认图像模型与显式指定模型核验**：',
-  '   - 调用 `jadense_plotfig_generate` 时省略 `modelKey` 即自动使用「设置 → 工具管理 → 科研绘图」中配置的默认图像模型。',
-  '   - 若用户在对话中显式要求使用某个特定图像模型，须先调用 `jadense_plotfig_canvas(action="list_models")` 查看当前可用图像模型列表，确认目标模型可用后再传入对应的 `modelKey`；若该模型未配置、不可用或属于未解锁订阅套餐，如实告知并列出当前可用模型供用户确认，切勿猜测 `modelKey` 或静默替换其他付费模型。',
-  '5. **严禁自动重试付费生图接口**：若 `jadense_plotfig_generate` 返回网关鉴权、额度或超时错误，请如实向用户说明原因与修复建议，切勿在未获用户明确要求前自动重复调用付费生图工具。',
-  '6. **生图模型的多版本迭代**：对由生图 API 创建的位图插图，可传入 `versionOf: "<figureId>"` 在同一插图标签内生成新版本供用户对比。',
-  '7. 本轮绘图调整完成后，交付前对每张改动插图用 preview 取得最终整图，用 read_image 查看并核对内容与排版；无法看图时如实说明。',
-].join('\n')
+export { PLOTFIG_HARNESS_POLICY }
 
 async function atomicWriteJson(filePath, data) {
   await mkdir(resolve(filePath, '..'), { recursive: true })
@@ -105,6 +82,19 @@ async function atomicWriteJson(filePath, data) {
   } finally {
     await rm(tmp, { force: true }).catch(() => {})
   }
+}
+
+async function writeWorkspaceImage(project, bytes, { mime, ext, width, height }, metadata) {
+  const directory = await paperDirectory(project, 'figures/materials')
+  const filePath = join(directory, 'figure-' + randomUUID() + '.' + ext)
+  const temporary = filePath + '.tmp'
+  try {
+    await writeFile(temporary, bytes, { flag: 'wx' })
+    await rename(temporary, filePath)
+  } finally {
+    await rm(temporary, { force: true }).catch(() => {})
+  }
+  return { file_path: filePath, relativePath: relative(project, filePath).split(sep).join('/'), mime, width, height, ...metadata }
 }
 
 function parseDataUrl(raw) {
@@ -149,9 +139,11 @@ function summarizeCanvasFigures(canvas, locks = []) {
 }
 
 function workspaceAssetResult(canvas, item, receipt) {
+  const { callKey, ...result } = receipt
   return {
     canvasId: canvas.id, revision: canvas.revision, figureId: item.id, title: item.title,
-    layerId: receipt.layerId, assetId: receipt.assetId, itemRevision: receipt.itemRevision,
+    ...(item.versionOf && { versionOf: item.versionOf }),
+    ...result,
   }
 }
 
@@ -544,34 +536,16 @@ export class PlotfigService {
     const st = await this.getSessionPlotfigState(session)
     if (!st.enabled) return { policy: '', context: '' }
 
-    const chosenModel = st.availableModels.find(m => m.modelKey === st.modelKey)
-    const lines = [
-      '## 当前会话科研绘图上下文',
-      `- 会话画布 ID：${st.canvasId || '未分配'}`,
-      `- 默认图像模型：${chosenModel ? `${chosenModel.modelName || chosenModel.label}${chosenModel.providerName ? ` (${chosenModel.providerName})` : ''} (${chosenModel.modelKey})` : st.modelKey ? '所选图像模型已不可用，请用户重新选择。' : (st.accountModelNotice || '请在「设置 → 图像模型」配置供应商并在「设置 → 工具管理 → 科研绘图」选择默认模型。')}`,
-      `- 可用图像模型数：${st.availableModels.length}（用户显式点名模型时调用 \`jadense_plotfig_canvas(action="list_models")\` 核验可用后再调用）${st.transparentBg ? ' · 偏好透明背景' : ''}`,
-    ]
-
-    if (st.canvasId) {
-      try {
-        const view = await this.store.getCanvasView(st.canvasId, { sessionId: session?.id || null })
-        const summaries = summarizeCanvasFigures(view, this.getCanvasLocks(st.canvasId, view))
-        if (summaries.length > 0) {
-          lines.push(`- 当前会话已挂载插图目录（共 ${summaries.length} 幅，每幅独立图层隔离；编辑前请用 inspect 指定 figureId 读取该图图层）：`)
-          for (const fig of summaries.slice(0, 20)) {
-            const verTag = fig.versionCount > 1 ? `, v${fig.versionIndex}/${fig.versionCount}` : ''
-            const busyTag = fig.lockedByAi ? ` · 正被占用：${fig.lockLabel || 'AI 操作中'}，暂勿修改` : ''
-            lines.push(
-              `  - [图 ${fig.index} · figureId: ${fig.figureId}] "${fig.title}" (${fig.kind === 'artboard' ? '分层画板' : '位图插图'}, ${fig.width}×${fig.height}, ${fig.layerCount} 图层${verTag}${busyTag})`,
-            )
-          }
-          if (summaries.length > 20) {
-            lines.push(`  - …其余 ${summaries.length - 20} 幅可通过 jadense_plotfig_canvas(action="list") 查看完整列表`)
-          }
-        }
-      } catch {
-        // 尚无画布文件时静默跳过
-      }
+    const lines = ['## 当前会话科研绘图上下文', '绘图指南目录：' + PLOTFIG_RESOURCE_BASE.path]
+    if (st.availableModels.length) {
+      lines.push('可用图像素材模型（显示名、modelKey）：' + JSON.stringify(st.availableModels.map(m => [m.modelName || m.label, m.modelKey])))
+      lines.push('默认图像素材模型：' + (st.modelKey || '按图像设置选择'))
+    }
+    if (st.transparentBg) lines.push('生成配图素材时偏好透明背景。')
+    // 用户从图库继续编辑时，只提示当前工作区可访问的源文件。
+    if (st.canvasItemCount) {
+      const view = await this.store.getCanvasView(st.canvasId, { sessionId: session.id })
+      lines.push(...await editingSourceContext(this, session, view))
     }
 
     return {
@@ -604,13 +578,9 @@ export class PlotfigService {
     const modelDesc = defaultModel
       ? `${defaultModel.modelName || defaultModel.label}${defaultModel.providerName ? ` (${defaultModel.providerName})` : ''} (${defaultModel.modelKey})`
       : (pub?.accountModelNotice || '尚未配置图像模型；定量数据图与矢量画板可直接免费构建，如需 AI 生图请引导用户在「设置 → 图像模型」配置供应商并在「设置 → 工具管理 → 科研绘图」选择默认模型。')
-    const availableCount = pub?.availableModels?.length || 0
     const lines = [
-      '## 当前科研绘图配置',
-      `- 默认图像模型：${modelDesc}`,
-      `- 可用图像模型：当前共 ${availableCount} 个可用；用户显式指定某个模型时，请先调用 \`jadense_plotfig_canvas(action="list_models")\` 核对可用后再调用。`,
-      '- 风格与画幅：结合图件内容与期刊栏位自主决定或遵循用户要求，无固定预设。',
-      '- 提示：编辑已有插图或核对当前会话画布状态时，请先调用 `jadense_plotfig_canvas(action="list")`；本会话已自动激活科研绘图上下文，后续多轮追问无需用户重复输入 `/jds-figure`。',
+      '绘图指南目录：' + PLOTFIG_RESOURCE_BASE.path,
+      '默认图像素材模型：' + modelDesc,
     ]
     return `${PLOTFIG_HARNESS_POLICY}\n\n${lines.join('\n')}`
   }
@@ -628,7 +598,8 @@ export class PlotfigService {
         provider: PLOTFIG_SKILL_PROVIDER,
         source: PLOTFIG_SKILL_SOURCE,
         rank: PLOTFIG_SKILL_RANK,
-        locator: PLOTFIG_SKILL_NAME,
+        resourceBase: PLOTFIG_RESOURCE_BASE,
+        locator: PLOTFIG_RESOURCE_BASE.path + '/SKILL.md',
       }
       let disposeSkill = null
       if (typeof skills.registerProvider === 'function') {
@@ -646,6 +617,7 @@ export class PlotfigService {
                 invocation,
                 provider: PLOTFIG_SKILL_PROVIDER,
                 source: PLOTFIG_SKILL_SOURCE,
+                resourceBase: PLOTFIG_RESOURCE_BASE,
                 content: await this.buildSkillContent(),
               }
             },
@@ -658,6 +630,7 @@ export class PlotfigService {
           invocation,
           provider: PLOTFIG_SKILL_PROVIDER,
           source: PLOTFIG_SKILL_SOURCE,
+          resourceBase: PLOTFIG_RESOURCE_BASE,
           content: PLOTFIG_HARNESS_POLICY,
         })
       }
@@ -750,8 +723,47 @@ export class PlotfigService {
       },
       { prepend: true },
     )
+    // A completed turn can outlive its webview. Register the final answer against
+    // the same durable message ID that DSH uses when it reopens the conversation.
+    const pendingDelivery = new WeakMap()
+    const disposeDelivery = scopeCtx?.on?.('session/event', async (session, event) => {
+      if (!session?.id) return
+      const data = event.data
+      if (event.type === 'turn/start') {
+        pendingDelivery.delete(session)
+        return
+      }
+      if (event.type === 'assistant/message') {
+        pendingDelivery.delete(session)
+        const message = data?.message
+        if (data?.interrupted || !message?.id || !Array.isArray(message.content) ||
+            message.content.some(block => block.type === 'tool-call')) return
+        const text = message.content.filter(block => block.type === 'text').map(block => block.text).join('\n')
+        if (text.includes(']') || text.includes('<')) {
+          pendingDelivery.set(session, { turn: data.turn, messageId: message.id, text })
+        }
+        return
+      }
+      if (event.type !== 'turn/end') return
+      const delivery = pendingDelivery.get(session)
+      pendingDelivery.delete(session)
+      if (!delivery || data?.reason?.kind !== 'completed' || delivery.turn !== data.turn ||
+          this.commandTurns.shadowed.has(session)) return
+      await this.ensureModeLoaded()
+      if (!this.modeState.sessions[session.id]?.enabled) return
+      const { files } = extractFigureDelivery(delivery.text, session.id)
+      // Failed sources remain retryable from their own result links in the chat.
+      for (const file of files) {
+        try {
+          await syncDeliveredSvg(this, { ...file, messageId: delivery.messageId }, session, MAX_LOCAL_REF_BYTES)
+        } catch (error) {
+          console.warn('[jds-figure] ' + (file.filePath || file.previewPath) + ' — ' + error.message)
+        }
+      }
+    }, { global: true })
     scopeCtx?.effect?.(() => () => {
       disposePreStep?.()
+      disposeDelivery?.()
     })
 
     if (typeof scopeCtx?.inject === 'function') {
@@ -766,7 +778,7 @@ export class PlotfigService {
   /**
    * 严格区分 Agent 工具（允许当前工作区内本地文件）与 Webview 客户端（仅允许画布 asset:<id> 或上传 data:URL）。
    */
-  async resolveReferenceImages(canvasId, refs = [], session = null, allowLocalPaths = false, allowedAssetIds = null) {
+  async resolveReferenceImages(canvasId, refs = [], session = null, allowLocalPaths = false, allowedAssetIds = null, workspace = null) {
     if (!Array.isArray(refs) || !refs.length) return []
     const resolved = []
 
@@ -794,9 +806,8 @@ export class PlotfigService {
       if (!allowLocalPaths) {
         throw new Error('浏览器侧参考图仅支持当前画布资产（asset:<id>）或显式上传的图片数据。')
       }
-      const roots = await locations(this.ctx, session)
-      const allowedRoot = roots.project || roots.cwd
-      const candidatePath = resolve(allowedRoot, ref)
+      const allowedRoot = workspace?.root || (await locations(this.ctx, session)).project
+      const candidatePath = resolve(workspace?.cwd || allowedRoot, ref)
       const realCandidate = await realpath(candidatePath)
       const rel = relative(allowedRoot, realCandidate)
       if (isAbsolute(rel) || rel === '..' || rel.startsWith('..' + sep)) {
@@ -869,18 +880,22 @@ export class PlotfigService {
     return { figureId: assertSafeFigureId(figureId), canvasId: null }
   }
 
-  /** 把会话工作区的制图产物直接登记为已挂载插图的图片层，替换与新建共用图级锁和资产事务。 */
+  /** 工作区 SVG 可直接成为一幅插图。既有画板中的独立素材仍可原位重绘。 */
   async importWorkspaceAsset(input, session, exec) {
     if (!exec) throw new Error('工作区图片路径仅限当前会话的绘图工具使用。请通过「导入图片」选择本地文件。')
     const canvasId = this.resolveTargetCanvasId(input, session, exec)
-    const requestedId = assertSafeFigureId(input.figureId)
+    const layered = input.action === 'import_svg'
+    const requestedId = layered && input.figureId == null ? null : assertSafeFigureId(input.figureId)
     const view = await this.assertAgentFigureAttached(canvasId, requestedId, session)
-    const rootId = figureRootId(view.items.find(it => it.id === requestedId || it.versionOf === requestedId))
+    const rootId = requestedId && figureRootId(view.items.find(it => it.id === requestedId || it.versionOf === requestedId))
     const requestedLayer = String(input.layerId || '').trim()
-    const callKey = exec.callId && createHash('sha256').update(JSON.stringify([canvasId, rootId, exec.callId])).digest('hex').slice(0, 24)
-    const newLayerId = requestedLayer ? null : (callKey ? 'lyr-import-' + callKey : `lyr-${randomUUID().slice(0, 8)}`)
+    if (layered && requestedLayer) throw new Error('import_svg 导入整图。替换单个图片层请使用 import_asset。')
+    const keyParts = [canvasId, rootId, exec.callId]
+    if (layered) keyParts.push('import_svg')
+    const callKey = exec.callId && createHash('sha256').update(JSON.stringify(keyParts)).digest('hex').slice(0, 24)
+    const newLayerId = layered || requestedLayer ? null : (callKey ? 'lyr-import-' + callKey : `lyr-${randomUUID().slice(0, 8)}`)
     if (callKey) {
-      for (const item of view.items.filter(it => figureRootId(it) === rootId)) {
+      for (const item of view.items.filter(it => !rootId || figureRootId(it) === rootId)) {
         const receipt = priorWorkspaceImport(item, callKey, newLayerId)
         if (receipt) return workspaceAssetResult(view, item, receipt)
       }
@@ -899,36 +914,79 @@ export class PlotfigService {
   /** 在目标插图的独占锁与存储队列中核对挂载、图层及围栏后登记成图。 */
   async writeWorkspaceAsset(canvasId, rootId, requestedLayer, newLayerId, callKey, input, session) {
     const lockId = randomUUID()
+    const layered = input.action === 'import_svg'
     const release = await this.acquireFigureLock({
-      canvasId, figureId: rootId, sessionId: session.id, lockId, action: 'import_asset', label: '正在导入工作区成图',
+      canvasId, figureId: rootId, sessionId: session.id, lockId, action: input.action, label: '正在导入工作区成图',
     })
     try {
       const artwork = await readWorkspaceArtwork(this.ctx, session, input, MAX_LOCAL_REF_BYTES)
       let savedItem, receipt
       const saved = await this.store.mutateCanvas(canvasId, async (canvas, helpers) => {
-        const item = canvas.items.find(it => !it.superseded && figureRootId(it) === rootId)
-        if (!item) {
+        let item = canvas.items.find(it => !it.superseded && figureRootId(it) === rootId)
+        if (!rootId && callKey) {
+          for (const candidate of canvas.items) {
+            const earlier = priorWorkspaceImport(candidate, callKey)
+            if (earlier) {
+              savedItem = candidate
+              receipt = earlier
+              return
+            }
+          }
+        }
+        if (rootId && !item) {
           const err = new Error('目标插图已从当前对话移除，无法导入图片。')
           err.code = 'PLOTFIG_FIGURE_NOT_ATTACHED'
           throw err
         }
+        const now = new Date().toISOString()
+        if (!item) {
+          item = { id: 'ab-' + randomUUID(), title: basename(artwork.source.outputPath, extname(artwork.source.outputPath)),
+            itemRevision: 0, layers: [], createdAt: now }
+          canvas.items.push(item)
+        }
         savedItem = item
         receipt = priorWorkspaceImport(item, callKey, newLayerId)
         if (receipt) return
-        const previous = requestedLayer ? item.layers.find(layer => layer.id === requestedLayer) : null
-        if (requestedLayer && previous?.kind !== 'image') throw new Error('请指定当前插图中要替换的图片层 layerId。')
-        const asset = await helpers.putAssetInPlace(artwork.bytes)
+        if (layered) {
+          if (rootId && (input.figureId !== item.id || input.expectedItemRevision !== item.itemRevision)) {
+            const err = new Error('整图重绘需要当前版本。请使用 inspect 返回的 figureId 和 itemRevision（作为 expectedItemRevision）再导入 SVG。')
+            err.code = 'PLOTFIG_CONFLICT'
+            err.status = 409
+            throw err
+          }
+          const svg = await parseLayeredSvg(artwork.bytes, helpers.putAssetInPlace)
+          const sourceAsset = await helpers.putAssetInPlace(artwork.bytes)
+          const provenance = workspaceArtworkSource(input, artwork, item)
+          const printWidthMm = layerDimension(input.printWidthMm, null)
+          Object.assign(item, provenance, {
+            kind: 'artboard', svgSourceAssetId: sourceAsset.id, width: svg.width, height: svg.height, background: svg.background,
+            layers: svg.layers, title: String(input.title || '').trim() || item.title,
+            ...(printWidthMm && { printWidthMm }),
+          })
+          // 整图重绘后，旧样例的图注不能随新 SVG 导出。
+          for (const key of ['sampleCaption', 'sampleEdition', 'sampleTemplateId']) delete item[key]
+          receipt = { layerCount: svg.layers.length, nativeLayerCount: svg.counts.native,
+            vectorFragmentCount: svg.counts.vectorFragments, embeddedImageCount: svg.counts.embeddedImages }
+        } else {
+          const previous = requestedLayer ? item.layers.find(layer => layer.id === requestedLayer) : null
+          if (requestedLayer && previous?.kind !== 'image') throw new Error('请指定当前插图中要替换的图片层 layerId。')
+          const asset = await helpers.putAssetInPlace(artwork.bytes)
+          const layerId = placeWorkspaceArtwork(item, input, asset, artwork, previous, newLayerId)
+          receipt = { layerId, assetId: asset.id }
+          if (asset.mime === 'image/svg+xml' && item.layers.length === 1) {
+            receipt.editability = '整个 SVG 当前是单个图片层。若它是整幅可编辑成图，请用 import_svg 传同一 filePath、figureId 和本次 itemRevision（作为 expectedItemRevision）拆分。'
+          }
+        }
         if (!this.isLockCurrent(lockId)) {
           const err = new Error('插图操作锁已被其他操作接管，请重新 inspect 后再导入。')
           err.code = 'PLOTFIG_FENCE_LOST'
           err.status = 409
           throw err
         }
-        const layerId = placeWorkspaceArtwork(item, input, asset, artwork, previous, newLayerId)
-        item.itemRevision = (item.itemRevision || 1) + 1
-        item.updatedAt = new Date().toISOString()
+        item.itemRevision += 1
+        item.updatedAt = now
         canvas.activeFigureId = item.id
-        receipt = { layerId, assetId: asset.id, itemRevision: item.itemRevision }
+        receipt.itemRevision = item.itemRevision
         if (callKey) {
           const recent = Array.isArray(item.workspaceImportReceipts) ? item.workspaceImportReceipts.slice(-63) : []
           item.workspaceImportReceipts = [...recent, { callKey, ...receipt }]
@@ -946,16 +1004,23 @@ export class PlotfigService {
    */
   async generateFigure(input = {}, session = null, exec = null) {
     const initialConnection = this.accountImages.connection()
+    const workspaceOutput = input.action === 'generateWorkspaceImage'
+    if (workspaceOutput && !exec) throw new Error('请通过当前会话的图像素材工具发起生成。')
     const canvasId = this.resolveTargetCanvasId(input, session, exec)
-    const targetBoardId = String(input.figureId || input.artboardId || '').trim() || null
-    const targetVersionOf = String(input.versionOf || '').trim() || null
-
-    // 若由前端人工发起且目标插图正被 AI 锁定，阻止并发覆写
+    const targetBoardId = workspaceOutput ? null : String(input.figureId || input.artboardId || '').trim() || null
+    const targetVersionOf = workspaceOutput ? null : String(input.versionOf || '').trim() || null
+    const workspace = workspaceOutput ? await sessionWorkspace(this.ctx, session) : null
+    const project = workspace?.root || null
+    if (workspaceOutput) {
+      if (!project) throw new Error('请先在 DSH 会话中打开工作目录。')
+      if (input.referencePaths?.some(path => typeof path !== 'string' || /^(?:asset|data):/i.test(path.trim())))
+        throw new Error('参考图需要使用当前工作区的文件路径。')
+      await paperDirectory(project, 'figures/materials', true)
+    }
     if (!exec && (targetBoardId || targetVersionOf)) {
       this.assertFigureNotLockedByAi(canvasId, targetBoardId || targetVersionOf)
     }
-    // Agent 只能操作当前会话已挂载的插图（在任何付费请求之前校验）
-    const agentView = exec ? await this.assertAgentFigureAttached(canvasId, targetBoardId || targetVersionOf, session) : null
+    const agentView = exec && !workspaceOutput ? await this.assertAgentFigureAttached(canvasId, targetBoardId || targetVersionOf, session) : null
 
     await this.ensureModeLoaded()
     const config = await this.configStore.ensureLoaded()
@@ -978,6 +1043,8 @@ export class PlotfigService {
       .update(
         JSON.stringify({
           canvasId,
+          project,
+          cwd: workspace?.cwd,
           modelKey: targetModel.modelKey,
           accountConnection,
           referenceAssets: input.referenceAssets,
@@ -1000,7 +1067,7 @@ export class PlotfigService {
         err.code = 'IDEMPOTENCY_MISMATCH'
         throw err
       }
-      return prevReceipt.value
+      if (!prevReceipt.publish) return prevReceipt.value
     }
 
     const inflightEntry = this.inflight.get(requestId)
@@ -1013,9 +1080,13 @@ export class PlotfigService {
       return inflightEntry.promise
     }
 
+    const remember = receipt => {
+      this.receipts.set(requestId, { fingerprint, ...receipt })
+      if (this.receipts.size > 200) this.receipts.delete(this.receipts.keys().next().value)
+    }
     // 先登记 inflight；获取插图锁会读盘，两个同号请求可能在此处同时等待。
-    const taskPromise = (async () => {
-      const releaseLock = await this.acquireFigureLock({
+    const generate = async () => {
+      const releaseLock = workspaceOutput ? null : await this.acquireFigureLock({
         canvasId,
         figureId: targetBoardId,
         versionOf: targetVersionOf,
@@ -1026,7 +1097,7 @@ export class PlotfigService {
         sessionId: session?.id || null,
       })
       try {
-        const refList = [
+        const refList = workspaceOutput ? input.referencePaths : [
           ...(Array.isArray(input.referenceAssets) ? input.referenceAssets.map(id => (String(id).startsWith('asset:') ? id : `asset:${id}`)) : []),
           ...(Array.isArray(input.referenceImages) ? input.referenceImages : []),
           ...(Array.isArray(input.referencePaths) ? input.referencePaths : []),
@@ -1036,7 +1107,8 @@ export class PlotfigService {
           refList,
           session,
           Boolean(exec),
-          exec ? this.agentAssetAllowList(agentView) : null,
+          agentView ? this.agentAssetAllowList(agentView) : null,
+          workspace,
         )
         const fullPrompt = composeScientificPrompt(rawPrompt, stylePreset, transparentBg)
 
@@ -1061,6 +1133,17 @@ export class PlotfigService {
           } catch {
             // 非标准 PNG 回退保留上游原图，不阻断生图主流程
           }
+        }
+
+        if (workspaceOutput) {
+          // Preserve a successful provider response if the workspace becomes unwritable.
+          // Replaying this request then retries the local save without a second charge.
+          const publish = () => writeWorkspaceImage(project, finalBytes, origInspect, {
+            title: String(input.title || rawPrompt.slice(0, 36)),
+            modelLabel: targetModel.modelName + ' · ' + targetModel.providerName,
+          })
+          remember({ publish })
+          return publish()
         }
 
         let createdItem = null
@@ -1184,7 +1267,7 @@ export class PlotfigService {
         )
 
         this.ctx?.emit?.('system-prompt/change')
-        const responseValue = {
+        return {
           canvasId: updatedCanvas.id,
           revision: updatedCanvas.revision,
           figureId: createdItem?.id || null,
@@ -1195,16 +1278,14 @@ export class PlotfigService {
             ? { fenceLost: true, notice: '原目标插图的操作锁已过期并被其他操作接管，本次付费结果已另存为独立新插图，未覆盖他人修改。' }
             : {}),
         }
-        this.receipts.set(requestId, { fingerprint, value: responseValue, at: Date.now() })
-        if (this.receipts.size > 200) {
-          const oldestKey = this.receipts.keys().next().value
-          this.receipts.delete(oldestKey)
-        }
-        return responseValue
       } finally {
-        releaseLock()
+        releaseLock?.()
       }
-    })()
+    }
+    const taskPromise = (prevReceipt?.publish || generate)().then(value => {
+      remember({ value })
+      return value
+    })
 
     this.inflight.set(requestId, { fingerprint, promise: taskPromise })
     try {
@@ -1220,26 +1301,20 @@ export class PlotfigService {
   async composeArtboard(input = {}, session = null, exec = null) {
     const canvasId = this.resolveTargetCanvasId(input, session, exec)
     const action = String(input.action || 'compose_artboard')
-    const typography = action === 'set_typography'
-    let targetId = String(input.figureId || input.artboardId || input.itemId || '').trim() || null
-    if (typography) assertSafeFigureId(targetId)
+    const targetId = String(input.figureId || input.artboardId || input.itemId || '').trim() || null
 
     if (!exec && targetId) {
       this.assertFigureNotLockedByAi(canvasId, targetId)
     }
-    if (exec) {
-      const view = await this.assertAgentFigureAttached(canvasId, targetId, session)
-      if (typography) targetId = figureRootId(view.items.find(it => it.id === targetId || it.versionOf === targetId))
-    }
+    if (exec) await this.assertAgentFigureAttached(canvasId, targetId, session)
 
-    const namedFonts = typography ? input.fontFamily && !isFontPreset(input.fontFamily)
-      : Array.isArray(input.layers) && input.layers.some(l => l?.fontFamily && !isFontPreset(l.fontFamily))
+    const namedFonts = Array.isArray(input.layers) && input.layers.some(l => l?.fontFamily && !isFontPreset(l.fontFamily))
     const fonts = namedFonts ? await this.getFonts(true) : null
     const missing = new Map()
     const printWidthMm = layerDimension(input.printWidthMm, null)
 
     const pal = PLOTFIG_PALETTES[input.paletteId] || PLOTFIG_PALETTES['nature-jade']
-    const composeLockId = typography ? randomUUID() : String(input.requestId || randomUUID())
+    const composeLockId = String(input.requestId || randomUUID())
     const releaseLock = exec
       ? await this.acquireFigureLock({
           canvasId,
@@ -1255,7 +1330,6 @@ export class PlotfigService {
     try {
       let resultBoard = null
       let priorLayers = []
-      let layout
       const updated = await this.store.mutateCanvas(
         canvasId,
         async (canvas) => {
@@ -1281,7 +1355,7 @@ export class PlotfigService {
             ? canvas.items.find(it => (it.id === targetId || it.versionOf === targetId) && !it.superseded)
             : null
 
-          if ((action === 'update_layers' || typography) && targetId && !existing) {
+          if (action === 'update_layers' && targetId && !existing) {
             const avail = canvas.items
               .filter(it => !it.superseded)
               .map(it => `${it.id} (${it.title || '未命名'})`)
@@ -1289,16 +1363,6 @@ export class PlotfigService {
             throw new Error(
               `未找到 figureId="${targetId}" 的插图记录。${avail ? `当前画布可用插图：${avail}` : '当前画布尚无插图，请先用 compose_artboard 新建。'}`,
             )
-          }
-
-          if (typography) {
-            resultBoard = existing
-            layout = applyPrintLayout(existing, input, fonts)
-            if (layout.result.changedLayerIds.length || layout.result.widthChanged) {
-              existing.itemRevision = (existing.itemRevision || 1) + 1
-              existing.updatedAt = new Date().toISOString()
-            }
-            return canvas
           }
 
           const normalizeLayer = (rawL, idx, prevLayer = null) => {
@@ -1509,11 +1573,6 @@ export class PlotfigService {
       )
 
       this.ctx?.emit?.('system-prompt/change')
-      if (layout) {
-        const images = await inspectWorkspaceArtwork(this.ctx, session, { ...resultBoard, layers: layout.images })
-        return { canvasId: updated.id, revision: updated.revision, figureId: resultBoard.id, title: resultBoard.title,
-          itemRevision: resultBoard.itemRevision, ...layout.result, imageLayers: imageTypographyTasks(images, updated.assets) }
-      }
       return {
         canvasId: updated.id,
         revision: updated.revision,
@@ -1754,6 +1813,17 @@ export class PlotfigService {
    */
   async handle(input = {}, session = null, signal = undefined, exec = null) {
     const action = String(input.action || 'inspect')
+    if (action === 'syncWorkspaceSvg') {
+      if (exec) throw new Error('此操作由对话结果的 SVG 入口触发。')
+      return syncDeliveredSvg(this, input, session, MAX_LOCAL_REF_BYTES)
+    }
+    if (action === 'prepareEditingSource') {
+      if (exec || (input.sessionId && input.sessionId !== session?.id)) throw new Error('请在目标对话引用插图或选择继续编辑。')
+      const source = await prepareEditingSource(this, session, input.figureId)
+      await this.updateSessionPlotfigState(session, { enabled: true })
+      this.ctx?.emit?.('system-prompt/change')
+      return source
+    }
 
     // BYOK 配置类操作严格仅限前端设置界面调用（禁止 Agent 工具读写或修改供应商密钥）
     if (action === 'getConfig') {
@@ -1910,6 +1980,22 @@ export class PlotfigService {
         currentSessionCanvasId: session?.id ? sessionToCanvasId(session.id) : null,
         templates: PLOTFIG_TEMPLATES,
       }
+    }
+
+    // 对话结果只定位资产。已解除关联的插图在绘图库打开，保持用户原有的挂载选择。
+    if (action === 'locateFigure') {
+      if (exec) throw new Error('Agent 工具请使用 inspect 定位当前会话的插图。')
+      const sessionId = session?.id || input.sessionId
+      const canvasId = sessionToCanvasId(sessionId)
+      if (canvasId) {
+        const view = await this.store.getCanvasView(canvasId)
+        const previous = view.items.find(item => item.id === input.figureId)
+        const root = previous ? figureRootId(previous) : input.figureId
+        const visible = view.items.find(item => !item.superseded && figureRootId(item) === root)
+        if (visible) return { canvasId, itemId: visible.id }
+      }
+      const { figureId } = await this.resolveRecordScope({ figureId: input.figureId })
+      return { canvasId: null, itemId: figureId }
     }
 
     // 挂载 / 解除挂载插图资产（仅限用户操作；Agent 的授权边界即挂载集合，不能自行扩大）
@@ -2253,7 +2339,7 @@ export class PlotfigService {
       if (input.placeOnCanvas !== false) {
         const updated = await this.store.mutateCanvas(
           canvasId,
-          async (c) => {
+          async (c, helpers) => {
             const dispW = Math.min(840, asset.width)
             const dispH = Math.max(60, Math.round(dispW * (asset.height / Math.max(1, asset.width))))
             const now = new Date().toISOString()
@@ -2282,6 +2368,10 @@ export class PlotfigService {
               },
               c.assets,
             )
+            if (asset.mime === 'image/svg+xml') {
+              const { layers, width, height, background } = await parseLayeredSvg(parsed.bytes, helpers.putAssetInPlace, { allowSingleImage: true })
+              Object.assign(newItem, { kind: 'artboard', svgSourceAssetId: asset.id, layers, width, height, background })
+            }
             c.items.push(newItem)
             c.activeFigureId = newItem.id
             return c
@@ -2331,7 +2421,8 @@ export class PlotfigService {
     }
 
     // 生图与结构化可编辑画板编排（客户端与 Agent 共用）
-    if (action === 'import_asset') return this.importWorkspaceAsset(input, session, exec)
+    if (action === 'import_asset' || action === 'import_svg') return this.importWorkspaceAsset(input, session, exec)
+    if (action === 'generateWorkspaceImage') return this.generateFigure(input, session, exec)
     if (action === 'generate') {
       const result = await this.generateFigure(input, session, exec)
       // 幂等缓存共享原始生成结果。按本次调用方投影，以免前端重放的完整画板进入模型对话。
@@ -2339,7 +2430,7 @@ export class PlotfigService {
       const layerId = result.item.addedLayerId || result.item.layers?.[0]?.id
       return { ...result, item: figureOutline(result.item), layerId }
     }
-    if (action === 'compose_artboard' || action === 'update_layers' || action === 'set_typography' || action === 'addTemplate') {
+    if (action === 'compose_artboard' || action === 'update_layers' || action === 'addTemplate') {
       return this.composeArtboard(input, session, exec)
     }
 

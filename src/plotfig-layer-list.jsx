@@ -35,7 +35,7 @@ export function PlotfigLayerList({ item, layers, selectedLayerId, renderLayer })
   const matches = groups.map(group => {
     const all = !needle || group.name.toLocaleLowerCase().includes(needle)
     const rows = all ? group.layers : group.layers.filter(layer =>
-      [layer.name, layer.text, layer.label, layer.id].some(value => typeof value === 'string' && value.toLocaleLowerCase().includes(needle)))
+      [layer.name, layer.text, layer.label, layer.id, layer.svgGroupPath].some(value => typeof value === 'string' && value.toLocaleLowerCase().includes(needle)))
     return { ...group, rows }
   }).filter(group => group.rows.length)
   return <>

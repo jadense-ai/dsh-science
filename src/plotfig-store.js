@@ -197,7 +197,7 @@ function normalizeViewport(raw) {
 
 function collectItemAssetIds(item, out = new Set()) {
   if (!item) return out
-  for (const key of ['assetId', 'originalAssetId']) {
+  for (const key of ['assetId', 'originalAssetId', 'svgSourceAssetId']) {
     if (item[key]) out.add(String(item[key]).replace(/^asset:/, ''))
   }
   for (const layer of Array.isArray(item.layers) ? item.layers : []) {
@@ -659,7 +659,21 @@ export class PlotfigStore {
       }
 
       const before = new Map(figures.map(f => [f.id, JSON.stringify(f.items)]))
+      let svgLinksChanged = false
       const helpers = {
+        setEditingSource: (figureId, source) => {
+          const ref = doc?.figureRefs.find(ref => ref.figureId === figureId)
+          if (!ref || JSON.stringify(ref.editingSource) === JSON.stringify(source)) return
+          ref.editingSource = source
+          svgLinksChanged = true
+        },
+        svgFigureFor: key => doc?.svgFigureLinks?.[key],
+        bindSvgFigure: (key, figureId) => {
+          if (!key || !doc || doc.svgFigureLinks?.[key] === figureId) return
+          doc.svgFigureLinks ??= {}
+          doc.svgFigureLinks[key] = figureId
+          svgLinksChanged = true
+        },
         putAssetInPlace: async buf => {
           const desc = await this.putPoolAsset(buf)
           view.assets[desc.id] = desc
@@ -735,7 +749,7 @@ export class PlotfigStore {
           nextActive !== doc.activeFigureId ||
           nextTitle !== doc.title ||
           JSON.stringify(nextViewport) !== JSON.stringify(doc.viewport)
-        if (refsChanged || metaChanged || !docExisted) {
+        if (refsChanged || metaChanged || svgLinksChanged || !docExisted) {
           doc.activeFigureId = nextActive
           doc.title = nextTitle
           doc.viewport = nextViewport

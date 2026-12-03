@@ -58,7 +58,7 @@ export const HELP_ROLES = [
   },
   {
     id: 'jadense-plugin',
-    name: 'Jadense Science · 攻玉科研（@jadense/dsh-science）',
+    name: 'Jadense Science · 攻玉科研（@jadense/science）',
     summary: '面向 DSH 的开源科研工作台（AGPL-3.0-only）：本地原生提供结构化文献库与保活学术阅读器、可编辑科研插图无限画布、开源科研技能库与本机多源学术检索，并可按需连接攻玉文本模型、云存储或技能镜像，也可在「图像模型」中接入攻玉或第三方生图 API。',
   },
 ]
@@ -132,8 +132,8 @@ export const HELP_PLUGIN_CAPABILITIES = [
   },
   {
     id: 'editable-plotfig',
-    title: '对话融合「可编辑科研插图」（/jds-figure）、多图标签隔离画布与左侧「绘图库」',
-    body: '在对话框输入 /jds-figure（或键入 / 从菜单选择 jds-figure）并描述绘图需求，即可通过原生技能在当前会话启用科研绘图 Harness，普通对话保持零提示词注入；启用后同一对话内的后续微调无需重复输入 /jds-figure。连接攻玉账号后可在「设置 → 图像模型」查看当前可用及订阅锁定的图像模型，也可按 DSH 原生风格添加自己的 OpenAI Images、Seedream 或 Gemini 提供商及密钥；在「设置 → 工具管理 → 科研绘图」选择默认图像模型，画幅比例与学术风格则由 AI 根据图件结构自主决定或按你的对话要求生成。会话右侧保活「科研绘图」标签页采用单画布多插图页签隔离设计：每幅插图独立拥有各自的图层栈、视口与撤销记录并支持单独导出，AI 正在操作某幅图时自动锁定该图交互防止冲突（可自由切换编辑其他图页）；左侧主导航栏「绘图库」则汇总全部插图资产，支持缩略图翻阅、文字检索与多版本切换。每幅插图都是独立资产，可在绘图库点「继续编辑」回到原对话，或从下拉菜单选择在当前对话、新对话中继续（同一插图可同时关联多个对话，另一对话的 AI 正在修改时会提示稍后再试）；编辑台「从本对话移除」只解除关联，插图仍保留在绘图库。',
+    title: '用 /jds-figure 画图，从对话进入可编辑插图',
+    body: '在工作区放入数据、旧 SVG 或绘图脚本，在对话中输入 /jds-figure 并说明需求。AI 会按图类规划面板、字体和字号，在工作区编写或运行 Python、R、JavaScript 等代码，交付分层 SVG。从最终回复的插图入口可以打开对应图页，单独修改文字、曲线或部件。要让 AI 继续改图，在同一对话说明改动即可，AI 会修改 SVG 或生成它的脚本。手动改图后，可点「引用当前插图」或从绘图库点「继续编辑」，把包含手动修改的 SVG 交给 AI。绘图库汇总已有插图，支持按名称检索或选择「继续编辑」。写实局部素材可按需使用「设置 → 工具管理 → 科研绘图」的默认图像模型。',
     example: '/jds-figure 请用当前工作区的 measurements.csv 画出带误差带的均值曲线放到 B 面板，按 183 mm 双栏、7 pt 字号排版。',
     exampleButtonLabel: '复制 /jds-figure 示例',
     action: { label: '打开绘图库', target: { mainPanel: 'jadense-plotfig' } },
@@ -208,7 +208,7 @@ export const HELP_FAQS = [
   {
     id: 'local-save-paths',
     question: '安装的技能、下载的云文件和论文原文保存在电脑哪里？',
-    answer: '项目技能保存在项目根目录 .dsh/skills/，全局技能保存在 $DSH_HOME/skills/；论文收藏原文默认保存在项目根目录 papers/（未绑定项目的会话为当前工作目录 papers/）；云盘文件下载默认保存在对话工作目录或所选项目目录，每次操作回执都会显示完整本地路径。',
+    answer: '项目技能保存在项目根目录 .dsh/skills/，全局技能保存在 $DSH_HOME/skills/；工作区论文原件保存在 papers/，五层结构化数据与树形收藏夹保存在 .jadense/papers/ 与 .jadense/collections.json，课题论文台账与精读卡保存在 .jadense/paper-harness/，跨课题个人写作范式库保存在 $DSH_HOME/jadense/paper-harness/exemplars/；云盘文件下载默认保存在对话工作目录或所选项目目录，每次操作回执都会显示完整本地路径。',
   },
   {
     id: 'cloud-project-migration',

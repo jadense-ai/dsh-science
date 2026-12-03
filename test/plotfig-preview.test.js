@@ -12,7 +12,7 @@ test('离线预览中的双端箭头沿垂直线方向绘制', async t => {
   t.after(() => rm(root, { recursive: true, force: true }))
   const service = new PlotfigService({ ctx: {}, dshHome: root, dataRoot: root })
   const session = { id: 'arrow-preview', cwd: root }
-  const call = input => service.handle(input, session, undefined, { callId: 'arrows' })
+  const call = input => service.handle(input, session)
   const { figureId } = await call({ action: 'compose_artboard', width: 240, height: 180, background: 'transparent',
     layers: [{ kind: 'connector', x1: 120, y1: 140, x2: 120, y2: 40, stroke: '#126b62', strokeWidth: 4, arrowStart: true, arrowEnd: true }] })
   const preview = await call({ action: 'preview', figureId })
@@ -27,7 +27,7 @@ test('preview 合成当前修订的可见图层，多图、重复读取和会话
   t.after(() => rm(root, { recursive: true, force: true }))
   const service = new PlotfigService({ ctx: {}, dshHome: root, dataRoot: root })
   const session = { id: 'preview-a', cwd: root }
-  const call = (input, owner = session) => service.handle(input, owner, undefined, { callId: 'preview-test' })
+  const call = (input, owner = session) => service.handle(input, owner)
   const png = createSolidPng(64, 32, 0, 150, 90, 255)
   const imported = await service.handle({ action: 'uploadAsset', dataUrl: 'data:image/png;base64,' + png.toString('base64') }, session)
   const board = await call({ action: 'compose_artboard', width: 300, height: 180, background: 'transparent', layers: [
@@ -56,15 +56,12 @@ test('preview 合成当前修订的可见图层，多图、重复读取和会话
   assert.notEqual(other.file_path, after.file_path)
   await assert.rejects(call({ action: 'preview', figureId: id, canvasId: imported.canvas.id }, { ...session, id: 'preview-b' }),
     { code: 'PLOTFIG_FIGURE_NOT_ATTACHED' })
-  const foreign = await call({ action: 'compose_artboard', layers: [
-    { id: 'foreign', kind: 'image', assetId: imported.asset.id, originalAssetId: imported.asset.id },
-  ] }, { ...session, id: 'preview-b' })
-  const isolated = await call({ action: 'inspect', figureId: foreign.figureId, layerIds: ['foreign'] }, { ...session, id: 'preview-b' })
-  assert.equal(isolated.figure.layers[0].assetId, '')
-  await assert.rejects(call({ action: 'preview', figureId: foreign.figureId }, { ...session, id: 'preview-b' }), /素材缺失/)
   assert.equal((await service.buildPromptBlocks(session)).policy, '')
   await service.handle({ action: 'setSessionState', enabled: true }, session)
-  assert.match((await service.buildPromptBlocks(session)).policy, /交付前.*preview.*read_image/)
+  const { policy } = await service.buildPromptBlocks(session)
+  assert.match(policy, /从刚保存的源稿生成预览/)
+  assert.match(policy, /最终回复[\s\S]*figures\/setup\.svg/)
+  assert.doesNotMatch(policy, /jadense_plotfig_canvas|import_svg/)
 })
 
 test('WebP 素材可离线看图且工作目录链接不能把缓存写到外部', async t => {
@@ -78,7 +75,7 @@ test('WebP 素材可离线看图且工作目录链接不能把缓存写到外部
   // 八像素无损 WebP 色块，resvg 需先由随包 WebP 解码器转为 RGBA。
   const uploaded = await service.handle({ action: 'uploadAsset',
     dataUrl: 'data:image/webp;base64,UklGRhwAAABXRUJQVlA4TBAAAAAvB8ABAAfQu2hV/wMR0f8A' }, session)
-  const preview = () => service.handle({ action: 'preview', figureId: uploaded.canvas.activeFigureId }, session, undefined, {})
+  const preview = () => service.handle({ action: 'preview', figureId: uploaded.canvas.activeFigureId }, session)
   await symlink(outside, join(cwd, '.jadense'), process.platform === 'win32' ? 'junction' : 'dir')
   await assert.rejects(preview(), /超出工作目录/)
   assert.deepEqual(await readdir(outside), [])

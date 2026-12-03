@@ -5190,32 +5190,75 @@ a[href^="jadense-cite:"][data-cite-busy="true"] {
   accent-color: #16cf8c;
 }
 
-/* 对话流内绘图工具预览卡 */
-.jds-pf-tool-preview {
-  margin-top: 8px;
-  border-radius: 6px;
+/* 科研绘图复用宿主 DisclosureRow；摘要和结果链接跟随会话字号与主题。 */
+.jds-pf-row-title { font-weight: 400; }
+.jds-pf-row-separator {
+  flex: none;
+  width: 2px;
+  height: 2px;
+  margin-inline: 8px;
+  border-radius: 50%;
+  background: var(--dsw-alias-label-caption);
+}
+.jds-pf-row-summary {
+  min-width: 0;
   overflow: hidden;
-  border: 1px solid var(--dsw-alias-border-l2);
-  background: light-dark(#f8faf9, #131815);
-  max-height: 220px;
-  display: grid;
-  place-items: center;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: var(--dsh-content-font-size-secondary, 13px);
+  line-height: calc(24px + var(--dsh-content-font-delta, 0px));
 }
-.jds-pf-tool-preview img {
-  display: block;
-  max-width: 100%;
-  max-height: 216px;
-  object-fit: contain;
-}
-.jds-pf-tool-fig-chips {
-  margin-top: 7px;
-  padding-top: 7px;
-  border-top: .5px solid var(--dsw-alias-border-l2);
+.jds-pf-row-summary[data-error] { color: var(--dsw-alias-state-error-primary); }
+.jds-pf-row-detail, .jds-pf-result-links {
   display: flex;
+  align-items: flex-start;
   flex-direction: column;
   gap: 4px;
+  color: var(--dsw-alias-label-secondary);
+  font-size: var(--dsh-content-font-size-secondary, 13px);
+  overflow-wrap: anywhere;
 }
-
+.jds-pf-row-detail {
+  margin: 4px 0 8px 22px;
+  white-space: pre-wrap;
+}
+.jds-pf-row-detail img {
+  max-width: min(100%, 320px);
+  max-height: 180px;
+  object-fit: contain;
+}
+.jds-pf-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+.jds-pf-result-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 24px;
+}
+.jds-pf-result-links svg { flex: none; }
+.jds-pf-result-links :is(a, button), .jds-pf-row-detail a, .jds-pf-row-detail button {
+  color: var(--dsw-alias-label-secondary);
+  font: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--dsw-alias-label-caption);
+  text-underline-offset: 3px;
+}
+.jds-pf-row-detail button, .jds-pf-result-links button {
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+.jds-pf-result-links :is(a,button):hover, .jds-pf-row-detail :is(a,button):hover {
+  color: var(--dsw-alias-label-primary);
+}
+.jds-pf-result-links :is(a,button):focus-visible, .jds-pf-row-detail :is(a,button):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
 /* 单画布多插图隔离标签栏 (.jds-pf-tabbar) */
 .jds-pf-tabbar-wrap {
   flex: none;

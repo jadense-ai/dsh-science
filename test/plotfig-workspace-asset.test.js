@@ -50,6 +50,56 @@ function pixel(frame, x, y) {
   return [...frame.data.subarray(index, index + 4)]
 }
 
+test('工作区 SVG 一次挂载为可编辑插图，同一调用重放与整图重绘遵守图版本', async t => {
+  const w = await workspace(t)
+  const filePath = '观测结果.svg'
+  const chart = text => '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 120">' +
+    '<g id="observations"><rect x="10" y="10" width="90" height="20" fill="#128866"/>' +
+    '<text x="20" y="65" font-size="14">' + text + '</text></g></svg>'
+  await writeFile(join(w.cwd, filePath), chart('Voltage'))
+  const args = { action: 'import_svg', filePath, scriptPath, title: '电压', printWidthMm: 85 }
+  const deliver = host => host.handle(args, w.owner, undefined, { callId: 'deliver-svg' })
+  const [receipt, duplicate] = await Promise.all([deliver(w.service), deliver(w.service)])
+  assert.deepEqual(receipt, duplicate)
+  assert.equal(receipt.layerCount, 2)
+  assert.equal(receipt.nativeLayerCount, 2)
+  const { figureId } = receipt
+  const inspect = async (session = w.owner, host = w.service) =>
+    (await w.agent({ action: 'inspect', figureId }, session, host)).figure
+  const first = await inspect()
+  assert.equal(first.printWidthMm, 85)
+  assert.deepEqual(first.source, { outputPath: filePath, scriptPath })
+  const label = first.layers.find(layer => layer.kind === 'text')
+  assert.equal(label.text, 'Voltage')
+  await w.agent({ action: 'update_layers', figureId, layers: [{ id: label.id, text: 'Current' }] })
+  const changed = await inspect()
+  assert.equal(changed.layers.find(layer => layer.id === label.id).text, 'Current')
+  const replace = expectedItemRevision => w.agent({ action: 'import_svg', figureId, filePath, expectedItemRevision })
+  await assert.rejects(replace(first.itemRevision), { code: 'PLOTFIG_CONFLICT' })
+  assert.deepEqual(await inspect(), changed)
+  await writeFile(join(w.cwd, filePath), chart('Power'))
+  const updated = await replace(changed.itemRevision)
+  assert.equal(updated.figureId, figureId)
+  assert.equal(updated.itemRevision, changed.itemRevision + 1)
+  const preview = await w.agent({ action: 'preview', figureId })
+  const png = decodePngRgba(await readFile(preview.file_path))
+  assert.deepEqual(pixel(png, 30, 15), [0x12, 0x88, 0x66, 255])
+  await rm(join(w.cwd, filePath))
+  const reopened = w.open()
+  const replay = await deliver(reopened)
+  assert.equal(replay.figureId, figureId)
+  assert.equal(replay.itemRevision, receipt.itemRevision)
+  const last = await inspect(w.owner, reopened)
+  assert.equal(last.layers.find(layer => layer.kind === 'text').text, 'Power')
+  assert.deepEqual(last.sourceStatus.missingPaths, [filePath])
+  assert.equal(last.source.scriptPath, scriptPath)
+  const other = { id: 'page-layout', cwd: w.root }
+  await reopened.handle({ action: 'attachFigure', figureId }, other)
+  const remote = await inspect(other, reopened)
+  assert.equal(remote.source, undefined)
+  assert.equal(remote.sourceStatus.workspace, 'different')
+})
+
 test('替换 CSV 误差带原位重绘；保留变换、层级与来源；移除源文件后重开可预览', async t => {
   const w = await workspace(t)
   const dataPath = '误差.csv'

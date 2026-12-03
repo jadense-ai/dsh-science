@@ -13,9 +13,17 @@ export function shapePath(layer, left = 0, top = 0) {
     const values = cmd.slice(1, count + 1)
     if (values.length !== count || !values.every(Number.isFinite)) continue
     const coords = values.map((v, i) =>
-      Number(((i % 2 ? top : left) + v * (i % 2 ? height : width)).toFixed(2)),
+      Number(((i % 2 ? top : left) + v * (i % 2 ? height : width)).toFixed(layer.svgPaint ? 6 : 2)),
     )
     parts.push(cmd[0] + coords.join(' '))
   }
   return parts.join(' ')
+}
+
+/** Limit imported presentation attributes to static paint, including after project edits. */
+export function pathPaint(layer) {
+  const p = layer.svgPaint || {}
+  return { fillRule: p.fillRule || 'evenodd', strokeLinecap: p.strokeLinecap || 'round',
+    strokeLinejoin: p.strokeLinejoin || 'round', strokeMiterlimit: p.strokeMiterlimit,
+    fillOpacity: p.fillOpacity, strokeOpacity: p.strokeOpacity }
 }

@@ -1,4 +1,6 @@
 // 中文页面外壳、首页叙事与 SEO 文案。
+import { publishedRelease } from './shared.mjs'
+
 export default {
   brand: '攻玉科研', language: 'English', skip: '跳到正文', navName: '主导航', resourceName: '项目资源',
   nav: {home: '首页', features: '功能介绍', install: '安装教程', guide: '使用指南'},
@@ -7,13 +9,13 @@ export default {
     home: '在 DeepSeek Harness 本地工作台检索 25 个学术来源，核对 PDF 原句、审查手稿、分层绘制期刊插图，离线导出含可编辑公式的 Word 文档，并规划答辩演示稿。',
     features: '了解科研模式、结构化文献、证据溯源、八类分层科研插图，以及本地、攻玉账号和自有密钥的能力边界。',
     install: '在 DeepSeek Harness 桌面端或本机 Web Host 中通过 npm 或 .tgz 压缩包安装攻玉科研，查看各系统步骤、校验发行包或迁移旧内测版。',
-    guide: '从第一篇论文开始，在九章图文指南中查阅文献、阅读、批注、绘图、科研工坊与项目迁移的操作方法。',
+    guide: '攻玉科研可视化上手指南：交互式工作台地图、17 项 /jds-* 科研指令、25 源检索（含知网与 WoS）、双域树形文献库、论文全流程与离线 Word、183 mm 科研插图及答辩演示规划。',
   },
   footer: ['发行说明', '问题反馈', '品牌政策'], close: '关闭预览', original: '打开原图', preview: '图片预览',
   capabilities: '<span>从读论文到答辩，</span><span>成果直接可用</span>', all: '查看全部功能', previews: '科研任务预览', previous: '上一个功能', next: '下一个功能',
   showcaseTitles: [
     '25 源同步检索，知网与 WoS 直达', '分库归档论文，跨课题不丢批注', '双栏论文单栏精读，引用直达原句',
-    '投稿前查清错漏，直出规范 Word', '分层绘制科研图，改数据不毁排版',
+    '投稿前查清错漏，直出规范 Word', '从回答打开科研图，直接改标注',
   ],
   showcaseSamples: {
     search: '学术检索', sources: '25 个来源', sourceIndex: 'Web of Science 检索式', record: '题录样例',
@@ -37,12 +39,12 @@ export default {
     npm: {
       tab: '通过 npm',
       steps: [
-        ['复制包名', '复制插件包名 <code data-pkg-code>@jadense/dsh-science</code>，无需下载文件或手动解压。'],
+        ['复制包名', `复制插件包名 <code data-pkg-code>${publishedRelease.npmSpec}</code>，无需下载文件或手动解压。`],
         ['添加并启用插件', '在侧栏打开「插件」→「添加插件」，把包名粘贴到「包名或地址」，点击「安装」并在完成后点「立即启用」。'],
         ['开启对话', '点击「新会话」，在输入栏开启科研模式，问一句「近三年有哪些钠离子电池综述？」'],
       ],
-      copyPkg: '复制 @jadense/dsh-science',
-      copiedPkg: '已复制 @jadense/dsh-science',
+      copyPkg: `复制 ${publishedRelease.npmSpec}`,
+      copiedPkg: `已复制 ${publishedRelease.npmSpec}`,
       selectPkg: '包名已选中，请手动复制',
       npmLink: '查看 npm 包',
     },

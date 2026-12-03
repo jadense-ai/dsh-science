@@ -99,7 +99,7 @@ export class Account {
       } else if (method === 'startBrowser') {
         const origin = serviceOrigin(input?.origin || DEFAULT_ORIGIN)
         const config = await json(this.request, origin + '/api/extension/dsh/config', {}, '当前服务尚未支持浏览器授权。')
-        if (config.protocolVersion !== 1 || !['jadense-in-dsh', '@jadense/dsh-science', 'dsh-science'].includes(config.source)) throw new Error('当前服务尚未支持浏览器授权。')
+        if (config.protocolVersion !== 1 || !['jadense-in-dsh', '@jadense/dsh-science', 'dsh-science', '@jadense/science'].includes(config.source)) throw new Error('当前服务尚未支持浏览器授权。')
         if (epoch !== this.epoch) return scoped ? superseded() : this.snapshot()
         // 切换站点也等新会话成功后提交，旧凭据只用于原来源。
         if (this.restore) await this.resume()

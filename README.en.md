@@ -8,7 +8,7 @@
 
 <p align="center">
   <a href="https://www.deepseek.com/harness/"><img src="https://img.shields.io/badge/DeepSeek_Harness-%5E0.2.2--rc.3-0fa76e" alt="DeepSeek Harness ^0.2.2-rc.3"></a>
-  <a href="https://github.com/jadense-ai/dsh-science/releases/latest"><img src="https://img.shields.io/github/v/release/jadense-ai/dsh-science?color=0fa76e" alt="GitHub Release"></a>
+  <a href="https://github.com/jadense-ai/jadense-science/releases/latest"><img src="https://img.shields.io/github/v/release/jadense-ai/jadense-science?color=0fa76e" alt="GitHub Release"></a>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/License-AGPL--3.0--only-475569" alt="AGPL-3.0-only"></a>
   <a href="#data-and-privacy"><img src="https://img.shields.io/badge/Local--First-No_Account_Required-0fa76e" alt="Local-First &amp; No Account Required"></a>
 </p>
@@ -18,12 +18,12 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/jadense-ai/dsh-science/releases/download/v1.0.3/jadense-dsh-science-1.0.3.tgz"><strong>⬇️ Download v1.0.3 Plugin (.tgz)</strong></a> ·
-  <a href="https://jadense-ai.github.io/dsh-science/en/">🌐 Live Demo</a> ·
+  <a href="https://github.com/jadense-ai/jadense-science/releases/download/v1.0.3/jadense-dsh-science-1.0.3.tgz"><strong>⬇️ Download v1.0.3 Plugin (.tgz)</strong></a> ·
+  <a href="https://jadense-ai.github.io/jadense-science/en/">🌐 Live Demo</a> ·
   <a href="#quick-start">⚡ 3-Minute Start</a> ·
   <a href="#editable-paper-figures">🎨 8 Editable Paper Figures</a> ·
-  <a href="https://jadense-ai.github.io/dsh-science/en/guide.html">📖 User Guide</a> ·
-  <a href="https://github.com/jadense-ai/dsh-science/issues">💬 Feedback</a>
+  <a href="https://jadense-ai.github.io/jadense-science/en/guide.html">📖 User Guide</a> ·
+  <a href="https://github.com/jadense-ai/jadense-science/issues">💬 Feedback</a>
 </p>
 
 <p align="center">
@@ -51,15 +51,16 @@
 | Everyday Pain Point | Generic Chat Tabs & Flat Exports | Jadense Science (Inside DeepSeek Harness) |
 | --- | --- | --- |
 | **Checking AI answers** | Numbers and claims have no clear page link, forcing you to hunt through the PDF by hand | Key claims include clickable page links—hover to preview the quote, click to jump straight to the highlighted PDF passage, with clear notices on scanned pages |
-| **Revising paper figures** | Flat raster images force you to redraw the whole figure just to tweak a font size or swap new data | Text, arrows, and curves live on separate layers; rerun your script to update a curve in place without disturbing your layout, sized to `183 mm` print standards |
+| **Revising paper figures** | You need to change a label, move an arrow, or replace measured data | Open the layered SVG from the reply to edit labels and vector shapes, or ask the AI to rerun the workspace script and update the same source file |
 | **Switching to coding** | Always-on research prompts clutter everyday software engineering conversations | Default **Auto** mode activates only in folders with papers, keeping ordinary coding workspaces completely clean |
 
-- **Separate Personal & Project Libraries**: Keep core references in your personal library across projects, and store project-specific PDFs and notes right inside your workspace. Drag in PDF, BibTeX, RIS, or CSL-JSON files together with automatic metadata extraction and deduplication. Read in **Original PDF** or reflow dense two-column papers into a comfortable **Reading Mode** (preserving crisp figures and reconstructed 3-line tables), with 4-color highlights and Markdown notes synced across both views. [Reader & notes guide →](https://jadense-ai.github.io/dsh-science/en/guide.html#reader)
-- **Editable Layered Scientific Figures**: Manage all your figures in the left **Figure Library**, and fine-tune active figures right beside your chat in **Figure Studio**. Start from 8 built-in bilingual journal templates or plot your own CSV data—every label, arrow, and sub-panel stays on its own editable layer, with free local export to PNG, layered SVG (ready for Illustrator or Inkscape), and PDF. [Scientific figures guide →](https://jadense-ai.github.io/dsh-science/en/guide.html#figures)
-- **Built-in Literature Search & Open Skills**: Search arXiv, PubMed, Crossref, OpenAlex, Semantic Scholar, and Google Scholar directly from your machine and save papers in one click. Install open-source skills from GitHub for systematic literature screening, statistical analysis, and pre-submission checks without signing in. [Research workshop guide →](https://jadense-ai.github.io/dsh-science/en/guide.html#workshop)
-- **Optional Cloud Sync & Project Download**: Connect a [Jadense China](https://jadense.cn) account whenever you want to use account chat/image models, personal cloud files, saved papers, or download existing cloud research projects to your computer with resumable file transfers. Leaving it disconnected has zero impact on local features. [Project migration guide →](https://jadense-ai.github.io/dsh-science/en/guide.html#migration) · [Full feature overview →](https://jadense-ai.github.io/dsh-science/en/features.html)
+- **Separate Global & Project Libraries (6-Level Folders & AI Management)**: Keep core references in your Global Library across projects and project-specific PDFs inside each workspace. Import mixed PDF, BibTeX, RIS, CSL-JSON, and CSV/TSV files, organize into 6-level folder trees, sync losslessly between libraries, or manage collections in chat with `/jds-library` (`@文献管理`). Read in **Original PDF** or single-column **Reading Mode** with synced 4-color highlights and Markdown notes. [Library guide →](https://jadense-ai.github.io/jadense-science/en/guide.html#library) · [Reader & notes guide →](https://jadense-ai.github.io/jadense-science/en/guide.html#reader)
+- **13-Skill Manuscript Workflow & Zero-Python Offline Word Export**: Type `/jds-` in chat for close reading (`/jds-xray`, `/jds-card`, `/jds-exemplar`), ideation and proposals (`/jds-ideate`, `/jds-proposal`), drafting and polishing (`/jds-write`, `/jds-polish`), deterministic auditing (`/jds-refs`, `/jds-audit`, `/jds-check`), simulated peer review, and rebuttals (`/jds-review`, `/jds-rebuttal`). Use `/jds-docx` to compile Markdown + BibTeX offline into `.docx` with editable native OMML equations, three-line tables, four citation styles, and university cover templates. [Manuscript guide →](https://jadense-ai.github.io/jadense-science/en/guide.html#manuscript)
+- **Editable scientific figures.** With `/jds-figure`, the AI selects a guide for the figure type, plans the final size, typography and panel labels, then draws a layered SVG in the workspace using Python, R, JavaScript or SVG directly. Click **Open figure** in the reply to edit text and vector layers. Reopen the asset from the Figure Library or export PNG, SVG and PDF locally. [Scientific figures guide →](https://jadense-ai.github.io/jadense-science/en/guide.html#figures)
+- **25-Source Literature Search (Including CNKI & WoS) & Open Skills**: Use `/jds-search` to query 19 open keyless databases and 4 personal-key sources locally, plus CNKI and Web of Science through your local browser with campus access. Install open-source skills from GitHub in **Research Workshop** without signing in. [25-source search guide →](https://jadense-ai.github.io/jadense-science/en/guide.html#search) · [Research workshop guide →](https://jadense-ai.github.io/jadense-science/en/guide.html#workshop)
+- **Optional Cloud Sync & Project Download**: Connect a [Jadense China](https://jadense.cn) account whenever you want to use account chat/image models, personal cloud files, saved papers, or download existing cloud research projects to your computer with resumable file transfers. Leaving it disconnected has zero impact on local features. [Project migration guide →](https://jadense-ai.github.io/jadense-science/en/guide.html#migration) · [Full feature overview →](https://jadense-ai.github.io/jadense-science/en/features.html)
 
-Use `/jds-slides` in chat with your audience, time limit, and main findings. The skill helps you structure the talk, choose evidence and figures for each slide, and check readability against your university or event template. DSH can use its built-in `office-pptx` skill to work with PowerPoint files. The local tools enabled in your session determine whether you can read a template, create an editable PPTX, preview slides, or export a PDF.
+Use `/jds-slides` in chat with your audience, time limit, and main findings. The skill helps you structure the talk, choose evidence and figures for each slide, and check readability against your university or event template. DSH can use its built-in `office-pptx` skill to work with PowerPoint files. The local tools enabled in your session determine whether you can read a template, create an editable PPTX, preview slides, or export a PDF. [Presentation guide →](https://jadense-ai.github.io/jadense-science/en/guide.html#slides)
 
 ---
 
@@ -75,9 +76,11 @@ Use `/jds-slides` in chat with your audience, time limit, and main findings. The
 
 ### Step 1: Install the plugin (Desktop)
 
-To install this release from npm on Windows Desktop, enter `@jadense/dsh-science@1.0.3` under **Plugins → Add plugin**, install it, then select **Enable now**. For a terminal installation, quit the host, run `dsh plugin --profile desktop add @jadense/dsh-science@1.0.3`, then reopen it.
+The source package is now `@jadense/science`. The current public release, v1.0.3, remains available under `@jadense/dsh-science`. The steps below install that release.
 
-You can also download the archive. Keep its original filename and follow the steps below with the archive intact. [Download jadense-dsh-science-1.0.3.tgz](https://github.com/jadense-ai/dsh-science/releases/download/v1.0.3/jadense-dsh-science-1.0.3.tgz)
+To install from npm on Windows Desktop, enter `@jadense/dsh-science@1.0.3` under **Plugins → Add plugin**, install it, then select **Enable now**. For a terminal installation, quit the host, run `dsh plugin --profile desktop add @jadense/dsh-science@1.0.3`, then reopen it.
+
+You can also download the archive. Keep its original filename and follow the steps below with the archive intact. [Download jadense-dsh-science-1.0.3.tgz](https://github.com/jadense-ai/jadense-science/releases/download/v1.0.3/jadense-dsh-science-1.0.3.tgz)
 
 **Windows Desktop**
 
@@ -105,7 +108,7 @@ dsh plugin --profile desktop add "$PWD/jadense-dsh-science-1.0.3.tgz"
 - **Install on a local Web Host (Windows / macOS / Linux)**: Download the same `.tgz`, stop your running Web Host, replace `--profile desktop` with `--profile web` in the command above, wait for the command to finish, and restart Web Host. If you run DSH via `npx`, replace the leading `dsh` with `npx @deepseek-ai/dsh@0.2.2-rc.5`.
 - **`dsh` not found in Windows PowerShell?**: Use the bundled CLI at `resources\runtime\cli\bin\dsh.cmd` inside your DSH Desktop install folder: `& "C:\path\to\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add ...` with the same arguments.
 - **Upgrade from early preview `jadense-in-dsh`**: If you previously installed `jadense-in-dsh`, run `dsh plugin --profile desktop remove jadense-in-dsh` first (`web` for Web Host), then add the new `.tgz`. All existing libraries, highlights, figures, and chats are preserved intact.
-- **Verify SHA-256 checksum**: Save [SHA256SUMS](https://github.com/jadense-ai/dsh-science/releases/download/v1.0.3/SHA256SUMS) in the same folder. Run `(Get-FileHash -Algorithm SHA256 .\jadense-dsh-science-1.0.3.tgz).Hash` in PowerShell, `shasum -a 256 -c SHA256SUMS` on macOS, or `sha256sum -c SHA256SUMS` on Linux. You can also copy commands by OS in the **[Online Install Guide](https://jadense-ai.github.io/dsh-science/en/install.html)**.
+- **Verify SHA-256 checksum**: Save [SHA256SUMS](https://github.com/jadense-ai/jadense-science/releases/download/v1.0.3/SHA256SUMS) in the same folder. Run `(Get-FileHash -Algorithm SHA256 .\jadense-dsh-science-1.0.3.tgz).Hash` in PowerShell, `shasum -a 256 -c SHA256SUMS` on macOS, or `sha256sum -c SHA256SUMS` on Linux. You can also copy commands by OS in the **[Online Install Guide](https://jadense-ai.github.io/jadense-science/en/install.html)**.
 
 </details>
 
@@ -118,7 +121,7 @@ dsh plugin --profile desktop add "$PWD/jadense-dsh-science-1.0.3.tgz"
 ### Step 3: Create Your First Editable Figure
 
 - **Create a blank artboard**: In the Figure Library (`绘图库`), choose **New Artboard** to create a blank double-column figure. Examples in the empty library let you try layer editing and local export.
-- **Plot your own experimental data**: Drop `measurements.csv` into your workspace, enter **`/jds-figure`** (or type `/` and pick `jds-figure`) in the chat input, and ask: *“/jds-figure Plot the mean curve with an error band into panel B, formatted for a 183 mm double-column figure with 7 pt axis labels.”* Follow-up edits in the same chat do not need `/jds-figure` again—just ask the AI to rerun the script to update the curve in place without messing up the rest of your layout.
+- **Plot your experimental data.** Put `measurements.csv` in the workspace and send “`/jds-figure` Plot the mean with an uncertainty band at 183 mm double-column width, set axis labels to 7 pt and save `figures/mean.svg`.” Click **Open figure** in the final reply to inspect the layers. Ask for new axis limits or label sizes in the same chat. After making manual edits, use **Reference current figure** in the editor or **Continue editing** in the library to give the AI the current version.
 
 ---
 
@@ -130,7 +133,7 @@ dsh plugin --profile desktop add "$PWD/jadense-dsh-science-1.0.3.tgz"
   <img src="./docs/readme/workbench-showcase-en.png" alt="Jadense Science in DeepSeek Harness: verifying paper citations, editing layered figures, organizing project papers, and installing open skills" width="100%">
 </p>
 
-The Figure Library includes **eight original bilingual figure templates** pre-sized to standard `183 mm` double-column journal width (`8 pt` panel letters, `5–7 pt` labels), with every line, curve, and text label kept on editable vector layers. Click any of the four live SVGs below to inspect full detail, or browse all eight in the **[Online Vector Gallery](https://jadense-ai.github.io/dsh-science/en/features.html#vector-gallery)**:
+The Figure Library includes **eight original bilingual figure templates** pre-sized to standard `183 mm` double-column journal width (`8 pt` panel letters, `5–7 pt` labels), with every line, curve, and text label kept on editable vector layers. Click any of the four live SVGs below to inspect full detail, or browse all eight in the **[Online Vector Gallery](https://jadense-ai.github.io/jadense-science/en/features.html#vector-gallery)**:
 
 <table>
   <tr>
@@ -180,7 +183,7 @@ The Figure Library includes **eight original bilingual figure templates** pre-si
 | How You Use It | What You Need | Where Data Goes & Billing |
 | --- | --- | --- |
 | **Local-first workflow (Default)** | No account, no extra API keys | PDF parsing, single-column reflow, highlights, Markdown notes, and PNG / SVG / PDF exports run completely offline on your computer. Literature search, metadata lookup, and GitHub skill downloads connect directly from your machine to those public websites. |
-| **Bring Your Own Key (BYOK)** | Chat uses your DSH model; for AI bitmap images, add OpenAI Images, Seedream, or Gemini keys in **Settings → Image Config** | API keys are stored encrypted in your OS credential store (never exposed in plaintext to the UI or model). Requests go straight to your chosen provider, with **no automatic retries on failed paid image calls** to avoid duplicate charges. |
+| **Bring Your Own Key (BYOK)** | Chat uses your DSH model; for AI bitmap images, add OpenAI Images, Seedream, or Gemini keys under **Settings → Image Models** (pick the default under **Settings → Tool Management → Scientific Figures**) | API keys are stored encrypted in your OS credential store (never exposed in plaintext to the UI or model). Requests go straight to your chosen provider, with **no automatic retries on failed paid image calls** to avoid duplicate charges. |
 | **Optional Jadense Account** | Sign in under **Settings → Connect Jadense** (currently serving [Jadense China](https://jadense.cn)) | Access permitted account chat/image models, personal cloud drive, saved papers, subscriber skill mirrors, and resumable cloud-to-local project downloads. Disconnecting has zero effect on local features. |
 
 **Where your local files are stored (plain, portable files you can back up anytime):**
@@ -188,7 +191,8 @@ The Figure Library includes **eight original bilingual figure templates** pre-si
 | Content | Default Folder |
 | --- | --- |
 | Personal paper library | `$DSH_HOME/jadense/library/` (customizable in **Settings → General**) |
-| Project papers & reading notes | `<workspace>/papers/` stores original PDFs; `.jadense/papers/<id>/` stores metadata, extracted text, highlights, and Markdown notes |
+| Project papers, folders & notes | `<workspace>/papers/` stores original PDFs; `.jadense/papers/<id>/` and `.jadense/collections.json` store metadata, extracted text, highlights, Markdown notes, and 6-level folder trees |
+| Manuscript ledgers & personal exemplars | `<workspace>/.jadense/paper-harness/` stores terminology, claim, and revision ledgers plus reading cards; `$DSH_HOME/jadense/paper-harness/exemplars/` stores personal writing exemplars |
 | Scientific figures & artboards | `$DSH_HOME/jadense/plotfig/` |
 | Installed research skills | `<workspace>/.dsh/skills/` or globally under `$DSH_HOME/skills/` |
 
@@ -206,24 +210,26 @@ npm test
 npm pack
 ```
 
-- `npm pack` produces `jadense-dsh-science-1.0.3.tgz` in the root folder, ready for `dsh plugin add`.
+- `npm pack` produces `jadense-science-1.0.3.tgz` in the root folder, ready for `dsh plugin add`.
+- Once the new npm package and GitHub Release assets are available, update the [site release metadata](./tools/site-content/shared.mjs) and run `npm run docs:build` to refresh the install links.
 - Run `npm run docs:build` to rebuild the bilingual GitHub Pages site (`/docs`), or `node tools/build-readme-assets.mjs` to regenerate the README illustrations.
-- On Windows with DSH Desktop and Microsoft Edge installed, set `DSH_DESKTOP_EXE` and run `node test/smoke.mjs --package ./jadense-dsh-science-1.0.3.tgz --browser --transfers` for isolated end-to-end verification, or `node tools/export-journal-samples.mjs ./journal-samples` to export all eight sample suites.
+- On Windows with DSH Desktop and Microsoft Edge installed, set `DSH_DESKTOP_EXE` and run `node test/smoke.mjs --package ./jadense-science-1.0.3.tgz --browser --transfers` for isolated end-to-end verification, or `node tools/export-journal-samples.mjs ./journal-samples` to export all eight sample suites.
 
 <details>
-<summary><strong>Architecture &amp; 9 controlled Agent tools for plugin developers (click to expand)</strong></summary>
+<summary><strong>Architecture &amp; 10 controlled Agent tools for plugin developers (click to expand)</strong></summary>
 
-1. **On-Demand Prompt Assembly (`0 B` in Coding Chats)**: Research Mode resolves in order: `sessionOverride (on|off) → .jadense/papers in workspace → jadense-research preset → defaultMode (auto)`. The Scientific Figure harness registers as a bundled `/jds-figure` DSH skill via `ctx.skills` (`userInvocable: true, modelInvocable: false`) paired with `agent/pre-step` and `system-prompt/assemble` hooks so typing `/jds-figure` (or continuing a figure from the Figure Library) activates live session canvas context for subsequent turns. When inactive, hooks strip all research and plotting instructions (`0 B` injected). Dynamic blocks containing paper titles or paths set `interpolate: false` so LaTeX `{{...}}` macros never break host template rendering.
+1. **On-demand research instructions.** Research Mode checks the session override, workspace `.jadense/papers`, the `jadense-research` preset and the default mode, in that order. The native `/jds-figure` skill loads its overview and figure-specific guidance in drawing sessions. Ordinary coding sessions use the host prompt. Dynamic blocks with titles or paths set `interpolate: false`.
 2. **Open Five-Layer Local Paper Format**: Each imported paper writes five plain text/JSON files under `.jadense/papers/<paperId>/`—`meta.json` (canonical metadata & dedup key), `outline.json` (section tree, normalized paragraph coordinates `blocks`, and 3-line table matrices), `fulltext.md` (page-anchored text), `annotations.jsonl` (4-color highlights), and `notes.md`—without creating hidden folders in non-paper projects.
-3. **Decoupled Figure Assets & Per-Figure Locks**: Figures persist under `plotfig/figures/<figureId>/` backed by a content-addressed asset pool. During AI layout edits or paid image generation, the host acquires an exclusive per-figure lock (`423 PLOTFIG_FIGURE_BUSY` on concurrent writes) and renders an offline PNG preview so vision models can verify layout and typography.
+3. **Editable assets from delivered SVGs.** At the end of a drawing turn, the plugin associates workspace SVGs in the reply with figures under `plotfig/figures/<figureId>/`. Repeated links open the same asset. A PNG, JPEG or WebP preview can identify a sibling SVG with the same stem. Redrawing the same source path updates the figure. If both the editor and source have changed, the new drawing is saved separately to preserve manual edits.
 
 | Tool Name | Purpose | Safety & Permission Boundary |
 | --- | --- | --- |
-| `jadense_paper_library` | Search/list local libraries, import citations or workspace PDFs, update tags/notes, export references | Restricted to authorized workspaces or personal library; cannot delete papers or access arbitrary host paths |
+| `jadense_paper_library` | Search dual libraries, organize 6-level folders, import mixed formats, attach PDFs, sync across libraries, and export references | Restricted to authorized workspaces or personal library (configurable auto-open or `/jds-library`); cannot delete papers or access arbitrary host paths |
 | `jadense_paper_read` | Read papers by overview, page range, section, search query, or annotations | Capped at 8 pages per call; returns `jadense-cite://` paragraph links and `missingTextPages` notices |
-| `queryScholar` | Search 6 public academic databases with one-click library import | Connects directly from your machine under each source's own access and quota rules |
-| `jadense_plotfig_canvas` | Inspect, create, or edit layered artboards, import workspace script outputs, set print `pt` sizing, and render previews | Scoped to figures attached to the active chat; guarded by per-figure locks and workspace path checks |
-| `jadense_plotfig_generate` | Generate figures, version chains, or transparent layers via account models or BYOK keys | Verifies attachment and locks before billing; request fingerprinting with zero auto-retry |
+| `queryScholar` | Search 25 scholarly sources (including CNKI &amp; Web of Science local-browser query planning and checks) with one-click import | Connects directly from your machine via open APIs, encrypted personal keys, or your local browser |
+| `jadense_paper_manuscript` | Maintain terminology, claim, and revision ledgers, exemplar libraries, and zero-Python offline Word (`.docx`) export with native OMML equations | Confined to the authorized workspace; never writes to or overwrites originals under `papers/` |
+| `jadense_paper_audit` | Run deterministic 12-axis consistency &amp; statistics sweeps, DOI/reference checks, and double-blind or rebuttal pre-submission audits | Pure local Node auditing; online verification can be disabled and unpublished prose is never sent verbatim |
+| `jadense_plotfig_generate` | Generate bitmap elements in the workspace through an account image model or BYOK provider | Returns a local asset path for the drawing script. The user decides whether to retry a failed paid request |
 | `jadense_search_skills` | Browse and search the open-source research skill catalog | Read-only public catalog query |
 | `jadense_install_skill` | Install a skill into the current workspace or globally | Overwriting an existing skill requires user `approval`; CDN mirror checks subscriber status |
 | `jadense_cloud_files` | Browse, upload, and download personal Jadense cloud files | Requires explicit account sign-in; local file access confined to authorized workspaces |
@@ -246,10 +252,10 @@ If you would like to buy the maintainers a coffee to support long-term open-sour
 ## Star History
 
 <p align="center">
-  <a href="https://www.star-history.com/#jadense-ai/dsh-science&Date">
+  <a href="https://www.star-history.com/#jadense-ai/jadense-science&Date">
     <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=jadense-ai/dsh-science&amp;type=Date&amp;theme=dark">
-      <img alt="Jadense Science Star History Chart" src="https://api.star-history.com/svg?repos=jadense-ai/dsh-science&amp;type=Date" width="100%">
+      <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=jadense-ai/jadense-science&amp;type=Date&amp;theme=dark">
+      <img alt="Jadense Science Star History Chart" src="https://api.star-history.com/svg?repos=jadense-ai/jadense-science&amp;type=Date" width="100%">
     </picture>
   </a>
 </p>
@@ -257,4 +263,4 @@ If you would like to buy the maintainers a coffee to support long-term open-sour
 ## License & Feedback
 
 - **License & brand policy**: Original client source code is licensed under **[AGPL-3.0-only](./LICENSE)**, while bundled third-party components retain their own licenses (see **[Third-Party Notices](./THIRD_PARTY_NOTICES.md)**). The `Jadense`, `Jadense Science`, and `攻玉科研` names and the three-whale logo are governed by **[BRAND.md](./BRAND.md)**; UI guidelines are documented in **[DESIGN.md](./DESIGN.md)**.
-- **Bug reports & suggestions**: Open an issue on **[GitHub Issues](https://github.com/jadense-ai/dsh-science/issues)** with your OS, DSH version, plugin version, profile (`desktop` or `web`), and steps to reproduce (please remove personal API keys and unpublished manuscript data before posting).
+- **Bug reports & suggestions**: Open an issue on **[GitHub Issues](https://github.com/jadense-ai/jadense-science/issues)** with your OS, DSH version, plugin version, profile (`desktop` or `web`), and steps to reproduce (please remove personal API keys and unpublished manuscript data before posting).

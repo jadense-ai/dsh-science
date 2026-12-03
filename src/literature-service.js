@@ -249,7 +249,7 @@ export async function downloadPublicPdfUrl(
       signal: effectiveSignal,
       headers: {
         Accept: 'application/pdf,application/octet-stream;q=0.9,*/*;q=0.5',
-        'User-Agent': 'JadenseScience-DSH/1.0 (+https://github.com/jadense-ai/dsh-science)',
+        'User-Agent': 'JadenseScience-DSH/1.0 (+https://github.com/jadense-ai/jadense-science)',
       },
     })
     if (response.status >= 300 && response.status < 400) {

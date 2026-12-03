@@ -1,7 +1,8 @@
 // 生成共用导航、同页语言入口、出版信息和各页面的本地资源链接。
-import { routes, repository, origin, icon, escapeHtml } from './shared.mjs'
+import { routes, repository, origin, icon, escapeHtml, publishedRelease } from './shared.mjs'
 
-export function documentPage({ lang, page, root, version, copy, content }) {
+export function documentPage({ lang, page, root, copy, content }) {
+  const { version, npmPackage, tagUrl } = publishedRelease
   const zh = lang === 'zh'
   const language = zh ? 'zh-CN' : 'en'
   const other = zh ? 'en' : 'zh-CN'
@@ -24,7 +25,7 @@ export function documentPage({ lang, page, root, version, copy, content }) {
     name: 'Jadense Science', alternateName: '攻玉科研', applicationCategory: 'ScienceApplication',
     operatingSystem: 'Windows, macOS, Linux', softwareVersion: version, inLanguage: language,
     url: origin, codeRepository: repository, license: `${repository}/blob/main/LICENSE`,
-    downloadUrl: `${repository}/releases/tag/v${version}` }
+    downloadUrl: tagUrl }
   return `<!doctype html>
 <html lang="${language}">
 <head>
@@ -59,8 +60,8 @@ ${[...scripts.map(name => `<script defer src="${root}assets/${name}.js"></script
 </div></header>
 <main id="main">${content}</main>
 <footer class="site-footer"><div class="site-footer-inner"${page === 'home' ? ' data-reveal' : ''}>
-<div><a class="site-brand" href="index.html">${logo}<span>${copy.brand}</span></a><small>@jadense/dsh-science · v${version}</small></div>
-<nav aria-label="${copy.resourceName}"><a href="${repository}">GitHub</a><a href="${repository}/releases/tag/v${version}">${copy.footer[0]}</a><a href="${repository}/issues">${copy.footer[1]}</a><a href="${repository}/blob/main/LICENSE">AGPL-3.0-only</a><a href="${repository}/blob/main/BRAND.md">${copy.footer[2]}</a></nav>
+<div><a class="site-brand" href="index.html">${logo}<span>${copy.brand}</span></a><small>${npmPackage} · v${version}</small></div>
+<nav aria-label="${copy.resourceName}"><a href="${repository}">GitHub</a><a href="${tagUrl}">${copy.footer[0]}</a><a href="${repository}/issues">${copy.footer[1]}</a><a href="${repository}/blob/main/LICENSE">AGPL-3.0-only</a><a href="${repository}/blob/main/BRAND.md">${copy.footer[2]}</a></nav>
 </div></footer>
 <dialog id="image-viewer" class="site-viewer" aria-label="${copy.preview}">
 <div class="viewer-toolbar"><p id="image-caption"></p><a data-original href="${root}logo.svg" target="_blank" rel="noopener">${copy.original}${icon('external')}</a><button type="button" aria-label="${copy.close}">${icon('close')}</button></div>

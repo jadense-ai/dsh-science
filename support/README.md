@@ -5,7 +5,7 @@
 <h1 align="center">支持攻玉科研 · Support Jadense Science</h1>
 
 <p align="center">
-  <a href="../README.md">← 返回中文首页</a> · <a href="../README.en.md">← Back to English README</a> · <a href="https://jadense-ai.github.io/dsh-science/">图文指南</a>
+  <a href="../README.md">← 返回中文首页</a> · <a href="../README.en.md">← Back to English README</a> · <a href="https://jadense-ai.github.io/jadense-science/">图文指南</a>
 </p>
 
 感谢你使用 **攻玉科研（Jadense Science）**。你的每一份鼓励，都会帮助我们持续打磨 DeepSeek Harness 下的本地论文精读、证据溯源、双栏矢量科研绘图与开源文档体验。
@@ -33,7 +33,7 @@
   </tr>
 </table>
 
-以上收款码由攻玉开源项目维护团队提供，仅裁去外围边框并保留二维码主体。你的赞赏用于支持本项目（`@jadense/dsh-science`）的独立开源维护，与宿主 DeepSeek Harness 无涉。
+以上收款码由攻玉开源项目维护团队提供，仅裁去外围边框并保留二维码主体。你的赞赏用于支持本项目（`@jadense/science`）的独立开源维护，与宿主 DeepSeek Harness 无涉。
 
 ## 留下昵称与寄语
 
@@ -50,8 +50,8 @@
 
 ## 其他支持方式
 
-- 在 [GitHub 仓库首页](https://github.com/jadense-ai/dsh-science) 右上角点亮一颗 **Star ⭐**，或把插件推荐给同课题组的师兄师姐、师弟师妹与同事。
-- 在 [GitHub Issues](https://github.com/jadense-ai/dsh-science/issues) 提交可复现的问题反馈、学科排版建议或科研图例需求。
+- 在 [GitHub 仓库首页](https://github.com/jadense-ai/jadense-science) 右上角点亮一颗 **Star ⭐**，或把插件推荐给同课题组的师兄师姐、师弟师妹与同事。
+- 在 [GitHub Issues](https://github.com/jadense-ai/jadense-science/issues) 提交可复现的问题反馈、学科排版建议或科研图例需求。
 
 ---
 

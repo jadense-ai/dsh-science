@@ -9,13 +9,19 @@ import { fileURLToPath } from 'node:url'
 import { runInNewContext } from 'node:vm'
 import { DOMParser } from '@xmldom/xmldom'
 import { buildSite } from '../tools/build-site.mjs'
+import { SCIENCE_COMMANDS } from '../src/science-commands.js'
+import { SCHOLAR_SOURCES } from '../src/scholar-catalog.js'
 
 const repo = dirname(dirname(fileURLToPath(import.meta.url)))
 const docs = join(repo, 'docs')
-const baseUrl = 'https://jadense-ai.github.io/dsh-science/'
+const baseUrl = 'https://jadense-ai.github.io/jadense-science/'
+const basePath = new URL(baseUrl).pathname
+const publicNpmSpec = '@jadense/dsh-science@1.0.3'
+const publicArchive = 'jadense-dsh-science-1.0.3.tgz'
+const publicDownloads = 'https://github.com/jadense-ai/jadense-science/releases/download/v1.0.3'
 const editions = ['', 'en/']
 const pages = editions.flatMap(prefix => ['index','features','install','guide'].map(page => `${prefix}${page}.html`))
-const chapters = ['modes','library','reader','figures','account','workshop','migration','faq']
+const chapters = ['modes','search','library','reader','manuscript','figures','slides','workshop','account','migration','faq']
 const source = (file, root = docs) => readFile(join(root, file), 'utf8')
 const elements = (doc, tag) => Array.from(doc.getElementsByTagName(tag))
 
@@ -65,16 +71,34 @@ test('Bilingual HTML is complete, public, linked symmetrically and independent o
       if (isRuntime) assert.ok(url.href.startsWith(baseUrl), `${page} loads ${url.href}`)
       if (url.origin !== new URL(baseUrl).origin) continue
       assert.ok(url.href.startsWith(baseUrl), `${page} escapes project path: ${value}`)
-      const relative = decodeURIComponent(url.pathname.slice('/dsh-science/'.length)) + (url.pathname.endsWith('/') ? 'index.html' : '')
+      const relative = decodeURIComponent(url.pathname.slice(basePath.length)) + (url.pathname.endsWith('/') ? 'index.html' : '')
       assert.ok((await stat(join(docs, relative))).isFile(), `${page} → ${relative}`)
       if (url.hash && documents.has(relative)) {
         assert.ok(documents.get(relative).getElementById(decodeURIComponent(url.hash.slice(1))), `${page} → ${value}`)
       }
     }
-    assert.doesNotMatch(await source(page), /(?:file:\/\/\/|[A-Z]:[\\/](?:Users|jadense)[\\/]|\.env\.local)/i)
+    const rawHtml = await source(page)
+    assert.doesNotMatch(rawHtml, /(?:file:\/\/\/|[A-Z]:[\\/](?:Users|jadense)[\\/]|\.env\.local)/i)
     if (file === 'guide.html') {
       for (const chapter of ['quickstart', ...chapters]) assert.ok(doc.getElementById(chapter), chapter)
-      assert.equal(new Set(elements(doc, 'img').map(img => img.getAttribute('src')).filter(src => src?.includes('screenshots/'))).size, 16)
+      const mapEl = all.find(el => el.hasAttribute('data-workbench-map'))
+      assert.ok(mapEl, `${page} missing interactive workbench map`)
+      assert.equal(elements(mapEl, 'button').filter(el => el.hasAttribute('data-spot-trigger')).length, 6)
+      for (const cmd of SCIENCE_COMMANDS) assert.ok(rawHtml.includes(cmd.slashTrigger), `${page} missing ${cmd.slashTrigger}`)
+      for (const src of SCHOLAR_SOURCES) assert.ok(rawHtml.includes(src.name), `${page} missing scholar source ${src.name}`)
+      assert.doesNotMatch(rawHtml, /绘图配置|新会话默认科研模式|六个学术来源|Search six academic sources|Image configuration/)
+      const guideShots = new Set(elements(doc, 'img').map(img => img.getAttribute('src')).filter(src => src?.includes('screenshots/')))
+      assert.equal(guideShots.size, 3, `${page} should only embed verified current screenshots`)
+    }
+    if (file === 'features.html') {
+      assert.doesNotMatch(rawHtml, /绘图配置|九项受控 Agent 工具|Nine tools available|六个学术来源/)
+      const toolRows = elements(doc.getElementById('agent-tools'), 'tbody')[0]
+      assert.equal(elements(toolRows, 'tr').length, 10, `${page} should list all 10 controlled Agent tools`)
+      assert.ok(toolRows.textContent.includes('jadense_plotfig_generate'))
+      assert.ok(!toolRows.textContent.includes('jadense_plotfig_canvas'))
+    }
+    if (file === 'install.html') {
+      assert.doesNotMatch(rawHtml, /选择「开启科研模式」|choose 开启科研模式|general-settings\.png/)
     }
   }
   for (const file of (await readdir(join(docs,'assets'))).filter(file => file.endsWith('.css'))) {
@@ -116,7 +140,7 @@ for (const prefix of editions) {
     const featureChapters = [
       ['compare-title', /检索.*有据可查/, /search.*verify/i],
       ['manuscript-story', /论文写作.*Word/, /draft.*Word/i],
-      ['figure-story', /科研绘图.*不重画/, /figures.*redraw/i],
+      ['figure-story', /科研配图.*可编辑图层/, /editable layers.*journal figures/i],
       ['slides-story', /在对话中规划.*演示稿/, /plan a research presentation in chat/i],
       ['research-workflow', /科研模式.*严谨/, /edits.*submission/i],
     ]
@@ -249,7 +273,9 @@ for (const prefix of editions) {
 
     const npmSteps = elements(npmPanel.getElementsByClassName('home-steps')[0], 'li')
     assert.equal(npmSteps.length, 3, 'Three npm installation steps')
-    assert.match(npmSteps[0].textContent, /@jadense\/dsh-science/)
+    assert.ok(npmSteps[0].textContent.includes(publicNpmSpec))
+    const npmCopy = elements(npmPanel, 'button').find(button => button.hasAttribute('data-copy-pkg'))
+    assert.equal(npmCopy?.getAttribute('data-copy-pkg'), publicNpmSpec)
     assert.match(npmSteps[1].textContent, prefix ? /Add plugin.*Enable now/ : /添加插件.*立即启用/)
     assert.match(npmSteps[2].textContent, prefix ? /Start a conversation.*research mode/i : /开启对话.*科研模式/)
     const npmActions = hrefs(npmPanel.getElementsByClassName('home-actions')[0])
@@ -262,7 +288,7 @@ for (const prefix of editions) {
     assert.match(archiveSteps[2].textContent, prefix ? /Start a conversation.*research mode/i : /开启对话.*科研模式/)
     const archiveActions = hrefs(archivePanel.getElementsByClassName('home-actions')[0])
     assert.equal(archiveActions.length, 2)
-    assert.match(archiveActions[0], /\/releases\/download\/.*\.tgz$/)
+    assert.equal(archiveActions[0], `${publicDownloads}/${publicArchive}`)
     assert.equal(archiveActions[1], 'install.html#archive')
 
     assert.doesNotMatch(start.textContent, /PowerShell|dsh plugin|终端/i)
@@ -274,15 +300,17 @@ for (const prefix of editions) {
     assert.deepEqual(methodButtons.map(btn => btn.textContent.trim()), prefix ? ['Via npm', 'Via archive'] : ['通过 npm', '通过压缩包'])
     const windowsNpm = installPage.getElementById('desktop-windows')
     const windowsArchive = installPage.getElementById('archive-desktop-windows')
-    assert.match(windowsNpm.textContent, prefix ? /Add plugin.*@jadense\/dsh-science/is : /添加插件.*@jadense\/dsh-science/s)
+    assert.match(windowsNpm.textContent, prefix ? /Add plugin/i : /添加插件/)
+    assert.ok(windowsNpm.textContent.includes(publicNpmSpec))
     assert.doesNotMatch(windowsNpm.textContent, /dsh plugin --profile desktop add/)
     assert.match(windowsArchive.textContent, prefix ? /\.tgz.*Add plugin/is : /\.tgz.*添加插件/s)
     assert.doesNotMatch(windowsArchive.textContent, /dsh plugin --profile desktop add/)
     const macNpm = installPage.getElementById('desktop-macos')
     const macArchive = installPage.getElementById('archive-desktop-macos')
-    assert.match(macNpm.textContent, /dsh plugin --profile desktop add @jadense\/dsh-science/)
+    assert.ok(macNpm.textContent.includes(`dsh plugin --profile desktop add ${publicNpmSpec}`))
     assert.doesNotMatch(macNpm.textContent, /\.tgz/)
-    assert.match(macArchive.textContent, /dsh plugin --profile desktop add "\$PWD\/jadense-dsh-science-.*\.tgz"/)
+    assert.ok(macArchive.textContent.includes(`dsh plugin --profile desktop add "$PWD/${publicArchive}"`))
+    assert.ok(hrefs(installPage).includes(`${publicDownloads}/SHA256SUMS`))
   })
 }
 
@@ -308,7 +336,7 @@ test('Legacy bookmarks replace the home URL for either language and leave native
 })
 
 test('The committed pages, catalog and sixteen editable 183 mm SVG files reproduce offline', async t => {
-  const output = await mkdtemp(join(tmpdir(), 'dsh-science-pages-'))
+  const output = await mkdtemp(join(tmpdir(), 'jadense-science-pages-'))
   t.after(() => rm(output, {recursive: true, force: true}))
   await buildSite(output)
   const catalog = JSON.parse(await source('samples/catalog.json'))
@@ -362,7 +390,7 @@ test('npm packing includes the built plugin and excludes local archives and site
   assert.deepEqual(packedPaths.filter(file => file.startsWith('dist/')).sort(), runtimeFiles.sort())
   assert.ok(packedPaths.every(file => !/^(?:docs|tools|test|test-results|dev)\//.test(file)))
 
-  const scratch = await mkdtemp(join(tmpdir(), 'dsh-science-pack-'))
+  const scratch = await mkdtemp(join(tmpdir(), 'jadense-science-pack-'))
   t.after(() => rm(scratch, {recursive: true, force: true}))
   await Promise.all([
     mkdir(join(scratch, 'dist')),

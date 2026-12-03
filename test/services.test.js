@@ -494,11 +494,17 @@ test('科研演示只提供技能指导，文献库 RPC 校验工作区边界并
     'jadense_paper_library',
     'jadense_paper_manuscript',
     'jadense_paper_read',
-    'jadense_plotfig_canvas',
     'jadense_plotfig_generate',
     'jadense_search_skills',
     'queryScholar',
   ])
+  const generate = tools.get('jadense_plotfig_generate')
+  assert.match(generate.description, /file_path/)
+  await assert.rejects(services.run('plotfig', { action: 'saveFigure' }, { id: 'test' }, undefined, { callId: 'test' }),
+    /只能生成工作区图片素材/)
+  for (const field of ['figureId', 'canvasId', 'layerId', 'versionOf', 'action']) {
+    assert.equal(Object.hasOwn(generate.parameters.properties, field), false)
+  }
 
   const okList = await services.run('papers', {
     action: 'list',

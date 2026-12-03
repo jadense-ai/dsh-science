@@ -1,4 +1,4 @@
-// 安装向导仅筛选构建时已生成的命令。阅读位置与语言入口共享同一组章节 ID。
+// 安装向导、工作台交互热点、指令阶段筛选、复制与目录高亮。无脚本时所有静态内容仍完整可读。
 (() => {
   const wizard = document.querySelector('[data-install-wizard]');
   if (wizard) {
@@ -53,7 +53,6 @@
         if (button.dataset.choice === 'method') method = button.value;
         else if (button.dataset.choice === 'profile') profile = button.value;
         else system = button.value;
-        // An explicit command or method anchor should still identify the selected combination on reload.
         const rawHash = location.hash.slice(1);
         if (rawHash === 'npm' || rawHash === 'archive' || variants.some(panel => panel.id && panel.id === rawHash)) {
           history.replaceState(null, '', '#' + currentHash());
@@ -76,6 +75,22 @@
     window.addEventListener('hashchange', readInstallAnchor);
   }
 
+  async function copyString(text, labelEl, doneText, fallbackText, fallbackNode) {
+    try {
+      await navigator.clipboard.writeText(text);
+      labelEl.textContent = doneText;
+    } catch {
+      if (fallbackNode) {
+        const range = document.createRange();
+        range.selectNodeContents(fallbackNode);
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+      }
+      labelEl.textContent = fallbackText;
+    }
+  }
+
   for (const button of document.querySelectorAll('[data-copy-command]')) {
     const label = button.querySelector('span');
     const originalLabel = label.textContent;
@@ -83,34 +98,80 @@
     button.hidden = false;
     button.addEventListener('click', async () => {
       const code = button.closest('.manual-command').querySelector('code');
-      try {
-        await navigator.clipboard.writeText(code.textContent);
-        label.textContent = button.dataset.done;
-      } catch {
-        const range = document.createRange();
-        range.selectNodeContents(code);
-        const selection = window.getSelection();
-        selection.removeAllRanges();
-        selection.addRange(range);
-        label.textContent = button.dataset.fallback;
-      }
+      await copyString(code.textContent, label, button.dataset.done, button.dataset.fallback, code);
       clearTimeout(timer);
       timer = setTimeout(() => { label.textContent = originalLabel; }, 3000);
     });
+  }
+
+  for (const button of document.querySelectorAll('[data-copy-text]')) {
+    const label = button.querySelector('span');
+    const originalLabel = label.textContent;
+    let timer;
+    button.hidden = false;
+    button.addEventListener('click', async () => {
+      await copyString(button.dataset.copyText, label, button.dataset.done, button.dataset.fallback, null);
+      clearTimeout(timer);
+      timer = setTimeout(() => { label.textContent = originalLabel; }, 2600);
+    });
+  }
+
+  const workbenchMap = document.querySelector('[data-workbench-map]');
+  if (workbenchMap) {
+    const triggers = [...workbenchMap.querySelectorAll('[data-spot-trigger]')];
+    const panels = [...workbenchMap.querySelectorAll('[data-spot-panel]')];
+    function selectSpot(id) {
+      for (const btn of triggers) {
+        const active = btn.dataset.spotTrigger === id;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-pressed', String(active));
+      }
+      for (const panel of panels) {
+        panel.classList.toggle('is-active', panel.dataset.spotPanel === id);
+      }
+    }
+    for (const btn of triggers) {
+      btn.addEventListener('click', () => selectSpot(btn.dataset.spotTrigger));
+    }
+    for (const panel of panels) {
+      panel.addEventListener('mouseenter', () => selectSpot(panel.dataset.spotPanel));
+      panel.addEventListener('focusin', () => selectSpot(panel.dataset.spotPanel));
+    }
+  }
+
+  const cmdDir = document.querySelector('[data-command-directory]');
+  if (cmdDir) {
+    const filterBar = cmdDir.querySelector('[data-stage-filters]');
+    const buttons = [...cmdDir.querySelectorAll('[data-stage-choice]')];
+    const stageGroups = [...cmdDir.querySelectorAll('[data-stage-group]')];
+    if (filterBar) filterBar.hidden = false;
+    for (const btn of buttons) {
+      btn.addEventListener('click', () => {
+        const chosen = btn.dataset.stageChoice;
+        for (const other of buttons) {
+          other.setAttribute('aria-pressed', String(other === btn));
+        }
+        for (const group of stageGroups) {
+          group.hidden = chosen !== 'all' && group.dataset.stageGroup !== chosen;
+        }
+      });
+    }
   }
 
   const chapters = [...document.querySelectorAll('.manual-chapter')];
   if (!chapters.length) return;
   const links = [...document.querySelectorAll('[data-chapter-nav] a')];
   const mobileToc = document.querySelector('.manual-mobile-toc');
-  for (const link of mobileToc.querySelectorAll('a')) {
-    link.addEventListener('click', () => { mobileToc.open = false; });
+  if (mobileToc) {
+    for (const link of mobileToc.querySelectorAll('a')) {
+      link.addEventListener('click', () => { mobileToc.open = false; });
+    }
   }
   let scheduled = false;
   function updateToc() {
     scheduled = false;
     const sticky = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-height')) || 70;
-    const threshold = sticky + (mobileToc.offsetHeight || 0) + 36;
+    const threshold = sticky + (mobileToc?.offsetHeight || 0) + 36;
     let current = chapters[0];
     for (const chapter of chapters) {
       if (chapter.getBoundingClientRect().top > threshold) break;
@@ -129,9 +190,9 @@
     scheduled = true;
     requestAnimationFrame(updateToc);
   }
-  window.addEventListener('scroll', scheduleToc, {passive: true});
+  window.addEventListener('scroll', scheduleToc, { passive: true });
   window.addEventListener('resize', scheduleToc);
   window.addEventListener('load', scheduleToc);
-  mobileToc.addEventListener('toggle', scheduleToc);
+  mobileToc?.addEventListener('toggle', scheduleToc);
   updateToc();
 })();

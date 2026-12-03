@@ -4,8 +4,8 @@
 // 3. 当 AI 正在操作当前插图时（interactionLocked=true），保留缩放与平移浏览能力，严格锁死全部拖拽、改字、框选、画笔与变换手柄交互。
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Button } from '@deepseek-ai/dsh-client-ui-primitives'
-import { CurvedPlotfigLabel } from './plotfig-curved-label.jsx'
-import { shapePath } from './plotfig-path.js'
+import { CurvedPlotfigLabel, SvgBaselineLabel } from './plotfig-curved-label.jsx'
+import { pathPaint, shapePath } from './plotfig-path.js'
 import { computeResizeBox, layerDimension } from './plotfig-geometry.js'
 import { plotfigTextStyle } from './plotfig-typography.js'
 import {
@@ -1136,9 +1136,10 @@ export function InfinitePlotfigStage({
                   >
                     <svg width="100%" height="100%" style={{ display: 'block', overflow: 'visible' }}
                       fill={layer.fill || 'none'} stroke={layer.stroke || 'none'} strokeWidth={sw}
-                      strokeDasharray={layer.dashed ? `${Math.max(4, sw * 3)} ${Math.max(3, sw * 2)}` : undefined}>
+                      {...(layer.svgPaint && pathPaint(layer))}
+                      strokeDasharray={layer.dashed ? layer.svgDasharray || `${Math.max(4, sw * 3)} ${Math.max(3, sw * 2)}` : undefined}>
                       {layer.shape === 'path'
-                        ? <path d={shapePath(layer)} fillRule="evenodd" strokeLinejoin="round" strokeLinecap="round"
+                        ? <path d={shapePath(layer)} {...pathPaint(layer)}
                             pointerEvents="visiblePainted" />
                         : layer.shape === 'ellipse'
                           ? <ellipse cx={lw / 2} cy={lh / 2} rx={lw / 2} ry={lh / 2} pointerEvents="all" />
@@ -1232,8 +1233,8 @@ export function InfinitePlotfigStage({
                       textAlign: layer.align || 'left',
                       backgroundColor: layer.bgFill || 'transparent',
                       borderRadius: layer.bgFill ? '6px' : undefined,
-                      padding: layer.pathCommands?.length ? 0 : layer.bgFill ? '4px 8px' : '2px 4px',
-                      pointerEvents: layer.pathCommands?.length && !isEditingThisText ? 'none' : undefined,
+                      padding: layer.pathCommands?.length || layer.svgBaseline ? 0 : layer.bgFill ? '4px 8px' : '2px 4px',
+                      pointerEvents: (layer.svgBaseline || layer.pathCommands?.length) && !isEditingThisText ? 'none' : undefined,
                     }}
                     onPointerDown={e => {
                       if (!isEditingThisText) startMoveLayer(e, layer)
@@ -1272,7 +1273,8 @@ export function InfinitePlotfigStage({
                           }
                         }}
                       />
-                    ) : layer.pathCommands?.length ? <CurvedPlotfigLabel layer={layer} /> : (
+                    ) : layer.svgBaseline ? <SvgBaselineLabel layer={layer} />
+                      : layer.pathCommands?.length ? <CurvedPlotfigLabel layer={layer} /> : (
                       <div className="jds-pf-text-content">{layer.text}</div>
                     )}
                     {isLayerSelected && !isEditingThisText && renderTransformHandles(layer)}

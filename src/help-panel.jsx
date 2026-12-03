@@ -12,7 +12,7 @@ import {
   HELP_SECTIONS,
 } from './help-content.js'
 
-const CODE_TOKEN_PATTERN = /(\/plan|\/jds-(?:[a-z0-9-]+|\*)|@文献管理|\/model|\/技能名|(?<=输入\s)\/(?=\s)|(?<=键入\s)\/(?=\s)|\.dsh\/skills\/?|\$DSH_HOME\/skills\/?|\.jadense\/papers\/?|papers\/|queryScholar|jadense_paper_library|jadense_paper_read|jadense_search_skills|jadense_install_skill|jadense_lab_resources)/g
+const CODE_TOKEN_PATTERN = /(\/plan|\/jds-(?:[a-z0-9-]+|\*)|@文献管理|\/model|\/技能名|(?<=输入\s)\/(?=\s)|(?<=键入\s)\/(?=\s)|\.dsh\/skills\/?|\$DSH_HOME\/skills\/?|\$DSH_HOME\/jadense\/paper-harness\/exemplars\/?|\.jadense\/papers\/?|\.jadense\/collections\.json|\.jadense\/paper-harness\/?|papers\/|queryScholar|jadense_paper_library|jadense_paper_read|jadense_paper_manuscript|jadense_paper_audit|jadense_search_skills|jadense_install_skill|jadense_lab_resources)/g
 
 /** 将说明文案中的路径、斜杠命令与工具名渲染为行内代码标签，保持源数据纯文本可测。 */
 function formatInlineCode(text) {

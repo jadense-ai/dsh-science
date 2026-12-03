@@ -1,4 +1,4 @@
-// 官方 DSH 的隔离烟测使用本地模型与生图响应，核验 read_image 最终送入模型请求的真实整图。
+// 官方宿主从配置的图像服务生成工作区素材，原生 read_image 读取该文件。
 import assert from 'node:assert/strict'
 import { decodePngRgba } from '../src/plotfig-pixels.js'
 
@@ -21,7 +21,7 @@ export async function verifyPlotfigPreview(page, composer, origin) {
   await page.getByText('Preview fixture complete.', { exact: true }).first().waitFor({ timeout: 60000 })
 }
 
-/** 逐次消费真实工具返回的 figureId、图层 ID 与 file_path，最后验证协议中的图像内容。 */
+/** 模型仅请求位图素材并读取回执中的工作区文件。 */
 export function replyToPreview(payload, res, textOnly) {
   const start = payload.messages.findLastIndex(m => m.role === 'user' && JSON.stringify(m.content).includes(previewPrompt))
   if (start < 0) return false
@@ -32,17 +32,15 @@ export function replyToPreview(payload, res, textOnly) {
     const content = results[i].content
     return JSON.parse(typeof content === 'string' ? content : content.find(b => b.type === 'text').text)
   }
-  const canvas = 'jadense_plotfig_canvas'
+  assert.ok(!payload.tools.some(tool => tool.function.name === 'jadense_plotfig_canvas'))
   const calls = [
-    () => [canvas, { action: 'compose_artboard', width: 300, height: 180, title: '流程图', layers: [
-      { id: 'box', kind: 'shape', x: 4, y: 4, width: 52, height: 36, fill: '#cc0000' },
-      { id: 'label', kind: 'text', x: 60, y: 8, text: '显微镜', fontSize: 20 },
-    ] }],
-    () => ['jadense_plotfig_generate', { figureId: result(0).figureId, prompt: '显微镜测试素材', transparentBg: true }],
-    () => [canvas, { action: 'update_layers', figureId: result(0).figureId,
-      layers: [{ id: result(1).item.addedLayerId, x: 100, y: 85, width: 80, height: 30, rotation: 15 }] }],
-    () => [canvas, { action: 'preview', figureId: result(0).figureId }],
-    () => ['read_image', { file_path: result(3).file_path }],
+    () => ['jadense_plotfig_generate', { prompt: '显微镜测试素材', transparentBg: true }],
+    () => {
+      const { file_path, figureId } = result(0)
+      assert.ok(file_path)
+      assert.equal(figureId, undefined)
+      return ['read_image', { file_path }]
+    },
   ]
   let delta
   const step = results.length
@@ -57,10 +55,9 @@ export function replyToPreview(payload, res, textOnly) {
       const image = turn.flatMap(m => Array.isArray(m.content) ? m.content : []).find(b => b.type === 'image_url')
       assert.ok(image, 'read_image 应向模型发送最终整图')
       const frame = decodePngRgba(Buffer.from(image.image_url.url.split(',')[1], 'base64'))
-      assert.deepEqual([frame.width, frame.height], [300, 180])
+      assert.deepEqual([frame.width, frame.height], [64, 32])
       const sample = (x, y) => [...frame.data.slice((y * frame.width + x) * 4, (y * frame.width + x) * 4 + 3)]
-      assert.deepEqual(sample(26, 20), [204, 0, 0])
-      assert.deepEqual(sample(107, 80), [0, 150, 90])
+      assert.deepEqual(sample(26, 20), [0, 150, 90])
     }
     delta = { role: 'assistant', content: 'Preview fixture complete.' }
   }

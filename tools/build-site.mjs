@@ -1,5 +1,5 @@
-// 从独立仓的包元数据、双语内容与 Plotfig 引擎离线生成 GitHub Pages 文件。
-import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises'
+// 从公开发行信息、双语内容与 Plotfig 引擎离线生成 GitHub Pages 文件。
+import { copyFile, mkdir, writeFile } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { build } from 'esbuild'
@@ -16,7 +16,6 @@ const repo = dirname(dirname(fileURLToPath(import.meta.url)))
 const pages = { home: renderHome, features: renderFeatures, install: renderInstall, guide: renderGuide }
 
 export async function buildSite(output = join(repo, 'docs')) {
-  const {version} = JSON.parse(await readFile(join(repo, 'package.json'), 'utf8'))
   // Pages 直接分发同源模块。Three.js 只进入发行页的按需资源，插件包继续使用自己的构建入口。
   const assets = join(output, 'assets')
   await build({
@@ -31,7 +30,7 @@ export async function buildSite(output = join(repo, 'docs')) {
     const dir = lang === 'zh' ? output : join(output, 'en')
     await mkdir(dir, {recursive: true})
     for (const [page, render] of Object.entries(pages)) {
-      const context = {lang, copy, version, page, catalog, root: lang === 'zh' ? '' : '../'}
+      const context = {lang, copy, page, catalog, root: lang === 'zh' ? '' : '../'}
       const html = documentPage({...context, content: render(context)})
       await writeFile(join(dir, routes[page]), html.replace(/[ \t]+$/gm, ''))
     }

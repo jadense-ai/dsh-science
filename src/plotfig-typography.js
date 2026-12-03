@@ -49,7 +49,8 @@ export function plotfigTextStyle(layer) {
   const family = /^[A-Za-z][\w-]*$/.test(name) && !/^(serif|sans-serif|monospace|inherit|initial|unset|revert|system-ui|fantasy|cursive)$/i.test(name)
     ? name : '"' + name.replace(/["\\]/g, '\\$&').replace(/[\r\n\f]/g, ' ') + '"'
   return {
-    fontFamily: isFontPreset(name) ? PLOTFIG_FONT_STACKS[name] : family,
+    fontFamily: layer.svgFontFamily === name && layer.svgFontStack ? layer.svgFontStack
+      : isFontPreset(name) ? PLOTFIG_FONT_STACKS[name] : family,
     fontSize: layerDimension(layer.fontSize, layer.kind === 'connector' ? 13 : 16),
     fontWeight: layerDimension(layer.fontWeight, 600),
     fontStyle: layer.italic ? 'italic' : 'normal',

@@ -14,8 +14,8 @@ import { SCIENCE_COMMANDS } from '../src/science-commands.js'
 import { createSampleAcademicPdf } from './pdf-fixture.js'
 import { decodePngRgba, encodePngRgba } from '../src/plotfig-pixels.js'
 import { replyToPreview, verifyPlotfigPreview } from './plotfig-preview-browser.mjs'
-import { replyToDeletion, verifyPlotfigDeletion, waitForDeletionImage } from './plotfig-deletion-browser.mjs'
-import { replyToWorkspaceFigure, verifyWorkspaceFigure } from './plotfig-workspace-asset-browser.mjs'
+import { verifyPlotfigDeletion } from './plotfig-deletion-browser.mjs'
+import { replyToLayeredFigure, verifyLayeredFigure } from './plotfig-layered-browser.mjs'
 const exe = process.env.DSH_DESKTOP_EXE
 if (!exe) throw new Error('请指定官方宿主 DSH_DESKTOP_EXE。')
 
@@ -40,8 +40,8 @@ const accountImagesOnly = process.argv.includes('--account-images-only')
 const previewOnly = accountImagesOnly || process.argv.includes('--plotfig-preview-only')
 const deletionOnly = process.argv.includes('--plotfig-deletion-only')
 let accountImageCalls = 0
-const typographyOnly = process.argv.includes('--plotfig-typography-only')
-const workspaceFigureOnly = typographyOnly || process.argv.includes('--plotfig-workspace-asset-only')
+const layeredFigureOnly = ['--plotfig-layered-only', '--plotfig-typography-only', '--plotfig-workspace-asset-only']
+  .some(flag => process.argv.includes(flag))
 const textOnlyPreview = process.argv.includes('--text-only-preview')
 let deferBrowser = false
 const oauthOnly = process.argv.includes('--oauth-only')
@@ -417,7 +417,6 @@ async function handleRequest(req, res) {
     return res.end(JSON.stringify({ models: [{ id: 'online-image', name: '在线绘图测试' }] }))
   }
   if ((previewOnly || deletionOnly) && pathname === (accountImagesOnly ? '/api/extension/dsh/service/generate-image' : '/v1/images/generations')) {
-    if (deletionOnly) await waitForDeletionImage()
     const rgba = new Uint8Array(64 * 32 * 4)
     for (let i = 0; i < 64 * 32; i++) {
       if (i % 64 < 54) rgba.set([0, 150, 90, 255], 4 * i)
@@ -454,7 +453,7 @@ async function handleRequest(req, res) {
                   id: 'jadense-test',
                   name: '科研测试模型',
                   supportedProtocols: ['chat_completions'],
-                  vision: workspaceFigureOnly || (previewOnly && !textOnlyPreview),
+                  vision: layeredFigureOnly || (previewOnly && !textOnlyPreview),
                   contextWindow: 128000,
                 },
               ],
@@ -792,8 +791,7 @@ function replyToSession(payload, res) {
     return
   }
   if (previewOnly && replyToPreview(payload, res, textOnlyPreview)) return
-  if (deletionOnly && replyToDeletion(payload, res)) return
-  if (workspaceFigureOnly && replyToWorkspaceFigure(payload, res, typographyOnly)) return
+  if (layeredFigureOnly && replyToLayeredFigure(payload, res)) return
   const steps = [
     ['DSH bootstrap', [], 'Ready.'],
     ['List my lab resources.', [['jadense_lab_resources', { action: 'list' }, 'items']], 'DSH native tool completed.'],
@@ -1195,8 +1193,8 @@ async function checkPanelAndWorkbench(page) {
     await page.getByText('Ready.', { exact: true }).first().waitFor()
   }
   if (deletionOnly) {
-    await verifyPlotfigDeletion(page, composer, 'http://127.0.0.1:' + fixture.address().port)
-    console.log('无限画布整图和图层删除、跨会话多版本与 AI 持锁宿主验收通过。')
+    await verifyPlotfigDeletion(page, 'http://127.0.0.1:' + fixture.address().port)
+    console.log('画布整图和图层删除、撤销、手动生成新版本与跨会话管理宿主验收通过。')
     return
   }
   if (previewOnly) {
@@ -1216,9 +1214,9 @@ async function checkPanelAndWorkbench(page) {
     }
     return
   }
-  if (workspaceFigureOnly) {
-    await verifyWorkspaceFigure(page, composer, screenshots, typographyOnly)
-    console.log('科研子图通过宿主对话生成、拖拽、缩放、旋转、原位重绘和 SVG 导出。')
+  if (layeredFigureOnly) {
+    await verifyLayeredFigure(page, composer, screenshots)
+    console.log('原生工作区绘图、同源续改、人工编辑与引用、矢量导出、无页面时的交付及重新打开通过。')
     return
   }
   // 验证「帮助文档」与「科研工坊」为相互独立的原生右侧栏标签页：单独打开「帮助文档」时，「科研工坊」绝不自动出现。

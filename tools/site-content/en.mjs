@@ -1,4 +1,6 @@
 // English navigation, landing-page copy and search metadata.
+import { publishedRelease } from './shared.mjs'
+
 export default {
   brand: 'Jadense Science', language: '中文', skip: 'Skip to content', navName: 'Main navigation', resourceName: 'Project resources',
   nav: {home: 'Home', features: 'Features', install: 'Install', guide: 'Guide'},
@@ -7,13 +9,13 @@ export default {
     home: 'Search 25 academic sources, trace citations to the page, audit manuscripts and edit scientific figures in DeepSeek Harness. Export Word documents with editable equations offline and plan a research presentation.',
     features: 'Explore research mode, structured papers, traceable citations and eight layered figures. See which features run locally, use a Jadense account or accept your own image API key.',
     install: 'Install Jadense Science in DeepSeek Harness Desktop or Web Host via npm or the .tgz archive. Choose your platform, verify checksums and migrate from the beta.',
-    guide: 'Follow nine illustrated chapters covering a first paper, research mode, reading, notes, figures, workshop tools and project transfers.',
+    guide: 'Visual user guide for Jadense Science: interactive workbench map, 17 /jds-* commands, 25 scholarly sources (including CNKI & WoS), 6-level paper libraries, offline Word export, 183 mm figures, and defense planning.',
   },
   footer: ['Release notes', 'Report an issue', 'Brand policy'], close: 'Close preview', original: 'Open original', preview: 'Image preview',
   capabilities: 'From reading to defense, ready to use', all: 'All features', previews: 'Research task previews', previous: 'Previous feature', next: 'Next feature',
   showcaseTitles: [
     'Search 25 sources, including CNKI and WoS', 'File papers by project, keep every note', 'Single-column reading, verifiable quotes',
-    'Catch draft errors, export clean Word', 'Layered figures that survive data updates',
+    'Catch draft errors, export clean Word', 'Open a figure from the reply and edit its labels',
   ],
   showcaseSamples: {
     search: 'Academic search', sources: '25 sources', sourceIndex: 'Web of Science query', record: 'Sample record',
@@ -37,12 +39,12 @@ export default {
     npm: {
       tab: 'Via npm',
       steps: [
-        ['Copy the package name', 'Copy <code data-pkg-code>@jadense/dsh-science</code>—no archive download or unpacking needed.'],
+        ['Copy the package name', `Copy <code data-pkg-code>${publishedRelease.npmSpec}</code>—no archive download or unpacking needed.`],
         ['Add and enable the plugin', 'In the sidebar, open Plugins → Add plugin and paste the package name into “Package name or address”. Click Install, then Enable now.'],
         ['Start a conversation', 'Open a new session, turn on research mode in the message box and ask “Which reviews of sodium-ion batteries came out in the past three years?”'],
       ],
-      copyPkg: 'Copy @jadense/dsh-science',
-      copiedPkg: 'Copied @jadense/dsh-science',
+      copyPkg: `Copy ${publishedRelease.npmSpec}`,
+      copiedPkg: `Copied ${publishedRelease.npmSpec}`,
       selectPkg: 'Package name selected—copy with your keyboard',
       npmLink: 'View on npm',
     },

@@ -39,5 +39,6 @@ export async function writeFigurePreview(store, canvas, item, cwd, catalog) {
   } finally {
     await rm(temporary, { force: true })
   }
-  return { figureId: item.id, itemRevision: item.itemRevision, file_path: filePath }
+  return { canvasId: canvas.id, figureId: item.id, title: item.title, itemRevision: item.itemRevision, file_path: filePath,
+    ...(item.versionOf && { versionOf: item.versionOf }) }
 }

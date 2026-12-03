@@ -238,6 +238,10 @@ test('插图资产跨对话挂载：Agent 仅能操作已挂载插图，AI 独�
     )
     const G = await service.handle({ action: 'generate', requestId: 'a-g', prompt: 'Surface G', title: '图G' }, sessA, undefined, agent('a-g'))
     assert.equal(upstreamHits, 1)
+    const locate = session => service.handle({ action: 'locateFigure', figureId: F.figureId }, session)
+    assert.deepEqual(await locate(sessA), { canvasId: 'session-sess-A', itemId: F.figureId })
+    assert.deepEqual(await locate(sessB), { canvasId: null, itemId: F.figureId }, '打开未挂载资产定位绘图库，不将资产挂入当前对话')
+    await assert.rejects(service.handle({ action: 'locateFigure', figureId: 'unknown-figure' }, sessB), /未找到/)
 
     // 2. 对话 B 的 AI 不能触碰未挂载插图，且在任何付费请求前拒绝
     await assert.rejects(

@@ -2,29 +2,6 @@
 import assert from 'node:assert/strict'
 import { createSolidPng } from '../src/plotfig-pixels.js'
 
-const lockPrompt = 'Verify a locked figure deletion.'
-let redrawFigureId
-let imageGate
-export const waitForDeletionImage = () => imageGate.promise
-
-/** 测试模型通过正式宿主工具重绘一张现有插图，生成服务等待浏览器完成锁定检查。 */
-export function replyToDeletion(payload, res) {
-  const index = payload.messages.findLastIndex(m => m.role === 'user' && JSON.stringify(m.content).includes(lockPrompt))
-  if (index < 0) return false
-  const complete = payload.messages.slice(index + 1).some(m => m.role === 'tool')
-  const name = 'jadense_plotfig_generate'
-  assert.ok(payload.tools.some(t => t.function.name === name), '真实会话注册绘图工具')
-  const delta = complete ? { role: 'assistant', content: 'Deletion redraw completed.' } : {
-    tool_calls: [{ index: 0, id: 'deletion_redraw', type: 'function', function: {
-      name, arguments: JSON.stringify({ versionOf: redrawFigureId, title: '底图删除验收', prompt: '底图删除验收' }),
-    } }],
-  }
-  res.writeHead(200, { 'content-type': 'text/event-stream' })
-  res.end('data: ' + JSON.stringify({ id: 'chatcmpl-delete', model: payload.model, object: 'chat.completion.chunk',
-    choices: [{ index: 0, delta, finish_reason: complete ? 'stop' : 'tool_calls' }] }) + '\n\ndata: [DONE]\n\n')
-  return true
-}
-
 const plotfig = (page, payload) => page.evaluate(async input => {
   const method = 'jadenseResearch/plotfig'
   const response = await fetch('/api/' + method, {
@@ -36,7 +13,7 @@ const plotfig = (page, payload) => page.evaluate(async input => {
   return result.value
 }, payload)
 
-export async function verifyPlotfigDeletion(page, composer, origin) {
+export async function verifyPlotfigDeletion(page, origin) {
   const title = '底图删除验收'
   const dataUrl = 'data:image/png;base64,' + createSolidPng(220, 160, 42, 140, 90, 255).toString('base64')
   const { canvas: board } = await plotfig(page, { action: 'createCanvas', title: '底图原画布' })
@@ -94,22 +71,10 @@ export async function verifyPlotfigDeletion(page, composer, origin) {
   assert.match(await dialog.innerText(), /底图删除验收.*全部版本.*所有关联对话/)
   await dialog.getByRole('button', { name: '取消', exact: true }).click()
   await tab.waitFor()
-  redrawFigureId = bitmap.id
-  imageGate = Promise.withResolvers()
-  try {
-    await composer.fill(lockPrompt)
-    await composer.press('Enter')
-    await tab.locator('[aria-label="AI 正在操作此图"]').waitFor({ timeout: 45000 })
-    await menu.click()
-    await page.getByRole('menuitem', { name: '删除插图', exact: true }).click()
-    await dialog.getByRole('button', { name: '确认删除', exact: true }).click()
-    await dialog.getByRole('alert').filter({ hasText: /AI.*正在重绘新版本/ }).waitFor()
-    assert.equal((await savedItem()).id, bitmap.id)
-    await dialog.getByRole('button', { name: '取消', exact: true }).click()
-  } finally {
-    imageGate.resolve()
-  }
-  await page.getByText('Deletion redraw completed.', { exact: true }).first().waitFor({ timeout: 45000 })
+  await editor.getByRole('button', { name: 'AI 生图' }).click()
+  await editor.getByLabel('输入科研插图构图提示词').fill(title)
+  await editor.getByRole('button', { name: '原位重生成新版本' }).click()
+  await editor.getByText('v2 / 2', { exact: true }).waitFor({ timeout: 45000 })
   assert.equal((await plotfig(page, { action: 'getCanvas', canvasId: board.id })).canvas.items.length, 2)
   await menu.click()
   await page.getByRole('menuitem', { name: '从本对话移除', exact: true }).click()

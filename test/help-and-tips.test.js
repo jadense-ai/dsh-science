@@ -695,17 +695,20 @@ test('客户端构建产物同时注册「科研工坊」与「帮助文档」�
   )
   assert.ok(plotToolSlot, '应注册 jadense_plotfig_canvas 对话卡片插槽')
   const toolProps = plotToolSlot.spec.inject('session-plot')
+  toolProps.useDisclosure = () => ({ expanded: true, toggle() {} })
   assert.equal(toolProps.sessionId, 'session-plot')
   assert.equal(toolProps.toolName, 'jadense_plotfig_canvas')
 
   // 渲染执行态与列表结果态的对话工具卡片
   const runningCard = plotToolSlot.component({
     ...toolProps,
-    phase: 'call',
-    block: { id: 'call-lock-2', input: { action: 'update_layers', figureId: 'ab-fig2', title: '机理对比图' } },
+    phase: 'start',
+    block: { callId: 'call-lock-2', argsRaw: JSON.stringify({ action: 'update_layers', figureId: 'ab-fig2', title: '机理对比图' }) },
   })
-  assert.match(collectText(runningCard), /更新插图图层/)
-  assert.match(collectText(runningCard), /已锁定对应插图标签交互/)
+  assert.equal(runningCard.type, 'DisclosureRow')
+  assert.equal(runningCard.props.title, '更新插图图层')
+  assert.equal(runningCard.props.running, true)
+  assert.match(collectText(runningCard.props.collapsedContent), /机理对比图/)
 
   const listCard = plotToolSlot.component({
     ...toolProps,
@@ -727,10 +730,76 @@ test('客户端构建产物同时注册「科研工坊」与「帮助文档」�
       ],
     },
   })
-  assert.match(collectText(listCard), /会话科研插图列表/)
-  assert.match(collectText(listCard), /共\s*2\s*幅独立插图标签/)
+  assert.equal(listCard.type, 'DisclosureRow')
+  assert.equal(listCard.props.title, '读取插图列表')
+  assert.match(collectText(listCard.props.collapsedContent), /2 幅插图/)
   assert.match(collectText(listCard), /图\s+1/)
   assert.match(collectText(listCard), /图\s+2/)
+
+  // 完成回合从该回合的耐久工具记录恢复链接。忽略检视和失败调用，去重导入后的预览。
+  const tail = registeredSlots.find(item => item.spec.name === 'conversation.chat.turnTail').component
+  const toolNode = (action, id, title, isError = false, versionOf) => ({
+    kind: 'tool-call', data: { root: {
+      kind: 'tool-result', call: { name: 'jadense_plotfig_canvas', argsRaw: JSON.stringify({ action }) },
+      isError, content: [{ type: 'text', text: JSON.stringify({ figureId: id, title, versionOf }) }],
+    } },
+  })
+  const nodes = [
+    toolNode('import_svg', 'ab-first', '圆盘图'), toolNode('preview', 'ab-first-v2', '', false, 'ab-first'),
+    toolNode('inspect', 'ab-readonly', ''), toolNode('update_layers', 'ab-failed', '', true),
+    toolNode('compose_artboard', 'ab-second', '数据图'),
+    { kind: 'turn-tail', data: { closing: { blocks: [{ kind: 'text', text: '[打开数据图](dsh-resource://jadense-figure/ab-second)' }] } } },
+    toolNode('import_svg', 'ab-other-turn', '其他回合'),
+  ]
+  const useChat = select => select({
+    locations: { getTurn: turn => turn === 5 ? [0, 1, 2, 3, 4, 5] : [] },
+    nodes: { get: key => nodes[key] },
+  })
+  const assetLinks = findNodes(tail({ turn: { turn: 5 }, useChat }), n => n.type === 'a')
+  assert.deepEqual(assetLinks.map(n => n.props.href), ['dsh-resource://jadense-figure/ab-first'])
+  assert.match(collectText(assetLinks[0]), /打开插图 · 圆盘图/)
+  assert.equal(tail({ turn: { turn: 4 }, useChat }), null)
+
+  // 宿主没有投递绘图工具的回合：完成回复本身触发同步，普通编码回合只能读取已经登记过的交付记录。
+  const originalEffect = reactStub.useEffect
+  const originalState = reactStub.useState
+  try {
+    const context = { kind: 'context', data: { source: { kind: 'skill-invocation', name: 'jds-figure' },
+      content: [{ type: 'text', text: '# 攻玉可编辑科研插图准则' }] } }
+    const closing = { finalNode: { messageId: 'delivery-7' }, blocks: [{ kind: 'text', text: '[成图](plot.svg)' }] }
+    const source = [context, { kind: 'turn-tail', data: { closing } }]
+    const chatHook = selector => selector({ locations: { getTurn: () => source.keys() }, nodes: { get: index => source[index] } })
+    const calls = []
+    const researchCall = async (method, input) => {
+      calls.push([method, { ...input }])
+      return input.lookupOnly ? null : { figureId: 'figure-test', title: '测量曲线', status: 'existing' }
+    }
+    let received
+    let runEffect
+    reactStub.useState = value => value === null ? [received || null, next => { received = next }] : [value, () => {}]
+    reactStub.useEffect = fn => { runEffect = fn }
+    const render = (reason = 'completed') => tail({
+      turn: { turn: 7, end: { data: { reason: { kind: reason } } } }, useChat: chatHook, sessionId: 'chat-one', researchCall,
+    })
+    render('interrupted')
+    runEffect()
+    assert.equal(calls.length, 0, '中断回合的中途说明不能登记成品')
+    render()
+    runEffect()
+    await new Promise(resolve => setImmediate(resolve))
+    assert.deepEqual(calls[0], ['plotfig', { action: 'syncWorkspaceSvg', sessionId: 'chat-one', messageId: 'delivery-7',
+      lookupOnly: false, filePath: 'plot.svg' }])
+    assert.equal(findNodes(render(), n => n.type === 'a')[0].props.href, 'dsh-resource://jadense-figure/figure-test')
+    source.shift()
+    assert.equal(render(), null, '普通编码回合切换前不展示上一回合的资产')
+    runEffect()
+    await new Promise(resolve => setImmediate(resolve))
+    assert.equal(calls[1][1].lookupOnly, true)
+    assert.equal(render(), null)
+  } finally {
+    reactStub.useState = originalState
+    reactStub.useEffect = originalEffect
+  }
 
   // 渲染含 2 幅独立插图且图 2 正处于 AI 操作锁定中的编辑台：验证页签切换栏、单图隔离渲染、锁定提示横幅与禁用态
   const PlotfigWorkspaceComp = sidebarPlotTree.type

@@ -1,12 +1,22 @@
 // 独立仓公开链接和双语页面路径由生成器统一维护。
-export const repository = 'https://github.com/jadense-ai/dsh-science'
-export const origin = 'https://jadense-ai.github.io/dsh-science/'
-export const npmPackage = '@jadense/dsh-science'
-export const npmPackageUrl = 'https://www.npmjs.com/package/@jadense/dsh-science'
+export const repository = 'https://github.com/jadense-ai/jadense-science'
+export const origin = 'https://jadense-ai.github.io/jadense-science/'
 export const routes = { home: 'index.html', features: 'features.html', install: 'install.html', guide: 'guide.html' }
 
-export function releasePackage(version) {
-  return `${repository}/releases/download/v${version}/jadense-dsh-science-${version}.tgz`
+// Advance the website's install instructions after both release channels are live.
+const version = '1.0.3'
+const npmPackage = '@jadense/dsh-science'
+const archiveName = `jadense-dsh-science-${version}.tgz`
+const downloads = `${repository}/releases/download/v${version}`
+export const publishedRelease = {
+  version,
+  npmPackage,
+  npmSpec: `${npmPackage}@${version}`,
+  npmUrl: `https://www.npmjs.com/package/${npmPackage}`,
+  archiveName,
+  archiveUrl: `${downloads}/${archiveName}`,
+  checksumUrl: `${downloads}/SHA256SUMS`,
+  tagUrl: `${repository}/releases/tag/v${version}`,
 }
 
 export function escapeHtml(value) {

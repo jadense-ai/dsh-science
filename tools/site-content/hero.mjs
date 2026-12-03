@@ -1,4 +1,6 @@
 // 首页工作台复用发行站图例、品牌母版和真实宿主插槽名称。演示对象只在页面内切换。
+import { publishedRelease } from './shared.mjs'
+
 const paths = {
   download: 'M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4',
   close: 'm6 6 12 12M6 18 18 6',
@@ -146,7 +148,7 @@ function conversation(t, root) {
             <li>${t('<strong>重排精读与引用溯源：</strong>双栏论文自动重排为单栏并支持四色高亮；文献回答直连原页段落，扫描缺字页会如实提醒。','<strong>Reflow reading &amp; traceable citations:</strong> Reflow two-column PDFs into a single column with four-color highlights; every literature claim links to its source passage, and scanned pages without text are flagged.')}<br>
               <button type="button" class="h-citation" data-hero-cite aria-expanded="false" aria-controls="hero-reader" title="${t('查看第 1 页原文','Read the source on page 1')}">${icon('reader')}<span>Quantum Exciton Dynamics</span><b>p.1</b>${icon('arrow')}</button></li>
             <li>${t('<strong>手稿全流程与离线 Word：</strong>13 项论文技能覆盖开题、写作、术语与引文核查、模拟审稿及返修，并用 <code>/jds-docx</code> 离线导出含可编辑公式与三线表的 Word。','<strong>Manuscript audit &amp; offline Word:</strong> Thirteen paper skills cover ideation, drafting, term and citation checks, simulated peer review, and rebuttals, plus offline <code>/jds-docx</code> export with editable equations and tables.')}</li>
-            <li>${t('<strong>分层科研绘图与答辩 PPT：</strong>用 <code>/jds-figure</code> 组合矢量、图表、AI 生图与代码绘图，按 183 mm 期刊栏宽逐层编辑；用 <code>/jds-slides</code> 按学校模板要求规划答辩结构、安排图表并核对逐页证据。','<strong>Layered figures &amp; defense slides:</strong> Combine vector art, plots, AI images, and code on a 183 mm journal canvas via <code>/jds-figure</code>, or use <code>/jds-slides</code> to plan your defense, choose figures, and check each slide against your evidence and university template.')}</li>
+            <li>${t('<strong>分层科研绘图与答辩 PPT</strong>　用 <code>/jds-figure</code> 按期刊栏宽规划并生成工作区 SVG，在回复中打开图层。用 <code>/jds-slides</code> 按学校模板规划答辩结构、安排图表并核对逐页证据。','<strong>Layered figures and defense slides.</strong> Use <code>/jds-figure</code> to plan a journal-size figure and draw a workspace SVG. Open its layers from the reply. Use <code>/jds-slides</code> to plan a defense and check slide evidence against the university template.')}</li>
             <li>${t('<strong>科研工坊与本地优先：</strong>可按阶段切换检查档位或安装开源技能；核心读写、核查与导出均在本机离线完成，普通代码项目自动静默（0 B 注入），按需再连攻玉账号或自有生图密钥。','<strong>Open skills &amp; local-first boundaries:</strong> Switch check presets by stage or install open-source skills from Research Workshop. Core work runs offline, coding projects stay at 0 B prompt overhead, and Jadense accounts or BYOK keys remain optional.')}</li>
           </ol>
           <p class="h-answer-outro">${t(`点上方页码可核对原文，或打开 ${inlineScene('library','文献库')}、${inlineScene('plot','科研绘图')} 与 ${inlineScene('workshop','科研工坊')} 预览工作台。`,`Click the citation above to verify the passage, or preview the ${inlineScene('library','Paper library')}, ${inlineScene('plot','Figure editor')}, or ${inlineScene('workshop','Research workshop')}.`)}</p>
@@ -207,15 +209,15 @@ function libraryPane(t) {
 }
 
 /** 在生成阶段为相应语言输出完整首屏；示例对话无需脚本即可阅读。 */
-export function renderHero({lang, root, version, catalog}) {
+export function renderHero({lang, root, catalog}) {
   const en = lang === 'en'
   const t = (zh, english) => en ? english : zh
-  const tag = `v${String(version).replace(/^v/, '')}`
+  const { version, archiveUrl } = publishedRelease
   return `<section class="science-hero" data-science-hero aria-labelledby="hero-title">
     <div class="h-lead" data-reveal><h1 id="hero-title">${t('<span>让 DeepSeek Harness</span> <span>变成<em>科研工作台</em></span>', 'Turn DeepSeek Harness into a <em>research workbench</em>')}</h1>
       <p>${t('无论日常论文阅读、科研绘图，还是推进你的学科研究，都可以从这里开始。', 'Start here to read papers, create figures, or take the next step in your research.')}</p>
-      <div class="h-actions"><a class="site-primary" href="install.html">${t('立即安装','Install')} ${tag}${icon('arrow')}</a>
-      <a class="site-secondary" href="https://github.com/jadense-ai/dsh-science/releases/download/${tag}/jadense-dsh-science-${tag.slice(1)}.tgz">${icon('download')}${t('下载压缩包 (.tgz)','Download .tgz')}</a></div>
+      <div class="h-actions"><a class="site-primary" href="install.html">${t('立即安装','Install')} v${version}${icon('arrow')}</a>
+      <a class="site-secondary" href="${archiveUrl}">${icon('download')}${t('下载压缩包 (.tgz)','Download .tgz')}</a></div>
     </div>
     <div class="h-stage" data-reveal>
       ${ornaments(root)}

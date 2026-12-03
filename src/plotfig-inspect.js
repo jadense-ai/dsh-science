@@ -68,7 +68,7 @@ export async function inspectFigure(ctx, session, item, input, getFonts) {
     if (selectedIds && !selectedIds.has(layer.id)) return false
     if (input.groupId && group?.id !== input.groupId) return false
     if (input.kind && layer.kind !== input.kind) return false
-    const searchable = [layer.id, layer.name, layer.text, layer.label, layer.publicationRole, group?.name]
+    const searchable = [layer.id, layer.name, layer.text, layer.label, layer.publicationRole, group?.name, layer.svgGroupPath]
     return !query || searchable.some(value => String(value ?? '').toLowerCase().includes(query))
   })
   const offset = Math.max(0, Math.trunc(Number(input.offset)) || 0)
@@ -76,9 +76,9 @@ export async function inspectFigure(ctx, session, item, input, getFonts) {
   const page = matches.slice(offset, offset + limit)
   const visibleGroups = groups.length > PAGE_SIZE
     ? [...new Set(page.map(layer => byLayer.get(layer.id)).filter(Boolean))] : groups
+  const artwork = await inspectWorkspaceArtwork(ctx, session, { ...item, layers: selectedIds ? page : [] })
   let layers
   if (selectedIds && page.length) {
-    const artwork = await inspectWorkspaceArtwork(ctx, session, { ...item, layers: page })
     const detail = inspectPrintLayout(artwork, await getFonts())
     layers = detail.layers.map(({ pathCommands, ...layer }) => ({
       ...layer,
@@ -96,6 +96,8 @@ export async function inspectFigure(ctx, session, item, input, getFonts) {
   const end = offset + page.length
   return {
     ...figureOutline(item),
+    ...(artwork.source && { source: artwork.source }),
+    ...(artwork.sourceStatus && { sourceStatus: artwork.sourceStatus }),
     groupCount: groups.length,
     groups: visibleGroups.map(group => ({ id: group.id, name: shortLabel(group.name), layerCount: group.layers.length })),
     matchedLayerCount: matches.length,

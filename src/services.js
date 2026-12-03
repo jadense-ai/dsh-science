@@ -16,7 +16,6 @@ import { DOCX_TYPOGRAPHY_PRESETS, SUPPORTED_CITATION_STYLES } from './paper-docx
 import { PaperHarnessService } from './paper-harness-service.js'
 import { PaperManuscriptStore, VALID_EXEMPLAR_DIMENSIONS } from './paper-manuscript-store.js'
 import { PlotfigService } from './plotfig-service.js'
-import { PLOTFIG_TEMPLATES } from './plotfig-templates.js'
 import { ProjectMigrationService } from './project-migration.js'
 import { SLIDES_SKILL } from './slides-skill.js'
 import { pluginDataRoot } from './storage.js'
@@ -906,7 +905,10 @@ export class Services {
   async run(method, input = {}, session, signal, exec) {
     if (method === 'mode') return this.handleMode(input, session, signal)
     if (method === 'papers') return this.handlePapers(input, session, signal, exec)
-    if (method === 'plotfig') return this.plotfig.handle(input, session, signal, exec)
+    if (method === 'plotfig') {
+      if (exec && input.action !== 'generateWorkspaceImage') throw new Error('绘图模型工具只能生成工作区图片素材。')
+      return this.plotfig.handle(input, session, signal, exec)
+    }
     if (method === 'projectMigration') return this.projectMigration.handle(input, session, signal, exec)
 
     if (method === 'scholarConfig') return this.scholar.getConfig()
@@ -1246,67 +1248,15 @@ export function registerTools(ctx, services) {
       'paperRead',
     ],
     [
-      'jadense_plotfig_canvas',
-      '在当前对话中免费创建和编辑已挂载的科研插图。list 列出插图。list_models 查看当前可用图像生成模型列表与默认模型（用户显式指定某个模型时应先核验）。inspect 按组、名称或图层类型查找并分页，传 layerIds 查看指定层的尺寸、成品 pt 和工作区来源。list_fonts 查询字体与字形，set_typography 对整图或指定层排版。compose_artboard 建画板，update_layers 通过 patch 改指定属性、append 追加或 replace 替换全部层。写操作返回版本、层数和变更回执。import_asset 插入工作区 SVG 或位图，传原 layerId 可原位重绘。preview 生成整图预览。',
-      {
-        action: {
-          type: 'string', enum: ['list', 'list_models', 'inspect', 'list_fonts', 'set_typography', 'compose_artboard', 'update_layers', 'import_asset', 'preview'],
-          description: 'list_models 返回当前默认模型与全部可用图像模型（零凭据）；preview 按 figureId 合成已保存的最新整图，返回可交给 read_image 的 PNG file_path。',
-        },
-        figureId: s,
-        query: { type: 'string', description: 'inspect 按层 ID、名称、文字、面板角色或组名查找。list_fonts 按字族名搜索。' },
-        groupId: { type: 'string', description: 'inspect 只查看这个分组。' },
-        kind: { type: 'string', description: 'inspect 图层类型：text、image、shape 或 connector。' },
-        offset: { type: 'integer', description: 'inspect 或 list_fonts 的分页起点。下一页传回包的 nextOffset。' },
-        limit: { type: 'integer', description: '每页数量。inspect 默认为 20 层，上限 100；list_fonts 默认为 32 个字族。' },
-        layerIds: { type: 'array', items: s, description: 'inspect 读取这些层的属性、成品字号和来源。set_typography 仅修改这些层，省略时整图排版。' },
-        includeGeometry: { type: 'boolean', description: 'inspect 同时指定 layerIds 时，返回这些层的完整 pathCommands。' },
-        printWidthMm: { type: 'number', description: '整幅插图最终印刷宽度（毫米），保存后可复用。' },
-        fontFamily: { type: 'string', description: 'set_typography 的具体字族名称或旧字体预设。' },
-        fontWeight: { type: 'number', description: '字重，如 400 常规、700 加粗。' },
-        italic: { type: 'boolean', description: '是否使用斜体。' },
-        fontSizePt: { type: 'number', description: 'set_typography 的成品字号（印刷 pt）。栏宽未知时返回 needsPrintWidth。' },
-        filePath: { type: 'string', description: 'import_asset 的输出图片路径，相对于当前工作区。' },
-        layerId: { type: 'string', description: 'import_asset 原位替换的图片子层 ID，首次插入时省略。' },
-        scriptPath: { type: 'string', description: '工作区绘图脚本路径，供下次重绘。同一路径的成图可沿用原来源，改用其他输出文件时请重新提供脚本和数据路径。' },
-        dataPaths: { type: 'array', items: s, description: '可选的工作区输入数据路径，如 CSV 或高度矩阵。' },
-        name: { type: 'string', description: '新子层的名称，例如 B 面板。' },
-        x: { type: 'number', description: '新子层在画板中的横坐标。' },
-        y: { type: 'number', description: '新子层在画板中的纵坐标。' },
-        artboardId: s,
-        templateId: { type: 'string', enum: PLOTFIG_TEMPLATES.map(t => t.id) },
-        sampleEdition: { type: 'string', description: '论文样例版本：zh 中文，en 英文。' },
-        paletteId: { type: 'string', enum: ['nature-jade', 'science-navy', 'cell-coral'] },
-        title: s,
-        width: { type: 'number' },
-        height: { type: 'number' },
-        background: s,
-        mergeMode: { type: 'string', enum: ['patch', 'append', 'replace'] },
-        layers: { type: 'array', items: { type: 'object' }, description: '同一面板或数据系列的图元可共用 groupId（稳定 ID）和 groupName（可读名称）。' },
-        removeLayerIds: { type: 'array', items: s },
-      },
-      ['action'],
-      'plotfigCanvas',
-    ],
-    [
       'jadense_plotfig_generate',
-      '调用当前默认图像模型（或用户显式指定且经 list_models 核验可用的模型）生成科研插图（自动挂载到当前对话）或透明背景配图子层。攻玉账号模型支持文生图，参考图需选择支持编辑的 BYOK 模型。严禁在报错后自动重试以防重复扣费；重绘已有插图时传入 versionOf="<figureId>" 原位生成多版本链，向已有插图补充局部素材时可设 transparentBg=true 并指定 figureId（或 artboardId）直接挂载为该图的子图层。versionOf / figureId 只能指向当前对话已挂载的插图；目标插图正被占用时会在任何付费请求之前返回 PLOTFIG_FIGURE_BUSY。',
+      '通过已配置的图像模型生成一份工作区配图素材，返回 file_path 供读取和嵌入 SVG。省略 modelKey 使用默认模型。付费请求失败时告知用户，由用户决定是否重试。',
       {
-        prompt: s,
-        title: s,
-        modelKey: { type: 'string', description: '可选；省略时自动使用「设置 → 工具管理 → 科研绘图」中的默认图像模型。用户显式指定模型时，请先用 jadense_plotfig_canvas(action="list_models") 确认可用后再传入。' },
-        stylePreset: { type: 'string', enum: ['flat-2d', 'soft-3d', 'line-art', 'render-3d', 'apparatus', 'watercolor'], description: '可选风格预设；通常无需指定，在 prompt 中结合学术语境精准描述风格并避免低质 AI 模板感即可。' },
-        aspectRatio: { type: 'string', enum: ['16:9', '4:3', '1:1', '3:4'], description: '画幅比例，由 AI 根据图件构图与期刊栏位自主决策或遵循用户显式要求（16:9 / 4:3 / 1:1 / 3:4）。' },
+        prompt: s, title: s,
+        modelKey: { type: 'string', description: '用户指定模型时使用科研绘图上下文中对应的 modelKey。' },
+        stylePreset: { type: 'string', enum: ['flat-2d', 'soft-3d', 'line-art', 'render-3d', 'apparatus', 'watercolor'] },
+        aspectRatio: { type: 'string', enum: ['16:9', '4:3', '1:1', '3:4'] },
         transparentBg: { type: 'boolean' },
-        referenceAssets: { type: 'array', items: s },
-        referencePaths: { type: 'array', items: s },
-        versionOf: s,
-        figureId: s,
-        artboardId: s,
-        x: { type: 'integer' },
-        y: { type: 'integer' },
-        width: { type: 'integer' },
-        height: { type: 'integer' },
+        referencePaths: { type: 'array', items: s, description: '可选，当前工作区内的本地参考图。' },
       },
       ['prompt'],
       'plotfigGenerate',
@@ -1414,11 +1364,12 @@ export function registerTools(ctx, services) {
         if (method === 'paperRead') {
           return services.run('papers', { ...args, action: 'read', requestId: exec?.callId }, exec?.agent?.session, exec?.signal, exec)
         }
-        if (method === 'plotfigCanvas') {
-          return services.run('plotfig', { ...args, action: args.action || 'inspect', requestId: exec?.callId }, exec?.agent?.session, exec?.signal, exec)
-        }
         if (method === 'plotfigGenerate') {
-          return services.run('plotfig', { ...args, action: 'generate', requestId: exec?.callId }, exec?.agent?.session, exec?.signal, exec)
+          const { prompt, title, modelKey, stylePreset, aspectRatio, transparentBg, referencePaths } = args
+          return services.run('plotfig', {
+            action: 'generateWorkspaceImage', prompt, title, modelKey, stylePreset, aspectRatio, transparentBg, referencePaths,
+            requestId: exec?.callId,
+          }, exec?.agent?.session, exec?.signal, exec)
         }
         return services.run(method, input, exec?.agent?.session, exec?.signal, exec)
       },

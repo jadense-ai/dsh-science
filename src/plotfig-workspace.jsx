@@ -7,6 +7,7 @@ import { Button, Input, Menu, Modal } from '@deepseek-ai/dsh-client-ui-primitive
 import { ChoiceMenu } from './panel-controls.jsx'
 import { PlotfigLayerList } from './plotfig-layer-list.jsx'
 import { EmptyState } from './empty-state.jsx'
+import { flushFigureForEditing, prepareFigureForChat, registerFigureFlusher } from './plotfig-continue.js'
 import { removeFigureLayers } from './plotfig-layer-removal.js'
 import { DeleteFigureDialog, FigureActions } from './plotfig-figure-actions.jsx'
 import { CloseXIcon, QuoteAtIcon, SidebarDetailIcon } from './paper-detail.jsx'
@@ -885,6 +886,16 @@ export function PlotfigWorkspace({
     [researchCall, sessionId, notifyPlotfigChanged, syncDirtyState],
   )
 
+  useEffect(() => registerFigureFlusher(async (figureId, itemId) => {
+    const target = latestCanvasRef.current?.items.find(item =>
+      !item.superseded && (item.id === itemId || item.id === figureId || item.versionOf === figureId))
+    if (!target) return true
+    while (dirtyFiguresRef.current.has(target.id) || saveRequestsRef.current.has(target.id)) {
+      if (!await persistFigureNow(target.id)) return false
+    }
+    return true
+  }), [persistFigureNow])
+
   const scheduleFigureAutoSave = useCallback(
     figureId => {
       if (!figureId) return
@@ -1629,12 +1640,8 @@ export function PlotfigWorkspace({
     const figureId = String(menuId || '').replace(/^fig:/, '')
     if (!figureId) return
     try {
-      const res = await researchCall('plotfig', {
-        action: 'attachFigure',
-        sessionId,
-        figureId,
-        focus: true,
-      })
+      await flushFigureForEditing(figureId)
+      const { attached: res, source } = await prepareFigureForChat(researchCall, sessionId, figureId)
       if (res?.canvas) {
         setActiveCanvasId(res.canvasId)
         applyRemoteCanvasPayload(res.canvas, res.activeLocks || null, {
@@ -1644,7 +1651,7 @@ export function PlotfigWorkspace({
         })
       }
       notifyPlotfigChanged(res?.canvasId || canvasData?.id)
-      showMsg(res?.alreadyAttached ? '该插图已在当前对话中。' : '已将插图关联到当前对话，AI 现在可以继续修改它。')
+      showMsg(`当前对话可从 ${source.filePath} 继续编辑。`)
     } catch (e) {
       showMsg(e.message, true)
     }
@@ -1718,22 +1725,24 @@ export function PlotfigWorkspace({
     }
   }
 
-  function citeFigureToChat() {
+  async function citeFigureToChat() {
     if (!exportTarget || !canvasData?.id) return
-    const label = `[科研插图《${exportTarget.title || '未命名插图'}》(figureId: ${exportTarget.id})]`
-    const ok = inputActions?.insertQuote?.(label)
-    if (ok) {
-      showMsg(`已将《${exportTarget.title || '科研插图'}》引用插入当前对话提问框`, false, {
+    try {
+      const figureId = exportTarget.versionOf || exportTarget.id
+      await flushFigureForEditing(figureId, exportTarget.id)
+      const { source } = await prepareFigureForChat(researchCall, sessionId, figureId, exportTarget.id)
+      const quote = '科研插图当前版本的工作区 SVG 源稿：' + JSON.stringify({ title: source.title, outputPath: source.filePath })
+      const inserted = inputActions?.insertQuote?.(quote)
+      if (!inserted) {
+        if (!navigator.clipboard?.writeText) throw new Error('无法插入引用，请从下方提示复制 SVG 路径：' + source.filePath)
+        await navigator.clipboard.writeText(quote)
+      }
+      showMsg(inserted ? '已将当前 SVG 源稿引用插入提问框。' : '已复制当前 SVG 源稿引用，可粘贴到对话。', false, {
         id: 'plotfig-cite',
         actions: [createNavigateAction('前往输入', () => focusComposerInput())],
       })
-    } else {
-      navigator.clipboard?.writeText(label).catch(() => {})
-      showMsg(`已复制《${exportTarget.title || '科研插图'}》引用标记，可粘贴至对话`, false, {
-        id: 'plotfig-cite',
-        tone: 'info',
-        actions: [createNavigateAction('前往输入', () => focusComposerInput())],
-      })
+    } catch (e) {
+      showMsg(e.message, true)
     }
   }
 
@@ -1956,7 +1965,7 @@ export function PlotfigWorkspace({
               size="sm"
               variant="outline"
               aria-label="引用当前插图"
-              title="将当前插图 figureId 引用插入对话输入框，便于指令 AI 精准修改此图"
+              title="将当前版本的工作区 SVG 源稿引用到对话"
               onClick={citeFigureToChat}
             >
               <QuoteAtIcon size={13} />
